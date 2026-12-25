@@ -24,7 +24,7 @@
 <script>
 // Visites en directe: avisa de quina part de la web es mira. Què recull i què no: legal.html
 {
-  const VISITES = 'https://visites.albert-lloreta.workers.dev', s = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `http://${location.hostname}:8792` : VISITES;
+  const VISITES = '' /* desactivat fins que l'Albert actualitzi l'avís legal; valor: https://visites.albert-lloreta.workers.dev */, s = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `http://${location.hostname}:8792` : VISITES;
   if (s) { const e = document.createElement('script'); e.src = s + '/v.js'; e.dataset.web = 'classica'; document.head.append(e); }
 }
 </script>
@@ -96,7 +96,7 @@
 <script src="linia.js?v=1224t"></script>
 <script src="portada.js?v=1225cr"></script>
 <script src="arxiu.js?v=1225ic"></script>
-<script src="nuvol.js?v=1225cr4"></script>
+<script src="nuvol.js?v=1225cr5"></script>
 <script>window.HUBS={}</script>
 <script src="hubs/compositors.js?v=5"></script>
 <script src="hubs/epoques.js?v=4"></script>
@@ -107,7 +107,7 @@
 <script src="hubs/inici.js?v=13"></script>
 <script src="app.js?v=1225an"></script>
 <script src="radio/nucli.js?v=1"></script>
-<script src="radio/mida-nucli.js?v=6"></script>
+<script src="radio/mida-nucli.js?v=7"></script>
 <script src="radio/mini.js?v=18"></script>
 </body>
 </html>

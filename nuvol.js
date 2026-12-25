@@ -118,6 +118,8 @@ const Nuvol=(()=>{
     xipsP();
     if(Compara.actiu()&&!Crono.per)encaixa();
     pinta();
+    /* Mòbil: el gràfic (1200 px) va dins un contenidor amb desplaçament; en entrar, centra'l a l'any mitjà de les obres visibles */
+    {const g=$('.nv-graf');if(g.scrollWidth>g.clientWidth+4){const ys=P.filter(p=>p.o.any).map(p=>p.o.any).sort((a,b)=>a-b),ym=ys[ys.length>>1];if(ym)g.scrollLeft=Math.max(0,X(ym)/W*g.scrollWidth-g.clientWidth/2)}}
     Compara.munta($('#nv-cmp'),()=>{encaixa();pinta();desaP();FR.pinta();Crono.sincro(propis())});
     /* Zoom: el mateix estat que el període (Crono.per), amb l'escala de la franja */
     const zoom=(f,x)=>{const [a,b]=FR.U(),uc=a+(Math.max(M,Math.min(W-12,x))-M)/(W-M-12)*(b-a),s=Math.min(1,Math.max(.012,(b-a)*f)),q=(uc-a)/(b-a);FR.posa(uc-q*s,uc-q*s+s)};

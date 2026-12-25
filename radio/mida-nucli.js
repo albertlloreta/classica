@@ -16,12 +16,12 @@ function MidaNucli(base){
   }).catch(e=>{carregant=null;throw e})}
   const fitxer=n=>{const f=base+'p/'+String(n%CAT.np).padStart(2,'0')+'.json';if(!PF.has(f))PF.set(f,fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()}).catch(e=>{PF.delete(f);throw e}));return PF.get(f)};
 
-  /* Filtre: èpoques i compositors sumen (Barroc + Mozart); la resta restringeix */
+  /* Filtre: dins d'una categoria, O (Barroc o Classicisme); entre categories, I. Els compositors triats restringeixen (Barroc + Mozart = cap) */
   function tria(){
-    const C=CAT.compositors,ep=F.ep,cs=new Set([...F.c].map(id=>CAT.ci.get(id)).filter(i=>i!=null)),qui=ep.size||cs.size,
+    const C=CAT.compositors,ep=F.ep,cs=new Set([...F.c].map(id=>CAT.ci.get(id)).filter(i=>i!=null)),
       ins=new Set([...F.ins].map(n=>CAT.instruments.indexOf(n)).filter(i=>i>=0)),gen=new Set([...F.gen].map(n=>CAT.generes.indexOf(n)).filter(i=>i>=0)),trs=new Set([...F.tr].map(n=>CAT.territoris.indexOf(n)).filter(i=>i>=0)),l=[];
     CAT.obres.forEach((o,n)=>{const c=C[o[0]],e=o[6]!=null&&CAT.etapes?CAT.etapes[o[6]]:c[5],t=o[7]??c[6]; // etapa i territori propis (obres d'Anònim) o els del compositor
-      if((!qui||ep.has(e)||cs.has(o[0]))&&(!ins.size||(F.nomes?o[2].length&&o[2].every(i=>ins.has(i)):o[2].some(i=>ins.has(i))))&&(!gen.size||gen.has(o[1]))&&(!F.pc||t===CAT.pc)&&(!F.tr.size||trs.has(t))&&(!F.dona||c[7])&&(!F.dor||o[4]))l.push(n)});
+      if((!ep.size||ep.has(e))&&(!cs.size||cs.has(o[0]))&&(!ins.size||(F.nomes?o[2].length&&o[2].every(i=>ins.has(i)):o[2].some(i=>ins.has(i))))&&(!gen.size||gen.has(o[1]))&&(!F.pc||t===CAT.pc)&&(!F.tr.size||trs.has(t))&&(!F.dona||c[7])&&(!F.dor||o[4]))l.push(n)});
     return l;
   }
 
