@@ -20,17 +20,17 @@ HUBS.compositors=()=>{
   const nEscT=L.filter(x=>x.ne&&!x.c.anonim).length,nDon=L.filter(x=>x.dona).length;
   const xip=(g,v,n)=>`<button class="cp-x" data-g="${g}" data-v="${v}" aria-pressed="false">${esc(n)} <small></small></button>`;
   const TER=D.territoris.map((n,i)=>[i,n]).filter(([i])=>L.some(x=>x.t===i));
-  main.innerHTML=`<div class="ep cp"><h1>Compositors i compositores</h1>
-  <p class="dades">${pl(L.filter(x=>!x.c.anonim).length,'compositor/a','compositors/es')} · ${f(nEscT)} amb obres escoltables · ${pl(nDon,'dona','dones')}</p>
-  <div class="cp-barra"><input id="cp-q" type="search" placeholder="Cerca per nom o lloc" autocomplete="off" aria-label="Cerca per nom o lloc" value="${esc(S.q)}">
-  <p class="ep-ord cp-ord" role="group" aria-label="Ordre">Ordena per ${ORD.map(([k,n])=>`<button data-o="${k}" aria-pressed="${k===S.o}">${n}</button>`).join('')}</p>
-  <p class="cp-vis" role="group" aria-label="Vista"><button data-vis="l" aria-pressed="${S.v==='l'}">Llista</button><button data-vis="g" aria-pressed="${S.v==='g'}">Retrats</button></p></div>
+  main.innerHTML=`<div class="ep cp"><h1>${t('Compositors i compositores')}</h1>
+  <p class="dades">${pl(L.filter(x=>!x.c.anonim).length,t('compositor/a'),t('compositors/es'))} · ${t('{0} amb obres escoltables',f(nEscT))} · ${pl(nDon,t('dona'),t('dones'))}</p>
+  <div class="cp-barra"><input id="cp-q" type="search" placeholder="${t('Cerca per nom o lloc')}" autocomplete="off" aria-label="${t('Cerca per nom o lloc')}" value="${esc(S.q)}">
+  <p class="ep-ord cp-ord" role="group" aria-label="${t('Ordre')}">${t('Ordena per')} ${ORD.map(([k,n])=>`<button data-o="${k}" aria-pressed="${k===S.o}">${t(n)}</button>`).join('')}</p>
+  <p class="cp-vis" role="group" aria-label="${t('Vista')}"><button data-vis="l" aria-pressed="${S.v==='l'}">${t('Llista')}</button><button data-vis="g" aria-pressed="${S.v==='g'}">${t('Retrats')}</button></p></div>
   <div class="cp-f">
-   <div class="cp-fg" role="group" aria-label="Època"><span>Època</span><div>${ETAPES.map(e=>xip('e',e.id,e.nom)).join('')}</div></div>
-   <div class="cp-fg" role="group" aria-label="Territori"><span>Territori</span><div>${TER.map(([i,n])=>xip('t',i,n)).join('')}</div></div>
-   <div class="cp-fg" role="group" aria-label="Altres"><span>Altres</span><div>${xip('s','d','Dones')}${xip('s','h','Homes')}${xip('esc','1','Amb obres escoltables')}</div></div>
+   <div class="cp-fg" role="group" aria-label="${t('Època')}"><span>${t('Època')}</span><div>${ETAPES.map(e=>xip('e',e.id,t(e.nom))).join('')}</div></div>
+   <div class="cp-fg" role="group" aria-label="${t('Territori')}"><span>${t('Territori')}</span><div>${TER.map(([i,n])=>xip('t',i,t(n))).join('')}</div></div>
+   <div class="cp-fg" role="group" aria-label="${t('Altres')}"><span>${t('Altres')}</span><div>${xip('s','d',t('Dones'))}${xip('s','h',t('Homes'))}${xip('esc','1',t('Amb obres escoltables'))}</div></div>
   </div>
-  <div class="cp-res"><span class="in-n" id="cp-n" aria-live="polite"></span><button class="cp-neteja" id="cp-net" hidden>Treu els filtres</button></div>
+  <div class="cp-res"><span class="in-n" id="cp-n" aria-live="polite"></span><button class="cp-neteja" id="cp-net" hidden>${t('Treu els filtres')}</button></div>
   <ol class="cp-ll" id="cp-ll"></ol><p class="cp-mes"><button id="cp-mes" hidden></button></p></div>`;
   const ll=$('#cp-ll'),mes=$('#cp-mes');let res=[],fet=0;
   /* Filtre amb un grup exclòs, per als recomptes de cada xip */
@@ -41,10 +41,10 @@ HUBS.compositors=()=>{
     history.replaceState(null,'','#/compositors'+(p.size?'/'+p.toString().replace(/%2C/g,','):''))};
   const cara=x=>`<span class="cp-cara" aria-hidden="true">${esc(x.k.charAt(0).toUpperCase())}<img src="img/${x.id}.jpg" alt="" loading="lazy" onerror="this.remove()"></span>`;
   const fila=x=>{const c=x.c;return `<li>${cara(x)}<div class="cp-qui"><a href="#/compositor/${c.id}">${esc(c.nom)}</a><small>${vida(c)}${c.lloc?', '+esc(c.lloc):''}</small></div>`
-    +`<span class="cp-dd">${x.e?`<a class="cp-ep" href="#/etapa/${x.e}">${esc(etN(x.e))}</a>`:''}<span class="cp-n">${pl(x.no,'obra','obres')} · ${f(x.ne)} ${x.ne===1?'escoltable':'escoltables'}</span></span>${radioC(c)||'<span class="cp-r0"></span>'}</li>`};
-  const graella=x=>{const c=x.c;return `<li><a href="#/compositor/${c.id}">${cara(x)}<b>${esc(c.curt||c.nom)}</b></a><small>${vida(c)}</small><small>${pl(x.no,'obra','obres')} · ${f(x.ne)} escolt.</small></li>`};
+    +`<span class="cp-dd">${x.e?`<a class="cp-ep" href="#/etapa/${x.e}">${esc(t(etN(x.e)))}</a>`:''}<span class="cp-n">${pl(x.no,t('obra'),t('obres'))} · ${f(x.ne)} ${x.ne===1?t('escoltable'):t('escoltables')}</span></span>${radioC(c)||'<span class="cp-r0"></span>'}</li>`};
+  const graella=x=>{const c=x.c;return `<li><a href="#/compositor/${c.id}">${cara(x)}<b>${esc(c.curt||c.nom)}</b></a><small>${vida(c)}</small><small>${pl(x.no,t('obra'),t('obres'))} · ${f(x.ne)} ${t('escolt.')}</small></li>`};
   const tram=()=>{const fi=Math.min(res.length,fet+(fet?200:TRAM));ll.insertAdjacentHTML('beforeend',res.slice(fet,fi).map(S.v==='g'?graella:fila).join(''));fet=fi;
-    const r=res.length-fet;mes.hidden=r<=0;if(r>0)mes.textContent=`Mostra'n més (${f(r)})`};
+    const r=res.length-fet;mes.hidden=r<=0;if(r>0)mes.textContent=t("Mostra'n més ({0})",f(r))};
   const xips=w=>{for(const b of main.querySelectorAll('.cp-x')){const g=b.dataset.g,v=b.dataset.v;
     const on=g==='e'?S.e.has(v):g==='t'?S.t.has(+v):g==='s'?S.s===v:S.esc;
     const n=L.filter(x=>passa(x,w,g)&&(g==='e'?x.e===v:g==='t'?x.t===+v:g==='s'?(v==='d'?x.dona:!x.dona&&!x.rec):x.ne>0)).length;
@@ -52,10 +52,10 @@ HUBS.compositors=()=>{
   const CMP={cog:(a,b)=>L.col.compare(a.k,b.k),neix:(a,b)=>a.c.neix-b.c.neix||L.col.compare(a.k,b.k),obr:(a,b)=>b.no-a.no||b.ne-a.ne||L.col.compare(a.k,b.k),esc:(a,b)=>b.ne-a.ne||b.no-a.no||L.col.compare(a.k,b.k)};
   const pinta=()=>{const w=net(S.q).split(/\s+/).filter(Boolean);
     res=L.filter(x=>passa(x,w)).sort(CMP[S.o]);
-    $('#cp-n').textContent=pl(res.filter(x=>!x.c.anonim).length,'compositor/a','compositors/es');
+    $('#cp-n').textContent=pl(res.filter(x=>!x.c.anonim).length,t('compositor/a'),t('compositors/es'));
     $('#cp-net').hidden=!(S.e.size||S.t.size||S.s||S.esc||S.q);
     ll.className='cp-ll'+(S.v==='g'?' cp-g':'');ll.innerHTML='';fet=0;tram();xips(w);
-    if(!res.length)ll.innerHTML='<li class="in-buit">Cap resultat amb aquests filtres.</li>';desa()};
+    if(!res.length)ll.innerHTML='<li class="in-buit">'+t('Cap resultat amb aquests filtres.')+'</li>';desa()};
   main.querySelector('.cp-f').onclick=ev=>{const b=ev.target.closest('.cp-x');if(!b)return;const g=b.dataset.g,v=b.dataset.v;
     if(g==='e')S.e.has(v)?S.e.delete(v):S.e.add(v);else if(g==='t')S.t.has(+v)?S.t.delete(+v):S.t.add(+v);else if(g==='s')S.s=S.s===v?'':v;else S.esc=!S.esc;pinta()};
   main.querySelector('.cp-ord').onclick=ev=>{const b=ev.target.closest('[data-o]');if(!b)return;S.o=b.dataset.o;main.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===b));pinta()};
@@ -64,6 +64,6 @@ HUBS.compositors=()=>{
   mes.onclick=tram;
   let tm;$('#cp-q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;pinta()},120)};
   pinta();
-  return 'Compositors i compositores';
+  return t('Compositors i compositores');
 };
 })();

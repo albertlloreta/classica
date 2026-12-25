@@ -21,15 +21,15 @@ const Crono=(()=>{
   const desa=()=>{clearTimeout(tD);tD=setTimeout(()=>{if(location.hash.startsWith('#/cronologia/'))history.replaceState(null,'',amb(location.hash));pestanyes();if(typeof navCmp==='function')navCmp()},200)};
   const posaPer=(a,b)=>{const n=a==null?null:[Math.round(a),Math.round(b)];if(String(n)!==String(per)){per=n;desa()}};
   /* Capçalera comuna: títol i commutador Compositors | Obres */
-  const cap=(v,extra='')=>{vista=v;return `<div class="mapa-cap cr-cap"><h1>Cronologia</h1><nav class="cr-pest" aria-label="Vista de la cronologia">${[['compositors','Compositors/es'],['obres','Obres']].map(([k,n])=>`<a href="${amb('#/cronologia/'+k)}" data-cr="${k}"${k===v?' aria-current="page"':''}>${n}</a>`).join('')}</nav><button class="cr-fb" id="cr-fb" aria-controls="cr-fl" aria-expanded="false">Filtres</button>${extra}</div>`};
+  const cap=(v,extra='')=>{vista=v;return `<div class="mapa-cap cr-cap"><h1>${t('Cronologia')}</h1><nav class="cr-pest" aria-label="${t('Vista de la cronologia')}">${[['compositors',t('Compositors/es')],['obres',t('Obres')]].map(([k,n])=>`<a href="${amb('#/cronologia/'+k)}" data-cr="${k}"${k===v?' aria-current="page"':''}>${n}</a>`).join('')}</nav><button class="cr-fb" id="cr-fb" aria-controls="cr-fl" aria-expanded="false">${t('Filtres')}</button>${extra}</div>`};
   function plec(){const o=obert??nAct>0,b=document.getElementById('cr-fb'),f=document.getElementById('cr-fl');if(!b||!f)return;
-    b.textContent=nAct?`Filtres · ${nAct}`:'Filtres';b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',nAct?`Filtres, ${nAct} d'actius`:'Filtres');f.hidden=!o;
+    b.textContent=nAct?`${t('Filtres')} · ${nAct}`:t('Filtres');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',nAct?t("Filtres, {0} d'actius",nAct):t('Filtres'));f.hidden=!o;
     b.onclick=()=>{obert=!(obert??nAct>0);try{localStorage.cronoFiltres=obert?'1':'0'}catch{}plec()}}
   /* Barra de filtres comuna; la popularitat només a Compositors, i cada vista hi pot afegir els seus controls */
-  const barra=(v,extra)=>`<details id="f-terr"><summary>Tots els territoris</summary><div class="caixa"><div class="caixa-cap"><button data-tots="1">Tots</button><button data-tots="0">Cap</button></div>${TERR.map((t,i)=>`<label><input type="checkbox" value="${i}" checked> ${t}</label>`).join('')}</div></details>
-  <button id="f-pc" aria-pressed="false">Països Catalans</button>
-  <div class="tria" role="group" aria-label="Homes i dones"><button data-sexe="">Tothom</button><button data-sexe="1">Dones</button><button data-sexe="0">Homes</button></div>
-  ${v==='compositors'?`<label class="pop"><span>Popularitat</span><input id="f-min" type="range" min="0" max="${PASSOS.length-1}" step="1" value="0"><output id="f-txt">Tots</output></label>`:''}${extra||''}<button id="f-net" class="net" hidden>Treu els filtres</button>`;
+  const barra=(v,extra)=>`<details id="f-terr"><summary>${t('Tots els territoris')}</summary><div class="caixa"><div class="caixa-cap"><button data-tots="1">${t('Tots')}</button><button data-tots="0">${t('Cap')}</button></div>${TERR.map((x,i)=>`<label><input type="checkbox" value="${i}" checked> ${t(x)}</label>`).join('')}</div></details>
+  <button id="f-pc" aria-pressed="false">${t('Països Catalans')}</button>
+  <div class="tria" role="group" aria-label="${t('Homes i dones')}"><button data-sexe="">${t('Tothom')}</button><button data-sexe="1">${t('Dones')}</button><button data-sexe="0">${t('Homes')}</button></div>
+  ${v==='compositors'?`<label class="pop"><span>${t('Popularitat')}</span><input id="f-min" type="range" min="0" max="${PASSOS.length-1}" step="1" value="0"><output id="f-txt">${t('Tots')}</output></label>`:''}${extra||''}<button id="f-net" class="net" hidden>${t('Treu els filtres')}</button>`;
   function munta(el,v,canvi,extra){
     el.innerHTML=barra(v,extra);el.classList.add('barra');const d=el.querySelector('#f-terr');
     d.onchange=e=>{if(!e.target.closest('.caixa'))return;const s=new Set([...d.querySelectorAll('input:checked')].map(i=>+i.value));F.terr=s.size===TERR.length?null:s;canvi()};
@@ -42,10 +42,10 @@ const Crono=(()=>{
   /* Posa la barra d'acord amb l'estat i el desa a l'adreça; mes = la vista té filtres propis posats */
   function sincro(mes){const el=document.getElementById('barra');desa();
     nAct=(F.terr?1:0)+(F.sexe!==''?1:0)+(vista==='compositors'&&F.min?1:0)+(Compara.ids.length?1:0)+(+mes||0);plec();if(!el?.querySelector('#f-terr'))return;const n=F.terr?.size??TERR.length,P=pc();
-    el.querySelector('#f-terr summary').textContent=!F.terr?'Tots els territoris':P?'Països Catalans':n===1?TERR[[...F.terr][0]]:n?n+' territoris':'Cap territori';
+    el.querySelector('#f-terr summary').textContent=!F.terr?t('Tots els territoris'):P?t('Països Catalans'):n===1?t(TERR[[...F.terr][0]]):n?t('{0} territoris',n):t('Cap territori');
     el.querySelectorAll('#f-terr input').forEach(i=>i.checked=!F.terr||F.terr.has(+i.value));
     el.querySelector('#f-pc').setAttribute('aria-pressed',P);el.querySelectorAll('[data-sexe]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sexe===String(F.sexe)));
-    const m=el.querySelector('#f-min');if(m){const t=F.min?`En ${F.min} idiomes o més`:'Tots';m.value=PASSOS.indexOf(F.min);m.setAttribute('aria-valuetext',t);el.querySelector('#f-txt').textContent=t}
+    const m=el.querySelector('#f-min');if(m){const tx=F.min?t('En {0} idiomes o més',F.min):t('Tots');m.value=PASSOS.indexOf(F.min);m.setAttribute('aria-valuetext',tx);el.querySelector('#f-txt').textContent=tx}
     el.querySelector('#f-net').hidden=!F.terr&&F.sexe===''&&!(m&&F.min)&&!mes}
   /* Un compositor de l'arxiu (D.compositors) passa els filtres comuns? */
   const passa=c=>!!c&&(!F.terr||F.terr.has(c.t??-1))&&(F.sexe===''||(c.dona?1:0)===F.sexe);

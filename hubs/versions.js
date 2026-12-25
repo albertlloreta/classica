@@ -43,9 +43,9 @@ function llegeix(id){
   S.o=ORDRES.some(([k])=>k===p.get('o'))?p.get('o'):'nou';return S;
 }
 const escriu=S=>Object.entries(S).filter(([k,v])=>v&&v!==BUIT[k]).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
-const fl=(n,u,v)=>milP(n)+' '+(n===1?u:v);
+const fl=(n,u,v)=>milP(n)+' '+(n===1?t(u):t(v));
 const fila=g=>{const o=g.o,c=C.cs.get(o.c),ip=g.interp,m=ip.slice(0,3).map(p=>`<a href="#/interpret/${p.id}">${esc(p.nom)}</a>`).join(', ');
-  return `<li><button class="toca" data-g="#${g.k}" aria-label="Escolta ${esc(o.titol)}, ${esc(ip[0]?.nom||'')}, ${g.any||''}">${icona(PLAY)}</button><div class="iv-o"><a href="#/obra/${o.id}">${esc(o.titol)}</a><small><a class="vs-c" href="#/compositor/${o.c}">${esc(c?.curt||c?.nom||'')}</a>${m?' · '+m:''}${ip.length>3?` i ${ip.length-3} més`:''}</small></div><span class="iv-d">${g.any||''}${g.reed?'<small>reedició</small>':''}${g.segell?`<small title="${esc(g.segell)}">${esc(g.segell)}</small>`:''}</span><span class="iv-dor">${dorMarca(g)}</span></li>`};
+  return `<li><button class="toca" data-g="#${g.k}" aria-label="${t('Escolta')} ${esc(o.titol)}, ${esc(ip[0]?.nom||'')}, ${g.any||''}">${icona(PLAY)}</button><div class="iv-o"><a href="#/obra/${o.id}">${esc(o.titol)}</a><small><a class="vs-c" href="#/compositor/${o.c}">${esc(c?.curt||c?.nom||'')}</a>${m?' · '+m:''}${ip.length>3?' '+t('i {0} més',ip.length-3):''}</small></div><span class="iv-d">${g.any||''}${g.reed?'<small>'+t('reedició')+'</small>':''}${g.segell?`<small title="${esc(g.segell)}">${esc(g.segell)}</small>`:''}</span><span class="iv-dor">${dorMarca(g)}</span></li>`};
 const XEV='<svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 
 window.HUBS=window.HUBS||{};
@@ -53,29 +53,29 @@ HUBS.versions=id=>{
   const t0=performance.now();prepara();
   const S=llegeix(id);
   const opt=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
-  main.innerHTML=`<div class="ep vs"><h1>Versions</h1>
-  <p class="dades">${fl(C.n,'versió','versions')} · ${milP(C.dor)} amb Diapason d'Or · ${fl(C.segs.size,'segell','segells')} · de l'any ${C.mn} a l'any ${C.mx}</p>
+  main.innerHTML=`<div class="ep vs"><h1>${t('Versions')}</h1>
+  <p class="dades">${fl(C.n,'versió','versions')} · ${t("{0} amb Diapason d'Or",milP(C.dor))} · ${fl(C.segs.size,'segell','segells')} · ${t("de l'any {0} a l'any {1}",C.mn,C.mx)}</p>
   <div class="vs-ctl">
-    <label class="vs-q"><span class="vh">Cerca</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" autocomplete="off" placeholder="Obra, compositor/a o intèrpret" value="${esc(S.q)}"></label>
+    <label class="vs-q"><span class="vh">${t('Cerca')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" autocomplete="off" placeholder="${t('Obra, compositor/a o intèrpret')}" value="${esc(S.q)}"></label>
     <div class="vs-f">
       <button class="vs-x" data-x="dor" aria-pressed="${!!S.dor}">Diapason d'Or <small></small></button>
-      <button class="vs-x" data-x="r" aria-pressed="${!!S.r}">Amaga reedicions</button>
-      <label class="vs-s"><span class="vh">Època</span><select data-s="e"><option value="">Totes les èpoques</option>${opt(ETAPES.map(e=>[e.id,e.nom]),S.e)}</select>${XEV}</label>
-      <label class="vs-s"><span class="vh">Tipus d'obra</span><select data-s="t"><option value="">Tots els tipus</option>${opt(GRUPS.map(([n])=>[n,n]),S.t)}</select>${XEV}</label>
+      <button class="vs-x" data-x="r" aria-pressed="${!!S.r}">${t('Amaga reedicions')}</button>
+      <label class="vs-s"><span class="vh">${t('Època')}</span><select data-s="e"><option value="">${t('Totes les èpoques')}</option>${opt(ETAPES.map(e=>[e.id,t(e.nom)]),S.e)}</select>${XEV}</label>
+      <label class="vs-s"><span class="vh">${t("Tipus d'obra")}</span><select data-s="t"><option value="">${t('Tots els tipus')}</option>${opt(GRUPS.map(([n])=>[n,t(n)]),S.t)}</select>${XEV}</label>
       <div class="vs-seg"><button class="vs-sb" aria-expanded="false" aria-haspopup="true"><span></span>${XEV}</button>
-        <div class="vs-pop" hidden><input type="search" autocomplete="off" placeholder="Cerca un segell" aria-label="Cerca un segell"><div class="vs-pl" role="list"></div></div></div>
-      <label class="vs-s vs-o"><span class="vh">Ordre</span><select data-s="o">${opt(ORDRES,S.o)}</select>${XEV}</label>
+        <div class="vs-pop" hidden><input type="search" autocomplete="off" placeholder="${t('Cerca un segell')}" aria-label="${t('Cerca un segell')}"><div class="vs-pl" role="list"></div></div></div>
+      <label class="vs-s vs-o"><span class="vh">${t('Ordre')}</span><select data-s="o">${opt(ORDRES.map(([k,n])=>[k,t(n)]),S.o)}</select>${XEV}</label>
     </div>
-    <div class="vs-h" role="group" aria-label="Versions per dècada del disc"></div>
+    <div class="vs-h" role="group" aria-label="${t('Versions per dècada del disc')}"></div>
   </div>
-  <div class="vs-est"><p class="vs-n" aria-live="polite"></p><button class="vs-tot" hidden>Treu els filtres</button></div>
+  <div class="vs-est"><p class="vs-n" aria-live="polite"></p><button class="vs-tot" hidden>${t('Treu els filtres')}</button></div>
   <ol class="iv-l vs-l"></ol>
   <p class="vs-peu"><button class="vs-mes" hidden></button></p></div>`;
   const el=s=>main.querySelector(s), L=el('.vs-l'), mes=el('.vs-mes'), q=el('.vs-q input'), pop=el('.vs-pop'), sb=el('.vs-sb');
   let R=[], fets=0, carregaR=null;
 
   const pinta=()=>{const a=fets,b=Math.min(R.length,a+TRAM);let h='';for(let i=a;i<b;i++)h+=fila(C.V[R[i]]);L.insertAdjacentHTML('beforeend',h);fets=b;
-    const r=R.length-fets;mes.hidden=!r;mes.textContent=r>TRAM?`Mostra'n ${TRAM} més`:`Mostra les ${milP(r)} que queden`;if(typeof marca==='function')marca()};
+    const r=R.length-fets;mes.hidden=!r;mes.textContent=r>TRAM?t("Mostra'n {0} més",TRAM):t('Mostra les {0} que queden',milP(r));if(typeof marca==='function')marca()};
 
   function filtra(){
     const w=S.q?net(S.q).split(/\s+/).filter(Boolean):[], T=w.length?textos():null, V=C.V, ord=C.O[S.o];
@@ -93,23 +93,23 @@ HUBS.versions=id=>{
     }
     // xips i desplegables amb recompte
     el('[data-x=dor] small').textContent=milP(nDor);
-    for(const o of el('[data-s=e]').options)if(o.value)o.textContent=`${ETAPES.find(e=>e.id===o.value).nom} (${milP(nE[o.value]||0)})`;
-    for(const o of el('[data-s=t]').options)if(o.value)o.textContent=`${o.value} (${milP(nT[o.value]||0)})`;
+    for(const o of el('[data-s=e]').options)if(o.value)o.textContent=`${t(ETAPES.find(e=>e.id===o.value).nom)} (${milP(nE[o.value]||0)})`;
+    for(const o of el('[data-s=t]').options)if(o.value)o.textContent=`${t(o.value)} (${milP(nT[o.value]||0)})`;
     el('[data-s=e]').classList.toggle('actiu',!!S.e);el('[data-s=t]').classList.toggle('actiu',!!S.t);
-    sb.querySelector('span').textContent=S.s?S.s:'Tots els segells';sb.classList.toggle('actiu',!!S.s);
+    sb.querySelector('span').textContent=S.s?S.s:t('Tots els segells');sb.classList.toggle('actiu',!!S.s);
     C.nS=nS;if(!pop.hidden)llistaS();
     // histograma per dècada
     const mxD=Math.max(1,...C.decs.map(d=>nD.get(d)||0));
-    el('.vs-h').innerHTML=`<div class="vs-hb">${C.decs.map(d=>{const n=nD.get(d)||0;return `<button data-d="${d}" aria-pressed="${S.d===d}" aria-label="Dècada del ${d}: ${fl(n,'versió','versions')}" title="${d}–${d+9}: ${milP(n)}"${n||S.d===d?'':' disabled'}><i style="height:${n?Math.max(4,n/mxD*100):0}%"></i></button>`}).join('')}</div><div class="vs-he" aria-hidden="true">${C.decs.map(d=>`<span>${d%50===0||d===C.decs[0]&&d%50>20||d===C.decs.at(-1)&&d%50<30?d:''}</span>`).join('')}</div>`;
+    el('.vs-h').innerHTML=`<div class="vs-hb">${C.decs.map(d=>{const n=nD.get(d)||0;return `<button data-d="${d}" aria-pressed="${S.d===d}" aria-label="${t('Dècada del {0}',d)}: ${fl(n,'versió','versions')}" title="${d}–${d+9}: ${milP(n)}"${n||S.d===d?'':' disabled'}><i style="height:${n?Math.max(4,n/mxD*100):0}%"></i></button>`}).join('')}</div><div class="vs-he" aria-hidden="true">${C.decs.map(d=>`<span>${d%50===0||d===C.decs[0]&&d%50>20||d===C.decs.at(-1)&&d%50<30?d:''}</span>`).join('')}</div>`;
     const act=S.q||S.dor||S.r||S.d||S.s||S.e||S.t;
-    el('.vs-n').innerHTML=carregaR?'Carregant les dades de reedicions…':`${fl(R.length,'versió','versions')}${S.d?` · dècada del ${S.d}`:''}`;
+    el('.vs-n').innerHTML=carregaR?t('Carregant les dades de reedicions…'):`${fl(R.length,'versió','versions')}${S.d?' · '+t('dècada del {0}',S.d):''}`;
     el('.vs-tot').hidden=!act;
     L.innerHTML='';fets=0;pinta();
     history.replaceState(null,'','#/versions'+(escriu(S)?'/'+escriu(S):''));
   }
   function llistaS(){
     const w=net(pop.querySelector('input').value.trim()), l=[...C.nS].filter(([s])=>!w||net(s).includes(w)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ca'));
-    pop.querySelector('.vs-pl').innerHTML=(S.s?`<button data-sg="">Tots els segells</button>`:'')+l.slice(0,150).map(([s,n])=>`<button data-sg="${esc(s)}" aria-pressed="${s===S.s}">${esc(s)} <small>${milP(n)}</small></button>`).join('')+(l.length>150?`<p>I ${milP(l.length-150)} més: escriu per trobar-los</p>`:'')+(l.length?'':'<p>Cap segell amb aquest nom</p>');
+    pop.querySelector('.vs-pl').innerHTML=(S.s?`<button data-sg="">${t('Tots els segells')}</button>`:'')+l.slice(0,150).map(([s,n])=>`<button data-sg="${esc(s)}" aria-pressed="${s===S.s}">${esc(s)} <small>${milP(n)}</small></button>`).join('')+(l.length>150?`<p>${t('I {0} més: escriu per trobar-los',milP(l.length-150))}</p>`:'')+(l.length?'':'<p>'+t('Cap segell amb aquest nom')+'</p>');
   }
   const obreS=o=>{pop.hidden=!o;sb.setAttribute('aria-expanded',o);if(o){pop.querySelector('input').value='';llistaS();pop.querySelector('input').focus()}};
   // Les reedicions vénen amb el detall de cada compositor: es baixen només si es demana amagar-les
@@ -130,6 +130,6 @@ HUBS.versions=id=>{
   if(!HUBS.versions.fora){HUBS.versions.fora=1;document.addEventListener('pointerdown',e=>{const p=document.querySelector('.vs-pop');if(p&&!p.hidden&&!e.target.closest('.vs-seg')){p.hidden=true;document.querySelector('.vs-sb')?.setAttribute('aria-expanded',false)}})}
   reed();filtra();
   HUBS.versions.ms=Math.round(performance.now()-t0);
-  return 'Versions';
+  return t('Versions');
 };
 })();

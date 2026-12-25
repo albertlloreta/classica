@@ -70,3 +70,6 @@
   .md-tog{white-space:nowrap}
   .md-peu{justify-content:center}
 }
+/* Enllaç a l'altre idioma, discret com el menú */
+.rd-pag .cap .idioma{margin-left:auto;padding-block:6px;font-size:14px;color:var(--suau);border-bottom:2px solid transparent;white-space:nowrap}
+.rd-pag .cap .idioma:hover{text-decoration:none;color:var(--tinta);border-bottom-color:var(--ratlla)}

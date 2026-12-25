@@ -28,9 +28,9 @@ const Nuvol=(()=>{
   /* Controls propis de les Obres, dins la barra de filtres comuna */
   function controls(){
     const tipus=[...new Set(D.obres.map(o=>o.genere))].sort();
-    return `<select id="nv-c" aria-label="Compositor/a"><option value="">Qualsevol compositor/a</option>${ETAPES.map(e=>{const l=D.compositors.filter(c=>P.some(p=>p.o.c===c.id&&p.e===e.id));return l.length?`<optgroup label="${e.nom}">${opcions(l.map(c=>[c.id,c.curt]),F.c)}</optgroup>`:''}).join('')}</select>
-      <select id="nv-t" aria-label="Tipus d'obra"><option value="">Tots els tipus</option>${opcions(tipus.map(t=>[t,t]),F.t)}</select>
-      <select id="nv-i" aria-label="Instrument"><option value="">Qualsevol instrument</option>${opcions(D.instruments.map((n,i)=>[i,n]),F.i)}</select>`;
+    return `<select id="nv-c" aria-label="${t('Compositor/a')}"><option value="">${t('Qualsevol compositor/a')}</option>${ETAPES.map(e=>{const l=D.compositors.filter(c=>P.some(p=>p.o.c===c.id&&p.e===e.id));return l.length?`<optgroup label="${e.nom}">${opcions(l.map(c=>[c.id,c.curt]),F.c)}</optgroup>`:''}).join('')}</select>
+      <select id="nv-t" aria-label="${t("Tipus d'obra")}"><option value="">${t('Tots els tipus')}</option>${opcions(tipus.map(g=>[g,t(g)]),F.t)}</select>
+      <select id="nv-i" aria-label="Instrument"><option value="">${t('Qualsevol instrument')}</option>${opcions(D.instruments.map((n,i)=>[i,t(n)]),F.i)}</select>`;
   }
   function punts(){
     const a=actiu(); let s='', n=0;
@@ -39,8 +39,8 @@ const Nuvol=(()=>{
     for(const p of l){if(!dins(p))continue;const on=!a||passa(p); if(on)n++;if(cm&&!on)continue;const x=X(p.o.any),y=py(p);if(on)DIB.push([x,y,p]);
       const ki=on&&PI.length?quin(p):-1;
       s+=`<circle class="e-${p.e} ${a?(on?'on':'off'):''}${p.sv?' sv':''}${ki>=0?' nv-p'+ki:''}" data-id="${p.o.id}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${cm?3:a&&on?3.2:2.2}"/>`}
-    const t=XA?P.filter(dins).length:P.length,fmt=x=>x.toLocaleString('ca');
-    $('#nv-n').textContent=`${fmt(n)} ${n===1?'obra':'obres'}${a&&!cm&&n!==t?` de ${fmt(t)}`:''} ${XA?`del ${XA[0]} al ${XA[1]-1}`:'amb any'} · ${fmt(D.obres.length-P.length)} sense any no hi surten`;
+    const tt=XA?P.filter(dins).length:P.length,fmt=x=>x.toLocaleString(LOC);
+    $('#nv-n').textContent=`${fmt(n)} ${t(n===1?'obra':'obres')}${a&&!cm&&n!==tt?` ${t('de {0}',fmt(tt))}`:''} ${XA?t('del {0} al {1}',XA[0],XA[1]-1):t('amb any')} · ${t('{0} sense any no hi surten',fmt(D.obres.length-P.length))}`;
     return s;
   }
   function eixos(){
@@ -50,25 +50,25 @@ const Nuvol=(()=>{
     for(const y of AA)s+=`<line class="nv-eix" x1="${X(y)}" x2="${X(y)}" y1="${T}" y2="${S1}"/><text x="${X(y)}" y="${H-12}" text-anchor="middle">${y}</text>`;
     if(BD){let k=0;for(const [id,[t,h]] of Object.entries(BD)){const c=CO.get(id);
       s+=`<rect class="nv-banda" x="${M}" y="${t}" width="${W-12-M}" height="${h}" fill="rgb(255 255 255 / ${k++%2?.28:.5})"/><line class="nv-div" x1="0" x2="${W-12}" y1="${t}" y2="${t}"/><rect class="nv-franja" x="${M}" y="${t+h-16}" width="${W-12-M}" height="12"/>
-        <text class="nv-bn" x="0" y="${t+18}">${esc(c.curt)}</text><text x="0" y="${t+36}">${vida(c)}</text><text x="${M-8}" y="${t+h-6}" text-anchor="end">Sense versió</text>`}
+        <text class="nv-bn" x="0" y="${t+18}">${esc(c.curt)}</text><text x="0" y="${t+36}">${vida(c)}</text><text x="${M-8}" y="${t+h-6}" text-anchor="end">${window.t('Sense versió')}</text>`}
       return s+`<line class="nv-div" x1="0" x2="${W-12}" y1="${S1}" y2="${S1}"/>`}
-    s+=`<rect class="nv-franja" x="${M}" y="${S0}" width="${W-12-M}" height="${S1-S0}"/><text x="${M-8}" y="${(S0+S1)/2+4}" text-anchor="end">Sense versió</text>`;
+    s+=`<rect class="nv-franja" x="${M}" y="${S0}" width="${W-12-M}" height="${S1-S0}"/><text x="${M-8}" y="${(S0+S1)/2+4}" text-anchor="end">${t('Sense versió')}</text>`;
     for(const [t,v] of [['1 min',60],['5 min',300],['15 min',900],['30 min',1800],['1 h',3600],['3 h',3*3600]])s+=`<line class="nv-eix" x1="${M}" x2="${W-12}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${M-8}" y="${Y(v)+4}" text-anchor="end">${t}</text>`;
     return s;
   }
   const enllac=o=>{const q=new URLSearchParams({e:epO(o),c:o.c,t:o.genere,o:o.id});return '#/explorador/'+q};
   function llista(){
-    const el=$('#nv-llista'); if(!sel){el.innerHTML='<p class="ajuda">Fes scroll per apropar-te i arrossega per moure\'t. Per veure la llista d\'obres d\'una zona, arrossega-hi amb la tecla Maj premuda. Passa per sobre d\'un punt per veure què és; clica\'l per obrir-lo a l\'inici.</p>';return}
+    const el=$('#nv-llista'); if(!sel){el.innerHTML='<p class="ajuda">'+t('Fes scroll per apropar-te i arrossega per moure\'t. Per veure la llista d\'obres d\'una zona, arrossega-hi amb la tecla Maj premuda. Passa per sobre d\'un punt per veure què és; clica\'l per obrir-lo a l\'inici.')+'</p>';return}
     const [x0,x1,y0,y1]=sel, a=actiu();
     const l=P.filter(p=>(!a||passa(p))&&X(p.o.any)>=x0&&X(p.o.any)<=x1&&py(p)>=y0&&py(p)<=y1).sort((p,q)=>p.o.any-q.o.any||p.d-q.d);
-    el.innerHTML=`<h2>${l.length} obres a la zona triada <button id="nv-treu">Treu la zona</button></h2><ul class="nv-l">${l.slice(0,300).map(p=>`<li><span>${anyO(p.o)}</span><a href="${enllac(p.o)}"><b>${p.o.titol}</b> <small>${CO.get(p.o.c).curt}${p.o.cat?' · '+p.o.cat:''}</small></a><span>${p.sv?'sense versió':durT(p.d)}</span></li>`).join('')}</ul>${l.length>300?`<p class="ajuda">I ${l.length-300} més.</p>`:''}`;
+    el.innerHTML=`<h2>${t('{0} obres a la zona triada',l.length)} <button id="nv-treu">${t('Treu la zona')}</button></h2><ul class="nv-l">${l.slice(0,300).map(p=>`<li><span>${anyO(p.o)}</span><a href="${enllac(p.o)}"><b>${p.o.titol}</b> <small>${CO.get(p.o.c).curt}${p.o.cat?' · '+p.o.cat:''}</small></a><span>${p.sv?t('sense versió'):durT(p.d)}</span></li>`).join('')}</ul>${l.length>300?`<p class="ajuda">${t('I {0} més.',l.length-300)}</p>`:''}`;
     $('#nv-treu').onclick=()=>{sel=null;$('#nv-zona').setAttribute('width',0);llista()};
   }
   function pagina(){
     prepara();
-    main.innerHTML=`<div id="nv">${Crono.cap('obres','<p id="nv-n"></p><div class="zooms"><button id="z-mes" aria-label="Apropa">+</button><button id="z-menys" aria-label="Allunya">−</button><button id="z-tot">Tot</button></div>')}<div class="cr-fl" id="cr-fl"><div id="nv-cmp"></div><div id="nv-int" class="cmp" role="group" aria-label="Filtra per intèrpret"></div><div id="barra"></div></div>
-      <div class="fr-m"><div class="fr-cap"><div class="fr-e" id="fr-ep" role="group" aria-label="Èpoques"></div><span class="fr-aj">Obres de l'arxiu amb any. Arrossega-hi per triar un període.</span></div><div class="fr" id="fr" role="group" aria-label="Franja del temps: arrossega per triar el període del gràfic"><canvas id="fr-cv" aria-hidden="true"></canvas><div class="fr-sel" id="fr-sel" hidden></div></div><div class="fr-eix" id="fr-eix"></div></div>
-      <div class="nv-graf"><svg id="nv-svg" viewBox="0 0 ${W} ${H}"><g id="nv-e"></g><g id="nv-p"></g><rect id="nv-zona" x="0" y="0" width="0" height="0"/><text x="${M}" y="14" class="nv-lleg" id="nv-lleg">Durada (escala logarítmica) ↑ · any de composició →</text><circle id="nv-act" r="7" cx="-20" cy="-20"/></svg><div id="nv-tip" hidden></div></div>
+    main.innerHTML=`<div id="nv">${Crono.cap('obres','<p id="nv-n"></p><div class="zooms"><button id="z-mes" aria-label="'+t('Apropa')+'">+</button><button id="z-menys" aria-label="'+t('Allunya')+'">−</button><button id="z-tot">'+t('Tot')+'</button></div>')}<div class="cr-fl" id="cr-fl"><div id="nv-cmp"></div><div id="nv-int" class="cmp" role="group" aria-label="${t('Filtra per intèrpret')}"></div><div id="barra"></div></div>
+      <div class="fr-m"><div class="fr-cap"><div class="fr-e" id="fr-ep" role="group" aria-label="${t('Èpoques')}"></div><span class="fr-aj">${t("Obres de l'arxiu amb any. Arrossega-hi per triar un període.")}</span></div><div class="fr" id="fr" role="group" aria-label="${t('Franja del temps: arrossega per triar el període del gràfic')}"><canvas id="fr-cv" aria-hidden="true"></canvas><div class="fr-sel" id="fr-sel" hidden></div></div><div class="fr-eix" id="fr-eix"></div></div>
+      <div class="nv-graf"><svg id="nv-svg" viewBox="0 0 ${W} ${H}"><g id="nv-e"></g><g id="nv-p"></g><rect id="nv-zona" x="0" y="0" width="0" height="0"/><text x="${M}" y="14" class="nv-lleg" id="nv-lleg">${t('Durada (escala logarítmica) ↑ · any de composició →')}</text><circle id="nv-act" r="7" cx="-20" cy="-20"/></svg><div id="nv-tip" hidden></div></div>
       <div id="nv-llista"></div></div>`;
     const svg=$('#nv-svg'), tip=$('#nv-tip'), zona=$('#nv-zona');
     let act=null;
@@ -76,17 +76,17 @@ const Nuvol=(()=>{
       BD=null;if(l){const o=[...l].sort((p,q)=>p.neix-q.neix),h=(S1-T)/o.length;BD={};o.forEach((c,k)=>BD[c.id]=[T+k*h,h])}
       const ant=String(XA);XA=Crono.per;
       if(String(XA)!==ant){sel=null;$('#nv-zona').setAttribute('width',0)}$('#nv-e').innerHTML=eixos();$('#nv-p').innerHTML=punts();act=null;tip.hidden=true;$('#nv-act').setAttribute('cx',-20);
-      $('#nv-lleg').textContent=BD?'Una banda per compositor/a · dins de cada banda, durada (escala logarítmica) ↑ · any de composició →':'Durada (escala logarítmica) ↑ · any de composició →';llista()};
+      $('#nv-lleg').textContent=BD?t('Una banda per compositor/a · dins de cada banda, durada (escala logarítmica) ↑ · any de composició →'):t('Durada (escala logarítmica) ↑ · any de composició →');llista()};
     /* Intèrprets: llegeix p= de l'adreça; xips amb el color de cada un i el recompte d'obres; autocompletat sense accents */
     PI=[...new Set((new URLSearchParams(location.hash.split('?')[1]||'').get('p')||'').split(',').filter(id=>I[id]))].slice(0,PIMAX);prepPI();
     const ni=$('#nv-int');
     const desaP=()=>{const [b,q]=location.hash.split('?'),u=[...new URLSearchParams(q||'')].filter(([k])=>k!=='p').map(([k,v])=>k+'='+v);if(PI.length)u.push('p='+PI.join(','));history.replaceState(null,'',b+(u.length?'?'+u.join('&'):''))};
-    const xipsP=()=>{ni.innerHTML=`<span class="cmp-t">Intèrpret</span><div class="cmp-xips">${PI.map((id,k)=>`<span class="cmp-x"><i class="nv-pt nv-p${k}" aria-hidden="true"></i><a href="#/interpret/${id}">${esc(I[id].nom)}</a> <small>${PV[k].size.toLocaleString('ca')}</small><button data-treup="${id}" aria-label="Treu ${esc(I[id].nom)}">×</button></span>`).join('')}</div>${PI.length<PIMAX?`<div class="cmp-q"><input type="search" placeholder="${PI.length?'Afegeix-ne un altre':'Filtra per intèrpret'}" autocomplete="off" aria-label="Afegeix un intèrpret"><div class="cmp-res" role="listbox" hidden></div></div>`:''}${PI.length>1?'<span class="cmp-n">Obres amb alguna versió de qualsevol dels triats</span>':''}`};
+    const xipsP=()=>{ni.innerHTML=`<span class="cmp-t">${t('Intèrpret')}</span><div class="cmp-xips">${PI.map((id,k)=>`<span class="cmp-x"><i class="nv-pt nv-p${k}" aria-hidden="true"></i><a href="#/interpret/${id}">${esc(I[id].nom)}</a> <small>${PV[k].size.toLocaleString(LOC)}</small><button data-treup="${id}" aria-label="${t('Treu {0}',esc(I[id].nom))}">×</button></span>`).join('')}</div>${PI.length<PIMAX?`<div class="cmp-q"><input type="search" placeholder="${PI.length?t('Afegeix-ne un altre'):t('Filtra per intèrpret')}" autocomplete="off" aria-label="${t('Afegeix un intèrpret')}"><div class="cmp-res" role="listbox" hidden></div></div>`:''}${PI.length>1?'<span class="cmp-n">'+t('Obres amb alguna versió de qualsevol dels triats')+'</span>':''}`};
     const canviP=()=>{prepPI();xipsP();desaP();pinta();Crono.sincro(propis())};
     let LI=null;
     ni.oninput=e=>{const q=e.target.closest('input');if(!q)return;LI??=Object.values(I).map(x=>[x,net(x.nom)]).sort((a,b)=>b[0].grav.length-a[0].grav.length);
       const w=net(q.value).split(/\s+/).filter(Boolean),r=ni.querySelector('.cmp-res'),l=w.length?LI.filter(([x,t])=>!PI.includes(x.id)&&w.every(z=>t.includes(z))).slice(0,8).map(([x])=>x):[];
-      r.innerHTML=l.map(x=>`<button role="option" data-posap="${x.id}">${esc(x.nom)} <small>${[x.rols.slice(0,2).join(', '),x.grav.length+(x.grav.length===1?' versió':' versions')].filter(Boolean).join(' · ')}</small></button>`).join('')||(w.length?'<p>Cap intèrpret amb aquest nom</p>':'');r.hidden=!w.length};
+      r.innerHTML=l.map(x=>`<button role="option" data-posap="${x.id}">${esc(x.nom)} <small>${[x.rols.slice(0,2).map(r=>t(r)).join(', '),t(x.grav.length===1?'{0} versió':'{0} versions',x.grav.length)].filter(Boolean).join(' · ')}</small></button>`).join('')||(w.length?'<p>'+t('Cap intèrpret amb aquest nom')+'</p>':'');r.hidden=!w.length};
     ni.onkeydown=e=>{const r=ni.querySelector('.cmp-res');if(!r)return;const l=[...r.querySelectorAll('button')],i=l.indexOf(document.activeElement);
       if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();l[0]?.click()}
       else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=i+(e.key==='ArrowDown'?1:-1);(j<0?ni.querySelector('input'):l[Math.min(j,l.length-1)])?.focus()}
@@ -103,7 +103,7 @@ const Nuvol=(()=>{
       /* A l'escriptori, la franja s'alinea amb l'àrea de dibuix del gràfic */
       const alinea=()=>{const g=$('.nv-graf'),m=svg.getScreenCTM();let l=0,d=0;if(m&&!matchMedia('(max-width:760px)').matches){const r=g.getBoundingClientRect();l=Math.max(0,m.e+M*m.a-r.left);d=Math.max(0,r.right-(m.e+(W-12)*m.a))}for(const el of [fr,$('#fr-eix')]){el.style.marginLeft=l+'px';el.style.marginRight=d+'px'}};
       const uX=e=>{const r=fcv.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
-      $('#fr-ep').innerHTML='<button data-ep="">Tot</button>'+ETAPES.map(e=>`<button data-ep="${e.id}">${e.nom}</button>`).join('');
+      $('#fr-ep').innerHTML='<button data-ep="">'+t('Tot')+'</button>'+ETAPES.map(e=>`<button data-ep="${e.id}">${e.nom}</button>`).join('');
       $('#fr-ep').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const e=ETAPES.find(x=>x.id===b.dataset.ep);e?posa(uA(Math.max(MIN,e.a)),uA(Math.min(MAX+1,e.b))):posa(0,1)};
       fr.onpointerdown=e=>{try{fr.setPointerCapture(e.pointerId)}catch{}const u=uX(e),[a,b]=U();ux=e.clientX;if(!ple()&&u>=a&&u<=b){mode='mou';off=u-a;fr.style.cursor='grabbing'}else{mode='nou';ini=u}};
       fr.onpointermove=e=>{const u=uX(e),[a,b]=U();if(!mode){fr.style.cursor=!ple()&&u>=a&&u<=b?'grab':'crosshair';return}
@@ -130,8 +130,8 @@ const Nuvol=(()=>{
     const propera=q=>{const k=escala(),lx=12*k;let m=null,d=1e9;const bt=BD?Object.values(BD).find(([t,h])=>q.y>=t&&q.y<t+h):null;
       for(const z of DIB){const dx=Math.abs(z[0]-q.x);if(dx>lx)continue;if(bt&&(z[1]<bt[0]||z[1]>=bt[0]+bt[1]))continue;const dy=Math.abs(z[1]-q.y);if(!bt&&dy>lx*2)continue;const e=dx*dx+(dy/3)**2;if(e<d){d=e;m=z}}return m};
     const mostra=z=>{act=z;const ac=$('#nv-act');if(!z){tip.hidden=true;ac.setAttribute('cx',-20);return}ac.setAttribute('cx',z[0]);ac.setAttribute('cy',z[1]);
-      const k=escala(),l=DIB.filter(w=>w!==z&&Math.abs(w[0]-z[0])<2*k&&Math.abs(w[1]-z[1])<4*k),ll=[z,...l],fila=w=>{const o=w[2].o,vi=PI.length?PI.flatMap((id,k)=>(PV[k].get(o.id)||[]).map(g=>`<i class="nv-p${k}"></i>${esc(I[id].nom)}${g.any?', '+g.any:''}`)):[];return `<li><b>${esc(o.titol)}</b><span>${[comp(o.c).curt,o.cat,anyO(o),w[2].sv?'sense versió':durT(w[2].d),o.grav.length>1?o.grav.length+' versions':''].filter(Boolean).join(' · ')}</span>${vi.length?`<span class="nv-tv">${vi.slice(0,3).join(' · ')}${vi.length>3?` i ${vi.length-3} més`:''}</span>`:''}</li>`};
-      tip.innerHTML=`<ul>${ll.slice(0,4).map(fila).join('')}</ul>${ll.length>4?`<span>i ${ll.length-4} més</span>`:''}`;tip.hidden=false;
+      const k=escala(),l=DIB.filter(w=>w!==z&&Math.abs(w[0]-z[0])<2*k&&Math.abs(w[1]-z[1])<4*k),ll=[z,...l],fila=w=>{const o=w[2].o,vi=PI.length?PI.flatMap((id,k)=>(PV[k].get(o.id)||[]).map(g=>`<i class="nv-p${k}"></i>${esc(I[id].nom)}${g.any?', '+g.any:''}`)):[];return `<li><b>${esc(o.titol)}</b><span>${[comp(o.c).curt,o.cat,anyO(o),w[2].sv?t('sense versió'):durT(w[2].d),o.grav.length>1?t('{0} versions',o.grav.length):''].filter(Boolean).join(' · ')}</span>${vi.length?`<span class="nv-tv">${vi.slice(0,3).join(' · ')}${vi.length>3?` ${t('i {0} més',vi.length-3)}`:''}</span>`:''}</li>`};
+      tip.innerHTML=`<ul>${ll.slice(0,4).map(fila).join('')}</ul>${ll.length>4?`<span>${t('i {0} més',ll.length-4)}</span>`:''}`;tip.hidden=false;
       const r=$('.nv-graf').getBoundingClientRect(),sr=svg.getBoundingClientRect(),px=sr.left-r.left+z[0]/k,pyy=sr.top-r.top+z[1]/k,tw=tip.offsetWidth,th=tip.offsetHeight,sc=$('.nv-graf').scrollLeft;
       tip.style.left=Math.max(sc+4,Math.min(px+sc-tw/2,sc+r.width-tw-4))+'px';tip.style.top=(pyy-th-12<0?pyy+14:pyy-th-12)+'px'};
     /* Gestos com a Compositors: roda o pessic per apropar-se, arrossegar per moure's; amb Maj, arrossegar tria una zona */
@@ -161,7 +161,7 @@ const Nuvol=(()=>{
       sel=[Math.min(p.x,a.x),Math.max(p.x,a.x),Math.min(p.y,a.y),Math.max(p.y,a.y)];llista();
       $('#nv-llista').scrollIntoView({behavior:'smooth',block:'start'});
     });
-    return 'Cronologia · Obres';
+    return t('Cronologia')+' · '+t('Obres');
   }
   return {pagina};
 })();
