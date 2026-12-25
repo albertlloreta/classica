@@ -516,7 +516,7 @@ function desplega(ix){
 const DET={};
 function detall(c){
   return DET[c]??=(VER.c[c]?fetch(`${DADES}c/${c}.json?v=${VER.c[c]}`).then(r=>{if(!r.ok)throw new Error(c+' '+r.status);return r.json()}):Promise.resolve({})).then(d=>{
-    for(const [id,x] of Object.entries(d)){const o=obra(id);if(!o)continue;o.text=x.text||'';o.movs=x.movs||[];
+    for(const [id,x] of Object.entries(d)){const o=obra(id);if(!o)continue;o.text=x.text||'';o.movs=x.movs||[];if(D.E)enObra(o,id,D.E);
       const vist={},ord=[...o.grav].sort((p,q)=>p.ord-q.ord);for(const gf of x.grav||[]){const n=vist[gf.id]=(vist[gf.id]??-1)+1,cand=ord.filter(g=>g.id===gf.id),g=cand[n]||cand[0];if(!g)continue;const dur=g.dur;Object.assign(g,gf);g.dur=dur||g.dur;g.o=o;
         for(const p of g.interp){const y=I[p.id];if(y&&p.rol&&!y.rols.includes(p.rol))y.rols.push(p.rol)}}}
     for(const o of D.obres)if(o.c===c)delete o.lleu;return true}).catch(e=>{delete DET[c];throw e});
@@ -534,13 +534,14 @@ function necessita(t,id){
   else if(t==='cronologia'&&id==='obres'&&!Mapa.llest)l.push(Mapa.carrega()); // noms dels territoris
   return l.length?Promise.all(l):null;
 }
-fetch(DADES+'versio.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('versio');return r.json()}).then(v=>{VER=v;return fetch(DADES+'index.json?v='+v.index)}).then(r=>{if(!r.ok)throw new Error('index');return r.json()}).then(ix=>{const d=desplega(ix);
+fetch(DADES+'versio.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('versio');return r.json()}).then(v=>{VER=v;return fetch(DADES+'index.json?v='+v.index)}).then(r=>{if(!r.ok)throw new Error('index');return r.json()}).then(async ix=>{const d=desplega(ix);
+  if(LANG==='en'){const E=await titolsEn();for(const o of d.obres)enObra(o,o.id,E);d.compositors.forEach(enComp);d.reculls?.forEach(r=>{r.nom=t(r.nom)});d.E=E}
   D=d;for(const c of D.compositors){if(c.e)ETAPA_DE[c.id]=c.e;if(c.id==='anonim'){c.anonim=1;continue}if(!c.mor){c.viu=1;c.mor=new Date().getFullYear()}}
   for(const o of D.obres){o.grav.sort((a,b)=>a.any-b.any);for(const g of o.grav){g.o=o;g.k=GK.push(g)-1;G[g.id]??=g;for(const p of g.interp){const x=I[p.id]??={id:p.id,nom:p.nom,rols:[],grav:[]};if(p.rol&&!x.rols.includes(p.rol))x.rols.push(p.rol);x.grav.push(g)}}}
   for(const [pid,,r,k] of D.interprets||[]){const x=I[pid];if(!x)continue;if(r)x.rols=[r].flat();if(k)x.k=k} // rols i on comença el cognom, de l'índex
   index=[...D.compositors.map(c=>({n:c.nom,s:c.anonim?t('Obres anònimes'):`${c.dona?t('Compositora'):t('Compositor')}, ${vida(c)}`,h:'#/compositor/'+c.id,t:net(c.nom)})),
     ...(D.reculls||[]).map(r=>({n:r.nom,s:[t('Recull'),anysR(r)].filter(Boolean).join(', '),h:'#/recull/'+r.id,t:net(r.nom)})),
-    ...D.obres.map(o=>({n:o.titol,s:[autorO(o),o.cat].filter(Boolean).join(', '),h:'#/obra/'+o.id,t:net([o.titol.replace(/[«»]/g,''),o.titol,o.cat,o.cat.replace(/[\s.]/g,''),comp(o.c).nom,o.genere,...(o.movs?.length<15?o.movs:[])].join(' '))})),
+    ...D.obres.map(o=>({n:o.titol,s:[autorO(o),o.cat].filter(Boolean).join(', '),h:'#/obra/'+o.id,t:net([o.titol.replace(/[«»‘’]/g,''),o.titol,o.tca||'',o.cat,o.cat.replace(/[\s.]/g,''),comp(o.c).nom,o.genere,...(o.movs?.length<15?o.movs:[])].join(' '))})),
     ...Object.values(I).map(p=>({n:p.nom,s:p.rols.map(r=>t(r)).join(', ')||t('Intèrpret'),h:'#/interpret/'+p.id,t:net(p.nom+' '+p.rols.join(' '))}))];
   if(D.reculls?.length)$('#mn-rec').hidden=false;
   addEventListener('hashchange',()=>{const era=$('#cv')||$('#arx');ruta();if(era?.isConnected)return;scrollTo(0,0);main.focus({preventScroll:true})}); ruta();
@@ -548,4 +549,4 @@ fetch(DADES+'versio.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(
   {const PLAY='.toca,[data-g],[data-m],[data-mg],[data-r247],.rd-play,#tr-play,#i-play,#b-play,#rr-play,[class*="play"],[aria-label*="Escolta"],[aria-label*="Reprodu"]';
    const pre=e=>{if(e.target.closest?.(PLAY)){carregaAPI();for(const t of['pointerover','focusin','touchstart'])removeEventListener(t,pre,true)}};
    for(const t of['pointerover','focusin','touchstart'])addEventListener(t,pre,{capture:true,passive:true})}
-}).catch(()=>{main.innerHTML=`<h1>${t('No s\'han pogut carregar les dades')}</h1><p class="dades">${t('Torna a carregar la pàgina.')}</p>`});
+}).catch(e=>{console.error(e.stack);main.innerHTML=`<h1>${t('No s\'han pogut carregar les dades')}</h1><p class="dades">${t('Torna a carregar la pàgina.')}</p>`});

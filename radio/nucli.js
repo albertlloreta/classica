@@ -6,7 +6,7 @@ function Graella(base){
   const volta=t=>(((t-IX.inici)%IX.cicle)+IX.cicle)%IX.cicle;
   const trosDe=x=>IX.trossos.findIndex(([a,b])=>x>=a&&x<b);
   /* Baixa un tros (un cop) i en prepara els inicis acumulats */
-  function baixa(j){const f=IX.trossos[j][2];if(!TR.has(f))TR.set(f,fetch(base+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).then(d=>{let c=d.t0;d.ini=d.items.map(it=>{const a=c;c+=it[2];return a});d.llest=true;TR.set(f,d);return d}).catch(e=>{TR.delete(f);throw e}));return Promise.resolve(TR.get(f))}
+  function baixa(j){const f=IX.trossos[j][2];if(!TR.has(f))TR.set(f,fetch(base+f,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+' '+r.status);return r.json()}).then(async d=>{if(LANG==='en'){const E=await titolsEn();for(const [id,o] of Object.entries(d.obres||{}))enObra(o,id,E);Object.values(d.compositors||{}).forEach(enComp)}let c=d.t0;d.ini=d.items.map(it=>{const a=c;c+=it[2];return a});d.llest=true;TR.set(f,d);return d}).catch(e=>{TR.delete(f);throw e}));return Promise.resolve(TR.get(f))}
   const assegura=t=>baixa(trosDe(volta(t)));
   let carregant=null;
   /* Índex i hora del servidor (capçalera Date), no la de l'aparell */

@@ -17,6 +17,7 @@ const cognom=n=>{const p=n.split(' ');return /^(I|II|III|IV|fill|pare)$/.test(p.
 const text=(k,x)=>k===1?x[0]+', '+cognom(M.comp[x[2]][0]):x[0];
 function carrega(){return car??=fetch('mapa.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   M=d; Crono.terrs(d.terr); for(const c of D.compositors)if(c.wd)NOSTRES[c.wd]=c.id; for(const o of D.obres)for(const q of o.wd||[])OBRA[q]=o.id;
+  if(LANG==='en'){for(const o of d.obres){const id=OBRA[o[4]];if(id)o[0]=obra(id)?.titol||o[0]}for(const c of d.comp){const id=NOSTRES[c[5]];c[0]=id?comp(id)?.nom||t(c[0]):t(c[0])}} // anglès: títols i noms de l'arxiu; la resta, etiqueta catalana de Wikidata
   reomple();
   for(const [n,k] of K.entries()) for(const x of d[k.id]) index.push({n:x[0],s:(n===1?t('Obra de {0}',M.comp[x[2]][0])+', '+x[1]:(n?t('Intèrpret'):t('Compositor/a'))+', '+x[1]+'–'+(x[2]||''))+t(', a la cronologia'),h:'#/cronologia/compositors/'+(n===2?'i':'')+qid(n,x),t:net(x[0]+(n===1?' '+M.comp[x[2]][0]:''))});
 })}

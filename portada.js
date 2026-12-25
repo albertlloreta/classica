@@ -18,6 +18,6 @@ const Portada=(()=>{
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;const t=+b.dataset.pt;terr=terr===t?null:t;
     document.querySelectorAll('[data-pt]').forEach(z=>z.setAttribute('aria-pressed',+z.dataset.pt===terr));document.querySelectorAll('#pt a').forEach(a=>a.classList.toggle('no',terr!==null&&+a.dataset.t!==terr))});
-  return {html,llest:()=>pp??=fetch('portada.json',{cache:'no-cache'}).then(r=>r.json()).then(x=>P=x).catch(e=>{pp=null;throw e}),fet:()=>!!P,
+  return {html,llest:()=>pp??=fetch('portada.json',{cache:'no-cache'}).then(r=>r.json()).then(x=>{if(LANG==='en')for(const n of x.noms||[]){n[0]=t(n[0]);n[1]=t(n[1])}return P=x}).catch(e=>{pp=null;throw e}),fet:()=>!!P,
     munta(){terr=null;document.querySelectorAll('[data-pt]').forEach(z=>z.setAttribute('aria-pressed','false'));ro?.disconnect();let w=0;ro=new ResizeObserver(([r])=>{const n=Math.round(r.contentRect.width);if(n!==w){w=n;pinta()}});ro.observe($('#pt'));Promise.all([document.fonts.load('500 20px "Bodoni Moda"'),document.fonts.load('500 16px Figtree')]).then(pinta)}};
 })();

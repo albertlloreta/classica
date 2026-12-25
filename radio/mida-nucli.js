@@ -11,10 +11,10 @@ function MidaNucli(base){
   const E=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
   const fmt=n=>n.toLocaleString(LOC);
   function carrega(){return carregant??=fetch(base+'cataleg.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('catàleg '+r.status);return r.json()}).then(d=>{
-    CAT=d;CAT.ci=new Map(d.compositors.map((c,i)=>[c[0],i]));CAT.pc=d.territoris.indexOf('Països Catalans');
+    if(LANG==='en')for(const c of d.compositors){c[1]=t(c[1]);c[2]=t(c[2])}CAT=d;CAT.ci=new Map(d.compositors.map((c,i)=>[c[0],i]));CAT.pc=d.territoris.indexOf('Països Catalans');
     CAT.gens=d.generes.map((g,i)=>[g,i]).sort((a,b)=>t(a[0]).localeCompare(t(b[0]),LOC));
   }).catch(e=>{carregant=null;throw e})}
-  const fitxer=n=>{const f=base+'p/'+String(n%CAT.np).padStart(2,'0')+'.json';if(!PF.has(f))PF.set(f,fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()}).catch(e=>{PF.delete(f);throw e}));return PF.get(f)};
+  const fitxer=n=>{const f=base+'p/'+String(n%CAT.np).padStart(2,'0')+'.json';if(!PF.has(f))PF.set(f,fetch(f).then(r=>{if(!r.ok)throw new Error(f);return r.json()}).then(async d=>{if(LANG==='en'){const E=await titolsEn();for(const o of Object.values(d.obres||{}))enObra(o,idObraEn(o,E),E);Object.values(d.compositors||{}).forEach(enComp)}return d}).catch(e=>{PF.delete(f);throw e}));return PF.get(f)};
 
   /* Filtre: dins d'una categoria, O (Barroc o Classicisme); entre categories, I. Els compositors triats restringeixen (Barroc + Mozart = cap) */
   function tria(){

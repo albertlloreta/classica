@@ -30,3 +30,17 @@ function tradueix(arrel){
   arrel.querySelectorAll('[data-en-href]').forEach(e=>e.href=e.dataset.enHref);
 }
 document.addEventListener('DOMContentLoaded',()=>{tradueix(document.body);if(LANG==='en'&&EN.__titol)document.title=EN.__titol});
+/* Títols d'obra i noms de compositor en anglès (només a /en/). i18n/titols-en.json: {id: títol}, i18n/movs-en.json: {id: [moviments]}.
+   Es regeneren amb scripts/titols-en.py després de cada build. */
+let TEN=null;
+const titolsEn=()=>LANG!=='en'?Promise.resolve(null):TEN??=Promise.all(['/i18n/titols-en.json?v=1','/i18n/movs-en.json?v=1'].map(u=>fetch(u).then(r=>r.ok?r.json():{}).catch(()=>({})))).then(([t,m])=>({t,m}));
+function enObra(o,id,E){
+  if(!E||!o)return o;id=id||o.id;const n=E.t[id];
+  if(n&&o.titol!==n){o.tca??=o.titol;if(o.movs?.length===1&&o.movs[0]===o.tca)o.movs=[n];o.titol=n}
+  else if(o.tca&&o.movs?.length===1&&o.movs[0]===o.tca)o.movs=[o.titol];
+  if(E.m[id])o.movs=E.m[id];
+  return o;
+}
+function enComp(c){if(LANG==='en'&&c){if(c.nom)c.nom=t(c.nom);if(c.curt)c.curt=t(c.curt)}return c}
+/* Ràdio a mida: les obres no porten id; es dedueix de l'id d'una versió (id de l'obra + intèrpret), del prefix més llarg que hi ha a titols-en */
+function idObraEn(o,E){if(o.id)return o.id;const v=Object.keys(o.v||{})[0];if(!v)return '';const p=v.split('-');for(let i=p.length-1;i>1;i--){const k=p.slice(0,i).join('-');if(E.t[k]||E.m[k])return k}return ''}

@@ -57,7 +57,7 @@ HUBS.inici=()=>{
   <div class="dir-cerca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="dir-q" type="search" placeholder="${t('Cerca compositor/a, obra o intèrpret')}" aria-label="${t("Cerca a l'arxiu")}" autocomplete="off"><div class="dir-res" id="dir-res" hidden></div></div>
   <section aria-labelledby="dir-exp-t"><h2 id="dir-exp-t">${t('Explora')}</h2><ul class="dir-targ">${T.map(([h,n,x,d])=>`<li><a href="${h}">${V[h]||''}<span class="dir-n">${t(n)}</span><b>${milP(x)}</b><span class="dir-d">${t(d)}</span></a></li>`).join('')}</ul></section>
   <section aria-labelledby="dir-vis-t"><h2 id="dir-vis-t">${t('Vistes')}</h2><ul class="dir-targ dir-vis">${VI.map(([h,n,x,d])=>`<li><a href="${h}">${V[h]||''}<span class="dir-n">${t(n)}</span><b>${milP(x)}</b><span class="dir-d">${t(d)}</span></a></li>`).join('')}</ul></section>
-  <div class="dir-ll">${L.map(([t,h,l],i)=>`<section aria-labelledby="dir-l${i}"><h2 id="dir-l${i}">${t}</h2><ul class="dir-ent">${l.join('')}</ul><a class="dir-tots" href="${h}">${t('Tota la llista →')}</a></section>`).join('')}</div>
+  <div class="dir-ll">${L.map(([tit,h,l],i)=>`<section aria-labelledby="dir-l${i}"><h2 id="dir-l${i}">${tit}</h2><ul class="dir-ent">${l.join('')}</ul><a class="dir-tots" href="${h}">${t('Tota la llista →')}</a></section>`).join('')}</div>
   <p class="dir-cred">${t(CRED)}</p>
   </div>`;
   /* Cercador: el mateix índex i el mateix criteri que el de la capçalera */
