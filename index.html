@@ -36,7 +36,7 @@
 <script>
 // Visites en directe: avisa de quina part de la web es mira. Què recull i què no: legal.html
 {
-  const VISITES = '' /* desactivat fins que l'Albert actualitzi l'avís legal; valor: https://visites.albert-lloreta.workers.dev */, s = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `http://${location.hostname}:8792` : VISITES;
+  const VISITES = 'https://visites.albert-lloreta.workers.dev', s = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `http://${location.hostname}:8792` : VISITES;
   if (s) { const e = document.createElement('script'); e.src = s + '/v.js'; e.dataset.web = 'classica'; document.head.append(e); }
 }
 </script>
