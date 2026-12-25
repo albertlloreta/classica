@@ -28,7 +28,7 @@ const Nuvol=(()=>{
   /* Controls propis de les Obres, dins la barra de filtres comuna */
   function controls(){
     const tipus=[...new Set(D.obres.map(o=>o.genere))].sort();
-    return `<select id="nv-c" aria-label="Compositor"><option value="">Tots els compositors</option>${ETAPES.map(e=>{const l=D.compositors.filter(c=>P.some(p=>p.o.c===c.id&&p.e===e.id));return l.length?`<optgroup label="${e.nom}">${opcions(l.map(c=>[c.id,c.curt]),F.c)}</optgroup>`:''}).join('')}</select>
+    return `<select id="nv-c" aria-label="Compositor/a"><option value="">Qualsevol compositor/a</option>${ETAPES.map(e=>{const l=D.compositors.filter(c=>P.some(p=>p.o.c===c.id&&p.e===e.id));return l.length?`<optgroup label="${e.nom}">${opcions(l.map(c=>[c.id,c.curt]),F.c)}</optgroup>`:''}).join('')}</select>
       <select id="nv-t" aria-label="Tipus d'obra"><option value="">Tots els tipus</option>${opcions(tipus.map(t=>[t,t]),F.t)}</select>
       <select id="nv-i" aria-label="Instrument"><option value="">Qualsevol instrument</option>${opcions(D.instruments.map((n,i)=>[i,n]),F.i)}</select>`;
   }
@@ -76,7 +76,7 @@ const Nuvol=(()=>{
       BD=null;if(l){const o=[...l].sort((p,q)=>p.neix-q.neix),h=(S1-T)/o.length;BD={};o.forEach((c,k)=>BD[c.id]=[T+k*h,h])}
       const ant=String(XA);XA=Crono.per;
       if(String(XA)!==ant){sel=null;$('#nv-zona').setAttribute('width',0)}$('#nv-e').innerHTML=eixos();$('#nv-p').innerHTML=punts();act=null;tip.hidden=true;$('#nv-act').setAttribute('cx',-20);
-      $('#nv-lleg').textContent=BD?'Una banda per compositor · dins de cada banda, durada (escala logarítmica) ↑ · any de composició →':'Durada (escala logarítmica) ↑ · any de composició →';llista()};
+      $('#nv-lleg').textContent=BD?'Una banda per compositor/a · dins de cada banda, durada (escala logarítmica) ↑ · any de composició →':'Durada (escala logarítmica) ↑ · any de composició →';llista()};
     /* Intèrprets: llegeix p= de l'adreça; xips amb el color de cada un i el recompte d'obres; autocompletat sense accents */
     PI=[...new Set((new URLSearchParams(location.hash.split('?')[1]||'').get('p')||'').split(',').filter(id=>I[id]))].slice(0,PIMAX);prepPI();
     const ni=$('#nv-int');

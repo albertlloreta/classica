@@ -2,7 +2,7 @@
    Estat a l'adreça: #/versions/q=..&dor=1&r=1&d=1960&s=<segell>&e=<època>&t=<tipus>&o=<ordre> */
 (()=>{
 const TRAM=100;
-const ORDRES=[['nou','Disc més recent'],['antic','Disc més antic'],['comp','Compositor'],['obra','Obra']];
+const ORDRES=[['afegit','Afegides fa poc'],['nou','Disc més recent'],['antic','Disc més antic'],['comp','Compositor'],['obra','Obra']];
 let C=null; // dades precalculades, una sola vegada
 function prepara(){
   if(C) return C;
@@ -18,6 +18,7 @@ function prepara(){
   for(let k=0;k<n;k++){const g=V[k],o=g.o;any[k]=g.any||0;rob[k]=rO.get(o);rco[k]=rC.get(o.c)??1e6;ep[k]=epO(o);ti[k]=grup[o.genere]||'';se[k]=g.segell||'';
     dec[k]=g.any?Math.floor(g.any/10)*10:0;if(g.dor)dor++;if(g.any){if(g.any<mn)mn=g.any;if(g.any>mx)mx=g.any}if(se[k])segs.set(se[k],(segs.get(se[k])||0)+1)}
   const idx=[...Array(n).keys()], O={
+    afegit:idx.slice().sort((a,b)=>(V[b].afegit||0)-(V[a].afegit||0)||any[b]-any[a]||rob[a]-rob[b]),
     nou:idx.slice().sort((a,b)=>any[b]-any[a]||rob[a]-rob[b]),
     antic:idx.slice().sort((a,b)=>(any[a]||9999)-(any[b]||9999)||rob[a]-rob[b]),
     comp:idx.slice().sort((a,b)=>rco[a]-rco[b]||rob[a]-rob[b]||any[a]-any[b]),
@@ -55,7 +56,7 @@ HUBS.versions=id=>{
   main.innerHTML=`<div class="ep vs"><h1>Versions</h1>
   <p class="dades">${fl(C.n,'versió','versions')} · ${milP(C.dor)} amb Diapason d'Or · ${fl(C.segs.size,'segell','segells')} · de l'any ${C.mn} a l'any ${C.mx}</p>
   <div class="vs-ctl">
-    <label class="vs-q"><span class="vh">Cerca</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" autocomplete="off" placeholder="Obra, compositor o intèrpret" value="${esc(S.q)}"></label>
+    <label class="vs-q"><span class="vh">Cerca</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" autocomplete="off" placeholder="Obra, compositor/a o intèrpret" value="${esc(S.q)}"></label>
     <div class="vs-f">
       <button class="vs-x" data-x="dor" aria-pressed="${!!S.dor}">Diapason d'Or <small></small></button>
       <button class="vs-x" data-x="r" aria-pressed="${!!S.r}">Amaga reedicions</button>

@@ -20,9 +20,9 @@ HUBS.compositors=()=>{
   const nEscT=L.filter(x=>x.ne).length,nDon=L.filter(x=>x.dona).length;
   const xip=(g,v,n)=>`<button class="cp-x" data-g="${g}" data-v="${v}" aria-pressed="false">${esc(n)} <small></small></button>`;
   const TER=D.territoris.map((n,i)=>[i,n]).filter(([i])=>L.some(x=>x.t===i));
-  main.innerHTML=`<div class="ep cp"><h1>Compositors</h1>
-  <p class="dades">${pl(L.length,'compositor','compositors')} · ${f(nEscT)} amb obres escoltables · ${pl(nDon,'dona','dones')}</p>
-  <div class="cp-barra"><input id="cp-q" type="search" placeholder="Cerca un compositor o un lloc" autocomplete="off" aria-label="Cerca un compositor o un lloc" value="${esc(S.q)}">
+  main.innerHTML=`<div class="ep cp"><h1>Compositors i compositores</h1>
+  <p class="dades">${pl(L.length,'compositor/a','compositors/es')} · ${f(nEscT)} amb obres escoltables · ${pl(nDon,'dona','dones')}</p>
+  <div class="cp-barra"><input id="cp-q" type="search" placeholder="Cerca per nom o lloc" autocomplete="off" aria-label="Cerca per nom o lloc" value="${esc(S.q)}">
   <p class="ep-ord cp-ord" role="group" aria-label="Ordre">Ordena per ${ORD.map(([k,n])=>`<button data-o="${k}" aria-pressed="${k===S.o}">${n}</button>`).join('')}</p>
   <p class="cp-vis" role="group" aria-label="Vista"><button data-vis="l" aria-pressed="${S.v==='l'}">Llista</button><button data-vis="g" aria-pressed="${S.v==='g'}">Retrats</button></p></div>
   <div class="cp-f">
@@ -52,10 +52,10 @@ HUBS.compositors=()=>{
   const CMP={cog:(a,b)=>L.col.compare(a.k,b.k),neix:(a,b)=>a.c.neix-b.c.neix||L.col.compare(a.k,b.k),obr:(a,b)=>b.no-a.no||b.ne-a.ne||L.col.compare(a.k,b.k),esc:(a,b)=>b.ne-a.ne||b.no-a.no||L.col.compare(a.k,b.k)};
   const pinta=()=>{const w=net(S.q).split(/\s+/).filter(Boolean);
     res=L.filter(x=>passa(x,w)).sort(CMP[S.o]);
-    $('#cp-n').textContent=pl(res.length,'compositor','compositors');
+    $('#cp-n').textContent=pl(res.length,'compositor/a','compositors/es');
     $('#cp-net').hidden=!(S.e.size||S.t.size||S.s||S.esc||S.q);
     ll.className='cp-ll'+(S.v==='g'?' cp-g':'');ll.innerHTML='';fet=0;tram();xips(w);
-    if(!res.length)ll.innerHTML='<li class="in-buit">Cap compositor amb aquests filtres.</li>';desa()};
+    if(!res.length)ll.innerHTML='<li class="in-buit">Cap resultat amb aquests filtres.</li>';desa()};
   main.querySelector('.cp-f').onclick=ev=>{const b=ev.target.closest('.cp-x');if(!b)return;const g=b.dataset.g,v=b.dataset.v;
     if(g==='e')S.e.has(v)?S.e.delete(v):S.e.add(v);else if(g==='t')S.t.has(+v)?S.t.delete(+v):S.t.add(+v);else if(g==='s')S.s=S.s===v?'':v;else S.esc=!S.esc;pinta()};
   main.querySelector('.cp-ord').onclick=ev=>{const b=ev.target.closest('[data-o]');if(!b)return;S.o=b.dataset.o;main.querySelectorAll('[data-o]').forEach(x=>x.setAttribute('aria-pressed',x===b));pinta()};
@@ -64,6 +64,6 @@ HUBS.compositors=()=>{
   mes.onclick=tram;
   let tm;$('#cp-q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;pinta()},120)};
   pinta();
-  return 'Compositors';
+  return 'Compositors i compositores';
 };
 })();

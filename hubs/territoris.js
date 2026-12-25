@@ -28,14 +28,14 @@
     const L=dades().filter(x=>x.C.length), tot=f=>L.reduce((t,x)=>t+f(x),0);
     const ord=llegeix('trOrd','n',['n','az']);
     const targeta=x=>`<li><h2><a href="#/territoris/${x.id}">${esc(x.nom)}</a></h2>
-      <dl class="ht-n"><div><dt>Compositors</dt><dd>${milP(x.C.length)}</dd></div><div><dt>Obres</dt><dd>${milP(x.O.length)}</dd></div><div><dt>Escoltables</dt><dd>${milP(x.S.length)}</dd></div></dl>
+      <dl class="ht-n"><div><dt>Compositors/es</dt><dd>${milP(x.C.length)}</dd></div><div><dt>Obres</dt><dd>${milP(x.O.length)}</dd></div><div><dt>Escoltables</dt><dd>${milP(x.S.length)}</dd></div></dl>
       ${barraEp(x,'ht-ep')}
       ${x.top.length?`<p class="ht-comp">${x.top.map(c=>`<a href="#/compositor/${c.id}">${esc(c.curt)}</a>`).join(', ')}</p>`:''}</li>`;
     const llista=o=>L.slice().sort(o==='az'?(a,b)=>a.nom.localeCompare(b.nom,'ca'):(a,b)=>b.C.length-a.C.length||b.O.length-a.O.length).map(targeta).join('');
     main.innerHTML=`<div class="ht"><h1>Territoris <span>${L.length}</span></h1>
-    <p class="dades">${milP(tot(x=>x.C.length))} compositors · ${milP(tot(x=>x.O.length))} obres · ${milP(tot(x=>x.S.length))} escoltables</p>
+    <p class="dades">${milP(tot(x=>x.C.length))} compositors/es · ${milP(tot(x=>x.O.length))} obres · ${milP(tot(x=>x.S.length))} escoltables</p>
     <p class="ht-nota">Territori de naixement, amb les fronteres d'avui.</p>
-    <div class="ht-eines"><p class="ep-ord" role="group" aria-label="Ordre">Ordena per <button data-ord="n" aria-pressed="${ord==='n'}">nombre de compositors</button><button data-ord="az" aria-pressed="${ord==='az'}">nom</button></p>${llegenda()}</div>
+    <div class="ht-eines"><p class="ep-ord" role="group" aria-label="Ordre">Ordena per <button data-ord="n" aria-pressed="${ord==='n'}">nombre de compositors/es</button><button data-ord="az" aria-pressed="${ord==='az'}">nom</button></p>${llegenda()}</div>
     <ol class="ht-llista">${llista(ord)}</ol></div>`;
     main.querySelector('.ep-ord').onclick=ev=>{const b=ev.target.closest('[data-ord]');if(!b)return;desa('trOrd',b.dataset.ord);main.querySelectorAll('[data-ord]').forEach(z=>z.setAttribute('aria-pressed',z===b));main.querySelector('.ht-llista').innerHTML=llista(b.dataset.ord)};
     return 'Territoris';
@@ -53,10 +53,10 @@
     /* Ràdio: la pàgina de la ràdio a mida accepta una llista de compositors (c=) o els Països Catalans (pc=1) */
     const ambEsc=x.cs.filter(v=>v.s).map(v=>v.c.id), radio=!ambEsc.length?'':k===0?'radio/#mida=1&pc=1':'radio/#mida=1&c='+ambEsc.join(',');
     main.innerHTML=`<div class="ep ht-p"><p class="ep-sup"><a href="#/territoris">Territoris</a></p><h1>${esc(x.nom)}</h1>
-    <p class="dades">${milP(x.C.length)} compositors · ${milP(x.O.length)} obres · ${milP(x.S.length)} escoltables</p>
+    <p class="dades">${milP(x.C.length)} compositors/es · ${milP(x.O.length)} obres · ${milP(x.S.length)} escoltables</p>
     ${barraEp(x,'ht-ep ht-ep-g')}${llegenda()}
     <div class="ep-acc">${radio?`<a class="ht-radio" href="${radio}" data-rt="${k}" data-rn="${esc(x.nom)}">${play}<span>Ràdio ${de(k)}</span></a>`:''}<a href="#/explorador/tr=${k}">Obre'l a l'Explorador</a><a href="#/cronologia/compositors/tr-${k}">Situa'l a la Cronologia</a></div>
-    <section><h2>Compositors <span>${x.cs.length}</span></h2><p class="ep-ord" role="group" aria-label="Ordre">Ordena per <button data-ord="esc" aria-pressed="${ord==='esc'}">obres escoltables</button><button data-ord="any" aria-pressed="${ord==='any'}">any de naixement</button><span class="ep-lleg">Xifres: obres escoltables, de totes les de l'arxiu</span></p><ol class="ep-comp">${llista(ord)}</ol></section>
+    <section><h2>Compositors i compositores <span>${x.cs.length}</span></h2><p class="ep-ord" role="group" aria-label="Ordre">Ordena per <button data-ord="esc" aria-pressed="${ord==='esc'}">obres escoltables</button><button data-ord="any" aria-pressed="${ord==='any'}">any de naixement</button><span class="ep-lleg">Xifres: obres escoltables, de totes les de l'arxiu</span></p><ol class="ep-comp">${llista(ord)}</ol></section>
     ${top.length?`<section><h2>Les més enregistrades</h2><ol class="ep-top">${top.map(o=>`<li><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${[comp(o.c)?.curt,o.cat,anyO(o)].filter(Boolean).map(esc).join(' · ')}</small><span>${versions(o.grav.length)}</span></li>`).join('')}</ol></section>`:''}
     <div class="ep-dos"><section><h2>Per època</h2>${barres(ep,e=>`#/explorador/e=${e}&tr=${k}`,e=>ETAPES.find(z=>z.id===e).nom,e=>to(ETAPES.findIndex(z=>z.id===e)))}</section>
     <section><h2>Per tipus</h2>${barres(tip.slice(0,MT),t=>`#/explorador/tr=${k}&t=${encodeURIComponent(t)}`,t=>t)}${tip.length>MT?`<p class="ep-mes"><a href="#/explorador/tr=${k}">${tip.length-MT} tipus més a l'Explorador</a></p>`:''}</section></div>

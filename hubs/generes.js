@@ -1,4 +1,5 @@
-/* Hub de gèneres i instruments: #/generes, #/generes/<gènere> i #/generes/i-<instrument>.
+/* Hubs de gèneres i d'instruments, amb el mateix codi: #/generes, #/generes/<gènere>, #/instruments, #/instruments/<instrument>.
+   L'adreça vella #/generes/i-<instrument> passa a #/instruments/<instrument> (replaceState).
    Vocabulari = el de l'Explorador: tipus = o.genere (filtre t=<nom>), instrument = índex a D.instruments (filtre i=<n>).
    Època d'una obra = la del compositor (ETAPA_DE o c.e). La ràdio a mida no té l'òpera (scripts/radio-graella.py). */
 (()=>{
@@ -19,14 +20,17 @@
   const llegenda=()=>`<p class="gn-lleg" aria-hidden="true">${ETAPES.map(e=>`<span><i class="e-${e.id}"></i>${e.nom}</span>`).join('')}</p>`;
   const barres=(l,href,nom,cl=()=>'')=>{const mx=Math.max(1,...l.map(x=>x[1]));return `<ul class="ep-bar">${l.map(([k,n])=>`<li class="${cl(k)}"><a href="${href(k)}"><span>${esc(nom(k))}</span><i><i style="width:${Math.max(1,n/mx*100)}%"></i></i><b>${milP(n)}</b></a></li>`).join('')}</ul>`};
 
-  function hub(){
-    const L=elements(), gs=L.filter(x=>x.tipus==='g').sort((a,b)=>b.O.length-a.O.length), is=L.filter(x=>x.tipus==='i').sort((a,b)=>b.O.length-a.O.length);
+  /* Adreça d'un element: gèneres a #/generes/<id>, instruments a #/instruments/<id sense «i-»> */
+  const href=x=>x.tipus==='i'?'#/instruments/'+x.id.slice(2):'#/generes/'+x.id;
+  const TIT={g:'Gèneres',i:'Instruments'};
+  function hub(t){
+    const L=elements().filter(x=>x.tipus===t).sort((a,b)=>b.O.length-a.O.length);
     const fitxa=x=>{const top=per(x.O,o=>o.c).slice(0,3).map(([c])=>comp(c)?.curt).filter(Boolean);
-      return `<li><a href="#/generes/${x.id}"><h3>${esc(x.nom)}</h3><span class="gn-n"><b>${milP(x.O.length)}</b> obres · ${milP(x.esc)} escoltables</span>${barraEp(x.O)}<span class="gn-top">${top.map(esc).join(', ')}</span></a></li>`};
-    main.innerHTML=`<div class="gn"><h1>Gèneres i instruments</h1><p class="dades">${gs.length} tipus d'obra · ${is.length} instruments · ${milP(D.obres.length)} obres</p>${llegenda()}
-    <section><h2>Tipus d'obra <span>${gs.length}</span></h2><ul class="gn-graella">${gs.map(fitxa).join('')}</ul></section>
-    <section><h2>Instruments <span>${is.length}</span></h2><ul class="gn-graella">${is.map(fitxa).join('')}</ul></section></div>`;
-    return 'Gèneres i instruments';
+      return `<li><a href="${href(x)}"><h3>${esc(x.nom)}</h3><span class="gn-n"><b>${milP(x.O.length)}</b> obres · ${milP(x.esc)} escoltables</span>${barraEp(x.O)}<span class="gn-top">${top.map(esc).join(', ')}</span></a></li>`};
+    const nO=new Set(L.flatMap(x=>x.O)).size;
+    main.innerHTML=`<div class="gn"><h1>${TIT[t]}</h1><p class="dades">${L.length} ${t==='g'?"tipus d'obra":'instruments'} · ${milP(nO)} obres</p>${llegenda()}
+    <ul class="gn-graella">${L.map(fitxa).join('')}</ul></div>`;
+    return TIT[t];
   }
 
   function pagina(id){
@@ -38,16 +42,18 @@
     /* L'altra dimensió: instruments d'un gènere, tipus d'un instrument */
     const alt=g?per(O.flatMap(o=>o.ins||[]).map(i=>({i})),y=>y.i):per(O,o=>o.genere);
     const MC=24, germans=L.filter(y=>y.tipus===x.tipus).sort((a,b)=>b.O.length-a.O.length);
-    main.innerHTML=`<div class="ep gn-p"><p class="ep-sup"><a href="#/generes">Gèneres i instruments</a> › ${g?"Tipus d'obra":'Instrument'}</p><h1>${esc(x.nom)}</h1>
-    <p class="dades">${obres(O.length)} · ${milP(E.length)} escoltables · ${milP(cs.length)} compositors</p>
+    main.innerHTML=`<div class="ep gn-p"><p class="ep-sup"><a href="${g?'#/generes':'#/instruments'}">${g?'Gèneres':'Instruments'}</a></p><h1>${esc(x.nom)}</h1>
+    <p class="dades">${obres(O.length)} · ${milP(E.length)} escoltables · ${milP(cs.length)} compositors/es</p>
     <div class="ep-acc">${x.md&&E.length?`<a class="gn-mida" href="radio/#mida=1&${x.md}" data-mida ${x.tipus==='i'?'data-mida-ins':'data-mida-gen'}="${esc(x.nom)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>Ràdio a mida amb això</a>`:''}<a href="#/explorador/${x.ex}">Obre-ho a l'Explorador</a></div>
     <div class="ep-dos"><section><h2>Per època</h2>${barres(lep,k=>`#/explorador/${x.ex}&e=${k}`,k=>ETAPES.find(e=>e.id===k)?.nom||k,k=>'e-'+k)}</section>
     <section><h2>${g?'Per instrument':'Per tipus'}</h2>${alt.length?barres(alt.slice(0,12),k=>g?`#/explorador/${x.ex}&i=${k}`:`#/explorador/${x.ex}&t=${encodeURIComponent(k)}`,k=>g?D.instruments[k]:k):'<p class="dades">Sense dades</p>'}</section></div>
-    <section><h2>Compositors <span>${cs.length}</span></h2><p class="ep-ord"><span class="ep-lleg">Xifres: obres escoltables, de totes les de l'arxiu</span></p><ol class="ep-comp">${cs.slice(0,MC).map(({c,n,s})=>`<li><a href="#/compositor/${c.id}"><b>${esc(c.curt)}</b><small>${vida(c)}</small></a><span class="ep-n" title="${milP(s)} obres escoltables de ${milP(n)}">${milP(s)} <small>de ${milP(n)}</small></span>${radioC(c)}</li>`).join('')}</ol>${cs.length>MC?`<p class="ep-mes"><a href="#/explorador/${x.ex}">${cs.length-MC} compositors més a l'Explorador</a></p>`:''}</section>
+    <section><h2>Compositors i compositores <span>${cs.length}</span></h2><p class="ep-ord"><span class="ep-lleg">Xifres: obres escoltables, de totes les de l'arxiu</span></p><ol class="ep-comp">${cs.slice(0,MC).map(({c,n,s})=>`<li><a href="#/compositor/${c.id}"><b>${esc(c.curt)}</b><small>${vida(c)}</small></a><span class="ep-n" title="${milP(s)} obres escoltables de ${milP(n)}">${milP(s)} <small>de ${milP(n)}</small></span>${radioC(c)}</li>`).join('')}</ol>${cs.length>MC?`<p class="ep-mes"><a href="#/explorador/${x.ex}">${cs.length-MC} compositors i compositores més a l'Explorador</a></p>`:''}</section>
     ${top.length?`<section><h2>Les més enregistrades</h2><ol class="ep-top">${top.map(o=>`<li><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${[comp(o.c)?.curt,o.cat,anyO(o)].filter(Boolean).join(' · ')}</small><span>${versions(o.grav.length)}</span></li>`).join('')}</ol></section>`:''}
-    <nav class="gn-germans" aria-label="${g?"Altres tipus d'obra":'Altres instruments'}"><h2>${g?"Altres tipus d'obra":'Altres instruments'}</h2><p>${germans.map(y=>y===x?`<b aria-current="page">${esc(y.nom)}</b>`:`<a href="#/generes/${y.id}">${esc(y.nom)}</a>`).join('')}</p></nav></div>`;
+    <nav class="gn-germans" aria-label="${g?"Altres tipus d'obra":'Altres instruments'}"><h2>${g?"Altres tipus d'obra":'Altres instruments'}</h2><p>${germans.map(y=>y===x?`<b aria-current="page">${esc(y.nom)}</b>`:`<a href="${href(y)}">${esc(y.nom)}</a>`).join('')}</p></nav></div>`;
     return x.nom;
   }
 
-  (window.HUBS??={}).generes=id=>id?pagina(decodeURIComponent(id)):hub();
+  const H=(window.HUBS??={});
+  H.generes=id=>{id=id&&decodeURIComponent(id);if(id&&id.startsWith('i-')){history.replaceState(null,'','#/instruments/'+id.slice(2));setTimeout(ruta);return 'Instruments'}return id?pagina(id):hub('g')};
+  H.instruments=id=>id?pagina('i-'+decodeURIComponent(id)):hub('i');
 })();

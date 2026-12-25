@@ -11,7 +11,7 @@ const Arxiu=(()=>{
   const AMPLE=['minmax(200px,.8fr)','minmax(190px,.9fr)','minmax(280px,1.5fr)','minmax(200px,1.1fr)','minmax(260px,1.4fr)'];
   const AMPLE3=['minmax(170px,.7fr)','minmax(250px,1fr)','minmax(360px,2.2fr)','0px','0px'];
   const OB=new Set(), plg=i=>!mob()&&(PLEG.has(i)||(!!S.o&&i<2&&!OB.has(i)));
-  const NOMS=['Època','Compositor','Obres','Versions','Fitxa'];
+  const NOMS=['Època','Compositor/a','Obres','Versions','Fitxa'];
   const triat=i=>{const o=S.o&&obra(S.o),g=S.g&&G[S.g];return [S.e&&ETAPES.find(e=>e.id===S.e)?.nom,S.c&&comp(S.c)?.curt,o?.titol,g&&principal(g),''][i]||''};
   const plegada=i=>`<section class="ax-col plegada" data-col="${i}"><button class="ax-obre" data-pleg="${i}" aria-label="Obre la columna ${NOMS[i]}"><span>${NOMS[i]}${triat(i)?` · <b>${esc(triat(i))}</b>`:''}</span></button></section>`;
   const plega=i=>`<button class="ax-plega" data-pleg="${i}" aria-label="Plega la columna ${NOMS[i]}" title="Plega">‹</button>`;
@@ -42,7 +42,7 @@ const Arxiu=(()=>{
   }
   const mil=n=>n.toLocaleString('ca');
   /* Enllaç a la pàgina, a la fila triada (Època, Compositor, Obra): un de sol per nivell; al mòbil va a les molles */
-  const PAG={e:['etapa',"Pàgina de l'època",x=>"Obre la pàgina de l'època: "+(ETAPES.find(e=>e.id===x)?.nom||'')],c:['compositor','Pàgina del compositor',x=>'Obre la pàgina de '+(comp(x)?.nom||'')],o:['obra',"Pàgina de l'obra",x=>"Obre la pàgina de l'obra: "+(obra(x)?.titol||'')]};
+  const PAG={e:['etapa',"Pàgina de l'època",x=>"Obre la pàgina de l'època: "+(ETAPES.find(e=>e.id===x)?.nom||'')],c:['compositor','Pàgina del compositor o compositora',x=>'Obre la pàgina de '+(comp(x)?.nom||'')],o:['obra',"Pàgina de l'obra",x=>"Obre la pàgina de l'obra: "+(obra(x)?.titol||'')]};
   const pagA=(k,v,cl='ax-pag')=>`<a class="${cl}" href="#/${PAG[k][0]}/${v}" aria-label="${esc(PAG[k][2](v))}"><span class="ax-pt">${PAG[k][1]}</span><span aria-hidden="true">→</span></a>`;
   const ambPag=(k,v,h)=>h.replace(/<\/li>$/,pagA(k,v)+'</li>');
   const item=(k,v,nom,n,extra='')=>`<li><button class="ax-it${(S[k]||'')===v?' sel':''}${v?'':' ax-tots'}" data-k="${k}" data-x="${esc(v)}"><span class="ax-nom">${nom}</span>${extra}${n!=null?`<span class="ax-n">${mil(n)}</span>`:''}</button></li>`;
@@ -53,10 +53,10 @@ const Arxiu=(()=>{
     const l2=l1.filter(x=>!S.c||x.o.c===S.c), ct=compta(l2,x=>x.t);
     const c1=item('e','','Totes',F.length)+ETAPES.filter(e=>ce.get(e.id)).map(e=>ambPag('e',e.id,item('e',e.id,e.nom,ce.get(e.id),`<small>${e.anys}</small>`))).join('');
     const lc=D.compositors.filter(c=>cc.get(c.id)).sort((a,b)=>(a.neix??0)-(b.neix??0)), vis=c=>S.c===c.id||casaC(c,S.cq);
-    const c2=lc.length?item('c','','Tots',l1.length)+lc.map(c=>ambPag('c',c.id,item('c',c.id,c.curt,cc.get(c.id),`<small>${vida(c)}</small>`).replace('<li>',`<li class="ax-rc"${vis(c)?'':' hidden'}>`).replace('</button></li>',`</button><a class="ax-cfl" tabindex="-1" href="#/compositor/${c.id}" aria-label="Obre la pàgina de ${esc(c.nom)}" title="Pàgina de ${esc(c.curt)}">→</a></li>`))).join('')+`<li class="ax-buit ax-cq-buit"${lc.some(vis)?' hidden':''}>Cap compositor amb aquest nom</li>`:'';
+    const c2=lc.length?item('c','','Tots',l1.length)+lc.map(c=>ambPag('c',c.id,item('c',c.id,c.curt,cc.get(c.id),`<small>${vida(c)}</small>`).replace('<li>',`<li class="ax-rc"${vis(c)?'':' hidden'}>`).replace('</button></li>',`</button><a class="ax-cfl" tabindex="-1" href="#/compositor/${c.id}" aria-label="Obre la pàgina de ${esc(c.nom)}" title="Pàgina de ${esc(c.curt)}">→</a></li>`))).join('')+`<li class="ax-buit ax-cq-buit"${lc.some(vis)?' hidden':''}>Cap resultat amb aquest nom</li>`:'';
     /* Cerca d'obres (clau q, la del filtre antic): títol, catàleg, compositor i intèrprets, sense accents */
-    const oq=`<input id="ax-oq" class="ax-cq" type="search" placeholder="Busca una obra" aria-label="Busca una obra per títol, catàleg, compositor o intèrpret" value="${esc(S.q||'')}" autocomplete="off" spellcheck="false">`;
-    const cq=`<input id="ax-cq" class="ax-cq" type="search" placeholder="Busca'n un (${lc.length})" aria-label="Busca un compositor a la columna" value="${esc(S.cq||'')}" autocomplete="off" spellcheck="false">`;
+    const oq=`<input id="ax-oq" class="ax-cq" type="search" placeholder="Busca una obra" aria-label="Busca una obra per títol, catàleg, compositor/a o intèrpret" value="${esc(S.q||'')}" autocomplete="off" spellcheck="false">`;
+    const cq=`<input id="ax-cq" class="ax-cq" type="search" placeholder="Busca'n un (${lc.length})" aria-label="Busca per nom a la columna" value="${esc(S.cq||'')}" autocomplete="off" spellcheck="false">`;
     /* Tipus: els principals com a xips, la resta en un desplegable; recompte segons l'època i el compositor triats */
     const lt=[...ct].sort((a,b)=>b[1]-a[1]);
     const durO=Object.fromEntries(O.map(x=>[x.o.id,x.dur]));
@@ -75,10 +75,10 @@ const Arxiu=(()=>{
     const c4=obV.map(o=>ambPag('o',o.id,item('o',o.id,o.titol,null,`<small>${[S.c?'':comp(o.c).curt,o.cat,anyO(o)].filter(Boolean).join(' · ')}</small><span class="ax-dreta"><span>${o.grav.length?durT(DUR[o.id]):'<i class="ax-sv">sense versió</i>'}</span>${o.grav.length>1?`<span class="ax-nv">${o.grav.length} versions</span>`:''}</span>`))).join('')+(ob.length>MAX?`<li class="ax-buit">I ${ob.length-MAX} més: filtra per veure-les</li>`:'');
     const o=S.o&&obra(S.o), tres=!o&&!mob();
     const c5=o?o.grav.map(g=>`<li><div class="ax-ver${S.g===g.id?' sel':''}${S.p&&g.interp.some(x=>x.id===S.p)?' seu':''}"><button class="toca" data-g="#${g.k}" aria-label="Escolta ${esc(principal(g))}">${icona(PLAY)}</button><button class="ax-it" data-k="g" data-x="${g.id}"><span class="ax-nom">${esc(principal(g))}${dorMarca(g)}</span><small>${g.any} · ${durT(durG(g))}${g.font==='ia'?' · àudio lliure':g.segell?' · '+esc(g.segell):''}</small></button></div></li>`).join(''):'';
-    return `<p class="ax-total">${mil(ob.length)} obres${ob.length!==X.length?` de ${mil(X.length)}`:''}</p><div class="ax-cols${tres?' tres':''}" style="grid-template-columns:${(tres?AMPLE3:AMPLE).map((a,i)=>plg(i)?'34px':a).join(' ')}">${col(0,'Època',c1,'Cap')}${col(1,`Compositor${cq}`,c2,'Cap')}${col(2,`Obres <span>${mil(ob.length)}</span>${oq}${ctl}`,c4,'Cap obra amb aquests filtres')}${tres?'<section class="ax-col ax-amaga" data-col="3" aria-hidden="true"></section><section class="ax-col ax-amaga" data-col="4" aria-hidden="true"></section>':col(3,`Versions${o?` <span>${mil(o.grav.length)}</span>`:''}`,c5,'Tria una obra')}${tres?'':plg(4)?plegada(4):`<section class="ax-col ax-fitxa" data-col="4"><h2>${plega(4)}Fitxa</h2><div id="ax-fitxa">${fitxa(o)}</div></section>`}</div>`;
+    return `<p class="ax-total">${mil(ob.length)} obres${ob.length!==X.length?` de ${mil(X.length)}`:''}</p><div class="ax-cols${tres?' tres':''}" style="grid-template-columns:${(tres?AMPLE3:AMPLE).map((a,i)=>plg(i)?'34px':a).join(' ')}">${col(0,'Època',c1,'Cap')}${col(1,`Compositor/a${cq}`,c2,'Cap')}${col(2,`Obres <span>${mil(ob.length)}</span>${oq}${ctl}`,c4,'Cap obra amb aquests filtres')}${tres?'<section class="ax-col ax-amaga" data-col="3" aria-hidden="true"></section><section class="ax-col ax-amaga" data-col="4" aria-hidden="true"></section>':col(3,`Versions${o?` <span>${mil(o.grav.length)}</span>`:''}`,c5,'Tria una obra')}${tres?'':plg(4)?plegada(4):`<section class="ax-col ax-fitxa" data-col="4"><h2>${plega(4)}Fitxa</h2><div id="ax-fitxa">${fitxa(o)}</div></section>`}</div>`;
   }
   function fitxa(o){
-    if(!o)return S.c?fitxaC(comp(S.c),true):S.e?fitxaE(ETAPES.find(e=>e.id===S.e)):'<p class="ax-buit">Tria un compositor o una obra per veure\'n la fitxa.</p>';
+    if(!o)return S.c?fitxaC(comp(S.c),true):S.e?fitxaE(ETAPES.find(e=>e.id===S.e)):'<p class="ax-buit">Tria un nom de la llista o una obra per veure\'n la fitxa.</p>';
     const c=comp(o.c), g=S.g&&G[S.g];
     const ins=(o.ins||[]).map(i=>`<button class="ax-chip" data-k="i" data-x="${i}">${D.instruments[i]}</button>`).join('');
     const gv=g?`<div class="ax-g">${dorAvis(g)}<h3>${g.any}${g.segell?', '+esc(g.segell):''}</h3><ul>${g.interp.map(p=>`<li><button class="ax-chip" data-k="p" data-x="${p.id}">${esc(p.nom)}</button>${p.rol?' '+esc(p.rol):''}</li>`).join('')}</ul>${g.nota?`<p>${esc(g.nota)}</p>`:''}</div>`:'';
@@ -107,7 +107,7 @@ const Arxiu=(()=>{
     const nm=['tr','sx','i','u'].filter(k=>S[k]!=null&&S[k]!=='').length, nf=['v','dor','tr','sx','i','u'].filter(k=>S[k]!=null&&S[k]!=='').length, [r0,r1]=rang();
     const tog=(k,v,n)=>`<button class="ax-tog${String(S[k]??'')===v?' on':''}" data-k="${k}" data-x="${v}" aria-pressed="${String(S[k]??'')===v}">${n}</button>`;
     return `<div class="ax-barra${FO?' fo':''}"><button class="ax-fb" id="ax-fb" aria-expanded="${FO}" aria-controls="ax-togs">Filtres${nf?` <b>${nf}</b>`:''}</button><div class="ax-togs" id="ax-togs">${tog('v','1','Només les que es poden escoltar')}${tog('tr','0','Països Catalans')}${D.obres.some(o=>o.grav.some(g=>g.dor))?tog('dor','1',"Diapason d'Or"):''}<button class="ax-mesb" id="ax-mesb" aria-expanded="${MES}">Més filtres${nm?` <b>${nm}</b>`:''} <span class="ax-fl">${MES?'▴':'▾'}</span></button></div>${S.a?`<button class="ax-chip on" data-k="a" data-x="" aria-label="Treu el tram ${r0}–${r1}">${r0}–${r1} ✕</button>`:''}${p?`<button class="ax-chip on" data-k="p" data-x="">${esc(p.nom)} ✕</button>`:''}<button class="ax-net" id="ax-net">Neteja</button></div>`
-      +`<div class="ax-mes"${MES?'':' hidden'}><label>Territori <select data-f="tr"><option value="">Tots</option>${opt('tr',D.territoris.map((n,i)=>[i,n]))}</select></label><label>Compositor <select data-f="sx"><option value="">Dones i homes</option>${opt('sx',[['d','Dones'],['h','Homes']])}</select></label><label>Instrument <select data-f="i"><option value="">Qualsevol</option>${opt('i',D.instruments.map((n,i)=>[i,n]))}</select></label><label>Durada <select data-f="u"><option value="">Qualsevol</option>${opt('u',TRAMS.map(t=>[t[0],t[1]]))}</select></label></div>`;
+      +`<div class="ax-mes"${MES?'':' hidden'}><label>Territori <select data-f="tr"><option value="">Tots</option>${opt('tr',D.territoris.map((n,i)=>[i,n]))}</select></label><label>Compositor/a <select data-f="sx"><option value="">Dones i homes</option>${opt('sx',[['d','Dones'],['h','Homes']])}</select></label><label>Instrument <select data-f="i"><option value="">Qualsevol</option>${opt('i',D.instruments.map((n,i)=>[i,n]))}</select></label><label>Durada <select data-f="u"><option value="">Qualsevol</option>${opt('u',TRAMS.map(t=>[t[0],t[1]]))}</select></label></div>`;
   }
   function refresca(){
     const ax=$('#arx'); if(!ax)return;
@@ -135,7 +135,7 @@ const Arxiu=(()=>{
   /* Entradeta de la portada (text de l'Albert), només a la ruta principal */
   let INICI=false;
   /* Capçalera de l'Explorador (la portada és hubs/inici.js) */
-  const entrada=()=>`<div class="ax-intro ax-intro-ex"><div class="ax-ent"><h1 class="ax-que">Explorador</h1><p class="ax-aj">Tria una època, un compositor i una obra per arribar a les versions.</p></div></div>`;
+  const entrada=()=>`<div class="ax-intro ax-intro-ex"><div class="ax-ent"><h1 class="ax-que">Explorador</h1><p class="ax-aj">Tria una època, un compositor o compositora i una obra per arribar a les versions.</p></div></div>`;
   function tancaPop(){document.querySelectorAll('.ax-panell:not([hidden])').forEach(p=>{p.hidden=true;p.parentElement.querySelector('[data-pop]').setAttribute('aria-expanded','false')})}
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.ax-pop'))tancaPop()});
   document.addEventListener('keydown',e=>{const p=e.target.closest?.('.ax-pop');if(!p)return;const pn=p.querySelector('.ax-panell');if(pn.hidden)return;

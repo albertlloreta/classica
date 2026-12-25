@@ -30,7 +30,7 @@
   .in-pan{min-width:min(260px,calc(100vw - 40px))}
   .in-pop:last-of-type .in-pan{left:auto;right:0}
 }
-.cf{max-width:65ch}
+.cf{max-width:65ch}.cf h1{margin:24px 0 20px}
 .cf h2{font:500 24px/1.2 var(--tit);margin:36px 0 10px}
 .cf p,.cf li{font-size:16px;line-height:1.55}
 .cf ul{padding-left:1.1em;margin:0}.cf li{margin:0 0 8px}

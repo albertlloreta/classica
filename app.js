@@ -68,7 +68,7 @@ function Cataleg(id,c,O){
   const html=`<section class="cataleg-c"><div class="cc-cap"><h2>${c.etapa?'Tot el catàleg: ':''}${O.length===1?'1 obra':O.length.toLocaleString('ca')+' obres'}</h2>${linia?`<p id="estat-l" class="estat-l"></p><div class="zooms"><button id="l-mes" aria-label="Apropa la cronologia">+</button><button id="l-menys" aria-label="Allunya la cronologia">−</button><button id="l-tot">${c.etapa?'Tota l\'etapa':'Tota la vida'}</button></div>`:''}</div>
   ${linia?`<canvas id="linia" tabindex="0" role="img" aria-label="Obres de ${c.curt} per tipus i any. Fletxes per moure's, més i menys per fer zoom. La mateixa informació és a la llista de sota."></canvas>`:''}
   <div class="filtres"><label class="filtra"><span>Cerca</span><input id="filtra" type="search" autocomplete="off" placeholder="Títol, catàleg o intèrpret"></label>
-  ${qui.length?`<div class="fg" role="group" aria-label="Compositor"><span>Compositor</span><div>${qui.map(x=>boto('c',x.id,x.curt)).join('')}</div></div>`:''}
+  ${qui.length?`<div class="fg" role="group" aria-label="Compositor/a"><span>Compositor/a</span><div>${qui.map(x=>boto('c',x.id,x.curt)).join('')}</div></div>`:''}
   ${tipus.length>1?`<div class="fg" role="group" aria-label="Tipus d'obra"><span>Tipus</span><div>${tipus.map(g=>boto('t',g.nom,g.nom)).join('')}</div></div>`:''}
   ${ins.length>1?`<div class="fg" role="group" aria-label="Instruments"><span>Instruments</span><div>${ins.map(([i,n])=>boto('i',i,n)).join('')}</div></div>`:''}
   <div class="fg" role="group" aria-label="Ordre"><span>Endreça per</span><div class="ordre">${[['tipus','Tipus'],['etapa','Etapa'],['any','Any']].map(([k,n])=>`<button data-o="${k}">${n}</button>`).join('')}</div></div></div>
@@ -154,9 +154,9 @@ function etapa(id){
   const llista=o=>cs.slice().sort(o==='any'?(a,b)=>(a.c.neix??0)-(b.c.neix??0):(a,b)=>b.s-a.s||b.n-a.n).map(({c,n,s})=>`<li><a href="#/compositor/${c.id}"><b>${esc(c.curt)}</b><small>${vida(c)}</small></a><span class="ep-n" title="${milP(s)} obres escoltables de ${milP(n)}">${milP(s)} <small>de ${milP(n)}</small></span>${radioC(c)}</li>`).join('');
   const pos=EP_POS[e.id]||'50% 50%';
   main.innerHTML=`<div class="ep e-${e.id}"><figure class="ep-img"><img src="img/epoques/${e.id}.webp?v=2" alt="" width="1600" height="560" decoding="async" fetchpriority="high" style="object-position:${pos}" onerror="this.parentNode.remove()"><figcaption id="ep-cr"></figcaption></figure><p class="ep-sup"><a href="#/explorador/e=${e.id}">Explorador</a> › Època</p><h1>${e.nom}</h1>
-  <p class="dades">${e.anys} · ${milP(O.length)} obres · ${milP(esc1.length)} escoltables · ${milP(cs.length)} compositors</p><p class="ep-txt">${e.text}</p>
+  <p class="dades">${e.anys} · ${milP(O.length)} obres · ${milP(esc1.length)} escoltables · ${milP(cs.length)} compositors/es</p><p class="ep-txt">${e.text}</p>
   <div class="ep-acc">${esc1.length?`<button class="r-comp gran" data-re="${e.id}" data-rn="${esc(e.nom)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Ràdio ${deEp(e)}</span></button>`:''}<a href="radio/#mida=1&epoca=${e.id}" data-mida data-mida-ep="${e.id}">Ràdio a mida</a><a href="#/explorador/e=${e.id}">Obre-la a l'Explorador</a><a href="#/cronologia/compositors/ep-${e.id}">Situa-la a la Cronologia</a></div>
-  <section><h2>Compositors <span>${cs.length}</span></h2><p class="ep-ord" role="group" aria-label="Ordre">Ordena per <button data-ord="esc" aria-pressed="${ord==='esc'}">obres escoltables</button><button data-ord="any" aria-pressed="${ord==='any'}">any de naixement</button><span class="ep-lleg">Xifres: obres escoltables, de totes les de l'arxiu</span></p><ol class="ep-comp">${llista(ord)}</ol></section>
+  <section><h2>Compositors i compositores <span>${cs.length}</span></h2><p class="ep-ord" role="group" aria-label="Ordre">Ordena per <button data-ord="esc" aria-pressed="${ord==='esc'}">obres escoltables</button><button data-ord="any" aria-pressed="${ord==='any'}">any de naixement</button><span class="ep-lleg">Xifres: obres escoltables, de totes les de l'arxiu</span></p><ol class="ep-comp">${llista(ord)}</ol></section>
   ${top.length?`<section><h2>Les més enregistrades</h2><ol class="ep-top">${top.map(o=>`<li><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${[comp(o.c)?.curt,o.cat,anyO(o)].filter(Boolean).join(' · ')}</small><span>${o.grav.length} versions</span></li>`).join('')}</ol></section>`:''}
   <div class="ep-dos"><section><h2>Per tipus</h2>${barres(tip.slice(0,MT),k=>`#/explorador/e=${e.id}&t=${encodeURIComponent(k)}`,k=>k)}${tip.length>MT?`<p class="ep-mes"><a href="#/explorador/e=${e.id}">${tip.length-MT} tipus més a l'Explorador</a></p>`:''}</section>
   <section><h2>Per territori</h2>${barres(ter,k=>`#/explorador/e=${e.id}&tr=${k}`,k=>D.territoris[k]||'—')}</section></div>
@@ -227,22 +227,22 @@ function comFunciona(){
   const f=n=>n.toLocaleString('ca'),ob=D.obres,ev=ob.filter(o=>o.grav.length).length,nv=ob.reduce((t,o)=>t+o.grav.length,0);
   main.innerHTML=`<article class="cf">
 <h1>Com funciona</h1>
-<p>Cecília és un arxiu sonor de música clàssica. Recull <a href="#/compositors">${f(D.compositors.length)} compositors</a> de <a href="#/epoques">${f(ETAPES.length)} èpoques</a> i <a href="#/explorador/nv=2">${f(ob.length)} obres</a>, de l'edat mitjana fins avui. De <a href="#/explorador/nv=2&amp;v=1">${f(ev)} obres</a> hi ha almenys una versió per escoltar, i en total hi ha <a href="#/versions">${f(nv)} versions</a>, amb <a href="#/interprets">${f((D.interprets||[]).length)} intèrprets</a>.</p>
+<p>Cecília és un arxiu sonor de música clàssica. Recull <a href="#/compositors">${f(D.compositors.length)} compositors i compositores</a> de <a href="#/epoques">${f(ETAPES.length)} èpoques</a> i <a href="#/explorador/nv=2">${f(ob.length)} obres</a>, de l'edat mitjana fins avui. De <a href="#/explorador/nv=2&amp;v=1">${f(ev)} obres</a> hi ha almenys una versió per escoltar, i en total hi ha <a href="#/versions">${f(nv)} versions</a>, amb <a href="#/interprets">${f((D.interprets||[]).length)} intèrprets</a>.</p>
 <h2>D'on surten les dades</h2>
 <ul>
-<li><b>Compositors i obres.</b> Open Opus i Wikidata, amb correccions fetes a mà. D'aquí surten els anys, els llocs, les èpoques i els números de catàleg.</li>
+<li><b>Compositors, compositores i obres.</b> Open Opus i Wikidata, amb correccions fetes a mà. D'aquí surten els anys, els llocs, les èpoques i els números de catàleg.</li>
 <li><b>Versions.</b> Discos publicats pels segells, que sonen des de YouTube. Només hi entren pistes que YouTube identifica com a publicades pel segell i que es poden reproduir fora de YouTube. Unes quantes versions són àudio lliure d'Internet Archive, de discos publicats abans del 1963.</li>
 <li><b>Diapason d'Or.</b> Guardons de la revista Diapason, a partir de diapasonmag.fr i de la Viquipèdia en francès.</li>
 <li><b>Biografies i descripcions.</b> Viquipèdia. Els retrats són de Wikimedia Commons.</li>
 </ul>
 <h2>Les vistes</h2>
 <ul>
-<li><b>Explorador.</b> És la pàgina d'inici. Tries una època, un compositor i una obra, i després una versió. Cada columna filtra la següent. Al mòbil, cada tria passa al nivell següent, i el botó enrere torna al nivell anterior.</li>
-<li><b>Cronologia.</b> Dues vistes del mateix període, amb els mateixos filtres. A <i>Compositors</i>, els compositors per territori al llarg del temps, i a sota la llista o el catàleg. A <i>Obres</i>, cada obra amb any és un punt: l'any de composició i la durada; si arrossegues sobre el gràfic, en veus la llista. A la franja de dalt tries el període, i es manté quan canvies de vista.</li>
+<li><b>Explorador.</b> Tries una època, un compositor o compositora i una obra, i després una versió. Cada columna filtra la següent. Al mòbil, cada tria passa al nivell següent, i el botó enrere torna al nivell anterior.</li>
+<li><b>Cronologia.</b> Dues vistes del mateix període, amb els mateixos filtres. A <i>Compositors</i>, els compositors i compositores per territori al llarg del temps, i a sota la llista o el catàleg. A <i>Obres</i>, cada obra amb any és un punt: l'any de composició i la durada; si arrossegues sobre el gràfic, en veus la llista. A la franja de dalt tries el període, i es manté quan canvies de vista.</li>
 <li><b>Intèrprets.</b> Totes les persones i formacions que apareixen a les versions, amb cerca, rol i ordre.</li>
 <li><b>Fitxa d'obra.</b> Les versions ordenades per any i les parts de cada versió.</li>
 </ul>
-<p>A la Cronologia es poden comparar fins a ${CMPMAX} compositors alhora.</p>
+<p>A la Cronologia es poden comparar fins a ${CMPMAX} compositors i compositores alhora.</p>
 <h2>Els filtres</h2>
 <p>«Només les que es poden escoltar», «Països Catalans» i «Diapason d'Or» són a sobre de l'Explorador. A «Més filtres» hi ha el territori, compositores o compositors, l'instrument i la durada. La tria queda a l'adreça de la pàgina, i per tant l'enllaç es pot compartir.</p>
 <h2>«Sense versió»</h2>
@@ -250,8 +250,8 @@ function comFunciona(){
 <h2>La ràdio</h2>
 <ul>
 <li><b>Ràdio.</b> Una emissió contínua, les 24 hores: tothom sent la mateixa obra al mateix moment. Sonen obres senceres d'entre 3 i 90 minuts. Cap obra no es repeteix en 30 dies, i mai no sonen seguides dues obres del mateix compositor. El temps es reparteix entre les èpoques amb unes quotes fixes.</li>
-<li><b>Ràdio a mida.</b> Tries èpoques, compositors, instruments, gèneres i filtres, i el navegador sorteja obres d'aquesta tria. No repeteix les obres que has escoltat els últims 14 dies.</li>
-<li><b>Ràdio d'un compositor.</b> A la fitxa de cada compositor amb més d'una obra escoltable hi ha un botó que fa sonar obres seves a l'atzar.</li>
+<li><b>Ràdio a mida.</b> Tries èpoques, compositors i compositores, instruments, gèneres i filtres, i el navegador sorteja obres d'aquesta tria. No repeteix les obres que has escoltat els últims 14 dies.</li>
+<li><b>Ràdio d'un compositor o compositora.</b> A la fitxa de cada compositor i compositora amb més d'una obra escoltable hi ha un botó que fa sonar obres seves a l'atzar.</li>
 </ul>
 <p>Pots continuar navegant per la web mentre sona.</p>
 <h2>Privacitat</h2>
@@ -275,9 +275,9 @@ function interpret(id){
   const llista=k=>V.slice().sort(ORD[k][0]).map(fila).join('');
   const barres=pc.slice(0,12).map(([c,n])=>`<li><a href="#/compositor/${c}"><span>${esc(comp(c).curt)}</span><i><i style="width:${Math.max(1,n/pc[0][1]*100)}%"></i></i><b>${milP(n)}</b></a></li>`).join('');
   main.innerHTML=`<div class="ep iv"><p class="ep-sup"><a href="#/interprets">Intèrprets</a></p><h1>${esc(p.nom)}</h1>
-  <p class="dades">${p.rols.length?esc(p.rols.join(', '))+' · ':''}${pl(V.length,'versió','versions')} · ${pl(nO,'obra','obres')} · ${pl(pc.length,'compositor','compositors')}</p>
+  <p class="dades">${p.rols.length?esc(p.rols.join(', '))+' · ':''}${pl(V.length,'versió','versions')} · ${pl(nO,'obra','obres')} · ${pl(pc.length,'compositor/a','compositors/es')}</p>
   <div class="ep-acc">${radioI(p,true)}<a href="#/explorador/p=${p.id}">Veure'l a l'Explorador</a><a href="#/cronologia/obres?p=${p.id}">Veure'n les obres a la Cronologia</a></div>
-  ${pc.length>1?`<section><h2>Compositors <span>${pc.length}</span></h2><ul class="ep-bar">${barres}</ul>${pc.length>12?`<p class="ep-mes">I ${pc.length-12} més a la llista de versions</p>`:''}</section>`:''}
+  ${pc.length>1?`<section><h2>Compositors i compositores <span>${pc.length}</span></h2><ul class="ep-bar">${barres}</ul>${pc.length>12?`<p class="ep-mes">I ${pc.length-12} més a la llista de versions</p>`:''}</section>`:''}
   ${amb.length?`<section><h2>Hi toca amb</h2><ul class="iv-amb">${amb.map(([x,n])=>`<li><a href="#/interpret/${x}">${esc(I[x]?.nom||x)}</a> <small>${pl(n,'versió','versions')}</small></li>`).join('')}</ul></section>`:''}
   <section><h2>Versions <span>${milP(V.length)}</span></h2><p class="ep-ord" role="group" aria-label="Ordre">Ordena per ${Object.entries(ORD).map(([k,[,n]])=>`<button data-ord="${k}" aria-pressed="${k===ord}">${n}</button>`).join('')}</p><ol class="iv-l">${llista(ord)}</ol></section></div>`;
   main.querySelector('.ep-ord').onclick=ev=>{const b=ev.target.closest('[data-ord]');if(!b)return;try{localStorage.ivOrd=b.dataset.ord}catch{};main.querySelectorAll('[data-ord]').forEach(x=>x.setAttribute('aria-pressed',x===b));main.querySelector('.iv-l').innerHTML=llista(b.dataset.ord);marca()};
@@ -292,13 +292,13 @@ const Compara={
   amb:h=>{const [b,q]=h.split('?'),u=[...new URLSearchParams(q||'')].filter(([k])=>k!=='cmp').map(([k,v])=>k+'='+v);if(CMP.length)u.unshift('cmp='+CMP.join(','));return b+(u.length?'?'+u.join('&'):'')}, // conserva les altres claus (p= de les Obres)
   llegeix(q){const v=new URLSearchParams(q||'').get('cmp');if(v!=null)CMP=[...new Set(v.split(','))].filter(id=>comp(id)&&!comp(id).recull&&!comp(id).anonim).slice(0,CMPMAX);return v!=null},
   html(formes){const x=CMP.map((id,i)=>{const c=comp(id);return `<span class="cmp-x">${formes?`<svg viewBox="0 0 12 12" aria-hidden="true">${i?`<path d="${forma(i,6,6,4)}"/>`:'<circle cx="6" cy="6" r="4.4"/>'}</svg>`:''}${esc(c.curt||c.nom)}<button data-treu="${id}" aria-label="Treu ${esc(c.nom)}">×</button></span>`}).join('');
-    return `<span class="cmp-t">Comparar</span><div class="cmp-xips">${x}</div>${CMP.length<CMPMAX?`<div class="cmp-q"><input type="search" placeholder="${CMP.length?'Afegeix-ne un altre':'Tria dos compositors o més'}" autocomplete="off" aria-label="Afegeix un compositor per comparar"><div class="cmp-res" role="listbox" hidden></div></div>`:''}${CMP.length?`<button class="cmp-buida">Buida</button>`:''}${CMP.length===1?'<span class="cmp-n">Cal un altre compositor per comparar</span>':''}`},
+    return `<span class="cmp-t">Comparar</span><div class="cmp-xips">${x}</div>${CMP.length<CMPMAX?`<div class="cmp-q"><input type="search" placeholder="${CMP.length?'Afegeix-ne un altre':'Tria dos compositors/es o més'}" autocomplete="off" aria-label="Afegeix un compositor o compositora per comparar"><div class="cmp-res" role="listbox" hidden></div></div>`:''}${CMP.length?`<button class="cmp-buida">Buida</button>`:''}${CMP.length===1?'<span class="cmp-n">Cal triar-ne almenys dos per comparar</span>':''}`},
   munta(el,canvi,formes){
     const refa=()=>{el.innerHTML=this.html(formes);history.replaceState(null,'',this.amb(location.hash));navCmp();canvi()};
-    el.innerHTML=this.html(formes);el.classList.add('cmp');el.setAttribute('role','group');el.setAttribute('aria-label','Comparar compositors');
+    el.innerHTML=this.html(formes);el.classList.add('cmp');el.setAttribute('role','group');el.setAttribute('aria-label','Comparar compositors i compositores');
     el.oninput=e=>{const q=e.target.closest('input');if(!q)return;const w=net(q.value).split(/\s+/).filter(Boolean),r=el.querySelector('.cmp-res');
       const l=w.length?D.compositors.filter(c=>!c.recull&&!c.anonim&&!CMP.includes(c.id)&&w.every(z=>net(c.nom).includes(z))).slice(0,8):[];
-      r.innerHTML=l.map(c=>`<button role="option" data-posa="${c.id}">${esc(c.nom)} <small>${vida(c)}</small></button>`).join('')||(w.length?'<p>Cap compositor amb aquest nom</p>':'');r.hidden=!w.length};
+      r.innerHTML=l.map(c=>`<button role="option" data-posa="${c.id}">${esc(c.nom)} <small>${vida(c)}</small></button>`).join('')||(w.length?'<p>Cap resultat amb aquest nom</p>':'');r.hidden=!w.length};
     el.onkeydown=e=>{const r=el.querySelector('.cmp-res');if(!r)return;const l=[...r.querySelectorAll('button')],i=l.indexOf(document.activeElement);
       if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();l[0]?.click()}
       else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=i+(e.key==='ArrowDown'?1:-1);(j<0?el.querySelector('input'):l[Math.min(j,l.length-1)])?.focus()}
@@ -474,7 +474,7 @@ function desplega(ix){
   const obres=ix.obres.map(([id,c,titol,cat,any,aprox,genere,ins,a,auto,wd,imp,ro,v,rc,sencer,atr,e])=>{
     const cid=C[c].id,oid=idSencer(id,cid),o={id:oid,c:cid,titol,cat:cat||'',any:any||null,genere:gn[genere]||'',ins:ins||[],text:'',movs:[],lleu:true};
     if(a)o.af=af[a];if(aprox)o.aprox=true;if(auto)o.auto=auto;if(wd)o.wd=wd;if(imp)o.imp=imp;if(ro)o.recull_ordre=ro;if(rc&&RC[rc])o.recull=RC[rc];if(sencer)o.sencer=1;if(atr)o.atr=atr;if(e)o.e=e;
-    o.grav=(v||[]).map(([s,d,ip,dor,an,se,r],ord)=>{const g={ord,id:idSencer(s,oid),dur:d||0,interp:(ip||[]).map(k=>({id:IP[k][0],nom:IP[k][1]})),any:an||null,segell:sg[se]||'',pistes:[]};if(dor)g.dor=dor;if(r)g.reed=1;return g});
+    o.grav=(v||[]).map(([s,d,ip,dor,an,se,r,af],ord)=>{const g={ord,id:idSencer(s,oid),dur:d||0,interp:(ip||[]).map(k=>({id:IP[k][0],nom:IP[k][1]})),any:an||null,segell:sg[se]||'',pistes:[]};if(dor)g.dor=dor;if(r)g.reed=1;if(af)g.afegit=af;return g});
     return o});
   return {compositors:C,obres,instruments:ix.instruments,territoris:ix.territoris,interprets:IP,reculls:RC.filter(Boolean),alias:ix.alias||{}};
 }
@@ -504,7 +504,7 @@ fetch(DADES+'versio.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(
   D=d;for(const c of D.compositors){if(c.e)ETAPA_DE[c.id]=c.e;if(c.id==='anonim'){c.anonim=1;continue}if(!c.mor){c.viu=1;c.mor=new Date().getFullYear()}}
   for(const o of D.obres){o.grav.sort((a,b)=>a.any-b.any);for(const g of o.grav){g.o=o;g.k=GK.push(g)-1;G[g.id]??=g;for(const p of g.interp){const x=I[p.id]??={id:p.id,nom:p.nom,rols:[],grav:[]};if(p.rol&&!x.rols.includes(p.rol))x.rols.push(p.rol);x.grav.push(g)}}}
   for(const [pid,,r,k] of D.interprets||[]){const x=I[pid];if(!x)continue;if(r)x.rols=[r].flat();if(k)x.k=k} // rols i on comença el cognom, de l'índex
-  index=[...D.compositors.map(c=>({n:c.nom,s:c.anonim?'Obres anònimes':`Compositor, ${vida(c)}`,h:'#/compositor/'+c.id,t:net(c.nom)})),
+  index=[...D.compositors.map(c=>({n:c.nom,s:c.anonim?'Obres anònimes':`${c.dona?'Compositora':'Compositor'}, ${vida(c)}`,h:'#/compositor/'+c.id,t:net(c.nom)})),
     ...(D.reculls||[]).map(r=>({n:r.nom,s:['Recull',anysR(r)].filter(Boolean).join(', '),h:'#/recull/'+r.id,t:net(r.nom)})),
     ...D.obres.map(o=>({n:o.titol,s:[autorO(o),o.cat].filter(Boolean).join(', '),h:'#/obra/'+o.id,t:net([o.titol.replace(/[«»]/g,''),o.titol,o.cat,o.cat.replace(/[\s.]/g,''),comp(o.c).nom,o.genere,...(o.movs?.length<15?o.movs:[])].join(' '))})),
     ...Object.values(I).map(p=>({n:p.nom,s:p.rols.join(', ')||'Intèrpret',h:'#/interpret/'+p.id,t:net(p.nom+' '+p.rols.join(' '))}))];

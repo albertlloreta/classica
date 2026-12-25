@@ -6,7 +6,7 @@ index.json = {camps, camps_v, compositors, instruments, territoris, generes, af,
     auto, wd, imp, recull_ordre, v, recull (índex a reculls, null a la posició 0), sencer (1 = el recull sencer),
     atr («atribuïda a», autor que no és al catàleg), e (etapa de l'obra, només a les d'Anònim). Un camp buit val 0 i els 0 del final s'ometen; generes, af i segells tenen null a la posició 0.
   Id sencer de l'obra = compositor.id + "-" + id, o bé l'id sense el «=» si comença per «=» (passa amb unes poques).
-  v = llista de versions: [sufix, durada en s, [índexs a interprets], dor, any, segell (índex a segells), reed (1/0)];
+  v = llista de versions: [sufix, durada en s, [índexs a interprets], dor, any, segell (índex a segells), reed (1/0), afegit (dies des del 2025-01-01; 0 = desconegut)];
     id sencer de la versió = id sencer de l'obra + "-" + sufix, o bé el sufix sense el «=». Buit = 0, com a les obres.
   interprets: rols = llista dels rols no buits, del més freqüent al menys; k = posició on comença el cognom dins nom
     (ordenar per nom.slice(k)); 0 per als conjunts i els noms d'un sol mot. Si no hi ha rols ni k, la fila acaba al nom.
@@ -20,7 +20,35 @@ import json, hashlib, pathlib, re, os
 from collections import Counter
 A = pathlib.Path(__file__).resolve().parent.parent
 CO = ["id", "c", "titol", "cat", "any", "aprox", "genere", "ins", "af", "auto", "wd", "imp", "recull_ordre", "v", "recull", "sencer", "atr", "e"]
-CV = ["sufix", "durada", "interp", "dor", "any", "segell", "reed"]
+CV = ["sufix", "durada", "interp", "dor", "any", "segell", "reed", "afegit"]
+EPOCA = __import__("datetime").date(2025, 1, 1)   # afegit = dies des d'aquesta data
+
+
+def afegits(O):
+    """Data d'entrada de cada versió: brut/afegit.json {obra|vídeo: dies}. Una versió nova hi entra amb la data del fitxer de la cerca
+    que la va acceptar (brut/obres o brut/interprets); si no n'hi ha, amb la d'avui. Les que ja hi eren abans de la cerca (fetes a mà,
+    archive.org) valen 0: data desconeguda."""
+    import datetime, glob
+    F = A / "scripts/brut/afegit.json"; L = json.loads(F.read_text()) if F.exists() else None
+    primer = L is None; L = L or {}
+    font = {}
+    for f in glob.glob(str(A / "scripts/brut/obres/*.json")) + glob.glob(str(A / "scripts/brut/interprets/*/*.json")):
+        try: r = json.loads(open(f).read())
+        except Exception: continue
+        if not isinstance(r, dict): continue
+        dia = (datetime.date.fromtimestamp(os.path.getmtime(f)) - EPOCA).days
+        xs = list((r.get("obres") or {}).values()) if "obres" in r else [r]
+        for x in xs:
+            for p in (x.get("pistes") or [])[:1]: font[p.get("id")] = min(dia, font.get(p.get("id"), dia))
+        for p in r.get("peces") or []: font[p["id"]] = min(dia, font.get(p["id"], dia))
+    avui = (datetime.date.today() - EPOCA).days; nous = 0
+    for o in O:
+        for g in o["grav"]:
+            v = (g.get("pistes") or [{}])[0].get("v") or g.get("item") or g["id"]; k = o["id"] + "|" + v
+            if k not in L: L[k] = font.get(v, 0 if primer else avui); nous += 1
+            g["afegit"] = L[k]
+    if nous: F.write_text(json.dumps(L, separators=(",", ":")))
+
 J = dict(ensure_ascii=False, separators=(",", ":"))
 
 
@@ -100,7 +128,7 @@ def anonim(d):
 
 
 def main():
-    d = json.loads((A / "dades.json").read_text())
+    d = json.loads((A / "dades.json").read_text()); afegits(d["obres"])
     surt(anonim(d) if os.environ.get("ANONIM", "1") == "1" else d, A / "dades")   # format Anònim per defecte des del 2026-12-25; ANONIM=0, l'antic
 
 
@@ -121,7 +149,7 @@ def surt(d, D):
                 if p.get("rol"): rols.setdefault(p["id"], Counter())[p["rol"]] += 1
             vid = g["id"][len(o["id"]) + 1:] if g["id"].startswith(o["id"] + "-") else "=" + g["id"]
             vs.append(retalla([vid, sum(x.get("s") or 0 for x in g["pistes"]), ix,
-                               g.get("dor"), g.get("any"), s_(g.get("segell")), 1 if g.get("reed") else 0]))
+                               g.get("dor"), g.get("any"), s_(g.get("segell")), 1 if g.get("reed") else 0, g.get("afegit")]))
         oid = o["id"][len(o["c"]) + 1:] if o["id"].startswith(o["c"] + "-") else "=" + o["id"]
         files.append(retalla([oid, ci[o["c"]], o["titol"], o.get("cat"), o.get("any"),
                               1 if o.get("aprox") else 0, g_(o.get("genere")), o.get("ins"), a_(o.get("af")),

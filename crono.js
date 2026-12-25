@@ -21,7 +21,7 @@ const Crono=(()=>{
   const desa=()=>{clearTimeout(tD);tD=setTimeout(()=>{if(location.hash.startsWith('#/cronologia/'))history.replaceState(null,'',amb(location.hash));pestanyes();if(typeof navCmp==='function')navCmp()},200)};
   const posaPer=(a,b)=>{const n=a==null?null:[Math.round(a),Math.round(b)];if(String(n)!==String(per)){per=n;desa()}};
   /* Capçalera comuna: títol i commutador Compositors | Obres */
-  const cap=(v,extra='')=>{vista=v;return `<div class="mapa-cap cr-cap"><h1>Cronologia</h1><nav class="cr-pest" aria-label="Vista de la cronologia">${[['compositors','Compositors'],['obres','Obres']].map(([k,n])=>`<a href="${amb('#/cronologia/'+k)}" data-cr="${k}"${k===v?' aria-current="page"':''}>${n}</a>`).join('')}</nav><button class="cr-fb" id="cr-fb" aria-controls="cr-fl" aria-expanded="false">Filtres</button>${extra}</div>`};
+  const cap=(v,extra='')=>{vista=v;return `<div class="mapa-cap cr-cap"><h1>Cronologia</h1><nav class="cr-pest" aria-label="Vista de la cronologia">${[['compositors','Compositors/es'],['obres','Obres']].map(([k,n])=>`<a href="${amb('#/cronologia/'+k)}" data-cr="${k}"${k===v?' aria-current="page"':''}>${n}</a>`).join('')}</nav><button class="cr-fb" id="cr-fb" aria-controls="cr-fl" aria-expanded="false">Filtres</button>${extra}</div>`};
   function plec(){const o=obert??nAct>0,b=document.getElementById('cr-fb'),f=document.getElementById('cr-fl');if(!b||!f)return;
     b.textContent=nAct?`Filtres · ${nAct}`:'Filtres';b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',nAct?`Filtres, ${nAct} d'actius`:'Filtres');f.hidden=!o;
     b.onclick=()=>{obert=!(obert??nAct>0);try{localStorage.cronoFiltres=obert?'1':'0'}catch{}plec()}}

@@ -1,45 +1,71 @@
 /* Portada (#/): directori de totes les entrades de la web. Cercador (mateix índex que la capçalera), ràdios,
    targetes dels hubs amb xifres de les dades i quatre entrades calculades (sense opinió). L'Explorador és a #/explorador. */
 HUBS.inici=()=>{
-  const play='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
   const persones=D.compositors.filter(c=>!c.anonim), ara=new Date().getFullYear();
   const nTerr=new Set(persones.map(c=>c.t).filter(t=>t!=null)).size, nGen=new Set(D.obres.map(o=>o.genere).filter(Boolean)).size;
+  /* Descripció de Gèneres i Instruments: els quatre més freqüents a les dades */
+  const top4=(f)=>{const m=new Map;for(const o of D.obres)for(const k of f(o))m.set(k,(m.get(k)||0)+1);return [[...m].sort((a,b)=>b[1]-a[1]),m.size]};
+  const [ti,nIns]=top4(o=>o.ins||[]);
+  /* Gèneres: formes que existeixen a D.generes (els més freqüents són formacions, com «Teclat», i es confonen amb Instruments) */
+  const topG='Simfonia, concert, òpera, cantata, cambra…', topI=ti.slice(0,4).map(([k])=>D.instruments[k]).join(', ')+'…';
+  /* Imatges de les targetes: només material de la web (retrats, imatges d'època) o dades; sense text a sobre */
+  const pic=(f,pos,z=1,org='50% 50%')=>`<span class="dir-v dir-pic"><img src="img/epoques/${f}.webp?v=2" alt="" width="1600" height="560" loading="lazy" decoding="async" style="object-position:${pos};${z!==1?`transform:scale(${z});transform-origin:${org}`:''}"></span>`;
+  const viu=[];for(const c of persones){if(!c.neix)continue;for(let y=Math.max(1000,c.neix);y<=Math.min(ara,c.mor||ara);y+=10)viu[Math.floor((y-1000)/10)]=(viu[Math.floor((y-1000)/10)]||0)+1}
+  const area=v=>{v=Array.from(v,x=>x||0);const mx=Math.max(...v.map(x=>x||0),1),n=v.length,pts=v.map((x,i)=>`${(i/(n-1)*100).toFixed(2)},${(40-(x||0)/mx*36).toFixed(2)}`).join(' ');return `<span class="dir-v dir-dades"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,40 ${pts} 100,40"/></svg></span>`};
+  const colsEx=`<span class="dir-v dir-dades dir-ex"><svg viewBox="0 0 200 60" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${[0,1,2,3].map(c=>{const x=8+c*48;return `<rect class="cl" x="${x}" y="6" width="42" height="48" rx="2"/>`+[0,1,2,3,4].map(r=>`<rect class="${r===(c+1)%5?'sel':'ln'}" x="${x+4}" y="${11+r*8.6}" width="34" height="5" rx="1"/>`).join('')}).join('')}</svg></span>`;
+  const port=(f,pos,t)=>`<span class="dir-v dir-pic"><img src="img/portada/${f}.webp?v=2" alt="" title="${esc(t)}" width="900" height="270" loading="lazy" decoding="async" style="object-position:${pos}"></span>`;
+  const V={
+    '#/compositors':`<span class="dir-v dir-pic"><img src="img/bach.jpg" alt="" width="400" height="400" loading="lazy" decoding="async" style="object-position:50% 22%"></span>`,
+    '#/epoques':pic('barroc','50% 45%'),
+    '#/territoris':port('atles-catala','50% 40%',"Atles català (Catalunya i Mallorca), Cresques Abraham, 1375"),
+    '#/generes':pic('segle-xx','30% 50%',1.6,'30% 50%'),
+    '#/instruments':pic('renaixement','50% 40%',2.1,'62% 42%'),
+    '#/interprets':port('savall','50% 42%',"Jordi Savall. Foto: G.Garitan, CC BY-SA 4.0"),
+    '#/versions':port('fonautograma','50% 50%',"Fonautograma, a Jamin i Bouty, Cours de physique, 1868"),
+    '#/reculls':port('llibre-vermell','50% 45%',"Llibre Vermell de Montserrat, segle XIV"),
+    '#/cronologia/compositors':area(viu),
+    '#/explorador':colsEx};
   const T=[
-    ['#/compositors','Compositors',persones.length,"De l'edat mitjana fins avui, per època i territori"],
+    ['#/compositors','Compositors i compositores',persones.length,"De l'edat mitjana fins avui, per època i territori"],
     ['#/epoques','Èpoques',ETAPES.length,"De l'edat mitjana als segles XX i XXI"],
-    ['#/territoris','Territoris',nTerr,'On va néixer cada compositor'],
-    ['#/generes','Gèneres i instruments',nGen,"Per tipus d'obra i per instrument"],
+    ['#/territoris','Territoris',nTerr,"On van néixer, amb les fronteres d'avui"],
+    ['#/generes','Gèneres',nGen,topG],
+    ['#/instruments','Instruments',nIns,topI],
     ['#/interprets','Intèrprets',Object.keys(I).length,'Solistes, directors, conjunts i orquestres'],
     ['#/versions','Versions',GK.length,"Tots els enregistraments, amb els Diapason d'Or"],
     ...(D.reculls?.length?[['#/reculls','Reculls',D.reculls.length,"Cançoners i còdexs d'obres anònimes"]]:[]),
-    ['#/cronologia/compositors','Cronologia',D.obres.filter(o=>o.any).length,'Compositors i obres en el temps'],
+];
+  const VI=[['#/cronologia/compositors','Cronologia',D.obres.filter(o=>o.any).length,'Vides i obres en el temps, per territori i per època'],
     ['#/explorador','Explorador',D.obres.length,'Època → compositor → obra → versió, en columnes']];
-  /* Pots començar per aquí: dades, no opinió */
-  const G2=GK.filter(g=>g.o&&!g.reed), maxP=(l,f)=>l.reduce((m,x)=>!m||f(x)>f(m)?x:m,null);
-  const oMes=maxP(D.obres,o=>o.grav.length), gDor=maxP(G2.filter(g=>g.dor&&g.any),g=>g.any*100+(+(g.dor.slice(5,7))||0)), gNova=maxP(G2.filter(g=>g.any&&g.any<=ara),g=>g.any);
-  const ambEsc=persones.filter(c=>D.obres.filter(o=>o.c===c.id&&o.grav.length).length>=3), cAt=ambEsc[Math.floor(Math.random()*ambEsc.length)];
-  const tocaG=g=>g?`<button class="toca" data-g="#${g.k}" aria-label="Escolta ${esc(g.o.titol)}, ${esc(principal(g))}">${icona(PLAY)}</button>`:'';
-  const ent=(et,cos,btn)=>`<li><div><p class="in-et">${et}</p>${cos}</div>${btn||''}</li>`;
-  const obraL=(o,sub)=>`<a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${esc(sub)}</small>`;
-  const E=[
-    oMes&&ent("L'obra amb més versions",obraL(oMes,[autorO(oMes),versions(oMes.grav.length)].join(' · ')),tocaG(oMes.grav.find(g=>!g.reed)||oMes.grav[0])),
-    gDor&&ent("L'últim Diapason d'Or, per any del disc",obraL(gDor.o,[autorO(gDor.o),principal(gDor),gDor.any].join(' · ')),tocaG(gDor)),
-    cAt&&ent('Un compositor a l\'atzar',`<a href="#/compositor/${cAt.id}">${esc(cAt.nom)}</a><small>${[vida(cAt),cAt.lloc].filter(Boolean).map(esc).join(' · ')}</small>`,radioC(cAt)),
-    gNova&&ent('La versió més recent',obraL(gNova.o,[autorO(gNova.o),principal(gNova),gNova.any].join(' · ')),tocaG(gNova))].filter(Boolean);
-  main.innerHTML=`<div class="in">
+  /* Llistes curtes (dades): darreres versions afegides, qui té més obres escoltables, qui té més versions.
+     «Afegides»: g.afegit (dies des del 2025-01-01, v[7] de l'índex), de més nou a més antic; empat: any del disc; sense data, al final. */
+  const N=6, G2=GK.filter(g=>g.o&&!g.reed&&(!g.any||g.any<=ara));
+  const nous=G2.slice().sort((a,b)=>(b.afegit||0)-(a.afegit||0)||(b.any||0)-(a.any||0)||b.k-a.k).slice(0,N);
+  const nE={};for(const o of D.obres)if(o.grav.length)nE[o.c]=(nE[o.c]||0)+1;
+  const cTop=persones.filter(c=>nE[c.id]).sort((a,b)=>nE[b.id]-nE[a.id]).slice(0,N);
+  const iTop=Object.values(I).sort((a,b)=>b.grav.length-a.grav.length).slice(0,N);
+  const tocaG=g=>`<button class="toca" data-g="#${g.k}" aria-label="Escolta ${esc(g.o.titol)}, ${esc(principal(g))}">${icona(PLAY)}</button>`;
+  const fila=(cos,sub,btn)=>`<li><div>${cos}<small>${sub}</small></div>${btn||''}</li>`;
+  const L=[
+    ['Darreres versions afegides','#/versions/o=afegit',nous.map(g=>fila(`<a href="#/obra/${g.o.id}">${esc(g.o.titol)}</a>`,[autorO(g.o),principal(g),g.any].filter(Boolean).map(esc).join(' · '),tocaG(g)))],
+    ['Compositors i compositores amb més obres escoltables','#/compositors/o=esc',cTop.map(c=>fila(`<a href="#/compositor/${c.id}">${esc(c.nom)}</a>`,`${milP(nE[c.id])} obres escoltables`,radioC(c)))],
+    ['Intèrprets amb més versions','#/interprets/o=ver',iTop.map(p=>fila(`<a href="#/interpret/${p.id}">${esc(p.nom)}</a>`,versions(p.grav.length),radioI(p)))]];
+  main.innerHTML=`<div class="dir">
   <h1>Arxiu sonor de la música clàssica</h1>
-  <div class="in-cerca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="in-q" type="search" placeholder="Cerca compositor, obra o intèrpret" aria-label="Cerca a l'arxiu" autocomplete="off"><div class="in-res" id="in-res" hidden></div></div>
-  <section class="in-esc" aria-labelledby="in-esc-t"><h2 id="in-esc-t">Escolta</h2><div class="in-bot"><button class="in-radio" data-r247>${play}<span>Ràdio</span></button><a class="in-mida" href="radio/#mida=1" data-mida aria-haspopup="dialog">A mida</a></div></section>
-  <section aria-labelledby="in-exp-t"><h2 id="in-exp-t">Explora</h2><ul class="in-targ">${T.map(([h,n,x,d])=>`<li><a href="${h}"><span class="in-n">${n}</span><b>${milP(x)}</b><span class="in-d">${d}</span></a></li>`).join('')}</ul></section>
-  ${E.length?`<section aria-labelledby="in-com-t"><h2 id="in-com-t">Pots començar per aquí</h2><ul class="in-ent">${E.join('')}</ul></section>`:''}
+  <p class="dir-que">Un arxiu per escoltar, situar i comparar la música clàssica, de l'edat mitjana fins avui, a partir de discos publicats pels segells.</p>
+  <div class="dir-cerca" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="dir-q" type="search" placeholder="Cerca compositor/a, obra o intèrpret" aria-label="Cerca a l'arxiu" autocomplete="off"><div class="dir-res" id="dir-res" hidden></div></div>
+  <section aria-labelledby="dir-exp-t"><h2 id="dir-exp-t">Explora</h2><ul class="dir-targ">${T.map(([h,n,x,d])=>`<li><a href="${h}">${V[h]||''}<span class="dir-n">${n}</span><b>${milP(x)}</b><span class="dir-d">${d}</span></a></li>`).join('')}</ul></section>
+  <section aria-labelledby="dir-vis-t"><h2 id="dir-vis-t">Vistes</h2><ul class="dir-targ dir-vis">${VI.map(([h,n,x,d])=>`<li><a href="${h}">${V[h]||''}<span class="dir-n">${n}</span><b>${milP(x)}</b><span class="dir-d">${d}</span></a></li>`).join('')}</ul></section>
+  <div class="dir-ll">${L.map(([t,h,l],i)=>`<section aria-labelledby="dir-l${i}"><h2 id="dir-l${i}">${t}</h2><ul class="dir-ent">${l.join('')}</ul><a class="dir-tots" href="${h}">Tota la llista →</a></section>`).join('')}</div>
+  <p class="dir-cred">Imatges de Wikimedia Commons, retallades: Jordi Savall, foto de G.Garitan (<a href="https://commons.wikimedia.org/wiki/File:Jordi_savall_06188_agap%C3%A9.jpg" rel="noopener">CC BY-SA 4.0</a>) · Atles català, Cresques Abraham, 1375 · Llibre Vermell de Montserrat, segle XIV · fonautograma de Jamin i Bouty, <i>Cours de physique</i>, 1868 · retrats i pintures d'època, de domini públic.</p>
   </div>`;
   /* Cercador: el mateix índex i el mateix criteri que el de la capçalera */
-  const q=main.querySelector('#in-q'),r=main.querySelector('#in-res');
+  const q=main.querySelector('#dir-q'),r=main.querySelector('#dir-res');
   q.oninput=()=>{const w=net(q.value).split(/\s+/).filter(Boolean);if(!w.length){r.hidden=true;return}
     const l=index.filter(x=>w.every(z=>x.t.includes(z))).slice(0,12);
     r.innerHTML=l.map(x=>`<a href="${x.h}">${x.n}<small>${x.s}</small></a>`).join('')||'<p>No hi ha cap resultat. Prova amb un cognom o el número de catàleg.</p>';r.hidden=false};
   q.onkeydown=e=>{const a=r.querySelector('a');if(e.key==='Enter'&&a)location.hash=a.getAttribute('href');if(e.key==='Escape'){q.value='';r.hidden=true}if(e.key==='ArrowDown'&&a&&!r.hidden){e.preventDefault();a.focus()}};
   r.onkeydown=e=>{const a=document.activeElement;if(e.key==='ArrowDown'){e.preventDefault();a.nextElementSibling?.focus()}if(e.key==='ArrowUp'){e.preventDefault();(a.previousElementSibling||q).focus()}if(e.key==='Escape'){r.hidden=true;q.focus()}};
-  main.querySelector('.in').addEventListener('pointerdown',e=>{if(!e.target.closest('.in-cerca'))r.hidden=true});
+  main.querySelector('.dir').addEventListener('pointerdown',e=>{if(!e.target.closest('.dir-cerca'))r.hidden=true});
   return 'Cecília · Arxiu sonor de la música clàssica';
 };

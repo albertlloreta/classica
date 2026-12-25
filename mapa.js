@@ -1,10 +1,10 @@
 /* Cronologia, vista Compositors: #/cronologia/compositors[/Q…]; l'estat comú (període i filtres) és a Crono (crono.js). Dades a mapa.json (scripts/build-mapa.py)
    A dalt, la franja d'obres de l'arxiu per any (dades/index.json, ja carregat) fa de zoom: el període triat és l'eix del gràfic.
-   A sota, els compositors de l'arxiu d'aquest període. L'escala del temps es comprimeix abans del 1600, igual a la franja i al gràfic. */
+   A sota, els compositors i compositores de l'arxiu d'aquest període. L'escala del temps es comprimeix abans del 1600, igual a la franja i al gràfic. */
 const Mapa=(()=>{
 const MIN=1000,MAX=2026;
 const NOSTRES={},OBRA={};let QI=null,OBC=null,cmpClau='';
-const K=[{id:'comp',nom:'Compositors',un:'compositors',com:'vius'},{id:'obres',nom:'Obres',un:'obres',com:'datades'},{id:'interp',nom:'Intèrprets',un:'intèrprets',com:'vius'}];
+const K=[{id:'comp',nom:'Compositors/es',un:'compositors/es',com:'en vida'},{id:'obres',nom:'Obres',un:'obres',com:'datades'},{id:'interp',nom:'Intèrprets',un:'intèrprets',com:'vius'}];
 let M,car,v0=1400,v1=MAX,u0=0,u1=1,foc=0,sel=null,cv,cx,W,H,caixes=[],raf=0,anim=0,fila=[];
 const fmt=n=>n.toLocaleString('ca-ES',{useGrouping:'always'}), fi=p=>p[2]||Math.min(MAX,p[1]+95);
 /* Filtres: territoris (null = tots), sexe ('' | 0 | 1) i mínim d'idiomes a la Viquipèdia. Les obres segueixen el seu compositor. */
@@ -18,7 +18,7 @@ const text=(k,x)=>k===1?x[0]+', '+cognom(M.comp[x[2]][0]):x[0];
 function carrega(){return car??=fetch('mapa.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   M=d; Crono.terrs(d.terr); for(const c of D.compositors)if(c.wd)NOSTRES[c.wd]=c.id; for(const o of D.obres)for(const q of o.wd||[])OBRA[q]=o.id;
   reomple();
-  for(const [n,k] of K.entries()) for(const x of d[k.id]) index.push({n:x[0],s:(n===1?'Obra de '+M.comp[x[2]][0]+', '+x[1]:(n?'Intèrpret':'Compositor')+', '+x[1]+'–'+(x[2]||''))+', a la cronologia',h:'#/cronologia/compositors/'+(n===2?'i':'')+qid(n,x),t:net(x[0]+(n===1?' '+M.comp[x[2]][0]:''))});
+  for(const [n,k] of K.entries()) for(const x of d[k.id]) index.push({n:x[0],s:(n===1?'Obra de '+M.comp[x[2]][0]+', '+x[1]:(n?'Intèrpret':'Compositor/a')+', '+x[1]+'–'+(x[2]||''))+', a la cronologia',h:'#/cronologia/compositors/'+(n===2?'i':'')+qid(n,x),t:net(x[0]+(n===1?' '+M.comp[x[2]][0]:''))});
 })}
 /* Torna a comptar amb els filtres posats */
 function reomple(){
@@ -288,7 +288,7 @@ function gestos(){
       if(n?.w!==hc?.w){hc=n;demana()}$('#estat').textContent=n?`${n.w[0]}, ${anyW(n.w)}`:c?.[5]===0?text(0,c[4]):'';return}
     if(!a){if(e.pointerType!=='mouse')return;{const f=matchMedia('(hover:hover)').matches?filaDe(q[1]):-1;if(f!==hf){hf=f;demana()}}const c=troba(...q),t=lloc(...q);cv.style.cursor=c||t>=0||nomFila(...q)>=0?'pointer':'grab';{const h=c?.[5]===0&&foc===0?c[4]:null;if(h!==hb){hb=h;demana()}}
       const st=$('#estat');if(c)st.textContent=text(c[5],c[4])+', '+c[4][1]+(c[5]===1?'':'–'+(c[4][2]||''));
-      else if(t>=0){const yq=Y(q[0]),p=pas(yq),i=Math.floor(yq/p)*p,n=taxa(K[foc].sum[t],i,i+p);st.textContent=`${R[t]}, ${p===1?i:i+'–'+(i+p-1)}: `+(foc===1?fmt(Math.round(n*p))+' obres':fmt(Math.round(n))+' '+K[foc].un+' vius'+(p===1?'':' de mitjana'))}
+      else if(t>=0){const yq=Y(q[0]),p=pas(yq),i=Math.floor(yq/p)*p,n=taxa(K[foc].sum[t],i,i+p);st.textContent=`${R[t]}, ${p===1?i:i+'–'+(i+p-1)}: `+(foc===1?fmt(Math.round(n*p))+' obres':fmt(Math.round(n))+' '+K[foc].un+' en vida'+(p===1?'':' de mitjana'))}
       else st.textContent='';return}
     if(P.size===1){const d=(a[0]-q[0])*(u1-u0)/(W-marge());mogut+=Math.abs(a[0]-q[0])+Math.abs(a[1]-q[1]);if(mogut>4){vistaU(u0+d,u1+d);cv.style.cursor='grabbing'}P.set(e.pointerId,q)}
     else{P.set(e.pointerId,q);const [m,n]=[...P.values()],d=Math.max(10,Math.abs(m[0]-n[0]));if(d0>10)zoom(d0/d,(m[0]+n[0])/2);d0=d}
@@ -376,7 +376,7 @@ const Franja=(()=>{
     L=D.compositors.filter(c=>k.has(c.id)&&!c.anonim).map(c=>({c,k:k.get(c.id)})).sort((p,q)=>(p.c.neix||9e3)-(q.c.neix||9e3)||p.c.curt.localeCompare(q.c.curt,'ca'));
     PA=[a,b];if(ob&&!k.has(ob))ob=null;
     e$('fr-tit').textContent=`A l'arxiu, del ${a} al ${b}${zt>=0?' · '+M.terr[zt]:''}`;
-    e$('fr-n').textContent=L.length?`${fmt(L.length)} ${L.length===1?'compositor':'compositors'} · ${fmt(n)} ${n===1?'obra':'obres'}. Les obres sense any compten pels anys de vida del compositor.`:'Cap compositor de l\'arxiu en aquest període amb aquests filtres.';
+    e$('fr-n').textContent=L.length?`${fmt(L.length)} ${L.length===1?'compositor/a':'compositors/es'} · ${fmt(n)} ${n===1?'obra':'obres'}. Les obres sense any compten pels anys de vida del compositor o compositora.`:'Cap compositor ni compositora de l\'arxiu en aquest període amb aquests filtres.';
     const cat=VL==='cat';e$('fr-cat').hidden=!cat;e$('fr-taula').hidden=cat;e$('fr-mes').hidden=cat;
     document.querySelectorAll('.fr-vt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vl===VL));
     if(cat){e$('fr-l').innerHTML='';pint=L.length;cataleg();return}
@@ -414,7 +414,7 @@ const Franja=(()=>{
   function cataleg(){
     const per=new Map;for(const x of L){const e=ETAPA_DE[x.c.id]||x.c.e||'segle-xx';(per.get(e)||per.set(e,[]).get(e)).push(x)}
     e$('fr-cat').innerHTML=ETAPES.filter(e=>per.has(e.id)).map(e=>{const l=per.get(e.id),n=l.reduce((t,x)=>t+x.k[0],0),es=l.reduce((t,x)=>t+x.k[1],0),k='e:'+e.id,ob=OBC.has(k);
-      return `<section class="pl-e${ob?' obert':''}"><button class="pl-fr" data-pk="${k}" aria-expanded="${ob}">${XEV}<span class="pl-nom">${e.nom}</span><span class="pl-dat">${e.a>MIN?e.a:''} — ${e.b<2030?e.b:''}</span><span class="pl-n">${xifra(n,es)}</span></button>${ob?`<div class="pl-dins">${l.map(({c,k:[cn,ce]})=>{const kk='c:'+c.id,o2=OBC.has(kk);return `<section class="pl-c${o2?' obert':''}"><button class="pl-fr" data-pk="${kk}" aria-expanded="${o2}">${XEV}<span class="pl-nom">${c.nom}</span><span class="pl-dat">${vida(c)}</span><span class="pl-n">${xifra(cn,ce)}</span></button>${radioC(c)}${o2?obresCat(c):''}</section>`}).join('')}</div>`:''}</section>`}).join('')||'<p class="fr-sub">Cap compositor de l\'arxiu en aquest període amb aquests filtres.</p>'}
+      return `<section class="pl-e${ob?' obert':''}"><button class="pl-fr" data-pk="${k}" aria-expanded="${ob}">${XEV}<span class="pl-nom">${e.nom}</span><span class="pl-dat">${e.a>MIN?e.a:''} — ${e.b<2030?e.b:''}</span><span class="pl-n">${xifra(n,es)}</span></button>${ob?`<div class="pl-dins">${l.map(({c,k:[cn,ce]})=>{const kk='c:'+c.id,o2=OBC.has(kk);return `<section class="pl-c${o2?' obert':''}"><button class="pl-fr" data-pk="${kk}" aria-expanded="${o2}">${XEV}<span class="pl-nom">${c.nom}</span><span class="pl-dat">${vida(c)}</span><span class="pl-n">${xifra(cn,ce)}</span></button>${radioC(c)}${o2?obresCat(c):''}</section>`}).join('')}</div>`:''}</section>`}).join('')||'<p class="fr-sub">Cap compositor ni compositora de l\'arxiu en aquest període amb aquests filtres.</p>'}
   function lligaCat(){const el=e$('fr-cat');
     el.onclick=ev=>{const b=ev.target.closest('[data-pk]');if(!b)return;const k=b.dataset.pk;OBC.has(k)?OBC.delete(k):OBC.add(k);cataleg();el.querySelector(`[data-pk="${CSS.escape(k)}"]`)?.focus({focusVisible:false,preventScroll:true})};
     el.onchange=ev=>{const s=ev.target.closest('[data-ctl]');if(!s)return;(CTL[s.dataset.c]||={t:'',r:'any'})[s.dataset.ctl]=s.value;cataleg();el.querySelector(`[data-ctl="${s.dataset.ctl}"][data-c="${CSS.escape(s.dataset.c)}"]`)?.focus()};
@@ -430,7 +430,7 @@ function pagina(id){
   <div class="cr-fl" id="cr-fl"><div id="m-cmp"></div><div id="barra"></div></div>
   <div class="fr-m"><div class="fr-cap"><div class="fr-e" id="fr-ep" role="group" aria-label="Èpoques"></div><span class="fr-aj">Obres de l'arxiu amb any. Arrossega-hi per triar un període.</span></div><div class="fr" id="fr" role="group" aria-label="Franja del temps: arrossega per triar el període del gràfic"><canvas id="fr-cv" aria-hidden="true"></canvas><div class="fr-sel" id="fr-sel" hidden></div></div><div class="fr-eix" id="fr-eix"></div></div>
   <div class="llenc"><p id="buit" hidden>Ningú no compleix aquests filtres. Treu-ne algun o baixa la popularitat.</p><canvas id="cv" tabindex="0" role="img" aria-label="Mapa de calor per territori i any. Fletxes per moure's, més i menys per fer zoom."></canvas>${K.map((k,i)=>`<button class="tipus" id="k${i}" data-k="${i}"></button>`).join('')}<aside id="fitxa" hidden></aside></div>
-  <p class="nota-mapa">En vermell, el que ja pots escoltar aquí. Com més fosc, més gent viva o més obres aquell any (escala logarítmica). Territori de naixement, amb les fronteres d'avui. Popularitat: en quants idiomes tenen article a la Viquipèdia; les obres segueixen el seu compositor. Dades de Wikidata: hi falten coses, sobretot fora d'Europa.</p></div>
+  <p class="nota-mapa">En vermell, el que ja pots escoltar aquí. Com més fosc, més gent viva o més obres aquell any (escala logarítmica). Territori de naixement, amb les fronteres d'avui. Popularitat: en quants idiomes tenen article a la Viquipèdia; les obres segueixen el seu compositor o compositora. Dades de Wikidata: hi falten coses, sobretot fora d'Europa.</p></div>
   <section class="fr-ll" id="fr-ll"><div class="fr-llcap"><h2 id="fr-tit"></h2><div class="tria fr-vt" role="group" aria-label="Vista de la llista"><button data-vl="vida">Línies de vida</button><button data-vl="cat">Catàleg</button></div></div><p class="fr-sub" id="fr-n"></p><div class="pl-llista" id="fr-cat" hidden></div><div class="fr-taula" id="fr-taula"><div class="fr-cap2" aria-hidden="true"><span></span><div class="fr-esc" id="fr-esc"></div><span></span></div><ol class="fr-l" id="fr-l"></ol><div class="fr-cur" id="fr-cur" hidden><span></span></div></div><div id="fr-mes"></div></section>`;
   cv=$('#cv');cx=cv.getContext('2d');
   carrega().then(()=>Promise.all(['400 13px Figtree','500 13px Figtree','600 13px Figtree','500 15px Figtree','500 20px "Bodoni Moda"'].map(f=>document.fonts.load(f).catch(()=>{})))).then(()=>document.fonts.ready).then(()=>{

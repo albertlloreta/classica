@@ -127,7 +127,7 @@ window.Radio=(()=>{
     if(pre&&typeof pre==='object'&&(pre.ep||pre.gen||pre.ins)){if(prov==null)prov=M.cadena();const F=M.F;for(const k of ['ep','c','ins','gen','tr'])F[k].clear();F.nomes=F.pc=F.dona=F.dor=false;for(const k of ['ep','gen','ins'])if(pre[k])F[k].add(pre[k])}
     if(!capa){
       capa=document.createElement('div');capa.id='md-capa';capa.hidden=true;
-      capa.innerHTML=`<div class="md-caixa" role="dialog" aria-modal="true" aria-labelledby="md-tit"><div class="md-cap"><h2 id="md-tit">Ràdio a mida</h2><button class="md-x" aria-label="Tanca">×</button></div><p class="md-que">Tria èpoques, compositors, instruments o gèneres. La ràdio sorteja obres senceres i no repeteix les dels últims 14 dies.</p><div class="mida" id="mida"></div></div>`;
+      capa.innerHTML=`<div class="md-caixa" role="dialog" aria-modal="true" aria-labelledby="md-tit"><div class="md-cap"><h2 id="md-tit">Ràdio a mida</h2><button class="md-x" aria-label="Tanca">×</button></div><p class="md-que">Tria èpoques, compositors i compositores, instruments o gèneres. La ràdio sorteja obres senceres i no repeteix les dels últims 14 dies.</p><div class="mida" id="mida"></div></div>`;
       document.body.append(capa);
       capa.addEventListener('click',ev=>{if(ev.target===capa||ev.target.closest('.md-x'))tancaPanell()});
       capa.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.stopPropagation();tancaPanell()}

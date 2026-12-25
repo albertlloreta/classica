@@ -20,7 +20,7 @@ HUBS.epoques=()=>{
     <a class="he-img" href="#/etapa/${e.id}" tabindex="-1" aria-hidden="true"><img src="img/epoques/${e.id}.webp?v=2" alt="" width="1600" height="560" loading="lazy" decoding="async" style="object-position:${EP_POS[e.id]||'50% 50%'}" onerror="this.remove()"></a>
     <div class="he-cos"><h2><a href="#/etapa/${e.id}">${e.nom}</a></h2><p class="he-anys">${e.anys}</p>
     <p class="he-txt">${e.text}</p>
-    <dl class="he-n"><div><dt>Obres</dt><dd>${milP(o)}</dd></div><div><dt>Escoltables</dt><dd>${milP(s)}</dd></div><div><dt>Compositors</dt><dd>${milP(c)}</dd></div></dl>
+    <dl class="he-n"><div><dt>Obres</dt><dd>${milP(o)}</dd></div><div><dt>Escoltables</dt><dd>${milP(s)}</dd></div><div><dt>Compositors/es</dt><dd>${milP(c)}</dd></div></dl>
     ${top.length?`<p class="he-comp">${top.map(k=>`<a href="#/compositor/${k.id}">${esc(k.curt)}</a>`).join(', ')}</p>`:''}
     ${s?`<button class="he-radio" data-ep="${e.id}">${play}<span>Ràdio de l'època</span></button>`:''}</div></li>`).join('')}</ol></div>`;
   main.querySelector('.he-llista').onclick=ev=>{const b=ev.target.closest('[data-ep]');if(!b)return;const e=ETAPES.find(x=>x.id===b.dataset.ep);if(window.Radio?.epoca)Radio.epoca(e.id,e.nom)};

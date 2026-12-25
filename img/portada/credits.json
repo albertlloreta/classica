@@ -1,0 +1,39 @@
+{
+  "savall": {
+    "fitxer": "savall.webp",
+    "titol": "Jordi savall 06188 agapé",
+    "autor": "G.Garitan",
+    "any": "2016",
+    "llicencia": "CC BY-SA 4.0",
+    "llicencia_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://commons.wikimedia.org/wiki/File:Jordi_savall_06188_agap%C3%A9.jpg",
+    "canvis": "retallada, reduïda i convertida a WebP"
+  },
+  "llibre-vermell": {
+    "fitxer": "llibre-vermell.webp",
+    "titol": "Llibre Vermell - Stella splendens",
+    "autor": "Anònim (Llibre Vermell de Montserrat)",
+    "any": "segle XIV",
+    "llicencia": "Domini públic",
+    "url": "https://commons.wikimedia.org/wiki/File:Llibre_Vermell_-_Stella_splendens.jpg",
+    "canvis": "retallada i convertida a WebP"
+  },
+  "atles-catala": {
+    "fitxer": "atles-catala.webp",
+    "titol": "1375 Atlas Catalan, Europe 02",
+    "autor": "Cresques Abraham",
+    "any": "1375",
+    "llicencia": "Domini públic",
+    "url": "https://commons.wikimedia.org/wiki/File:1375_Atlas_Catalan,_Europe_02.jpg",
+    "canvis": "detall de Catalunya i Mallorca a partir de l’original (2931 px), retallat i convertit a WebP"
+  },
+  "fonautograma": {
+    "fitxer": "fonautograma.webp",
+    "titol": "Cours de physique de l'École Polytechnique, ed. 2, vol. 2, 1868, p. 509 – phonautogram",
+    "autor": "Llibre: Jules Jamin i Edmond Bouty; fonautograma: desconegut",
+    "any": "c. 1868",
+    "llicencia": "Domini públic",
+    "url": "https://commons.wikimedia.org/wiki/File:Cours_de_physique_de_l_ecole_Polytechnique_-_ed_2_vol_2_1868_p509_-_phonautogram.jpg",
+    "canvis": "convertida a WebP"
+  }
+}
