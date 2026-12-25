@@ -17,11 +17,11 @@ HUBS.compositors=()=>{
   const P=new URLSearchParams(location.hash.split('/')[2]||''),llista=k=>(P.get(k)||'').split(',').filter(Boolean);
   const S={q:P.get('q')||'',e:new Set(llista('e').filter(id=>ETAPES.some(x=>x.id===id))),t:new Set(llista('t').map(Number).filter(n=>D.territoris[n]!=null)),
     s:['d','h'].includes(P.get('s'))?P.get('s'):'',esc:P.get('esc')==='1',o:ORD.some(x=>x[0]===P.get('o'))?P.get('o'):'cog',v:P.get('v')==='g'?'g':'l'};
-  const nEscT=L.filter(x=>x.ne).length,nDon=L.filter(x=>x.dona).length;
+  const nEscT=L.filter(x=>x.ne&&!x.c.anonim).length,nDon=L.filter(x=>x.dona).length;
   const xip=(g,v,n)=>`<button class="cp-x" data-g="${g}" data-v="${v}" aria-pressed="false">${esc(n)} <small></small></button>`;
   const TER=D.territoris.map((n,i)=>[i,n]).filter(([i])=>L.some(x=>x.t===i));
   main.innerHTML=`<div class="ep cp"><h1>Compositors i compositores</h1>
-  <p class="dades">${pl(L.length,'compositor/a','compositors/es')} · ${f(nEscT)} amb obres escoltables · ${pl(nDon,'dona','dones')}</p>
+  <p class="dades">${pl(L.filter(x=>!x.c.anonim).length,'compositor/a','compositors/es')} · ${f(nEscT)} amb obres escoltables · ${pl(nDon,'dona','dones')}</p>
   <div class="cp-barra"><input id="cp-q" type="search" placeholder="Cerca per nom o lloc" autocomplete="off" aria-label="Cerca per nom o lloc" value="${esc(S.q)}">
   <p class="ep-ord cp-ord" role="group" aria-label="Ordre">Ordena per ${ORD.map(([k,n])=>`<button data-o="${k}" aria-pressed="${k===S.o}">${n}</button>`).join('')}</p>
   <p class="cp-vis" role="group" aria-label="Vista"><button data-vis="l" aria-pressed="${S.v==='l'}">Llista</button><button data-vis="g" aria-pressed="${S.v==='g'}">Retrats</button></p></div>
@@ -52,7 +52,7 @@ HUBS.compositors=()=>{
   const CMP={cog:(a,b)=>L.col.compare(a.k,b.k),neix:(a,b)=>a.c.neix-b.c.neix||L.col.compare(a.k,b.k),obr:(a,b)=>b.no-a.no||b.ne-a.ne||L.col.compare(a.k,b.k),esc:(a,b)=>b.ne-a.ne||b.no-a.no||L.col.compare(a.k,b.k)};
   const pinta=()=>{const w=net(S.q).split(/\s+/).filter(Boolean);
     res=L.filter(x=>passa(x,w)).sort(CMP[S.o]);
-    $('#cp-n').textContent=pl(res.length,'compositor/a','compositors/es');
+    $('#cp-n').textContent=pl(res.filter(x=>!x.c.anonim).length,'compositor/a','compositors/es');
     $('#cp-net').hidden=!(S.e.size||S.t.size||S.s||S.esc||S.q);
     ll.className='cp-ll'+(S.v==='g'?' cp-g':'');ll.innerHTML='';fet=0;tram();xips(w);
     if(!res.length)ll.innerHTML='<li class="in-buit">Cap resultat amb aquests filtres.</li>';desa()};

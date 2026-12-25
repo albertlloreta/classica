@@ -78,6 +78,7 @@ function seguent(){
 function boto(){
   $('#icona').setAttribute('d',sonant?STOP:PLAY);$('#play-t').textContent=sonant?'Atura':'Escolta la ràdio';
   $('#play').setAttribute('aria-label',sonant?'Atura la ràdio':'Escolta la ràdio');$('#sona').classList.toggle('viu',sonant);
+  dispatchEvent(new CustomEvent('visita',{detail:{escolta:sonant||null}})); // visor de visites (stats.allr.cat): escolta o parada
 }
 function posa(){if(!ytLlest)return;sonant=true;$('#play').setAttribute('aria-busy','true');boto();comptaDorm();sintonitza()}
 function para(){if(MODE==='mida')Mida.atura();sonant=false;clearTimeout(tEspera);yt?.stopVideo();$('#play').removeAttribute('aria-busy');boto();comptaDorm()}
