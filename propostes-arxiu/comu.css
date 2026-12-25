@@ -1,0 +1,46 @@
+/* Comú a les maquetes: barra global i panell de l'obra. La resta ve de ../estil.css, ../etapes.css i ../arxiu.css */
+.cap nav a[aria-current] b{font-weight:600;border-bottom:2px solid var(--vermell);padding-bottom:2px}
+.gfil{max-width:none;padding:0 24px 10px}
+.fg-barra{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fg-barra input{flex:1 1 260px;background:var(--full);border:0;padding:9px 12px;font:inherit}
+.fg-barra select{background:var(--full);border:0;padding:9px 10px;font:inherit;font-size:14px}
+.fg-n{font-size:14px;color:var(--suau);margin-left:auto;font-variant-numeric:tabular-nums}
+.fg-carrega{color:var(--suau);padding:10px 0}
+main.pa{max-width:none;padding:0 24px 40px}
+.pa-panell{background:var(--full);padding:14px 16px}
+.pa-panell .ax-autor a{color:var(--tinta)}
+.pa-disc{position:relative;width:100%;max-width:360px;aspect-ratio:1;background:var(--tinta);margin:10px 0}
+.pa-disc iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.pa-ia{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:12px;background:var(--fons2)}
+.pa-ia span{font-size:14px;color:var(--suau)}.pa-ia audio{width:100%}
+.pa-vers{list-style:none;padding:0;border-top:1px solid var(--fons)}
+.pa-vers button{display:grid;grid-template-columns:44px 1fr;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--fons);padding:7px 4px;font-size:14px;line-height:1.3}
+.pa-vers button:hover{background:var(--fons)}
+.pa-vers button[aria-current=true]{background:var(--tinta);color:var(--full)}
+.pa-vers small{display:block;font-size:13px;opacity:.8}
+.pa-mes{margin-top:10px;font-size:14px}.pa-mes a{text-decoration:underline;text-underline-offset:3px}
+.pa-buit{color:var(--suau);font-size:14px;padding:6px 0}
+.pa-llista{list-style:none;padding:0}
+.pa-llista button{display:grid;grid-template-columns:minmax(0,1fr) auto;overflow-wrap:anywhere;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--fons);padding:8px 10px;line-height:1.3}
+.pa-llista button:hover{background:var(--fons)}
+.pa-llista button[aria-current=true]{background:var(--tinta);color:var(--full)}
+.pa-llista small{grid-column:1;font-size:13px;color:var(--suau)}.pa-llista button[aria-current=true] small,.pa-llista button[aria-current=true] .n{color:var(--fons)}
+.pa-llista .n{grid-column:2;grid-row:1/span 2;font-size:13px;color:var(--suau);text-align:right;white-space:nowrap}
+.pa-llista .sv .t{color:var(--suau)}
+@media(max-width:760px){.gfil,main.pa{padding-inline:10px}.fg-barra input{flex-basis:100%;font-size:16px}.fg-barra select{flex:1 1 45%}.fg-n{margin-left:0}.pa-disc{max-width:none}}
+/* Reproductor fix a baix */
+.rf{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:16px;align-items:center;background:var(--tinta);color:var(--full);padding:8px 16px}
+.rf[hidden]{display:none}
+.rf-disc{position:relative;flex:none;width:200px;height:200px;background:#000}
+.rf-disc iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rf-disc .pa-ia{background:#2b3a4f}.rf-disc .pa-ia span{color:var(--fons)}
+.rf-text{min-width:0;display:flex;flex-direction:column;gap:4px}
+.rf-text a{font:500 22px/1.2 var(--tit);color:var(--full)}
+.rf-text span{font-size:14px;color:var(--fons)}
+.rf-text label{font-size:13px;color:var(--fons)}.rf-text select{max-width:min(420px,100%);margin-left:6px;background:var(--full);color:var(--tinta);border:0;padding:4px 6px;font-size:14px}
+.rf-tanca{margin-left:auto;align-self:flex-start;background:none;border:0;color:var(--full);font-size:24px;line-height:1;padding:4px 8px}
+body.amb-rf{padding-bottom:236px}
+.pa-vers.amb-play button{grid-template-columns:18px 44px 1fr}
+.pa-vers.amb-play button::before{content:"▶";font-size:13px;align-self:center;color:var(--suau)}
+.pa-vers.amb-play button[aria-current=true]::before{color:var(--full)}
+@media(max-width:760px){.rf{gap:10px;padding:6px 8px}.rf-disc{width:200px;height:200px}.rf-text a{font:600 15px/1.25 var(--txt)}.rf-text label{display:none}}

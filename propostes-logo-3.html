@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Cecília: cinc finalistes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Forum&family=Grenze+Gotisch:wght@600&family=Instrument+Sans:wght@500;600&family=Sofia+Sans+Extra+Condensed:wght@800&family=Young+Serif&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#f7f9fa;color:#14233a;font:16px/1.5 Figtree,system-ui,sans-serif;color-scheme:light}
+section{max-width:1168px;margin:auto;padding:28px 24px}
+h2{font-size:19px;font-weight:600}p{color:#43566b;margin-bottom:12px}
+.g{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.e{container-type:inline-size;background:var(--b);color:var(--t);grid-column:span 2;aspect-ratio:1.55}
+.e.m{grid-column:span 4;grid-row:span 2;aspect-ratio:auto}
+.e>div{height:100%;padding:5cqw;display:flex;flex-direction:column;justify-content:space-between}
+.n{line-height:1;white-space:nowrap;display:block}
+.p{border-top:max(1px,.35cqw) solid;padding-top:2.4cqw;display:flex;justify-content:space-between;font:500 max(11px,3cqw)/1.25 "Instrument Sans",sans-serif}
+.c{grid-column:span 5;background:#c3d0d9;display:flex;align-items:center;gap:22px;padding:0 22px;height:92px}
+.q{background:#b3261e;color:#f7f9fa;display:grid;place-items:center;height:92px;overflow:hidden}
+@media(max-width:640px){.e.m{grid-column:1/-1;aspect-ratio:1.55}.e{grid-column:span 3}.c{grid-column:span 4}.q{grid-column:span 2}.c span+span+span{display:none}}
+</style></head><body><main></main><script>{
+const P=[
+['2. Grotesca','La de l’etiqueta original. Neutra: tot el pes el porten el color i la composició.','600 1em "Instrument Sans"','-.035em','Cecília',21,31,60],
+['3. Serif rodona','Càlida i amb cos. Contrasta bé amb la lletra petita sense remats.','400 1em "Young Serif"','-.02em','Cecília',21.5,31,58],
+['5. Capitals romanes','La més clàssica. Dins l’etiqueta perd l’aire de perfumeria.','400 1em Forum','.04em','CECÍLIA',21.5,28,66],
+['6. Condensada','Omple l’etiqueta d’una banda a l’altra. És la que té més presència.','800 1em "Sofia Sans Extra Condensed"','.004em','CECÍLIA',35,46,84],
+['7. Gòtica moderna','La més singular. El subtítol modern compensa l’aire antic.','600 1em "Grenze Gotisch"','-.005em','Cecília',28,42,74]];
+const V=['#b3261e','#f7f9fa'],E=[['#7a5e28','#f4eddf','Barroc'],['#4a6e42','#eaf2e8','Classicisme']];
+document.querySelector('main').innerHTML=P.map(([h,d,f,ls,n,z,s,i])=>{
+const N=(z,x=n)=>`<span class="n" style='font:${f};line-height:1;font-size:${z};letter-spacing:${ls}'>${x}</span>`;
+const L=([b,t],m,p)=>`<div class="e ${m}" style="--b:${b};--t:${t}"><div>${N(z+'cqw')}<div class="p">${p}</div></div></div>`;
+return `<section><h2>${h}</h2><p>${d}</p><div class="g">${L(V,'m','<span>L’arxiu visual<br>de la música clàssica</span><span>cecilia.allr.cat</span>')}${E.map(e=>L(e,'',`<span>${e[2]}</span>`)).join('')}<div class="c">${N(s+'px')}<span>Arxiu</span><span>Núvol</span><span>Cronologia</span><span>Intèrprets</span></div><div class="q">${N(i+'px','C')}</div></div></section>`}).join('')}
+</script></body></html>

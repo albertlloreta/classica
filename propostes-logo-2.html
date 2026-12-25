@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Cecília: noves propostes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Forum&family=Grenze+Gotisch:wght@600&family=Hanken+Grotesk:wght@800&family=Instrument+Sans:wght@500;600&family=Josefin+Sans:wght@400;600&family=Newsreader:ital,opsz,wght@1,6..72,500&family=Sofia+Sans+Extra+Condensed:wght@800&family=Young+Serif&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#f7f9fa;color:#14233a;font:16px/1.5 Figtree,system-ui,sans-serif;color-scheme:light}
+main{max-width:1168px;margin:auto;padding:32px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 24px}
+h2{font-size:19px;font-weight:600}p{color:#43566b;min-height:3em;margin-bottom:12px}
+.a{background:var(--b);color:var(--t);height:250px;display:grid;place-items:center;overflow:hidden}
+.b{display:grid;grid-template-columns:1fr 96px;gap:8px;margin-top:8px}
+.b>div{height:96px;display:flex;align-items:center;background:#c3d0d9}
+.w{padding:0 20px;gap:20px;font-size:15px}.q{justify-content:center;background:var(--b)!important;color:var(--t)}
+.n{line-height:1;white-space:nowrap}
+.et{width:100%;height:100%;padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between}
+.et small{font:500 17px/1.25 "Instrument Sans",sans-serif;border-top:2px solid;padding-top:12px}
+</style></head><body><main></main><script>{
+const P=[
+['1. Grotesca','Minúscules negres i molt juntes. Directa i contemporània, com un segell discogràfic d’ara.','#b3261e','#f7f9fa','800 1em "Hanken Grotesk"','-.055em','cecília',118,34,'c'],
+['2. Etiqueta de disc','Nom, filet i subtítol dins d’un camp de color. El format sencer és el logotip.','#e8c547','#14233a','600 1em "Instrument Sans"','-.035em','Cecília',84,30,'C',1],
+['3. Serif rodona','Una romana gruixuda i càlida, sense la fredor de la Bodoni.','#1f4d45','#f3ead9','400 1em "Young Serif"','-.02em','Cecília',104,31,'C'],
+['4. Cursiva','Una cursiva de llibre, lleugera i amb moviment. L’única que té gest de mà.','#f0d9d3','#7a1f2b','italic 500 1em Newsreader','-.03em','Cecília',124,36,'C'],
+['5. Capitals romanes','Majúscules d’inscripció, obertes. Seriosa i atemporal.','#14233a','#dfe7ec','400 1em Forum','.09em','CECÍLIA',84,26,'C'],
+['6. Condensada','Lletres altes i estretes, en filera com els tubs d’un orgue.','#c3d0d9','#14233a','800 1em "Sofia Sans Extra Condensed"','.005em','CECÍLIA',190,44,'C'],
+['7. Gòtica moderna','La lletra dels manuscrits, simplificada. La més singular i la més arriscada.','#ece6da','#1b1b1b','600 1em "Grenze Gotisch"','-.005em','Cecília',140,42,'C'],
+['8. Geomètrica','Cercles i rectes dels anys vint i trenta, com un cartell de sala de concerts.','#dd6b3d','#1d1a2b','600 1em "Josefin Sans"','-.045em','cecília',118,34,'c']];
+document.querySelector('main').innerHTML=P.map(([h,d,b,t,f,ls,n,z,s,c,e])=>{
+const N=(z,x=n)=>`<span class="n" style='font:${f};font-size:${z}px;line-height:1;letter-spacing:${ls}'>${x}</span>`;
+return `<section style="--b:${b};--t:${t}"><h2>${h}</h2><p>${d}</p><div class="a">${e?`<div class="et">${N(z)}<small>L’arxiu visual<br>de la música clàssica</small></div>`:N(z)}</div><div class="b"><div class="w">${N(s)}<span>Arxiu</span><span>Núvol</span><span>Intèrprets</span></div><div class="q">${N(n=='CECÍLIA'&&z>150?84:64,c)}</div></div></section>`}).join('')}
+</script></body></html>

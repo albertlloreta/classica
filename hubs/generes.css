@@ -1,0 +1,39 @@
+/* Hub de gèneres i instruments (#/generes). Les pàgines de detall reutilitzen .ep-* d'estil.css */
+.gn{max-width:1100px}
+.gn h1{margin-top:20px}
+.gn .dades{margin:8px 0 6px}
+.gn section{margin-top:40px}
+.gn h2{font-size:28px;margin-bottom:12px}.gn h2 span{font:400 16px var(--txt);color:var(--suau)}
+.gn-graella{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.gn-graella a{display:flex;flex-direction:column;gap:6px;height:100%;padding:12px 14px;background:var(--full);border:1px solid var(--ratlla);border-radius:6px;color:var(--tinta);text-decoration:none;font-family:var(--txt)}
+.gn-graella a:hover{border-color:var(--tinta)}
+.gn-graella a:hover h3{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.gn-graella a:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+.gn-graella h3{font:500 21px/1.15 var(--tit);overflow-wrap:anywhere}
+.gn-n{font-size:14px;color:var(--suau);font-variant-numeric:tabular-nums}.gn-n b{font-weight:600;color:var(--tinta)}
+.gn-top{font-size:13px;color:var(--suau);margin-top:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Barra apilada per època: cada tros pren el color mig de l'època (etapes.css) */
+.gn-ep{display:flex;height:8px;border-radius:2px;overflow:hidden;background:var(--fons2);gap:1px}
+.gn-ep.gran{height:12px;margin:14px 0 6px;max-width:640px}
+.gn-ep i{display:block;min-width:2px;background:var(--mig)}
+.gn-lleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--suau);margin:8px 0 0}
+.gn-lleg span{display:inline-flex;align-items:center;gap:5px}
+.gn-lleg i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--mig)}
+/* Pàgina de detall */
+.gn-p .ep-acc{margin-top:18px}
+.gn-p .ep-acc a.gn-mida{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--ratlla);border-radius:6px;background:var(--full);color:var(--tinta);text-decoration:none;font:500 14px var(--txt)}
+.gn-mida:hover{border-color:var(--tinta)}
+.gn-mida svg{width:14px;height:14px;fill:currentColor}
+.gn-p .ep-mes{margin-top:10px;font-size:14px}
+.gn-germans{margin-top:48px;padding-top:20px;border-top:1px solid var(--ratlla)}
+.gn-germans h2{font-size:20px!important;margin-bottom:10px}
+.gn-germans p{display:flex;flex-wrap:wrap;gap:6px}
+.gn-germans a,.gn-germans b{padding:4px 10px;border:1px solid var(--ratlla);border-radius:6px;font:400 14px var(--txt);color:var(--tinta);text-decoration:none;background:var(--full)}
+.gn-germans a:hover{border-color:var(--tinta)}
+.gn-germans b{background:var(--tinta);color:var(--full);border-color:var(--tinta)}
+@media(max-width:760px){.gn h2{font-size:24px}.gn-graella{grid-template-columns:1fr 1fr;gap:8px}.gn-graella a{padding:10px 11px}.gn-graella h3{font-size:18px}.gn-n{font-size:13px}}
+@media(max-width:420px){.gn-graella{grid-template-columns:1fr}}
+/* Barres de detall: fora d'una pàgina d'època no hi ha --mig; per època, el color de cada època */
+.gn-p .ep-bar a>i>i{background:var(--suau)}.gn-p .ep-bar a:hover>i>i{background:var(--tinta)}
+.gn-p .ep-bar li[class^="e-"] a>i>i{background:var(--mig)}.gn-p .ep-bar li[class^="e-"] a:hover>i>i{background:var(--fort)}
+.gn-p .ep-bar li[class^="e-"]{background:none}

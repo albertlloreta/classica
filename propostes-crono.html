@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cronologia: tres propostes</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estil.css">
+<link rel="stylesheet" href="etapes.css">
+<style>
+main{max-width:1240px}
+section.p{background:var(--full);padding:20px 22px 18px;margin:0 0 28px}
+section.p h2{margin-bottom:4px}
+.que{color:var(--suau);font-size:15px;max-width:70ch;margin-bottom:14px}
+.pro{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px;font-size:14px;margin-top:12px;color:var(--suau)}
+.pro b{color:var(--tinta)}
+svg.g{display:block;width:100%;height:auto;font-family:var(--txt)}
+.g text{font-size:10px;fill:var(--suau)}
+.g .nom{font-size:10.5px;fill:var(--tinta)}
+.g .eix{stroke:var(--ratlla);stroke-width:.5}
+.g .vida{fill:var(--clar)}
+.g .vida.sel{fill:var(--mig)}
+.g .obra{fill:var(--fort);opacity:.55}
+.g .apagat{opacity:.18}
+.g .red{fill:var(--vermell);stroke:var(--vermell)}
+.ex{font-size:13px;color:var(--suau);margin-bottom:6px}
+.ex button{background:none;border:1px solid var(--ratlla);padding:2px 8px;margin-right:4px;font-size:12px}
+.ex button[aria-pressed=true]{background:var(--tinta);color:var(--full);border-color:var(--tinta)}
+</style>
+</head>
+<body>
+<header class="cap"><a class="marca" href="#/">Clàssica</a><nav><a href="index.html#/arxiu/">Torna a l'arxiu</a></nav></header>
+<main>
+<h1 style="margin-bottom:8px">Cronologia: tres propostes</h1>
+<p class="que" style="margin-bottom:24px">Fetes amb les dades reals de l'arxiu. Tria un exemple a cada proposta per veure com respondria a una selecció.</p>
+
+<section class="p" id="p1">
+<h2>1. Vides de compositors</h2>
+<p class="que">Una barra per compositor, del naixement a la mort; dins, cada obra amb data és una ratlla. Substituiria la franja actual: es clica un compositor per triar-lo i les obres que no passen els filtres s'apaguen.</p>
+<div class="ex" data-p="1"></div>
+<div id="g1"></div>
+<div class="pro"><div><b>A favor:</b> es llegeix sol (qui, quan, amb qui va coincidir); fa de selector; Vivaldi i d'altres hi surten encara que les obres no tinguin data.</div><div><b>En contra:</b> 32 files ocupen ~150 px; caldria plegar-la. Si l'arxiu creix a centenars de compositors, no hi cap.</div></div>
+</section>
+
+<section class="p" id="p2">
+<h2>2. Regle de context</h2>
+<p class="que">Una sola línia d'anys que només mostra el que tens triat: el compositor, els que van viure al mateix temps (més clars), les seves obres i l'obra triada en vermell. Sense selecció, només les èpoques.</p>
+<div class="ex" data-p="2"></div>
+<div id="g2"></div>
+<div class="pro"><div><b>A favor:</b> molt baixa (~70 px), sense soroll; situa l'obra dins la vida del compositor («la va escriure amb 38 anys»).</div><div><b>En contra:</b> no serveix per explorar; només acompanya el que ja has triat.</div></div>
+</section>
+
+<section class="p" id="p3">
+<h2>3. Núvol any × durada</h2>
+<p class="que">Cada obra és un punt: a l'esquerra o la dreta segons quan es va compondre, amunt o avall segons quant dura. Es veu com les obres s'allarguen amb el temps (simfonies de Haydn i de Mahler) i es pot arrossegar un rectangle per filtrar per anys i durada alhora.</p>
+<div class="ex" data-p="3"></div>
+<div id="g3"></div>
+<div class="pro"><div><b>A favor:</b> la més original; uneix les dues coses que t'interessen (quan i quant dura) i deixa descobrir (les obres llarguíssimes, les miniatures).</div><div><b>En contra:</b> més alta (~220 px) i més abstracta; les obres sense any no hi surten.</div></div>
+</section>
+</main>
+<script>
+const ETAPA_DE={};for(const [e,l] of Object.entries({barroc:'monteverdi vivaldi bach handel',classicisme:'haydn mozart beethoven',romanticisme:'schubert mendelssohn chopin schumann liszt wagner verdi',tarda:'bruckner brahms mussorgski txaikovski dvorak mahler albeniz granados sibelius rakhmaninov','segle-xx':'debussy ravel falla bartok stravinski prokofiev mompou xostakovitx'}))for(const c of l.split(' '))ETAPA_DE[c]=e;
+const ETAPES=[['barroc','Barroc',1600,1750],['classicisme','Classicisme',1750,1820],['romanticisme','Romanticisme',1820,1860],['tarda','Romanticisme tardà',1860,1900],['segle-xx','Segle XX',1900,1980]];
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
+const W=1000,A0=1560,A1=1980,M=110,X=y=>M+(y-A0)/(A1-A0)*(W-M-10);
+const EX=[['Cap selecció',{}],['Bach · Goldberg',{c:'bach',o:'goldberg'}],['Beethoven · Cinquena',{c:'beethoven',o:'simfonia-5'}],['Filtre: violoncel',{i:'Violoncel'}]];
+fetch('dades.json').then(r=>r.json()).then(D=>{
+  const C=D.compositors.map(c=>({...c,neix:+c.neix,mor:+c.mor})).sort((a,b)=>a.neix-b.neix), O=D.obres;
+  const dur=o=>{const l=o.grav.map(g=>g.pistes.reduce((t,p)=>t+(p.s||0),0)).sort((a,b)=>a-b);return l[l.length>>1]};
+  const passa=(o,S)=>!S.i||(o.ins||[]).some(i=>D.instruments[i]===S.i);
+  const eix=(y0,y1)=>{let s='';for(let y=1600;y<A1;y+=50)s+=`<line class="eix" x1="${X(y)}" x2="${X(y)}" y1="${y0}" y2="${y1}"/><text x="${X(y)}" y="${y1+12}" text-anchor="middle">${y}</text>`;return s};
+  const etapes=(y,h)=>ETAPES.map(([id,n,a,b])=>`<rect class="e-${id} vida" x="${X(a)}" y="${y}" width="${X(b)-X(a)-1}" height="${h}"/><text x="${X(a)+4}" y="${y+h-4}">${n}</text>`).join('');
+
+  function p1(S){
+    const fh=15,h=C.length*fh+20;
+    let s=`<svg class="g" viewBox="0 0 ${W} ${h}">${eix(0,h-20)}`;
+    C.forEach((c,i)=>{const y=i*fh,e=ETAPA_DE[c.id],sel=S.c===c.id,ob=O.filter(o=>o.c===c.id),ok=ob.filter(o=>passa(o,S));
+      const ap=(S.c&&!sel)||(S.i&&!ok.length)?' apagat':'';
+      s+=`<g class="e-${e}${ap}"><text class="nom" x="${M-8}" y="${y+10}" text-anchor="end" ${sel?'font-weight="600"':''}>${c.curt}</text><rect class="vida${sel?' sel':''}" x="${X(c.neix)}" y="${y+2}" width="${X(c.mor)-X(c.neix)}" height="${fh-4}" rx="2"/>`;
+      for(const o of ok)if(o.any)s+=`<rect class="${o.id===S.o?'red':'obra'}" x="${X(o.any)-.5}" y="${y+(o.id===S.o?0:4)}" width="${o.id===S.o?2:1}" height="${o.id===S.o?fh:fh-8}"/>`;
+      s+='</g>'});
+    return s+'</svg>';
+  }
+  function p2(S){
+    const h=74;let s=`<svg class="g" viewBox="0 0 ${W} ${h}">${eix(0,h-16)}`;
+    if(!S.c){s+=etapes(18,22);return s+(S.i?`<text x="${M}" y="12">Amb un filtre sense compositor triat, el regle només mostra les èpoques.</text>`:'')+'</svg>'}
+    const c=C.find(x=>x.id===S.c), con=C.filter(x=>x!==c&&x.neix<c.mor&&x.mor>c.neix), o=S.o&&O.find(x=>x.id===S.o);
+    con.forEach((x,i)=>{const y=4+(i%3)*5;s+=`<g class="e-${ETAPA_DE[x.id]}"><rect class="vida" x="${X(x.neix)}" y="${y}" width="${X(x.mor)-X(x.neix)}" height="3"/></g>`});
+    s+=`<text x="${M-8}" y="12" text-anchor="end">Contemporanis</text>`;
+    s+=`<g class="e-${ETAPA_DE[c.id]}"><text class="nom" x="${M-8}" y="38" text-anchor="end" font-weight="600">${c.curt}</text><rect class="vida sel" x="${X(c.neix)}" y="26" width="${X(c.mor)-X(c.neix)}" height="16" rx="3"/>`;
+    for(const x of O)if(x.c===c.id&&x.any&&passa(x,S))s+=`<rect class="obra" x="${X(x.any)-.5}" y="29" width="1" height="10"/>`;
+    s+='</g>';
+    if(o?.any)s+=`<line class="red" x1="${X(o.any)}" x2="${X(o.any)}" y1="20" y2="46" stroke-width="2"/><text x="${X(o.any)+5}" y="${h-24}" style="fill:var(--vermell);font-weight:600">${esc(o.titol)}, ${o.any} · amb ${o.any-c.neix} anys</text>`;
+    con.length&&(s+=`<text x="${X(c.mor)+6}" y="38">${con.map(x=>x.curt).slice(0,6).join(', ')}${con.length>6?'…':''}</text>`);
+    return s+'</svg>';
+  }
+  function p3(S){
+    const h=240,T=34,B=h-22,ly=s=>Math.log10(Math.max(30,s)),Y=s=>B-(ly(s)-ly(30))/(ly(4*3600)-ly(30))*(B-T);
+    let s=`<svg class="g" viewBox="0 0 ${W} ${h}">${eix(T,B)}`;
+    for(const [t,v] of [['1 min',60],['5 min',300],['15 min',900],['1 h',3600],['3 h',3*3600]])s+=`<line class="eix" x1="${M}" x2="${W-10}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${M-8}" y="${Y(v)+3}" text-anchor="end">${t}</text>`;
+    let sel=null;
+    for(const o of O){if(!o.any)continue;const d=dur(o),on=passa(o,S)&&(!S.c||o.c===S.c);
+      if(o.id===S.o){sel=[o,d];continue}
+      s+=`<circle class="e-${ETAPA_DE[o.c]}${on?'':' apagat'}" cx="${X(o.any)}" cy="${Y(d)}" r="${on&&(S.c||S.i)?2.6:1.8}" style="fill:var(--${on&&(S.c||S.i)?'fort':'mig'})"/>`}
+    if(sel){const [o,d]=sel;s+=`<circle class="red" cx="${X(o.any)}" cy="${Y(d)}" r="5"/><text x="${X(o.any)+8}" y="${Y(d)+4}" style="fill:var(--vermell);font-weight:600">${esc(o.titol)}</text>`}
+    s+=`<text x="${M}" y="16">Durada (escala logarítmica) ↑ · any de composició →</text>`;
+    return s+'</svg>';
+  }
+  const F=[p1,p2,p3];
+  document.querySelectorAll('.ex').forEach(el=>{const k=+el.dataset.p;let i=k===2?2:k===1?1:0;
+    const pinta=()=>{el.innerHTML='Exemple: '+EX.map(([n],j)=>`<button data-j="${j}" aria-pressed="${j===i}">${n}</button>`).join('');document.getElementById('g'+k).innerHTML=F[k-1](EX[i][1])};
+    el.onclick=e=>{const b=e.target.closest('button');if(b){i=+b.dataset.j;pinta()}};pinta()});
+});
+</script>
+</body>
+</html>

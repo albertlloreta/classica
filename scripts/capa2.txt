@@ -1,0 +1,74 @@
+# Capa 2 (validada per l'Albert el 2026-12-21). Un nom per línia, com surt a Wikidata (qualsevol llengua). Línies «@» = manuscrits i reculls.
+Hildegard of Bingen
+Alfonso X of Castile
+Philippe de Vitry
+Francesco Landini
+Johannes Ciconia
+John Dunstaple
+Gilles Binchois
+Heinrich Isaac
+Adrian Willaert
+Jacques Arcadelt
+Cipriano de Rore
+Luca Marenzio
+Gregorio Allegri
+Andrea Gabrieli
+Giovanni Gabrieli
+Giulio Caccini
+Jacopo Peri
+Francesca Caccini
+Juan del Encina
+Cristóbal de Morales
+Francisco Guerrero
+Antonio de Cabezón
+Alonso Mudarra
+Luis de Milán
+Mateu Fletxa el Vell
+Mateu Fletxa el Jove
+Joan Brudieu
+Pere Alberch Vila
+Monsieur de Sainte-Colombe
+Silvius Leopold Weiss
+Barbara Strozzi
+Élisabeth Jacquet de La Guerre
+Jan Dismas Zelenka
+Joan Cererols
+Francesc Valls
+Joan Baptista Cabanilles
+Antoni Soler
+Domènec Terradellas
+Vicent Martín i Soler
+Ramon Carnicer
+Josep Anselm Clavé
+Felip Pedrell
+Francesc Tàrrega
+Enric Morera
+Juli Garreta
+Amadeu Vives
+Lluís Millet
+Ruperto Chapí
+Clara Schumann
+Fanny Mendelssohn
+Pau Casals
+Eduard Toldrà
+Robert Gerhard
+Xavier Montsalvatge
+Manuel Blancafort
+Joan Manén
+Gaspar Cassadó
+Òscar Esplà
+Joaquim Homs
+Xavier Benguerel
+Josep Soler i Sardà
+Joan Guinjoan
+Leonardo Balada
+Lili Boulanger
+Somei Satoh
+@llibre-vermell|Llibre Vermell de Montserrat|1399|medieval|Montserrat|Q1536507
+@sibilla|Cant de la Sibil·la|1000|medieval||Q80383
+@las-huelgas|Còdex de Las Huelgas|1300|medieval|Burgos|Q580899
+@cancionero-palacio|Cancionero de Palacio|1500|renaixement||Q3544322
+@cancionero-medinaceli|Cancionero de Medinaceli|1560|renaixement||Q3849163
+@old-hall|Old Hall Manuscript|1420|medieval|Anglaterra|Q509585
+@specialnik|Codex Speciálník|1500|renaixement|Bohèmia|Q3290047
+@gregoria|Cant gregorià|900|medieval||Q26473

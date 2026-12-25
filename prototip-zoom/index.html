@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prototip: tota la música en el temps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estil.css?v=1222d1">
+<link rel="stylesheet" href="../etapes.css">
+<link rel="stylesheet" href="../arxiu.css">
+<link rel="stylesheet" href="base.css?v=1">
+<link rel="stylesheet" href="zoom.css?v=3">
+</head>
+<body class="zm">
+<div class="zm-eines">
+  <nav class="cami" id="cami" aria-label="On ets"></nav>
+  <div class="zm-ev" id="ev" role="group" aria-label="Eix vertical"><span>Files</span><button data-ev="cap" aria-pressed="true">Per naixement</button><button data-ev="ter" aria-pressed="false">Territori</button><button data-ev="tip" aria-pressed="false">Tipus d'obra</button></div>
+  <div class="zm-z" role="group" aria-label="Zoom"><button id="z-menys" aria-label="Allunya">−</button><button id="z-mes" aria-label="Apropa">+</button><button id="z-tot">Tot</button></div>
+</div>
+<canvas class="mini" id="mini" aria-label="Tota la història: arrossega el requadre per moure't"></canvas>
+<div class="zm-cos">
+  <div class="vista" id="vista"><canvas id="cv" tabindex="0" aria-label="Línia del temps. Roda o pessic per fer zoom, arrossega per moure't; tecles +, −, fletxes i 0"></canvas><div class="tip" id="tip" hidden></div></div>
+  <aside class="pn" id="pn" hidden aria-label="Fitxa"><button class="pn-x" id="pn-x" aria-label="Tanca la fitxa">×</button><div id="pn-cos"></div></aside>
+</div>
+<script src="../linia.js"></script>
+<script src="base.js?v=3"></script>
+<script src="zoom.js?v=11"></script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>7. Compositors per tipus d'obra</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estil.css">
+<link rel="stylesheet" href="../etapes.css">
+<link rel="stylesheet" href="../arxiu.css">
+<link rel="stylesheet" href="comu.css?v=2">
+<style>
+.p7{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:2px;align-items:start}
+.tc{background:var(--full);overflow:auto;height:calc(100vh - 150px);min-height:420px;overscroll-behavior:contain}
+body.amb-rf .tc{height:calc(100vh - 380px)}
+.tc table{border-collapse:separate;border-spacing:0;font-size:14px}
+.tc th,.tc td{border-bottom:1px solid var(--fons);border-right:1px solid var(--fons)}
+.tc thead th{position:sticky;top:0;z-index:2;background:var(--full);font:600 13px/1.2 var(--txt);color:var(--suau);padding:10px 6px;min-width:66px;text-align:center;vertical-align:bottom}
+.tc thead th:first-child{left:0;z-index:3;text-align:left}
+.tc tbody th{position:sticky;left:0;z-index:1;background:var(--full);text-align:left;font-weight:400;padding:0 12px 0 0;white-space:nowrap;min-width:200px}
+.tc tbody th a{display:block;padding:5px 10px;border-left:4px solid var(--mig);text-decoration:none}
+.tc tbody th a:hover{text-decoration:underline}
+.tc tbody th small{font-size:13px;color:var(--suau);margin-left:6px}
+.tc td{padding:0;text-align:center}
+.tc td button{display:block;width:100%;height:30px;border:0;font-size:13px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--fort) var(--p),var(--full));color:var(--tinta)}
+.tc td button.fosc{color:var(--full)}
+.tc td button:hover{outline:2px solid var(--tinta);outline-offset:-2px}
+.tc td button[aria-pressed=true]{outline:2px solid var(--vermell);outline-offset:-2px}
+.tc tr.sep th,.tc tr.sep td{border-top:2px solid var(--ratlla)}
+.cel h3{font:500 22px/1.2 var(--tit);margin-bottom:2px}.cel p{font-size:14px;color:var(--suau);margin-bottom:8px}
+.p7 .pa-panell{position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto}
+body.amb-rf .p7 .pa-panell{max-height:calc(100vh - 260px)}
+.p7 #fx:empty{display:none}.p7 #fx{border-top:1px solid var(--fons);margin-top:10px;padding-top:10px}
+@media(max-width:760px){.p7{grid-template-columns:1fr}.tc{height:60dvh}.tc tbody th{min-width:130px}.tc tbody th small{display:none}.p7 .pa-panell{position:static;max-height:none}}
+</style>
+</head>
+<body class="amb-arxiu">
+<main class="pa"><div class="p7"><div class="tc" id="tc"></div><section class="pa-panell"><div class="cel" id="cel"><p class="pa-buit">Cada casella diu quantes obres escoltables té el compositor d'aquell tipus. Clica'n una per veure-les.</p></div><div id="fx"></div></section></div></main>
+<script>window.REP_FIX=true</script>
+<script src="../linia.js"></script>
+<script src="comu.js?v=2"></script>
+<script>
+let FF=[],G=new Map,sel=S.t&&S.c?[S.c,S.t]:null;
+function pinta(F){FF=F;G=new Map;const tot=new Map;
+  for(const x of F){const k=x.o.c+'|'+x.o.genere;let r=G.get(k);if(!r)G.set(k,r=[]);r.push(x);tot.set(x.o.genere,(tot.get(x.o.genere)||0)+1)}
+  const ts=[...tot.keys()].sort((a,b)=>tot.get(b)-tot.get(a));
+  const cs=[...new Set(F.map(x=>x.o.c))].map(id=>C.get(id)).sort((a,b)=>a.neix-b.neix||a.nom.localeCompare(b.nom));
+  const esc_=x=>x.filter(y=>y.o.grav.length).length;let max=1;for(const r of G.values())max=Math.max(max,esc_(r));
+  let ep='';
+  $('#tc').innerHTML=cs.length?`<table><thead><tr><th scope="col">Compositor</th>${ts.map(t=>`<th scope="col">${esc(t)}</th>`).join('')}</tr></thead><tbody>${cs.map(c=>{const sep=ep&&ep!==c.e;ep=c.e;
+    return `<tr class="e-${c.e}${sep?' sep':''}"><th scope="row"><a href="../#/compositor/${c.id}" title="${esc(c.nom)}">${esc(c.curt)}<small>${vida(c)}</small></a></th>${ts.map(t=>{const r=G.get(c.id+'|'+t);if(!r)return '<td></td>';const n=esc_(r);
+      if(!n)return `<td><button data-c="${c.id}" data-t="${esc(t)}" style="--p:0%" aria-label="${esc(c.curt)}, ${esc(t)}: cap escoltable de ${r.length}" ${sel&&sel[0]===c.id&&sel[1]===t?'aria-pressed="true"':''}></button></td>`;
+      const p=Math.round(14+76*Math.log1p(n)/Math.log1p(max));return `<td><button class="${p>55?'fosc':''}" data-c="${c.id}" data-t="${esc(t)}" style="--p:${p}%" aria-label="${esc(c.curt)}, ${esc(t)}: ${n} escoltables" ${sel&&sel[0]===c.id&&sel[1]===t?'aria-pressed="true"':''}>${n}</button></td>`}).join('')}</tr>`}).join('')}</tbody></table>`
+   :'<p class="pa-buit" style="padding:14px">Cap obra no compleix els filtres.</p>';
+  cella()}
+function cella(){if(!sel||!G.has(sel[0]+'|'+sel[1])){sel=null;$('#fx').innerHTML='';return}const [c,t]=sel,l=G.get(c+'|'+t).sort(perObra),k=C.get(c);
+  $('#cel').innerHTML=`<h3>${esc(k.curt)}: ${esc(t)}</h3><p>${l.filter(x=>x.o.grav.length).length} escoltables de ${l.length}</p>${llistaObres(l,300)}`;
+  if(S.o&&l.some(x=>x.o.id===S.o))fitxa($('#fx'),XO.get(S.o).o);else $('#fx').innerHTML=''}
+$('#tc').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;sel=[b.dataset.c,b.dataset.t];S.c=sel[0];S.t=sel[1];delete S.o;escriu();$$('#tc [aria-pressed]').forEach(z=>z.removeAttribute('aria-pressed'));b.setAttribute('aria-pressed','true');cella();if(matchMedia('(max-width:760px)').matches)$('#cel').scrollIntoView({block:'start'})};
+$('#cel').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;S.o=o.dataset.o;escriu();$$('#cel [data-o]').forEach(z=>z.setAttribute('aria-current',z===o));fitxa($('#fx'),XO.get(S.o).o);$('#fx').scrollIntoView({block:'nearest'})};
+arrenca('Creuada',pinta);
+</script>
+</body>
+</html>

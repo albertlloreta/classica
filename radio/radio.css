@@ -1,0 +1,72 @@
+/* Ràdio: una obra cada vegada, a la mateixa hora per a tothom */
+.rd{max-width:1120px;margin-inline:auto;padding:8px 24px 48px}
+.rd-sona{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--suau);margin-bottom:18px}
+.rd-sona i{width:8px;height:8px;border-radius:50%;background:var(--ratlla)}
+.rd-sona.viu i{background:var(--vermell)}
+.rd-cos{display:grid;grid-template-columns:320px 1fr;gap:36px;align-items:start}
+.rd-video{position:relative;width:320px;height:320px;background:var(--tinta)}
+.rd-video iframe,.rd-video>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.rd-obra{min-width:0}
+.rd-comp{font-size:16px;color:var(--suau);margin-bottom:6px}
+.rd-comp a{color:var(--tinta);font-weight:600}
+.rd-tit{font:500 40px/1.12 var(--tit);margin:0 0 10px;overflow-wrap:anywhere}
+.rd-mov{font-size:18px;margin-bottom:4px}
+.rd-mov small{font-size:14px;color:var(--suau);margin-left:6px}
+.rd-int{font-size:15px;color:var(--suau);margin-bottom:12px}
+.rd-dor{margin-bottom:12px}
+.rd-dor .dor{display:inline-block;padding:2px 8px 3px;font:600 13px/1.4 var(--txt);letter-spacing:.02em;color:var(--vermell);box-shadow:inset 0 0 0 1px var(--vermell);background:var(--full)}
+.rd-temps{margin:16px 0 18px;max-width:560px}
+.rd-barra{height:3px;background:var(--fons2)}.rd-barra i{display:block;height:100%;width:0;background:var(--tinta)}
+.rd-temps p{display:flex;justify-content:space-between;font-size:13px;color:var(--suau);margin-top:6px;font-variant-numeric:tabular-nums}
+.rd-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.rd-play{display:inline-flex;align-items:center;gap:10px;border:0;background:var(--tinta);color:var(--full);padding:10px 20px 10px 14px;font-size:15px;font-weight:500}
+.rd-play svg{width:22px;height:22px;fill:currentColor}
+.rd-play:hover{background:#000}
+.rd-vol{display:flex;align-items:center;gap:8px}
+.rd-vol button{border:0;background:none;padding:4px;display:flex}
+.rd-vol svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.rd-vol .caixa{fill:currentColor}
+.rd-vol[data-mut="1"] .ona{display:none}.rd-vol:not([data-mut="1"]) .creu{display:none}
+.rd-vol input{width:120px;accent-color:var(--tinta)}
+.dorm{position:relative;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--suau)}
+.dorm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.dorm.on{color:var(--tinta)}.dorm.on svg{fill:currentColor}
+.dorm:hover span{text-decoration:underline;text-underline-offset:3px}
+.dorm:focus-within{outline:2px solid var(--vermell);outline-offset:2px}
+.dorm select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.rd-mes{margin-top:18px;font-size:14px}.rd-mes a{text-decoration:underline;text-underline-offset:3px}
+.rd-avis{min-height:1.5em;margin-top:10px;font-size:14px;color:var(--suau)}
+.rd-nota{max-width:640px;margin-top:40px;font-size:13px;color:var(--suau)}
+@media(max-width:760px){
+  .rd{padding:4px 16px 32px}
+  .rd-cos{grid-template-columns:1fr;gap:20px;justify-items:center;text-align:center}
+  .rd-video{width:min(100%,320px);height:auto;aspect-ratio:1}
+  .rd-tit{font-size:30px}
+  .rd-temps{margin-inline:auto;width:100%}
+  .rd-ctl{flex-direction:column;gap:14px}
+  .rd-sona{justify-content:center}
+}
+/* Emissió comuna / A mida */
+.rd-modes{display:flex;gap:0;margin-bottom:14px;border-bottom:1px solid var(--ratlla)}
+.rd-modes button{border:0;background:none;padding:8px 14px 9px;font-size:14px;color:var(--suau);margin-bottom:-1px;border-bottom:2px solid transparent}
+.rd-modes button[aria-selected=true]{color:var(--tinta);font-weight:600;border-bottom-color:var(--tinta)}
+.rd-modes button:hover{color:var(--tinta)}
+.mida{display:flex;flex-direction:column;gap:10px;margin-bottom:24px;padding:14px 16px;background:var(--full)}
+.md-fila{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0}
+.md-t{font-size:13px;font-weight:600;color:var(--suau);min-width:92px}
+.md-tog{border:0;background:var(--fons);padding:5px 10px;font-size:13px}
+.md-tog:hover{box-shadow:inset 0 0 0 1px var(--tinta)}
+.md-tog[aria-pressed=true]{background:var(--tinta);color:var(--full)}
+.mida select{border:0;background:var(--fons);padding:5px 8px;font-size:13px}
+.md-peu{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:4px}
+.md-peu #md-n{font:500 22px/1.2 var(--tit);color:var(--tinta);font-variant-numeric:lining-nums tabular-nums}
+.md-peu .rd-play{padding:8px 18px 8px 12px}.md-peu .rd-play:disabled{opacity:.4;cursor:default}
+@media(max-width:760px){
+  .rd-modes{justify-content:center}
+  .mida{padding:12px 10px;text-align:left}
+  .md-t{min-width:0;width:100%}
+  .md-fila.cmp{flex-wrap:wrap;overflow:visible}
+  .md-fila:first-child{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.md-fila:first-child .md-t{display:none}
+  .md-tog{white-space:nowrap}
+  .md-peu{justify-content:center}
+}

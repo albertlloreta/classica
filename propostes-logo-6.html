@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Cecília: amb subtítol</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Grenze+Gotisch:wght@600&family=Grenze:wght@400;500&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#f7f9fa;color:#14233a;font:16px/1.5 Figtree,system-ui,sans-serif;color-scheme:light}
+main{max-width:1168px;margin:auto;padding:32px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 24px}
+h2{font-size:19px;font-weight:600}main p{color:#43566b;min-height:3em;margin-bottom:12px}
+.a{background:#c3d0d9;height:260px;display:grid;place-items:center;overflow:hidden}
+.w{background:#c3d0d9;margin-top:8px;height:92px;padding:0 20px;display:flex;align-items:center;gap:20px;font-size:15px;overflow:hidden}
+.l{display:flex;white-space:nowrap;flex:none}.l b{font:600 1em/.8 "Grenze Gotisch";letter-spacing:-.005em}
+.l span{line-height:1.15}
+.s{flex-direction:column}.d{align-items:flex-end}
+.fig span{font-family:Figtree;font-weight:500}.gre span{font-family:Grenze;font-weight:500}
+</style></head><body><main></main><script>{
+const T='L’arxiu visual de la música clàssica',T2='L’arxiu visual<br>de la música clàssica';
+// [títol, text, classes, subtítol, mida del subtítol (0 = ajustat a l'amplada), separació, mida gran, mida capçalera]
+const P=[
+['1. A sota, a l’amplada del nom','El subtítol fa exactament l’amplada de «Cecília». És un bloc compacte.','s fig',T,0,.2,140,56],
+['2. A sota, amb la lletra germana','La mateixa composició amb la Grenze, la romana de la família de la gòtica.','s gre',T,0,.19,140,56],
+['3. Al costat, en dues línies','El subtítol s’alinea amb el peu del nom. Ocupa menys alçada.','d fig',T2,.17,.17,104,44],
+['4. Al costat, amb la lletra germana','Com la 3, amb la Grenze.','d gre',T2,.2,.17,104,44]];
+document.querySelector('main').innerHTML=P.map(([h,p,c,t,z,g,a,b])=>{
+const L=m=>`<div class="l ${c}" data-z="${z}" style="font-size:${m}px;gap:${g}em"><b>Cecília</b><span style="font-size:${z||.1}em">${t}</span></div>`;
+return `<section><h2>${h}</h2><p>${p}</p><div class="a">${L(a)}</div><div class="w">${L(b)}<i style="font-style:normal">Arxiu</i><i style="font-style:normal">Núvol</i></div></section>`}).join('');
+document.fonts.load('600 20px "Grenze Gotisch"').then(()=>Promise.all([document.fonts.load('500 20px Figtree'),document.fonts.load('500 20px Grenze')])).then(()=>{
+for(const l of document.querySelectorAll('[data-z="0"]')){const[b,s]=l.children;l.style.alignItems='flex-start';s.style.fontSize=.1*b.getBoundingClientRect().width/s.getBoundingClientRect().width+'em'}})}
+</script></body></html>

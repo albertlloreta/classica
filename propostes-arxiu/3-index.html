@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3. Índex de compositors</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estil.css">
+<link rel="stylesheet" href="../etapes.css">
+<link rel="stylesheet" href="../arxiu.css">
+<link rel="stylesheet" href="comu.css?v=2">
+<style>
+.ep{margin-bottom:26px}
+.ep-cap{display:flex;align-items:baseline;gap:12px;border-bottom:2px solid var(--mig);padding-bottom:6px;margin-bottom:8px}
+.ep-cap h2{font-size:26px}
+.ep-cap span{font-size:14px;color:var(--suau)}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px}
+.gr button{display:grid;grid-template-columns:1fr auto;gap:0 8px;text-align:left;background:var(--full);border:0;padding:9px 12px;line-height:1.3}
+.gr button:hover{background:var(--clar)}
+.gr button[aria-expanded=true]{background:var(--tinta);color:var(--full)}
+.gr b{font-weight:500}
+.gr small{grid-column:1;font-size:13px;color:var(--suau)}
+.gr button.z{color:var(--suau)}.gr .n{grid-column:2;grid-row:1/span 2;align-self:center;font-size:13px;color:var(--suau);font-variant-numeric:tabular-nums}
+.gr button[aria-expanded=true] small,.gr button[aria-expanded=true] .n{color:var(--fons)}
+.ob{display:grid;grid-template-columns:1fr minmax(300px,380px);gap:2px;margin:8px 0 4px}
+.ob-l{background:var(--full);max-height:560px;overflow:auto}
+.ob-l h3{position:sticky;top:0;background:var(--full);font:600 14px/1.2 var(--txt);padding:10px;border-bottom:1px solid var(--fons)}
+.ob-l h3 a{font-weight:400;font-size:13px;margin-left:8px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.gr{grid-template-columns:1fr 1fr}.ob{grid-template-columns:1fr}.ob-l{max-height:50dvh}}
+</style>
+</head>
+<body class="amb-arxiu">
+<main class="pa" id="p3"></main>
+<script src="../linia.js"></script>
+<script src="comu.js?v=2"></script>
+<script>
+let FF=[];
+function obres(c){const l=FF.filter(x=>x.o.c===c.id).sort((a,b)=>(!!b.o.grav.length-!!a.o.grav.length)||(a.o.any||9e3)-(b.o.any||9e3)||a.o.titol.localeCompare(b.o.titol,'ca'));
+  if(S.o&&!l.some(x=>x.o.id===S.o))delete S.o;
+  return `<div class="ob" id="ob"><div class="ob-l"><h3>${esc(c.nom)}: ${l.length} obres<a href="../#/compositor/${c.id}">Fitxa del compositor</a></h3><ul class="pa-llista">${l.slice(0,600).map(x=>`<li><button class="${x.o.grav.length?'':'sv'}" data-o="${x.o.id}" aria-current="${S.o===x.o.id}"><span class="t">${esc(x.o.titol)}</span><small>${[x.o.genere,x.o.cat,anyO(x.o)].filter(Boolean).join(' · ')}</small><span class="n">${x.o.grav.length?x.o.grav.length+(x.o.grav.length>1?' versions':' versió'):'sense versió'}</span></button></li>`).join('')}</ul></div><section class="pa-panell" id="fx"></section></div>`}
+function pinta(F){FF=F;const m=new Map;for(const x of F){const r=m.get(x.o.c)||[0,0];r[0]++;if(x.o.grav.length)r[1]++;m.set(x.o.c,r)}
+  if(S.c&&!m.has(S.c))delete S.c;
+  $('#p3').innerHTML=ETAPES.map(e=>{const cs=D.compositors.filter(c=>c.e===e.id&&m.has(c.id)).sort((a,b)=>a.neix-b.neix);if(!cs.length)return'';
+    const obert=cs.find(c=>c.id===S.c);
+    return `<section class="ep e-${e.id}"><div class="ep-cap"><h2>${e.nom}</h2><span>${e.anys}, ${cs.length} compositors</span></div><div class="gr">${cs.map(c=>{const [n,v]=m.get(c.id);return `<button class="${v?"":"z"}" data-c="${c.id}" aria-expanded="${S.c===c.id}"><b>${esc(c.nom)}</b><small>${vida(c)||'Recull'}</small><span class="n" title="${v} escoltables de ${n}">${v}</span></button>`}).join('')}</div>${obert?obres(obert):''}</section>`}).join('')||'<p class="pa-buit">Cap obra no compleix els filtres.</p>';
+  if(S.c)fitxa($('#fx'),S.o&&XO.get(S.o)?.o);escriu()}
+$('#p3').onclick=e=>{const c=e.target.closest('[data-c]'),o=e.target.closest('[data-o]');
+  if(c){S.c=S.c===c.dataset.c?'':c.dataset.c;delete S.o;pinta(FF);if(S.c)$('#ob').scrollIntoView({block:'nearest'})}
+  else if(o){S.o=o.dataset.o;escriu();$$('[data-o]').forEach(z=>z.setAttribute('aria-current',z===o));fitxa($('#fx'),XO.get(S.o).o);if(matchMedia('(max-width:760px)').matches)$('#fx').scrollIntoView({block:'start'})}};
+arrenca('Índex',pinta);
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+bach|https://www.bach-leipzig.de/|Bach-Archiv Leipzig
+bach|https://www.bach-digital.de/|Bach digital, manuscrits en línia
+bach|https://www.bachvereniging.nl/en/allofbach|All of Bach, totes les obres filmades
+vivaldi|https://www.cini.it/istituti-e-centri/antonio-vivaldi|Istituto Italiano Antonio Vivaldi
+handel|https://haendelhaus.de/en|Händel-Haus, casa natal a Halle
+handel|https://handelhendrix.org|Handel Hendrix House, Londres
+handel|http://gfhandel.org|GFHandel.org
+haydn|https://www.haydngeburtshaus.at/|Casa natal de Haydn, Rohrau
+haydn|https://www.haydn-institut.de/|Joseph Haydn-Institut, Colònia
+mozart|https://mozarteum.at/|Fundació Internacional Mozarteum
+mozart|https://dme.mozarteum.at/|Digital Mozart Edition, partitures i cartes
+beethoven|https://www.beethoven.de/en|Beethoven-Haus Bonn
+beethoven|https://www.beethoven.de/en/archive|Arxiu digital de la Beethoven-Haus
+schubert|https://schubert-online.at/|Schubert online, manuscrits
+schubert|https://www.schubert-ausgabe.de/|Neue Schubert-Ausgabe
+mendelssohn|https://www.mendelssohn-stiftung.de/de/|Fundació Felix Mendelssohn Bartholdy
+schumann|https://www.schumann-portal.de/|Schumann-Portal
+schumann|https://www.schumannhaus.de/|Schumann-Haus Leipzig
+chopin|https://nifc.pl/en/|Institut Nacional Fryderyk Chopin
+chopin|https://chopinonline.ac.uk/|Chopin Online, primeres edicions
+liszt|https://lisztmuseum.hu/|Museu i centre de recerca Liszt, Budapest
+liszt|https://liszt-haus.at/|Casa natal de Liszt, Raiding
+verdi|https://www.studiverdiani.it/|Istituto Nazionale di Studi Verdiani
+wagner|https://www.wagnermuseum.de/en/|Museu Richard Wagner, Bayreuth
+wagner|https://www.bayreuther-festspiele.de/en/|Festival de Bayreuth
+brahms|https://www.brahms-institut.de/|Brahms-Institut Lübeck
+brahms|https://brahms-baden-baden.de|Casa Brahms, Baden-Baden
+bruckner|https://abil.at/|Anton Bruckner Institut Linz
+bruckner|https://www.bruckner-online.at/|Bruckner online
+txaikovski|https://en.tchaikovsky-research.net/pages/Main_Page|Tchaikovsky Research
+txaikovski|https://tchaikovsky.house/|Casa museu de Txaikovski, Klin
+dvorak|https://www.antonin-dvorak.cz/en/|Antonin-dvorak.cz
+dvorak|https://www.nm.cz/en/visit-us/buildings/antonin-dvorak-museum|Museu Antonín Dvořák, Praga
+mahler|https://www.gustav-mahler.org/|Internationale Gustav Mahler Gesellschaft
+mahler|https://mahlerfoundation.org/|Mahler Foundation
+ravel|https://boleravel.fr/|Les Amis de Maurice Ravel
+ravel|https://festivalravel.fr/en/|Festival i Acadèmia Ravel
+rakhmaninov|https://www.rachmaninoff.org|Rachmaninoff Network
+rakhmaninov|https://www.rachmaninoff.ch/|Fundació Serge Rachmaninoff
+sibelius|https://sibelius.fi/|Sibelius.fi
+sibelius|https://www.sibeliusmuseum.fi/|Museu Sibelius, Turku
+bartok|https://bartokemlekhaz.hu/|Casa memorial Béla Bartók, Budapest
+stravinski|https://fondation-igor-stravinsky.org/en/|Fondation Igor Stravinsky
+prokofiev|https://blogs.cuit.columbia.edu/prokonyc/|Serge Prokofiev Archive, Universitat de Columbia
+albeniz|https://www.cervantesvirtual.com/portales/patrimonio_cultural_fundacion_albeniz/|Fons de la Fundación Albéniz
+albeniz|https://www.albeniz.cat/|Museu Isaac Albéniz, Camprodon
+granados|https://ddd.uab.cat/pub/expbib/2016/167040/granados/vida-i-obra.html|Granados, exposició de la UAB
+granados|https://www.enciclopedia.cat/gran-enciclopedia-de-la-musica/enric-granados-i-campina|Gran Enciclopèdia de la Música
+falla|https://www.manueldefalla.com|Fundación Archivo Manuel de Falla
+mompou|https://www.fundaciomompou.cat/|Fundació Frederic Mompou
+monteverdi|https://www.fondazionemonteverdi.it/|Fondazione Claudio Monteverdi
+monteverdi|https://www.monteverdifestivalcremona.it/|Monteverdi Festival, Cremona
+monteverdi|https://imslp.org/wiki/Category:Monteverdi,_Claudio|Partitures a IMSLP
+vivaldi|https://imslp.org/wiki/Category:Vivaldi,_Antonio|Partitures a IMSLP
+bach|https://imslp.org/wiki/Category:Bach,_Johann_Sebastian|Partitures a IMSLP
+handel|https://imslp.org/wiki/Category:Handel,_George_Frideric|Partitures a IMSLP
+haydn|https://imslp.org/wiki/Category:Haydn,_Joseph|Partitures a IMSLP
+mozart|https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus|Partitures a IMSLP
+beethoven|https://imslp.org/wiki/Category:Beethoven,_Ludwig_van|Partitures a IMSLP
+schubert|https://imslp.org/wiki/Category:Schubert,_Franz|Partitures a IMSLP
+mendelssohn|https://imslp.org/wiki/Category:Mendelssohn,_Felix|Partitures a IMSLP
+schumann|https://imslp.org/wiki/Category:Schumann,_Robert|Partitures a IMSLP
+chopin|https://imslp.org/wiki/Category:Chopin,_Fr%C3%A9d%C3%A9ric|Partitures a IMSLP
+liszt|https://imslp.org/wiki/Category:Liszt,_Franz|Partitures a IMSLP
+verdi|https://imslp.org/wiki/Category:Verdi,_Giuseppe|Partitures a IMSLP
+wagner|https://imslp.org/wiki/Category:Wagner,_Richard|Partitures a IMSLP
+brahms|https://imslp.org/wiki/Category:Brahms,_Johannes|Partitures a IMSLP
+bruckner|https://imslp.org/wiki/Category:Bruckner,_Anton|Partitures a IMSLP
+mussorgski|https://imslp.org/wiki/Category:Mussorgsky,_Modest|Partitures a IMSLP
+txaikovski|https://imslp.org/wiki/Category:Tchaikovsky,_Pyotr|Partitures a IMSLP
+dvorak|https://imslp.org/wiki/Category:Dvo%C5%99%C3%A1k,_Anton%C3%ADn|Partitures a IMSLP
+mahler|https://imslp.org/wiki/Category:Mahler,_Gustav|Partitures a IMSLP
+debussy|https://imslp.org/wiki/Category:Debussy,_Claude|Partitures a IMSLP
+ravel|https://imslp.org/wiki/Category:Ravel,_Maurice|Partitures a IMSLP
+rakhmaninov|https://imslp.org/wiki/Category:Rachmaninoff,_Sergei|Partitures a IMSLP
+sibelius|https://imslp.org/wiki/Category:Sibelius,_Jean|Partitures a IMSLP
+bartok|https://imslp.org/wiki/Category:Bart%C3%B3k,_B%C3%A9la|Partitures a IMSLP
+stravinski|https://imslp.org/wiki/Category:Stravinsky,_Igor|Partitures a IMSLP
+prokofiev|https://imslp.org/wiki/Category:Prokofiev,_Sergey|Partitures a IMSLP
+xostakovitx|https://imslp.org/wiki/Category:Shostakovich,_Dmitry|Partitures a IMSLP
+albeniz|https://imslp.org/wiki/Category:Alb%C3%A9niz,_Isaac|Partitures a IMSLP
+granados|https://imslp.org/wiki/Category:Granados,_Enrique|Partitures a IMSLP
+falla|https://imslp.org/wiki/Category:Falla,_Manuel_de|Partitures a IMSLP
+mompou|https://imslp.org/wiki/Category:Mompou,_Federico|Partitures a IMSLP
+ades|https://www.thomasades.com/|Web oficial
+berio|https://www.lucianoberio.org/|Centro Studi Luciano Berio
+bernstein|https://www.leonardbernstein.com/|Web oficial
+britten|https://www.brittenpearsarts.org/|Britten Pears Arts, fundació de Britten i Pears
+buxtehude|http://www.dietrich-buxtehude.org/|Societat Internacional Dieterich Buxtehude
+c-p-e-bach|https://www.cpebach.org/|C.P.E. Bach: The Complete Works, edició completa
+cage|https://johncage.org/|John Cage Trust
+carter|https://www.elliottcarter.com/|Web oficial
+clara-schumann|https://www.schumannhaus.de/|Schumann-Haus de Leipzig, casa de Clara i Robert Schumann
+copland|https://www.aaroncopland.com/|Web oficial
+corigliano|https://www.johncorigliano.com/|Web oficial
+crumb|https://www.georgecrumb.net/|Web oficial
+daugherty|https://michaeldaugherty.net/|Web oficial
+delius|https://www.delius.org.uk/|Delius Society
+enescu|https://www.georgeenescu.ro/|Museu Nacional George Enescu
+gershwin|https://gershwin.com/|Web oficial
+glass|https://philipglass.com/|Web oficial
+gubaidulina|http://centrsofia.com/|Centre de Música Contemporània Sofia Gubaidulina
+guinjoan|https://www.joanguinjoan.com/|Fundació Joan Guinjoan
+ibert|https://www.jacquesibert.fr/fr|Web oficial
+joplin|https://mostateparks.com/historic-site/scott-joplin-house-state-historic-site|Casa de Scott Joplin a Saint Louis
+kodaly|https://kodaly.hu/muzeum|Museu i arxiu Zoltán Kodály
+korngold|https://korngold-society.org/site/|Korngold Society
+lili-boulanger|https://cnlb.fr/|Centre Nadia et Lili Boulanger
+martinu|https://www.martinu.cz/|Fundació i Institut Bohuslav Martinů
+nielsen|https://www.carlnielsen.dk/|Societat Carl Nielsen
+nielsen|https://www.kb.dk/dcm/cnw/index.xq|Catàleg de les obres de Carl Nielsen
+nono|http://www.luiginono.it/|Fondazione Archivio Luigi Nono
+part|https://www.arvopart.ee/|Centre Arvo Pärt
+puccini|https://www.puccinimuseum.org/|Museu casa natal de Puccini, Lucca
+purcell|http://www.henrypurcell.org.uk/|Purcell Society, edició completa
+rodrigo|https://www.joaquin-rodrigo.com/|Web oficial
+rorem|https://nedrorem.net/|Web oficial
+rossini|https://museonazionalerossini.it/|Museo Nazionale Rossini, Pesaro
+rossini|https://pesaromusei.it/casa-rossini/|Casa Rossini, casa natal a Pesaro
+schutz|https://schuetzhaus-weissenfels.de/en/|Heinrich-Schütz-Haus de Weißenfels
+skriabin|https://scriabinsociety.com/|Scriabin Society of America
+stockhausen|https://www.karlheinzstockhausen.org/|Web oficial
+telemann|https://telemann-hamburg.de/telemann-museum/|Telemann-Museum d'Hamburg
+vaughan-williams|https://www.rvwsociety.com/|Ralph Vaughan Williams Society
+weill|https://www.kwf.org/|Kurt Weill Foundation
+xenakis|https://www.iannis-xenakis.org/|Les Amis de Xenakis

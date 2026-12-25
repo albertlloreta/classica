@@ -1,0 +1,365 @@
+# mitjà|adreça|etiqueta|compositor|catàleg o ~regex del títol, separats per ;
+M|bach-brandenburg||bach|BWV 1046;BWV 1047;BWV 1048;BWV 1049;BWV 1050;BWV 1051
+M|bach-cello-suites||bach|BWV 1007;BWV 1008;BWV 1009;BWV 1010;BWV 1011;BWV 1012
+M|bach-mass-in-b-minor-bwv-232||bach|BWV 232
+M|bach-st-matthew-passion-matthaus-passion-bwv-244||bach|BWV 244
+M|bach-vc1||bach|BWV 1041
+M|bach-vc2||bach|BWV 1042
+M|bach-vc3||bach|BWV 1043
+M|jsb-goldbergs||bach|BWV 988
+M|bartok-concerto||bartok|~^concert per a orquestra
+M|beethoven-fidelio||beethoven|~fidelio
+M|beethoven-missa||beethoven|op. 123
+M|beethoven-pc1||beethoven|op. 15
+M|beethoven-pc2||beethoven|op. 19
+M|beethoven-pc3||beethoven|op. 37
+M|beethoven-pc4||beethoven|op. 58
+M|beethoven-pc5||beethoven|op. 73
+M|beethoven-ps8||beethoven|op. 13
+M|beethoven-ps13||beethoven|op. 27, no. 1
+M|beethoven-ps14||beethoven|op. 27, no. 2
+M|beethoven-ps1618||beethoven|op. 31, no. 1;op. 31, no. 2;op. 31, no. 3
+M|beethoven-ps1920||beethoven|op. 49, no. 1;op. 49, no. 2
+M|beethoven-ps21||beethoven|op. 53
+M|beethoven-ps23||beethoven|op. 57
+M|beethoven-ps29||beethoven|op. 106
+M|beethoven-ps30||beethoven|op. 109
+M|beethoven-ps31||beethoven|op. 110
+M|beethoven-ps32||beethoven|op. 111
+M|beethoven-string-quartet-no-10-op-74-harp||beethoven|op. 74
+M|beethoven-string-quartet-no-11-op-95-serioso||beethoven|op. 95
+M|beethoven-string-quartet-no-12-op-127||beethoven|op. 127
+M|beethoven-string-quartet-no-13-op-130||beethoven|op. 130
+M|beethoven-string-quartet-no-14-op-131||beethoven|op. 131
+M|beethoven-string-quartet-no-15-op-132||beethoven|op. 132
+M|beethoven-string-quartet-no-16-op-135||beethoven|op. 135
+M|beethoven-string-quartets-nos-1-to-6-op-18||beethoven|op. 18, no. 1;op. 18, no. 2;op. 18, no. 3;op. 18, no. 4;op. 18, no. 5;op. 18, no. 6
+M|beethoven-string-quartets-nos-7-to-9-op-59-razumovsky||beethoven|op. 59, no. 1;op. 59, no. 2;op. 59, no. 3
+M|beethoven-sy1||beethoven|op. 21
+M|beethoven-sy2||beethoven|op. 36
+M|beethoven-sy3||beethoven|op. 55
+M|beethoven-sy4||beethoven|op. 60
+M|beethoven-sy-5||beethoven|op. 67
+M|beethoven-sy6||beethoven|op. 68
+M|beethoven-sy8||beethoven|op. 93
+M|beethoven-symphony-9||beethoven|op. 125
+M|beethoven-triple||beethoven|op. 56
+M|beethoven-vc||beethoven|op. 61
+M|brahms-double-concerto||brahms|op. 102
+M|brahms-piano-concerto-1||brahms|op. 15
+M|brahms-piano-concerto-2||brahms|op. 83
+M|brahms-requiem||brahms|op. 45
+M|brahms-sy1||brahms|op. 68
+M|brahms-sy2||brahms|op. 73
+M|brahms-sy3||brahms|op. 90
+M|brahms-sy4||brahms|op. 98
+M|brahms-vc||brahms|op. 77
+M|debussy-la-mer||debussy|~^la mer
+M|dvorak-cello-concerto||dvorak|op. 104
+M|dvorak-sq12||dvorak|op. 96
+M|dvorak-sy7||dvorak|op. 70
+M|dvorak-sy8||dvorak|op. 88
+M|dvorak-sy9||dvorak|op. 95
+M|handel-fireworks||handel|HWV 351
+M|handel-messiah||handel|HWV 56
+M|handel-water||handel|HWV 348;HWV 349;HWV 350;~water music|música aquàtica
+M|haydn-die-schopfung-the-creation-hob-xx121798||haydn|Hob. XXI:2
+M|liszt-sonata||liszt|S 178
+M|mahler-ruckert-lieder||mahler|~rückert
+M|mendelssohn-sy3||mendelssohn|op. 56
+M|mendelssohn-sy4||mendelssohn|op. 90
+M|mendelssohn-violin-concerto||mendelssohn|op. 64
+M|mozart-concerto-2-pianos||mozart|KV 365
+M|mozart-cosi-fan-tutte||mozart|KV 588
+M|mozart-die-zauberflote||mozart|KV 620
+M|mozart-le-nozze-di-figaro-the-marriage-of-figaro||mozart|KV 492
+M|don-giovanni||mozart|KV 527
+M|mozart-pc9||mozart|KV 271
+M|mozart-pc20||mozart|KV 466
+M|mozart-pc21||mozart|KV 467
+M|mozart-pc24||mozart|KV 491
+M|mozart-pc25||mozart|KV 503
+M|mozart-pc26||mozart|KV 537
+M|mozart-pc27||mozart|KV 595
+M|mozart-requiem-in-d-minor-kv-626||mozart|KV 626
+M|mozart-sy29||mozart|KV 201
+M|mozart-sy35||mozart|KV 385
+M|mozart-sy36||mozart|KV 425
+M|mozart-sy38||mozart|KV 504
+M|mozart-sy39||mozart|KV 543
+M|mozart-sy40||mozart|KV 550
+M|mozart-sy41||mozart|KV 551
+M|mussorgsky-boris-godunov||mussorgski|~bor[ií]s
+M|mussorgsky-pictures-instrumental|versió per a piano|mussorgski|~quadres
+M|mussorgsky-pictures-orchestrated|versió orquestrada|mussorgski|~quadres
+M|rachmaninov-pc2||rakhmaninov|op. 18
+M|rachmaninov-pc3||rakhmaninov|op. 30
+M|rachmaninov-rhapsody-paganini||rakhmaninov|op. 43
+M|rachmaninov-sy2||rakhmaninov|op. 27
+M|rachmaninov-sy3||rakhmaninov|op. 44
+M|schubert-piano-sonata-d959||schubert|D 959
+M|schubert-piano-sonata-d960||schubert|D 960
+M|schubert-ps958||schubert|D 958
+M|schubert-schone||schubert|D 795
+M|schubert-schwanengesang||schubert|D 957
+M|schubert-sq14||schubert|D 810
+M|schubert-string-quartet-d703||schubert|D 703
+M|schubert-string-quartet-d804||schubert|D 804
+M|schubert-string-quartet-d887||schubert|D 887
+M|schubert-quintets||schubert|D 956;D 667
+M|schubert-symphony-no-9-d944-great||schubert|D 944
+M|schubert-winterreise||schubert|D 911
+M|schumann-cello-concerto||schumann|op. 129
+M|schumann-dichterliebe||schumann|op. 48
+M|schumann-kinderszenen||schumann|op. 15
+M|schumann-piano-concerto||schumann|op. 54
+M|schumann-sy1||schumann|op. 38
+M|schumann-sy2||schumann|op. 61
+M|schumann-sy3||schumann|op. 97
+M|schumann-sy4||schumann|op. 120
+M|shostakovich-cello-concertos||xostakovitx|op. 107;op. 126
+M|shostakovich-piano-concertos||xostakovitx|op. 35;op. 102
+M|shostakovich-quintet||xostakovitx|op. 57
+M|shostakovich-string-quartets-7-8||xostakovitx|op. 108;op. 110
+M|shostakovich-string-quartets-9-15||xostakovitx|op. 117;op. 118;op. 122;op. 133;op. 138;op. 142;op. 144
+M|shostakovich-string-quartets16||xostakovitx|op. 49;op. 68;op. 73;op. 83;op. 92;op. 101
+M|shostakovich-sy1||xostakovitx|op. 10
+M|shostakovich-sys456||xostakovitx|op. 43;op. 47;op. 54
+M|shostakovich-sys789||xostakovitx|op. 60;op. 65;op. 70
+M|shostakovich-sys1012||xostakovitx|op. 93;op. 103;op. 112
+M|shostakovich-sys1315||xostakovitx|op. 113;op. 135;op. 141
+M|shostakovich-violin-concertos||xostakovitx|op. 77;op. 99;op. 129
+M|sibelius-symphony-1||sibelius|op. 39
+M|sibelius-symphony-2||sibelius|op. 43
+M|sibelius-symphony-3||sibelius|op. 52
+M|sibelius-sy4||sibelius|op. 63
+M|sibelius-symphony-5||sibelius|op. 82
+M|sibelius-symphony-6||sibelius|op. 104
+M|sibelius-symphony-7||sibelius|op. 105
+M|sibelius-violin-concerto||sibelius|op. 47
+M|stravinsky-firebird||stravinski|~ocell de foc
+M|stravinsky-petrushka||stravinski|~^petr[uú](ix|sh|sx)ka
+M|stravinsky-sacre-printemps||stravinski|~consagració de la primavera
+M|tchaikovsky-eugene-onegin||txaikovski|~on[ieè]guin|onegin
+M|tchaikovsky-pc1||txaikovski|op. 23
+M|tchaikovsky-sy4||txaikovski|op. 36
+M|tchaikovsky-sy5||txaikovski|op. 64
+M|tchaikovsky-sy6||txaikovski|op. 74
+M|tchaikovsky-violin-concerto||txaikovski|op. 35
+M|verdi-aida||verdi|~^aida
+M|verdi-il-trovatore||verdi|~trovatore
+M|verdi-la-traviata||verdi|~traviata
+M|verdi-otello||verdi|~^otello
+M|verdi-requiem||verdi|~r[eè]quiem
+M|verdi-rigoletto||verdi|~rigoletto
+M|vivaldi-four-seasons||vivaldi|~quatre estacions
+M|wagner-das-rheingold||wagner|~rheingold|or del rin
+M|wagner-die-walkure||wagner|~walküre|valquíria
+M|wagner-siegfried||wagner|~^siegfried$
+M|wagner-gotterdammerung||wagner|~götterdämmerung|capvespre
+M|wagner-parsifal||wagner|~parsifal
+M|wagner-tristan-und-isolde||wagner|~^tristan
+B|features/recordings/a-guide-to-rachmaninovs-second-symphony-and-its-best-recordings||rakhmaninov|op. 27
+B|features/recordings/bach-b-minor-mass-best-recording||bach|BWV 232
+B|articles/guide-js-bach-st-matthew-passion-best-recordings||bach|BWV 244
+B|articles/the-best-recordings-of-js-bachs-goldberg-variations||bach|BWV 988
+B|features/recordings/best-recordings-js-bachs-brandenburg-concertos||bach|BWV 1046;BWV 1047;BWV 1048;BWV 1049;BWV 1050;BWV 1051
+B|features/recordings/js-bachs-christmas-oratorio||bach|BWV 248
+B|features/recordings/st-john-passion-bach||bach|BWV 245
+B|features/recordings/bartoks-concerto-for-orchestra-best-recordings||bartok|~^concert per a orquestra
+B|features/recordings/beethovens-piano-concerto-4-guide-best-recordings||beethoven|op. 58
+B|features/recordings/best-recordings-beethovens-hammerklavier-sonata||beethoven|op. 106
+B|features/recordings/best-recordings-beethovens-moonlight-sonata||beethoven|op. 27, no. 2
+B|features/recordings/best-recordings-beethovens-pastoral-symphony||beethoven|op. 68
+B|features/recordings/best-recordings-beethovens-symphony-no-7||beethoven|op. 92
+B|features/recordings/best-recordings-beethovens-symphony-no-9||beethoven|op. 125
+B|features/recordings/guide-beethovens-symphony-no-1||beethoven|op. 21
+B|features/works/guide-beethovens-symphony-no-2||beethoven|op. 36
+B|features/works/guide-beethovens-symphony-no-4||beethoven|op. 60
+B|features/works/guide-beethovens-symphony-no-8||beethoven|op. 93
+B|features/recordings/best-recordings-bruckners-symphony-no9||bruckner|WAB 109
+B|features/recordings/bruckner-symphony-5||bruckner|WAB 105
+B|features/recordings/best-recordings-handel-s-messiah||handel|HWV 56
+B|features/recordings/best-recordings-handel-s-water-music||handel|HWV 348;HWV 349;HWV 350;~water music|música aquàtica
+B|features/works/handels-acis-and-galatea-a-guide-to-the-dramatic-opera-and-its-best-recordings||handel|HWV 49
+B|features/recordings/best-recordings-mozart-magic-flute||mozart|KV 620
+B|features/recordings/best-recordings-mozarts-clarinet-concerto||mozart|KV 622
+B|features/recordings/mozart-sinfonia-concertante||mozart|KV 364
+B|features/recordings/mozarts-don-giovanni-best-recordings||mozart|KV 527
+B|features/works/mozarts-marriage-of-figaro-guide||mozart|KV 492
+B|features/recordings/best-recordings-rachmaninovs-piano-concerto-no-2||rakhmaninov|op. 18
+B|features/recordings/best-recordings-rachmaninovs-rhapsody-theme-paganini||rakhmaninov|op. 43
+B|features/recordings/rachmaninov-all-night-vigil-vespers-guide-best-recordings||rakhmaninov|op. 37
+B|features/recordings/rachmaninov-symphonic-dances||rakhmaninov|op. 45
+B|features/recordings/best-recordings-schuberts-symphony-no-9||schubert|D 944
+B|features/recordings/best-recordings-schuberts-unfinished-symphony||schubert|D 759
+B|features/recordings/schubert-death-and-the-maiden||schubert|D 810
+B|features/recordings/schubert-trout-quintet||schubert|D 667
+B|features/recordings/best-recordings-shostakovichs-symphony-no-5||xostakovitx|op. 47
+B|features/recordings/best-recordings-shostakovichs-symphony-no-7-leningrad||xostakovitx|op. 60
+B|features/recordings/brest-recordings-of-shostakovichs-piano-trio-no-2||xostakovitx|op. 67
+B|features/recordings/best-recordings-tchaikovskys-manfred-symphony||txaikovski|op. 58
+B|features/recordings/best-recordings-tchaikovskys-violin-concerto||txaikovski|op. 35
+B|features/recordings/tchaikovsky-1812-overture||txaikovski|op. 49
+B|features/recordings/tchaikovsky-piano-concerto-no-1||txaikovski|op. 23
+B|features/recordings/tchaikovsky-romeo-and-juliet||txaikovski|~romeu
+B|features/recordings/brahms-clarinet-quintet-guide-best-recordings||brahms|op. 115
+B|features/recordings/brahms-symphony-3||brahms|op. 90
+B|features/recordings/brahmss-a-german-requiem-guide-and-its-best-recordings||brahms|op. 45
+B|features/recordings/dvoraks-symphony-no-8-best-recordings||dvorak|op. 88
+B|features/recordings/elijah-mendelssohn||mendelssohn|op. 70
+B|features/recordings/mendelssohn-piano-trio-no-1-guide-best-recordings||mendelssohn|op. 49
+B|features/recordings/haydns-creation-best-recordings||haydn|Hob. XXI:2
+B|features/recordings/mahler-symphony-1||mahler|~^simfonia núm\. 1\b
+B|features/recordings/mahler-symphony-5||mahler|~^simfonia núm\. 5\b
+B|features/recordings/mahler8||mahler|~^simfonia núm\. 8\b
+B|features/recordings/the-best-recordings-of-mahlers-ruckert-lieder||mahler|~rückert
+B|features/recordings/manuel-de-fallas-ballet-el-amor-brujo||falla|~amor brujo
+B|features/recordings/monteverdis-vespers-guide-best-recordings||monteverdi|~vespre|vespro
+B|features/recordings/ravel-daphnis-et-chloe-guide-and-best-recordings||ravel|~^daphnis et chloé$
+B|features/recordings/schumanns-frauenliebe-und-leben-best-recordings||schumann|op. 42
+B|features/recordings/schumanns-third-symphony-rhenish-best-recordings||schumann|op. 97
+B|features/recordings/six-best-productions-wagners-tristan-und-isolde||wagner|~^tristan
+B|features/recordings/the-best-recordings-of-mozarts-flute-concerto-no-1||mozart|KV 313
+B|features/recordings/the-best-recordings-of-sibeliuss-symphony-no-7||sibelius|op. 105
+B|features/recordings/verdi-don-carlos-best-recordings||verdi|~don carlos?
+B|features/recordings/verdi-rigoletto-3||verdi|~rigoletto
+B|features/recordings/verdis-requiem-best-recordings||verdi|~r[eè]quiem
+B|features/recordings/vivaldis-four-seasons-best-recording||vivaldi|~quatre estacions
+B|features/recordings/vivaldis-gloria-guide-best-recordings||vivaldi|RV 589
+B|features/works/guide-wagner-siegfried||wagner|~^siegfried$
+B|features/works/guide-wagners-das-rheingold||wagner|~rheingold|or del rin
+B|features/works/guide-wagners-gotterdammerung||wagner|~götterdämmerung|capvespre
+B|features/works/guide-wagners-lohengrin||wagner|~lohengrin
+B|features/works/guide-wagners-tannh-user||wagner|~tannhäuser
+B|features/works/wagner-valkyries-guide||wagner|~walküre|valquíria
+G|features/article/bach-s-goldberg-variations-a-quick-guide-to-essential-recordings||bach|BWV 988
+G|articles/beethoven-s-symphony-no-1-which-recording-is-best||beethoven|op. 21
+G|content/features/beethovens-symphony-no-5-a-quick-guide-to-essential-recordings||beethoven|op. 67
+G|features/article/beethoven-s-pastoral-symphony-a-guide-to-the-best-recordings||beethoven|op. 68
+G|content/features/beethoven-s-seventh-symphony-a-guide-to-the-greatest-recordings||beethoven|op. 92
+G|content/features/beethovens-ninth-symphony-the-greatest-recordings||beethoven|op. 125
+G|content/features/brahms-s-violin-concerto-in-d-major-op-77-a-guide-to-the-best-recordings||brahms|op. 77
+G|articles/brahms-s-symphony-no-3-a-guide-to-the-best-recordings||brahms|op. 90
+G|content/features/handels-messiah-a-complete-guide-to-the-best-recordings||handel|HWV 56
+G|feature/rachmaninovs-symphonic-dances-a-guide-to-the-best-recordings||rakhmaninov|op. 45
+G|content/features/mozarts-don-giovanni-a-guide-to-essential-recordings||mozart|KV 527
+G|features/article/mahler-s-symphony-no-4-a-complete-guide-to-the-best-recordings||mahler|~^simfonia núm\. 4\b
+G|content/features/the-best-recordings-of-shostakovichs-symphony-no-10||xostakovitx|op. 93
+G|content/features/tchaikovsky-s-fifth-symphony-a-guide-to-the-greatest-recordings||txaikovski|op. 64
+G|content/features/debussys-la-mer-a-complete-guide-to-the-best-recordings||debussy|~^la mer
+G|content/features/the-gramophone-choice-stravinskys-rite-of-spring||stravinski|~consagració de la primavera
+# guies generals per compositor
+G|features/article/the-50-best-johann-sebastian-bach-recordings|Els 50 millors discos|bach|*
+G|features/article/the-50-best-ludwig-van-beethoven-recordings|Els 50 millors discos|beethoven|*
+G|content/features/the-50-best-mozart-recordings|Els 50 millors discos|mozart|*
+G|content/features/the-50-best-johannes-brahms-albums|Els 50 millors discos|brahms|*
+G|content/features/the-50-best-mahler-albums|Els 50 millors discos|mahler|*
+G|features/article/top-15-dvorak-recordings|15 discos essencials|dvorak|*
+G|features/article/top-20-ravel-recordings|20 discos essencials|ravel|*
+G|content/features/claude-debussy-top-20-recordings|20 discos essencials|debussy|*
+G|content/features/bela-bartok-top-20-recordings|20 discos essencials|bartok|*
+G|features/article/joseph-haydn-top-20-recordings|20 discos essencials|haydn|*
+G|other/article/top-10-mendelssohn-albums|10 discos essencials|mendelssohn|*
+G|features/article/top-10-wagner-recordings|10 discos essencials|wagner|*
+G|features/article/giuseppe-verdi-top-20-recordings|20 discos essencials|verdi|*
+B|features/recordings/best-recordings-monteverdi|Els millors discos|monteverdi|*
+B|features/works/best-of-vivaldi|Les millors obres|vivaldi|*
+B|features/works/best-of-handel|Les millors obres|handel|*
+B|articles/four-best-schubert-recordings|Quatre discos essencials|schubert|*
+B|features/works/best-of-chopin|Les millors obres|chopin|*
+B|features/works/best-of-tchaikovsky|Les millors obres|txaikovski|*
+B|features/works/best-of-rachmaninov|Les millors obres|rakhmaninov|*
+B|articles/six-best-works-stravinsky|Sis obres essencials|stravinski|*
+B|features/works/shostakovichs-best-symphonies|Les millors simfonies|xostakovitx|*
+B|features/works/which-is-the-best-bruckner-symphony|Quina és la millor simfonia|bruckner|*
+B|features/playlist-best-piano-pieces-franz-liszt|Les millors peces per a piano|liszt|*
+B|books/best-books-about-mozart|Els millors llibres sobre Mozart|mozart|*
+B|articles/10-best-books-about-beethoven|10 llibres sobre Beethoven|beethoven|*
+# MusicWeb, índex de crítiques (afegides el 2026-12-21 a partir de musicwebinternational.com/masterwork-idx/)
+M|britten-peter-grimes||britten|~^peter grimes$
+M|britten-war-requiem||britten|~war requiem
+M|bruch-vc||bruch|~^(concert per a violí|violin concerto) (núm\.|no\.) ?1
+M|donizetti-lucia-di-lammermoor||donizetti|~lucia di lammermoor
+M|elgar-cello-concerto||elgar|~^(concert per a violoncel|cello concerto)
+M|elgar-the-dream-of-gerontius||elgar|~gerontius
+M|elgar-enigma-variations||elgar|~enigma
+M|elgar-symphony-1||elgar|~^(simfonia|symphony) (núm\.|no\.) ?1\b
+M|elgar-sy2||elgar|~^(simfonia|symphony) (núm\.|no\.) ?2\b
+M|elgar-violin-concerto||elgar|~^(concert per a violí|violin concerto)
+M|grieg-piano-concerto||grieg|op. 16
+M|holst-planets||holst|~planets|planetes
+M|nielsen-sy1||nielsen|~^(simfonia|symphony) (núm\.|no\.) ?1\b
+M|nielsen-sy2||nielsen|~^(simfonia|symphony) (núm\.|no\.) ?2\b
+M|nielsen-sy3||nielsen|~^(simfonia|symphony) (núm\.|no\.) ?3\b
+M|nielsen-symphony-4||nielsen|~^(simfonia|symphony) (núm\.|no\.) ?4\b
+M|nielsen-sy5||nielsen|~^(simfonia|symphony) (núm\.|no\.) ?5\b
+M|nielsen-sy6||nielsen|~^(simfonia|symphony) (núm\.|no\.) ?6\b
+M|orff-carmina-burana||orff|~carmina burana
+M|puccini-boheme||puccini|~boh[eè]me
+M|puccini-madama-butterfly||puccini|~butterfly
+M|puccini-tosca||puccini|~^tosca
+M|puccini-turandot||puccini|~turandot
+M|respighi-roman-trilogy||respighi|~^(pini|fontane|feste) di roma
+M|rimsky-korsakov-scheherazade||rimski-korsakov|~sc?hehe?razade|xahrazad
+M|rodrigo-aranjuez||rodrigo|~concierto de aranjuez
+M|rossini-the-barber-of-seville-il-barbiere-di-siviglia||rossini|~barbiere|barber of seville|barber de sevilla
+M|saint-saens-ccs||saint-saens|~^(concert per a violoncel|cello concerto)
+M|saint-saens-sy3||saint-saens|~^(simfonia|symphony) (núm\.|no\.) ?3\b
+M|strauss-also-sprach-zarathrustra||strauss|~zarathustra
+M|rstrauss-alpensinfonie||strauss|~alpensinfonie|simfonia alpina|alpine symphony
+M|strauss-heldenleben||strauss|~heldenleben
+M|r-strauss-don-juan||strauss|~^don juan
+M|strauss-don-quixote||strauss|~^don qui
+M|strauss-der-rosenkavalier||strauss|~^der rosenkavalier$
+M|strauss-salome||strauss|~^salom[eé]
+M|strauss-till-eulenspiegel||strauss|~eulenspiegel
+M|strauss-tod-und-verklarung||strauss|~tod und verkl
+M|strauss-4last||strauss|~vier letzte lieder|four last songs|quatre últimes cançons
+M|rvw-sys123||vaughan-williams|~^(simfonia|symphony) (núm\.|no\.) ?[123]\b|sea symphony|london symphony|pastoral symphony
+M|rwv-sys456||vaughan-williams|~^(simfonia|symphony) (núm\.|no\.) ?[456]\b
+M|rvw-sy789||vaughan-williams|~^(simfonia|symphony) (núm\.|no\.) ?[789]\b|antartica
+M|rvw-tallis||vaughan-williams|~tallis
+M|bach-cantatas-bwv1-50||bach|BWV 1;BWV 2;BWV 3;BWV 4;BWV 5;BWV 6;BWV 7;BWV 8;BWV 9;BWV 10;BWV 11;BWV 12;BWV 13;BWV 14;BWV 15;BWV 16;BWV 17;BWV 18;BWV 19;BWV 20;BWV 21;BWV 22;BWV 23;BWV 24;BWV 25;BWV 26;BWV 27;BWV 28;BWV 29;BWV 30;BWV 31;BWV 32;BWV 33;BWV 34;BWV 35;BWV 36;BWV 37;BWV 38;BWV 39;BWV 40;BWV 41;BWV 42;BWV 43;BWV 44;BWV 45;BWV 46;BWV 47;BWV 48;BWV 49;BWV 50
+M|bach-cantatas-bwv51-100||bach|BWV 51;BWV 52;BWV 53;BWV 54;BWV 55;BWV 56;BWV 57;BWV 58;BWV 59;BWV 60;BWV 61;BWV 62;BWV 63;BWV 64;BWV 65;BWV 66;BWV 67;BWV 68;BWV 69;BWV 70;BWV 71;BWV 72;BWV 73;BWV 74;BWV 75;BWV 76;BWV 77;BWV 78;BWV 79;BWV 80;BWV 81;BWV 82;BWV 83;BWV 84;BWV 85;BWV 86;BWV 87;BWV 88;BWV 89;BWV 90;BWV 91;BWV 92;BWV 93;BWV 94;BWV 95;BWV 96;BWV 97;BWV 98;BWV 99;BWV 100
+M|bach-cantatas-bwv-101-150||bach|BWV 101;BWV 102;BWV 103;BWV 104;BWV 105;BWV 106;BWV 107;BWV 108;BWV 109;BWV 110;BWV 111;BWV 112;BWV 113;BWV 114;BWV 115;BWV 116;BWV 117;BWV 118;BWV 119;BWV 120;BWV 121;BWV 122;BWV 123;BWV 124;BWV 125;BWV 126;BWV 127;BWV 128;BWV 129;BWV 130;BWV 131;BWV 132;BWV 133;BWV 134;BWV 135;BWV 136;BWV 137;BWV 138;BWV 139;BWV 140;BWV 141;BWV 142;BWV 143;BWV 144;BWV 145;BWV 146;BWV 147;BWV 148;BWV 149;BWV 150
+M|bach-cantatas-bwv-151-200||bach|BWV 151;BWV 152;BWV 153;BWV 154;BWV 155;BWV 156;BWV 157;BWV 158;BWV 159;BWV 160;BWV 161;BWV 162;BWV 163;BWV 164;BWV 165;BWV 166;BWV 167;BWV 168;BWV 169;BWV 170;BWV 171;BWV 172;BWV 173;BWV 174;BWV 175;BWV 176;BWV 177;BWV 178;BWV 179;BWV 180;BWV 181;BWV 182;BWV 183;BWV 184;BWV 185;BWV 186;BWV 187;BWV 188;BWV 189;BWV 190;BWV 191;BWV 192;BWV 193;BWV 194;BWV 195;BWV 196;BWV 197;BWV 198;BWV 199;BWV 200
+M|bach-cantatas-bwv-201||bach|BWV 201;BWV 202;BWV 203;BWV 204;BWV 205;BWV 206;BWV 207;BWV 208;BWV 209;BWV 210;BWV 211;BWV 212;BWV 213;BWV 214;BWV 215;BWV 216
+M|bach-keyboard-concertos||bach|BWV 1053;BWV 1054;BWV 1055;BWV 1056;BWV 1057;BWV 1058
+M|beethoven-ps47||beethoven|op. 7;op. 10, no. 1;op. 10, no. 2;op. 10, no. 3
+M|beethoven-ps913||beethoven|op. 14, no. 1;op. 14, no. 2;op. 22;op. 26;op. 27, no. 1;op. 28
+M|beethoven-ps2224||beethoven|op. 54;op. 78
+M|beethoven-ps2528||beethoven|op. 79;op. 81a;op. 90;op. 101
+M|beethoven-sy7||beethoven|op. 92
+M|bruckner-sy1||bruckner|~^(simfonia|symphony) (núm\.|no\.) ?1\b
+M|bruckner-sy2||bruckner|~^(simfonia|symphony) (núm\.|no\.) ?2\b
+M|bruckner-sy3||bruckner|~^(simfonia|symphony) (núm\.|no\.) ?3\b
+M|bruckner-sy4||bruckner|~^(simfonia|symphony) (núm\.|no\.) ?4\b
+M|bruckner-sy5||bruckner|~^(simfonia|symphony) (núm\.|no\.) ?5\b
+M|bruckner-sy6||bruckner|~^(simfonia|symphony) (núm\.|no\.) ?6\b
+M|bruckner-sy7||bruckner|~^(simfonia|symphony) (núm\.|no\.) ?7\b
+M|bruckner-sy8||bruckner|~^(simfonia|symphony) (núm\.|no\.) ?8\b
+M|bruckner-sy9||bruckner|~^(simfonia|symphony) (núm\.|no\.) ?9\b
+M|haydn-ccs||haydn|Hob. VIIb:1;Hob. VIIb:2
+M|haydn-sys8287||haydn|Hob. I:82;Hob. I:83;Hob. I:84;Hob. I:85;Hob. I:86;Hob. I:87
+M|haydn-sys8892||haydn|Hob. I:88;Hob. I:92
+M|haydn-london-symphonies||haydn|Hob. I:93;Hob. I:94;Hob. I:95;Hob. I:96;Hob. I:97;Hob. I:98;Hob. I:99;Hob. I:100;Hob. I:101;Hob. I:102;Hob. I:103;Hob. I:104
+M|mahler-sy1||mahler|~^(simfonia|symphony) (núm\.|no\.) ?1\b
+M|mahler-sy2||mahler|~^(simfonia|symphony) (núm\.|no\.) ?2\b
+M|mahler-sy3||mahler|~^(simfonia|symphony) (núm\.|no\.) ?3\b
+M|mahler-sy4||mahler|~^(simfonia|symphony) (núm\.|no\.) ?4\b
+M|mahler-sy5||mahler|~^(simfonia|symphony) (núm\.|no\.) ?5\b
+M|mahler-sy6||mahler|~^(simfonia|symphony) (núm\.|no\.) ?6\b
+M|mahler-sy7||mahler|~^(simfonia|symphony) (núm\.|no\.) ?7\b
+M|mahler-sy8||mahler|~^(simfonia|symphony) (núm\.|no\.) ?8\b
+M|mahler-sy9||mahler|~^(simfonia|symphony) (núm\.|no\.) ?9\b
+M|mahler-sy10||mahler|~^(simfonia|symphony) (núm\.|no\.) ?10\b
+M|mozart-pcs-1113||mozart|K. 413;K. 414;K. 415
+M|mozart-pcs-1416||mozart|K. 449;K. 450;K. 451
+M|mozart-pc1719||mozart|K. 453;K. 456;K. 459
+M|mozart-pcs2223||mozart|K. 482;K. 488
+M|prokofiev-symphonies||prokofiev|~^(simfonia|symphony) (núm\.|no\.) ?[1-7]\b
+M|prokofiev-vcs||prokofiev|~^(concert per a violí|violin concerto) (núm\.|no\.) ?[12]\b
+M|wagner-ring-cycle-complete||wagner|~^(das )?rheingold|^(l'or del rin)|^(die )?walk[üu]re|^siegfried$|^g[öo]tterd[äa]mmerung|crepuscle dels déus|^der ring
+M|beethoven-piano-sonatas-complete|Integrals de les sonates per a piano|beethoven|*
+M|beethoven-string-quartets-complete-sets|Integrals dels quartets de corda|beethoven|*

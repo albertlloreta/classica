@@ -1,0 +1,171 @@
+# compositor|id|títol|catàleg|any|gènere|moviments (0 = cada versió amb les seves pistes)|cerca en anglès|regex sobre el títol normalitzat|intèrprets (YouTube)|Internet Archive: títol/intèrprets
+# rols: d direcció, p piano, v violí, c violoncel, g clavecí, o orgue, l viola, s veu, k clarinet, t guitarra, f flauta, h trompa, q conjunt
+monteverdi|orfeo|L'Orfeo|SV 318|1607|Òpera|0|Monteverdi L'Orfeo|orfeo|John Eliot Gardiner:d;Jordi Savall:d;Nikolaus Harnoncourt:d|
+monteverdi|vespres|Vespres de la Mare de Déu|SV 206|1610|Coral|0|Monteverdi Vespro della Beata Vergine|vespro|John Eliot Gardiner:d;Jordi Savall:d;Philippe Herreweghe:d|
+vivaldi|quatre-estacions|Les quatre estacions|Op. 8 núm. 1-4|1725|Concert|12|Vivaldi Four Seasons|rv 269|rv 315|rv 293|rv 297|spring|summer|autumn|winter|primavera|estate|autunno|inverno|Fabio Biondi:v;Janine Jansen:v;Giuliano Carmignola:v;Anne-Sophie Mutter:v|
+vivaldi|gloria|Glòria en re major|RV 589|1715|Coral|0|Vivaldi Gloria RV 589|rv 589|Trevor Pinnock:d;Rinaldo Alessandrini:d;Jordi Savall:d|
+bach|brandenburg|Concerts de Brandenburg|BWV 1046-1051|1721|Concert|0|Bach Brandenburg Concertos|bwv 10(46|47|48|49|50|51)|Trevor Pinnock:d;Karl Richter:d;Jordi Savall:d|Brandenburg/Adolf Busch:d
+bach|claveci-1|El clavecí ben temprat, llibre I|BWV 846-869|1722|Teclat|0|Bach Well-Tempered Clavier Book 1|bwv 8(4[6-9]|5[0-9]|6[0-9])|András Schiff:p;Sviatoslav Richter:p;Glenn Gould:p|
+bach|suites-violoncel|Suites per a violoncel núm. 2-6|BWV 1008-1012|1720|Instrument sol|30|Bach Cello Suites|bwv 10(08|09|10|11|12)|Yo-Yo Ma:c;Jean-Guihen Queyras:c;Mischa Maisky:c|
+bach|partita-violi-2|Partita per a violí núm. 2 (amb la xacona)|BWV 1004|1720|Instrument sol|5|Bach Sonatas Partitas violin|bwv 1004|Hilary Hahn:v;Nathan Milstein:v;Itzhak Perlman:v;Isabelle Faust:v|
+bach|passio-mateu|Passió segons sant Mateu|BWV 244|1727|Coral|0|Bach St Matthew Passion Matthäus-Passion|bwv 244|Karl Richter:d;Philippe Herreweghe:d;John Eliot Gardiner:d|
+bach|missa-si|Missa en si menor|BWV 232|1749|Coral|0|Bach Mass in B minor|bwv 232|John Eliot Gardiner:d;Philippe Herreweghe:d;Karl Richter:d|
+bach|magnificat|Magnificat|BWV 243|1733|Coral|0|Bach Magnificat|bwv 243|John Eliot Gardiner:d;Karl Richter:d|
+bach|toccata-fuga|Toccata i fuga en re menor|BWV 565|1707|Orgue|0|Bach Toccata and Fugue D minor organ|bwv 565|Helmut Walcha:o;Ton Koopman:o;Karl Richter:o|
+bach|suite-orq-3|Suite orquestral núm. 3 en re major (amb l'ària)|BWV 1068|1731|Orquestra|0|Bach Orchestral Suites|bwv 1068|Trevor Pinnock:d;Jordi Savall:d;Ton Koopman:d|
+bach|violi-mi|Concert per a violí en mi major|BWV 1042|1718|Concert|3|Bach Violin Concertos|bwv 1042|Hilary Hahn:v;Isabelle Faust:v;Anne-Sophie Mutter:v|Violin Concerto in E Major/Yehudi Menuhin:v;Violin Concerto In E Major/Adolf Busch:v
+handel|messies|El Messies|HWV 56|1741|Coral|0|Handel Messiah|hwv 56|messiah|Trevor Pinnock:d;John Eliot Gardiner:d;William Christie:d|
+handel|musica-aquatica|Música aquàtica|HWV 348-350|1717|Orquestra|0|Handel Water Music|water music|wassermusik|hwv 34[89]|hwv 350|Trevor Pinnock:d;John Eliot Gardiner:d;Jordi Savall:d|
+handel|focs-artificials|Música per als reials focs d'artifici|HWV 351|1749|Orquestra|0|Handel Music for the Royal Fireworks|hwv 351|fireworks|Trevor Pinnock:d;Jordi Savall:d|
+haydn|simfonia-94|Simfonia núm. 94, «La sorpresa»|Hob. I:94|1791|Simfonia|4|Haydn Symphony No. 94 Surprise|no 94|Colin Davis:d;Antal Doráti:d;Nikolaus Harnoncourt:d|
+haydn|simfonia-104|Simfonia núm. 104, «Londres»|Hob. I:104|1795|Simfonia|4|Haydn Symphony No. 104 London|no 104|Colin Davis:d;Herbert von Karajan:d;Antal Doráti:d|
+haydn|trompeta|Concert per a trompeta en mi bemoll major|Hob. VIIe:1|1796|Concert|3|Haydn Trumpet Concerto|viie 1|trumpet concerto|Wynton Marsalis:trompeta;Alison Balsom:trompeta;Håkan Hardenberger:trompeta|
+haydn|violoncel-do|Concert per a violoncel núm. 1 en do major|Hob. VIIb:1|1765|Concert|3|Haydn Cello Concerto No. 1 in C|viib 1|cello concerto no 1|Jacqueline du Pré:c;Mstislav Rostropóvitx:c;Jean-Guihen Queyras:c|
+haydn|creacio|La creació|Hob. XXI:2|1798|Coral|0|Haydn Die Schöpfung Creation|xxi 2|schopfung|creation|Herbert von Karajan:d;John Eliot Gardiner:d;William Christie:d|
+haydn|quartet-emperador|Quartet de corda, «L'emperador»|Op. 76 núm. 3|1797|Cambra|4|Haydn String Quartet Emperor Op. 76|76 no 3|Takács Quartet:q;Alban Berg Quartett:q;Amadeus Quartet:q|
+mozart|simfonia-40|Simfonia núm. 40 en sol menor|K. 550|1788|Simfonia|4|Mozart Symphony No. 40|k 550|Karl Böhm:d;Leonard Bernstein:d;Charles Mackerras:d|Symphony No. 40/Thomas Beecham:d
+mozart|simfonia-25|Simfonia núm. 25 en sol menor|K. 183|1773|Simfonia|4|Mozart Symphony No. 25|k 183|Karl Böhm:d;Neville Marriner:d;Trevor Pinnock:d|
+mozart|piano-21|Concert per a piano núm. 21 en do major|K. 467|1785|Concert|3|Mozart Piano Concerto No. 21|k 467|Mitsuko Uchida:p;Murray Perahia:p;Friedrich Gulda:p|
+mozart|piano-23|Concert per a piano núm. 23 en la major|K. 488|1786|Concert|3|Mozart Piano Concerto No. 23|k 488|Mitsuko Uchida:p;Maurizio Pollini:p;Murray Perahia:p|
+mozart|clarinet|Concert per a clarinet en la major|K. 622|1791|Concert|3|Mozart Clarinet Concerto|k 622|Sabine Meyer:k;Martin Fröst:k;Jack Brymer:k|
+mozart|serenata|Petita serenata nocturna|K. 525|1787|Orquestra|4|Mozart Eine kleine Nachtmusik|k 525|Neville Marriner:d;Karl Böhm:d;Jordi Savall:d|kleine Nachtmusik/Bruno Walter:d
+mozart|violi-5|Concert per a violí núm. 5 en la major|K. 219|1775|Concert|3|Mozart Violin Concerto No. 5|k 219|Anne-Sophie Mutter:v;Isabelle Faust:v;Hilary Hahn:v|
+mozart|concertant|Simfonia concertant per a violí i viola|K. 364|1779|Concert|3|Mozart Sinfonia concertante violin viola|k 364|Itzhak Perlman:v;Anne-Sophie Mutter:v;Gidon Kremer:v|
+mozart|sonata-11|Sonata per a piano núm. 11 (amb la marxa turca)|K. 331|1783|Teclat|0|Mozart Piano Sonata No. 11 Alla turca|k 331|Mitsuko Uchida:p;Maria João Pires:p;Daniel Barenboim:p|
+mozart|missa-do|Missa en do menor, «La gran»|K. 427|1783|Coral|0|Mozart Great Mass in C minor|k 427|John Eliot Gardiner:d;Herbert von Karajan:d;Philippe Herreweghe:d|
+mozart|dissonancies|Quartet de corda núm. 19, «Les dissonàncies»|K. 465|1785|Cambra|4|Mozart String Quartet Dissonance|k 465|Alban Berg Quartett:q;Hagen Quartett:q;Quatuor Ébène:q|
+mozart|don-giovanni|Don Giovanni|K. 527|1787|Òpera|0|Mozart Don Giovanni|k 527|don giovanni|Carlo Maria Giulini:d;René Jacobs:d;Claudio Abbado:d|
+mozart|noces|Les noces de Fígaro|K. 492|1786|Òpera|0|Mozart Le nozze di Figaro|k 492|nozze|Karl Böhm:d;René Jacobs:d;Georg Solti:d|
+mozart|flauta|La flauta màgica|K. 620|1791|Òpera|0|Mozart Die Zauberflöte|k 620|zauberflote|Karl Böhm:d;Claudio Abbado:d;Georg Solti:d|
+beethoven|simfonia-3|Simfonia núm. 3, «Heroica»|Op. 55|1804|Simfonia|4|Beethoven Symphony No. 3 Eroica|op 55|Herbert von Karajan:d;Claudio Abbado:d;John Eliot Gardiner:d;Nikolaus Harnoncourt:d|Symphony No. 3, "Eroica"/Bruno Walter:d;Symphony No. 3/Serge Koussevitzky:d
+beethoven|simfonia-4|Simfonia núm. 4 en si bemoll major|Op. 60|1806|Simfonia|4|Beethoven Symphony No. 4|op 60|Carlos Kleiber:d;Herbert von Karajan:d;John Eliot Gardiner:d|Symphony No. 4/George Szell:d
+beethoven|simfonia-6|Simfonia núm. 6, «Pastoral»|Op. 68|1808|Simfonia|5|Beethoven Symphony No. 6 Pastoral|op 68|Karl Böhm:d;Claudio Abbado:d;John Eliot Gardiner:d|Symphony No. 6/Arturo Toscanini:d
+beethoven|simfonia-7|Simfonia núm. 7 en la major|Op. 92|1812|Simfonia|4|Beethoven Symphony No. 7|op 92|Carlos Kleiber:d;Herbert von Karajan:d;Claudio Abbado:d;John Eliot Gardiner:d|Symphony No. 7/Eugene Ormandy:d
+beethoven|simfonia-8|Simfonia núm. 8 en fa major|Op. 93|1812|Simfonia|4|Beethoven Symphony No. 8|op 93|Herbert von Karajan:d;Nikolaus Harnoncourt:d;John Eliot Gardiner:d|Symphony No. 8/Felix Weingartner:d;Symphony No. 8/Bruno Walter:d
+beethoven|simfonia-9|Simfonia núm. 9, «Coral»|Op. 125|1824|Simfonia|0|Beethoven Symphony No. 9 Choral|op 125|Herbert von Karajan:d;Leonard Bernstein:d;John Eliot Gardiner:d;Wilhelm Furtwängler:d|Symphony No. 9/Felix Weingartner:d
+beethoven|piano-4|Concert per a piano núm. 4 en sol major|Op. 58|1806|Concert|3|Beethoven Piano Concerto No. 4|op 58|Maurizio Pollini:p;Emil Gilels:p;Mitsuko Uchida:p|Piano Concerto No. 4/Walter Gieseking:p
+beethoven|piano-5|Concert per a piano núm. 5, «L'emperador»|Op. 73|1809|Concert|3|Beethoven Piano Concerto No. 5 Emperor|op 73|Krystian Zimerman:p;Emil Gilels:p;Maurizio Pollini:p|Concerto No. 5, in E-flat/Benno Moiseiwitsch:p;Piano Concerto No. 5/Clifford Curzon:p
+beethoven|patetica|Sonata per a piano núm. 8, «Patètica»|Op. 13|1798|Teclat|3|Beethoven Piano Sonata No. 8 Pathétique|op 13\b|Wilhelm Kempff:p;Emil Gilels:p;Daniel Barenboim:p|Beethoven Piano Sonata No.8/Artur Schnabel:p
+beethoven|waldstein|Sonata per a piano núm. 21, «Waldstein»|Op. 53|1804|Teclat|3|Beethoven Piano Sonata No. 21 Waldstein|op 53|Emil Gilels:p;Maurizio Pollini:p;Wilhelm Kempff:p|Sonata No. 21, In C/Walter Gieseking:p
+beethoven|appassionata|Sonata per a piano núm. 23, «Appassionata»|Op. 57|1805|Teclat|3|Beethoven Piano Sonata No. 23 Appassionata|op 57|Sviatoslav Richter:p;Emil Gilels:p;Maurizio Pollini:p|Piano Sonata No. 23/Artur Schnabel:p
+beethoven|hammerklavier|Sonata per a piano núm. 29, «Hammerklavier»|Op. 106|1818|Teclat|4|Beethoven Piano Sonata No. 29 Hammerklavier|op 106|Emil Gilels:p;Maurizio Pollini:p;Murray Perahia:p|Piano Sonata No. 29/Artur Schnabel:p
+beethoven|sonata-32|Sonata per a piano núm. 32 en do menor|Op. 111|1822|Teclat|2|Beethoven Piano Sonata No. 32|op 111|Maurizio Pollini:p;Mitsuko Uchida:p;Alfred Brendel:p|Piano Sonata No. 32/Artur Schnabel:p
+beethoven|diabelli|Variacions Diabelli|Op. 120|1823|Teclat|0|Beethoven Diabelli Variations|op 120|Alfred Brendel:p;Maurizio Pollini:p;Mitsuko Uchida:p|
+beethoven|kreutzer|Sonata per a violí núm. 9, «Kreutzer»|Op. 47|1803|Cambra|3|Beethoven Violin Sonata No. 9 Kreutzer|op 47|Itzhak Perlman:v;Isabelle Faust:v;Anne-Sophie Mutter:v|
+beethoven|quartet-131|Quartet de corda núm. 14 en do sostingut menor|Op. 131|1826|Cambra|7|Beethoven String Quartet No. 14 Op. 131|op 131|Alban Berg Quartett:q;Takács Quartet:q;Emerson String Quartet:q|Quartet No. 14/Quartet Pascal:q
+beethoven|quartet-132|Quartet de corda núm. 15 en la menor|Op. 132|1825|Cambra|5|Beethoven String Quartet No. 15 Op. 132|op 132|Alban Berg Quartett:q;Takács Quartet:q;Emerson String Quartet:q|Quartet No. 15/Quartet Pascal:q
+beethoven|missa|Missa solemnis|Op. 123|1823|Coral|0|Beethoven Missa solemnis|op 123|John Eliot Gardiner:d;Otto Klemperer:d;Philippe Herreweghe:d|
+schubert|simfonia-inacabada|Simfonia núm. 8, «Inacabada»|D. 759|1822|Simfonia|2|Schubert Symphony No. 8 Unfinished|d 759|Carlos Kleiber:d;Claudio Abbado:d;Herbert von Karajan:d|Symphony No. 8 (Unfinished)/Thomas Beecham:d
+schubert|simfonia-gran|Simfonia núm. 9, «La gran»|D. 944|1826|Simfonia|4|Schubert Symphony No. 9 Great|d 944|Claudio Abbado:d;Karl Böhm:d;Georg Solti:d|Symphony No. 9/Frederick Stock:d
+schubert|truita|Quintet per a piano, «La truita»|D. 667|1819|Cambra|5|Schubert Trout Quintet|d 667|Alfred Brendel:p;Emil Gilels:p;Clifford Curzon:p|
+schubert|mort-donzella|Quartet de corda núm. 14, «La mort i la donzella»|D. 810|1824|Cambra|4|Schubert String Quartet Death and the Maiden|d 810|Alban Berg Quartett:q;Takács Quartet:q;Emerson String Quartet:q|
+schubert|quintet-do|Quintet de corda en do major|D. 956|1828|Cambra|4|Schubert String Quintet in C|d 956|Alban Berg Quartett:q;Emerson String Quartet:q;Quatuor Ébène:q|
+schubert|viatge-hivern|Viatge d'hivern|D. 911|1827|Veu i piano|24|Schubert Winterreise|d 911|Dietrich Fischer-Dieskau:s;Matthias Goerne:s;Jonas Kaufmann:s|
+schubert|sonata-21|Sonata per a piano núm. 21 en si bemoll major|D. 960|1828|Teclat|4|Schubert Piano Sonata D. 960|d 960|Mitsuko Uchida:p;Alfred Brendel:p;Sviatoslav Richter:p;Maurizio Pollini:p|
+schubert|impromptus|Quatre impromptus|D. 899|1827|Teclat|4|Schubert Impromptus D. 899|d 899|Krystian Zimerman:p;Alfred Brendel:p;Maria João Pires:p|
+schubert|wanderer|Fantasia del caminant|D. 760|1822|Teclat|0|Schubert Wanderer Fantasy|d 760|Maurizio Pollini:p;Alfred Brendel:p;Sviatoslav Richter:p|
+mendelssohn|violi|Concert per a violí en mi menor|Op. 64|1844|Concert|3|Mendelssohn Violin Concerto|op 64|Anne-Sophie Mutter:v;Hilary Hahn:v;Janine Jansen:v|Violin Concerto/Nathan Milstein:v;Violin Concerto/Joseph Szigeti:v;Violin Concerto/Fritz Kreisler:v
+mendelssohn|italiana|Simfonia núm. 4, «Italiana»|Op. 90|1833|Simfonia|4|Mendelssohn Symphony No. 4 Italian|op 90|Claudio Abbado:d;John Eliot Gardiner:d;Herbert von Karajan:d|Symphony No. 4/George Szell:d;Symphony No. 4/Hamilton Harty:d
+mendelssohn|octet|Octet per a cordes|Op. 20|1825|Cambra|4|Mendelssohn Octet|op 20|Emerson String Quartet:q;Academy of St Martin in the Fields:q;Quatuor Ébène:q|
+mendelssohn|hebrides|Les Hèbrides|Op. 26|1830|Orquestra|1|Mendelssohn Hebrides Overture Fingal's Cave|op 26|Claudio Abbado:d;John Eliot Gardiner:d;Herbert von Karajan:d|
+schumann|piano|Concert per a piano en la menor|Op. 54|1845|Concert|3|Schumann Piano Concerto|op 54|Martha Argerich:p;Krystian Zimerman:p;Murray Perahia:p|
+schumann|carnaval|Carnaval|Op. 9|1835|Teclat|0|Schumann Carnaval|op 9\b|Arturo Benedetti Michelangeli:p;Arthur Rubinstein:p;Claudio Arrau:p|
+schumann|escenes-infants|Escenes d'infants|Op. 15|1838|Teclat|13|Schumann Kinderszenen|op 15\b|Martha Argerich:p;Vladimir Horowitz:p;Alfred Brendel:p|
+schumann|kreisleriana|Kreisleriana|Op. 16|1838|Teclat|8|Schumann Kreisleriana|op 16\b|Martha Argerich:p;Vladimir Horowitz:p;Maurizio Pollini:p|
+schumann|amor-poeta|Amor de poeta|Op. 48|1840|Veu i piano|16|Schumann Dichterliebe|op 48|Dietrich Fischer-Dieskau:s;Fritz Wunderlich:s;Matthias Goerne:s|
+schumann|simfonia-3|Simfonia núm. 3, «Renana»|Op. 97|1850|Simfonia|5|Schumann Symphony No. 3 Rhenish|op 97|Leonard Bernstein:d;John Eliot Gardiner:d;Simon Rattle:d|
+chopin|nocturns|Nocturns|Op. 9-62|1846|Teclat|0|Chopin Nocturnes|nocturne|Arthur Rubinstein:p;Maria João Pires:p;Maurizio Pollini:p|
+chopin|preludis|24 preludis|Op. 28|1839|Teclat|24|Chopin Preludes|op 28|Martha Argerich:p;Maurizio Pollini:p;Grigory Sokolov:p|
+chopin|estudis|24 estudis|Op. 10 i 25|1836|Teclat|24|Chopin Etudes|op (10|25)\b|Maurizio Pollini:p;Murray Perahia:p;Vladimir Ashkenazy:p|Etudes/Alfred Cortot:p
+chopin|piano-1|Concert per a piano núm. 1 en mi menor|Op. 11|1830|Concert|3|Chopin Piano Concerto No. 1|op 11\b|Krystian Zimerman:p;Martha Argerich:p;Maurizio Pollini:p|Piano Concerto No. 1/Arthur Rubinstein:p
+chopin|piano-2|Concert per a piano núm. 2 en fa menor|Op. 21|1830|Concert|3|Chopin Piano Concerto No. 2|op 21\b|Krystian Zimerman:p;Arthur Rubinstein:p;Maria João Pires:p|Piano Concerto No. 2/Alfred Cortot:p
+chopin|sonata-3|Sonata per a piano núm. 3 en si menor|Op. 58|1844|Teclat|4|Chopin Piano Sonata No. 3|op 58|Martha Argerich:p;Maurizio Pollini:p;Emil Gilels:p|
+chopin|valsos|Valsos|Op. 18-70|1847|Teclat|0|Chopin Waltzes|waltz|valse|Arthur Rubinstein:p;Dinu Lipatti:p;Alice Sara Ott:p|
+chopin|scherzi|Quatre scherzos|Op. 20, 31, 39 i 54|1842|Teclat|4|Chopin Scherzos|scherzo no|Arthur Rubinstein:p;Maurizio Pollini:p;Sviatoslav Richter:p|
+liszt|sonata|Sonata en si menor|S. 178|1853|Teclat|0|Liszt Piano Sonata in B minor|s 178|Krystian Zimerman:p;Martha Argerich:p;Maurizio Pollini:p;Alfred Brendel:p|
+liszt|piano-1|Concert per a piano núm. 1 en mi bemoll major|S. 124|1855|Concert|0|Liszt Piano Concerto No. 1|s 124|Krystian Zimerman:p;Martha Argerich:p;Sviatoslav Richter:p|
+liszt|totentanz|Totentanz|S. 126|1849|Concert|0|Liszt Totentanz|s 126|totentanz|Krystian Zimerman:p;Arturo Benedetti Michelangeli:p;Alfred Brendel:p|
+liszt|rapsodia-2|Rapsòdia hongaresa núm. 2|S. 244/2|1847|Teclat|0|Liszt Hungarian Rhapsody No. 2|rhapsody no 2|Georges Cziffra:p;Lang Lang:p;Herbert von Karajan:d|
+wagner|tristany|Preludi i mort d'amor de Tristany i Isolda|WWV 90|1859|Orquestra|0|Wagner Tristan und Isolde Prelude Liebestod orchestral|tristan.*(prelude|vorspiel|liebestod|love death)|Herbert von Karajan:d;Karl Böhm:d;Georg Solti:d|
+wagner|siegfried|Idil·li de Siegfried|WWV 103|1870|Orquestra|1|Wagner Siegfried Idyll|idyll|Georg Solti:d;Claudio Abbado:d;Herbert von Karajan:d|Siegfried Idyll/Felix Weingartner:d
+wagner|parsifal|Parsifal|WWV 111|1882|Òpera|0|Wagner Parsifal|parsifal|Herbert von Karajan:d;Pierre Boulez:d;Georg Solti:d|
+wagner|valquiria|La valquíria|WWV 86B|1870|Òpera|0|Wagner Die Walküre|walkure|Georg Solti:d;Herbert von Karajan:d;Karl Böhm:d|
+verdi|requiem|Rèquiem|-|1874|Coral|0|Verdi Requiem Messa da Requiem|requiem|John Eliot Gardiner:d;Claudio Abbado:d;Georg Solti:d|Requiem/Tullio Serafin:d
+verdi|traviata|La traviata|-|1853|Òpera|0|Verdi La traviata|traviata|Carlos Kleiber:d;Georg Solti:d;Carlo Maria Giulini:d|
+verdi|otello|Otello|-|1887|Òpera|0|Verdi Otello|otello|Herbert von Karajan:d;Georg Solti:d;James Levine:d|
+verdi|rigoletto|Rigoletto|-|1851|Òpera|0|Verdi Rigoletto|rigoletto|Carlo Maria Giulini:d;Richard Bonynge:d;Tullio Serafin:d|
+brahms|simfonia-1|Simfonia núm. 1 en do menor|Op. 68|1876|Simfonia|4|Brahms Symphony No. 1|op 68|Herbert von Karajan:d;Claudio Abbado:d;John Eliot Gardiner:d|Symphony No. 1/Arturo Toscanini:d;Symphony No. 1, in C minor/Leopold Stokowski:d
+brahms|simfonia-2|Simfonia núm. 2 en re major|Op. 73|1877|Simfonia|4|Brahms Symphony No. 2|op 73|Claudio Abbado:d;Herbert von Karajan:d;Simon Rattle:d|Symphony No. 2/Felix Weingartner:d
+brahms|simfonia-3|Simfonia núm. 3 en fa major|Op. 90|1883|Simfonia|4|Brahms Symphony No. 3|op 90|Claudio Abbado:d;Herbert von Karajan:d;Leonard Bernstein:d|Symphony No. 3/Bruno Walter:d
+brahms|simfonia-4|Simfonia núm. 4 en mi menor|Op. 98|1885|Simfonia|4|Brahms Symphony No. 4|op 98|Carlos Kleiber:d;Claudio Abbado:d;John Eliot Gardiner:d|Symphony No. 4/Felix Weingartner:d;Symphony No. 4/Serge Koussevitzky:d
+brahms|violi|Concert per a violí en re major|Op. 77|1878|Concert|3|Brahms Violin Concerto|op 77|Anne-Sophie Mutter:v;Itzhak Perlman:v;Hilary Hahn:v;Isabelle Faust:v|Violin Concerto/Jascha Heifetz:v;Violin Concerto/Joseph Szigeti:v
+brahms|piano-1|Concert per a piano núm. 1 en re menor|Op. 15|1858|Concert|3|Brahms Piano Concerto No. 1|op 15\b|Krystian Zimerman:p;Emil Gilels:p;Maurizio Pollini:p|
+brahms|piano-2|Concert per a piano núm. 2 en si bemoll major|Op. 83|1881|Concert|4|Brahms Piano Concerto No. 2|op 83|Emil Gilels:p;Krystian Zimerman:p;Maurizio Pollini:p|Piano Concerto No. 2/Vladimir Horowitz:p;Piano Concerto No. 2/Rudolf Serkin:p
+brahms|doble|Doble concert per a violí i violoncel|Op. 102|1887|Concert|3|Brahms Double Concerto|op 102|Gidon Kremer:v;Anne-Sophie Mutter:v;Itzhak Perlman:v|Double Concerto/Jascha Heifetz:v+Emanuel Feuermann:c
+brahms|requiem|Un rèquiem alemany|Op. 45|1868|Coral|7|Brahms Ein deutsches Requiem|op 45|John Eliot Gardiner:d;Otto Klemperer:d;Claudio Abbado:d;Philippe Herreweghe:d|German Requiem/Herbert von Karajan:d
+brahms|quintet-piano|Quintet per a piano en fa menor|Op. 34|1864|Cambra|4|Brahms Piano Quintet|op 34|Maurizio Pollini:p;Leif Ove Andsnes:p;Takács Quartet:q|Quintet in F Minor/Quartet Busch:q+Rudolf Serkin:p
+brahms|quintet-clarinet|Quintet per a clarinet en si menor|Op. 115|1891|Cambra|4|Brahms Clarinet Quintet|op 115|Sabine Meyer:k;Martin Fröst:k;Karl Leister:k|
+brahms|intermezzi|Tres intermezzi|Op. 117|1892|Teclat|3|Brahms Intermezzi Op. 117|op 117|Radu Lupu:p;Wilhelm Kempff:p;Glenn Gould:p|
+bruckner|simfonia-4|Simfonia núm. 4, «Romàntica»|WAB 104|1874|Simfonia|4|Bruckner Symphony No. 4 Romantic|symphony no 4|Karl Böhm:d;Claudio Abbado:d;Herbert von Karajan:d|
+bruckner|simfonia-7|Simfonia núm. 7 en mi major|WAB 107|1883|Simfonia|4|Bruckner Symphony No. 7|symphony no 7|Herbert von Karajan:d;Carlo Maria Giulini:d;Claudio Abbado:d|
+bruckner|simfonia-8|Simfonia núm. 8 en do menor|WAB 108|1887|Simfonia|4|Bruckner Symphony No. 8|symphony no 8|Herbert von Karajan:d;Carlo Maria Giulini:d;Pierre Boulez:d|
+bruckner|simfonia-9|Simfonia núm. 9 en re menor|WAB 109|1896|Simfonia|3|Bruckner Symphony No. 9|symphony no 9|Carlo Maria Giulini:d;Leonard Bernstein:d;Claudio Abbado:d|
+mussorgski|quadres|Quadres d'una exposició|-|1874|Teclat|0|Mussorgsky Pictures at an Exhibition|pictures|Sviatoslav Richter:p;Evgeny Kissin:p;Claudio Abbado:d;Valery Gergiev:d|Pictures at an Exhibition/Artur Rodziński:d
+txaikovski|simfonia-4|Simfonia núm. 4 en fa menor|Op. 36|1878|Simfonia|4|Tchaikovsky Symphony No. 4|op 36|Yevgeny Mravinsky:d;Herbert von Karajan:d;Claudio Abbado:d|Symphony No. 4/Willem Mengelberg:d
+txaikovski|simfonia-5|Simfonia núm. 5 en mi menor|Op. 64|1888|Simfonia|4|Tchaikovsky Symphony No. 5|op 64|Yevgeny Mravinsky:d;Herbert von Karajan:d;Claudio Abbado:d|Symphony No. 5/Leopold Stokowski:d;Symphony No. 5/Artur Rodziński:d
+txaikovski|simfonia-6|Simfonia núm. 6, «Patètica»|Op. 74|1893|Simfonia|4|Tchaikovsky Symphony No. 6 Pathétique|op 74|Yevgeny Mravinsky:d;Herbert von Karajan:d;Teodor Currentzis:d|
+txaikovski|violi|Concert per a violí en re major|Op. 35|1878|Concert|3|Tchaikovsky Violin Concerto|op 35|Anne-Sophie Mutter:v;Itzhak Perlman:v;Janine Jansen:v;Patricia Kopatchinskaja:v|Violin Concerto/Jascha Heifetz:v;Violin Concerto/Nathan Milstein:v
+txaikovski|piano-1|Concert per a piano núm. 1 en si bemoll menor|Op. 23|1875|Concert|3|Tchaikovsky Piano Concerto No. 1|op 23\b|Martha Argerich:p;Sviatoslav Richter:p;Van Cliburn:p|Piano Concerto No. 1/Vladimir Horowitz:p;Piano Concerto No. 1/Clifford Curzon:p
+txaikovski|llac-cignes|El llac dels cignes (suite)|Op. 20a|1876|Ballet|0|Tchaikovsky Swan Lake Suite|swan lake|Herbert von Karajan:d;Mstislav Rostropóvitx:d;James Levine:d|
+txaikovski|trencanous|El trencanous (suite)|Op. 71a|1892|Ballet|0|Tchaikovsky Nutcracker Suite|71a|Herbert von Karajan:d;Mstislav Rostropóvitx:d;James Levine:d|Nutcracker Suite/Leopold Stokowski:d
+txaikovski|romeu|Romeu i Julieta|TH 42|1869|Orquestra|1|Tchaikovsky Romeo and Juliet Fantasy Overture|romeo|Claudio Abbado:d;Herbert von Karajan:d;Leonard Bernstein:d|Romeo and Juliet/Artur Rodziński:d
+dvorak|nou-mon|Simfonia núm. 9, «Del nou món»|Op. 95|1893|Simfonia|4|Dvorak Symphony No. 9 New World|op 95|Rafael Kubelík:d;Herbert von Karajan:d;Claudio Abbado:d|New World/Leopold Stokowski:d;Symphony No. 9 in E Minor/George Szell:d
+dvorak|simfonia-8|Simfonia núm. 8 en sol major|Op. 88|1889|Simfonia|4|Dvorak Symphony No. 8|op 88|Rafael Kubelík:d;Herbert von Karajan:d;Nikolaus Harnoncourt:d|Symphony No. 8/George Szell:d
+dvorak|violoncel|Concert per a violoncel en si menor|Op. 104|1895|Concert|3|Dvorak Cello Concerto|op 104|Mstislav Rostropóvitx:c;Jacqueline du Pré:c;Jean-Guihen Queyras:c|Cello Concerto/Pau Casals:c;Cello Concerto/Gregor Piatigorsky:c
+dvorak|quartet-america|Quartet de corda núm. 12, «Americà»|Op. 96|1893|Cambra|4|Dvorak String Quartet American|op 96|Alban Berg Quartett:q;Emerson String Quartet:q;Takács Quartet:q|
+mahler|simfonia-1|Simfonia núm. 1, «Tità»|-|1888|Simfonia|4|Mahler Symphony No. 1 Titan|symphony no 1\b|Claudio Abbado:d;Leonard Bernstein:d;Rafael Kubelík:d|
+mahler|simfonia-2|Simfonia núm. 2, «Resurrecció»|-|1894|Simfonia|0|Mahler Symphony No. 2 Resurrection|symphony no 2\b|Claudio Abbado:d;Leonard Bernstein:d;Simon Rattle:d|
+mahler|simfonia-5|Simfonia núm. 5 en do sostingut menor|-|1902|Simfonia|5|Mahler Symphony No. 5|symphony no 5\b|Claudio Abbado:d;Leonard Bernstein:d;Pierre Boulez:d|
+mahler|simfonia-6|Simfonia núm. 6, «Tràgica»|-|1904|Simfonia|4|Mahler Symphony No. 6|symphony no 6\b|Claudio Abbado:d;Pierre Boulez:d;Teodor Currentzis:d|
+mahler|simfonia-9|Simfonia núm. 9 en re major|-|1909|Simfonia|4|Mahler Symphony No. 9|symphony no 9\b|Claudio Abbado:d;Herbert von Karajan:d;Pierre Boulez:d|
+mahler|canco-terra|La cançó de la terra|-|1909|Veu i orquestra|6|Mahler Das Lied von der Erde|lied von der erde|Otto Klemperer:d;Leonard Bernstein:d;Pierre Boulez:d|Lied von der Erde/Bruno Walter:d
+mahler|ruckert|Cinc cançons de Rückert|-|1901|Veu i orquestra|5|Mahler Rückert-Lieder|ruckert|Christa Ludwig:s;Magdalena Kožená:s;Dietrich Fischer-Dieskau:s|
+debussy|suite-bergamasque|Suite bergamasque (amb Clar de lluna)|L. 75|1905|Teclat|4|Debussy Suite bergamasque|bergamasque|Alexis Weissenberg:p;Zoltán Kocsis:p;Seong-Jin Cho:p|
+debussy|quartet|Quartet de corda en sol menor|L. 85|1893|Cambra|4|Debussy String Quartet|(string quartet|quatuor|quartet).*(in g\b|en sol|l 85|l 91|op 10)|Emerson String Quartet:q;Quatuor Ébène:q;Alban Berg Quartett:q|String Quartet/Quartet Budapest:q
+debussy|nocturns|Nocturns|L. 91|1899|Orquestra|3|Debussy Nocturnes|(nuages|fetes|sirenes)|Pierre Boulez:d;Claudio Abbado:d;Bernard Haitink:d|
+debussy|images|Images, sèries I i II|L. 110 i 111|1907|Teclat|6|Debussy Images piano|images|Arturo Benedetti Michelangeli:p;Zoltán Kocsis:p;Seong-Jin Cho:p|
+debussy|pelleas|Pelléas et Mélisande|L. 88|1902|Òpera|0|Debussy Pelléas et Mélisande|pelleas|Claudio Abbado:d;Pierre Boulez:d;Herbert von Karajan:d|
+ravel|bolero|Bolero|M. 81|1928|Orquestra|1|Ravel Boléro|bolero|Claudio Abbado:d;Pierre Boulez:d;Charles Dutoit:d|
+ravel|piano-sol|Concert per a piano en sol major|M. 83|1931|Concert|3|Ravel Piano Concerto in G|concerto in g|Martha Argerich:p;Krystian Zimerman:p;Arturo Benedetti Michelangeli:p|
+ravel|piano-ma-esquerra|Concert per a piano per a la mà esquerra|M. 82|1930|Concert|0|Ravel Piano Concerto for the Left Hand|left hand|Krystian Zimerman:p;Pascal Rogé:p;Samson François:p|Left Hand/Alfred Cortot:p
+ravel|gaspard|Gaspard de la nuit|M. 55|1908|Teclat|3|Ravel Gaspard de la nuit|gaspard|Martha Argerich:p;Ivo Pogorelich:p;Pascal Rogé:p|
+ravel|quartet|Quartet de corda en fa major|M. 35|1903|Cambra|4|Ravel String Quartet|(string quartet|quatuor|quartet).*(in f\b|en fa|m 35)|Emerson String Quartet:q;Quatuor Ébène:q;Alban Berg Quartett:q|
+ravel|dafnis|Dafnis i Cloe, suite núm. 2|M. 57b|1913|Ballet|0|Ravel Daphnis et Chloé Suite No. 2|daphnis|Claudio Abbado:d;Pierre Boulez:d;Charles Dutoit:d|
+rakhmaninov|piano-2|Concert per a piano núm. 2 en do menor|Op. 18|1901|Concert|3|Rachmaninoff Piano Concerto No. 2|op 18\b|Sviatoslav Richter:p;Krystian Zimerman:p;Vladimir Ashkenazy:p|Piano Concerto No. 2/Serguei Rakhmàninov:p
+rakhmaninov|piano-3|Concert per a piano núm. 3 en re menor|Op. 30|1909|Concert|3|Rachmaninoff Piano Concerto No. 3|op 30|Martha Argerich:p;Vladimir Ashkenazy:p;Daniil Trifonov:p|Piano Concerto No. 3/Vladimir Horowitz:p
+rakhmaninov|paganini|Rapsòdia sobre un tema de Paganini|Op. 43|1934|Concert|0|Rachmaninoff Rhapsody on a Theme of Paganini|op 43|Vladimir Ashkenazy:p;Daniil Trifonov:p;Arthur Rubinstein:p|Rhapsody on a Theme/Serguei Rakhmàninov:p;Rhapsody on a Theme of Paganini/Benno Moiseivitch:p
+rakhmaninov|simfonia-2|Simfonia núm. 2 en mi menor|Op. 27|1907|Simfonia|4|Rachmaninoff Symphony No. 2|op 27|André Previn:d;Vladimir Ashkenazy:d;Mikhail Pletnev:d|
+sibelius|violi|Concert per a violí en re menor|Op. 47|1904|Concert|3|Sibelius Violin Concerto|op 47|Anne-Sophie Mutter:v;Hilary Hahn:v;Janine Jansen:v|
+sibelius|simfonia-2|Simfonia núm. 2 en re major|Op. 43|1902|Simfonia|4|Sibelius Symphony No. 2|op 43|Leonard Bernstein:d;Paavo Berglund:d;Simon Rattle:d|
+sibelius|simfonia-5|Simfonia núm. 5 en mi bemoll major|Op. 82|1915|Simfonia|0|Sibelius Symphony No. 5|op 82|Herbert von Karajan:d;Paavo Berglund:d;Simon Rattle:d|
+bartok|concert-orquestra|Concert per a orquestra|Sz. 116|1943|Orquestra|5|Bartók Concerto for Orchestra|concerto for orchestra|Fritz Reiner:d;Pierre Boulez:d;Georg Solti:d|
+bartok|musica-cordes|Música per a cordes, percussió i celesta|Sz. 106|1936|Orquestra|4|Bartók Music for Strings, Percussion and Celesta|celesta|Fritz Reiner:d;Pierre Boulez:d;Herbert von Karajan:d|
+bartok|quartet-4|Quartet de corda núm. 4|Sz. 91|1928|Cambra|5|Bartók String Quartet No. 4|quartet no 4|Emerson String Quartet:q;Takács Quartet:q;Alban Berg Quartett:q|
+stravinski|consagracio|La consagració de la primavera|K015|1913|Ballet|0|Stravinsky Le Sacre du printemps Rite of Spring|sacre|rite of spring|Pierre Boulez:d;Claudio Abbado:d;Teodor Currentzis:d;Valery Gergiev:d|
+stravinski|ocell-foc|L'ocell de foc|K010|1910|Ballet|0|Stravinsky Firebird|firebird|oiseau|Pierre Boulez:d;Claudio Abbado:d;Valery Gergiev:d|
+stravinski|petruixka|Petruixka|K012|1911|Ballet|0|Stravinsky Petrouchka|petro?u(ch|sh)ka|Pierre Boulez:d;Claudio Abbado:d;Maurizio Pollini:p|
+stravinski|salms|Simfonia dels salms|K052|1930|Coral|3|Stravinsky Symphony of Psalms|psalms|psaumes|Leonard Bernstein:d;Pierre Boulez:d;John Eliot Gardiner:d|
+prokofiev|romeu|Romeu i Julieta (fragments)|Op. 64|1935|Ballet|0|Prokofiev Romeo and Juliet|romeo|Claudio Abbado:d;Valery Gergiev:d;Georg Solti:d|
+prokofiev|piano-3|Concert per a piano núm. 3 en do major|Op. 26|1921|Concert|3|Prokofiev Piano Concerto No. 3|op 26|Martha Argerich:p;Evgeny Kissin:p;Vladimir Ashkenazy:p|
+prokofiev|simfonia-1|Simfonia núm. 1, «Clàssica»|Op. 25|1917|Simfonia|4|Prokofiev Symphony No. 1 Classical|op 25|Claudio Abbado:d;Herbert von Karajan:d;Valery Gergiev:d|
+xostakovitx|simfonia-5|Simfonia núm. 5 en re menor|Op. 47|1937|Simfonia|4|Shostakovich Symphony No. 5|op 47|Leonard Bernstein:d;Yevgeny Mravinsky:d;Andris Nelsons:d|
+xostakovitx|simfonia-10|Simfonia núm. 10 en mi menor|Op. 93|1953|Simfonia|4|Shostakovich Symphony No. 10|op 93|Herbert von Karajan:d;Andris Nelsons:d;Bernard Haitink:d|
+xostakovitx|quartet-8|Quartet de corda núm. 8 en do menor|Op. 110|1960|Cambra|5|Shostakovich String Quartet No. 8|op 110|Emerson String Quartet:q;Borodin Quartet:q;Hagen Quartett:q|
+xostakovitx|violoncel-1|Concert per a violoncel núm. 1 en mi bemoll major|Op. 107|1959|Concert|4|Shostakovich Cello Concerto No. 1|op 107|Mstislav Rostropóvitx:c;Yo-Yo Ma:c;Mischa Maisky:c|
+albeniz|iberia|Ibèria|T. 105|1908|Teclat|12|Albéniz Iberia|(evocacion|puerto|corpus|rondena|almeria|triana|albaicin|polo|lavapies|malaga|jerez|eritana)|Alicia de Larrocha:p;Marc-André Hamelin:p;Rosa Torres-Pardo:p|
+granados|goyescas|Goyescas|Op. 11|1911|Teclat|0|Granados Goyescas|goyescas|Alicia de Larrocha:p;Luis Fernando Pérez:p;Garrick Ohlsson:p|
+granados|danses|Dotze danses espanyoles|Op. 37|1890|Teclat|12|Granados Danzas españolas|danza|danse|Alicia de Larrocha:p;Luis Fernando Pérez:p|
+falla|nits-jardins|Nits als jardins d'Espanya|G. 49|1915|Concert|3|Falla Noches en los jardines de España|(noches|nights|generalife|lejana|distant|jardines)|Alicia de Larrocha:p;Arthur Rubinstein:p;Josep Colom:p|
+falla|amor-bruixot|L'amor bruixot|G. 68|1915|Ballet|0|Falla El amor brujo|amor brujo|Josep Pons:d;Charles Dutoit:d;Carlo Maria Giulini:d|
+mompou|musica-callada|Música callada|-|1967|Teclat|28|Mompou Música callada|musica callada|Frederic Mompou:p;Josep Colom:p;Javier Perianes:p|
+mompou|cancons-danses|Cançons i danses|-|1962|Teclat|0|Mompou Cançons i danses|(canco|cancion|danca|danza)|Frederic Mompou:p;Jordi Masó:p;Stephen Hough:p;Arcadi Volodos:p;Alicia de Larrocha:p;Josep Colom:p|

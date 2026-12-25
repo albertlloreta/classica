@@ -1,0 +1,7 @@
+scripts/brut/
+dist/
+.wrangler/
+__pycache__/
+.DS_Store
+dades-anonim/
+radio-anonim/

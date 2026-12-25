@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>1. Columnes</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estil.css">
+<link rel="stylesheet" href="../etapes.css">
+<link rel="stylesheet" href="../arxiu.css">
+<link rel="stylesheet" href="comu.css?v=2">
+<style>
+.p1{display:grid;grid-template-columns:minmax(140px,.7fr) minmax(170px,.9fr) minmax(130px,.6fr) minmax(240px,1.5fr) minmax(300px,1.3fr);gap:2px;height:calc(100vh - 150px);min-height:460px}
+.p1 .ax-col{min-width:0}
+.p1 .pa-panell{overflow:auto}
+@media(max-width:760px){.p1{display:flex;overflow-x:auto;scroll-snap-type:x proximity;height:calc(100dvh - 250px);min-height:420px}
+.p1>section{flex:0 0 min(86vw,340px);scroll-snap-align:start}}
+</style>
+</head>
+<body class="amb-arxiu">
+<main class="pa"><div class="p1" id="p1"></div></main>
+<script src="../linia.js"></script>
+<script src="comu.js?v=2"></script>
+<script>
+const col=(i,tit,html)=>`<section class="ax-col${i===act?' actiu':''}" data-col="${i}"><h2>${tit}</h2><ul>${html||'<li class="ax-buit">Cap</li>'}</ul></section>`;
+const it=(k,v,nom,sub,n,sel)=>`<li><button class="ax-it${sel?' sel':''}" data-k="${k}" data-v="${esc(v)}"><span class="ax-nom">${nom}</span>${sub?`<small>${sub}</small>`:''}<span class="ax-n">${n}</span></button></li>`;
+const compta=(l,f)=>{const m=new Map;for(const x of l){const k=f(x);m.set(k,(m.get(k)||0)+1)}return m};
+let act=0,FF=[];
+function pinta(F){FF=F;const Fe=filtra('e'),ce=compta(Fe,x=>x.e);
+  const c1=ETAPES.filter(e=>ce.get(e.id)).map(e=>it('e',e.id,e.nom,e.anys,ce.get(e.id).toLocaleString('ca'),S.e===e.id)).join('');
+  const cc=compta(F,x=>x.o.c),cs=[...cc.keys()].map(id=>C.get(id)).sort((a,b)=>a.neix-b.neix);if(S.c&&!cc.has(S.c)){delete S.c;delete S.t;delete S.o}
+  const c2=cs.map(c=>it('c',c.id,esc(c.curt),vida(c),cc.get(c.id),S.c===c.id)).join('');
+  const Fc=F.filter(x=>!S.c||x.o.c===S.c),ct=compta(Fc,x=>x.o.genere);if(S.t&&!ct.has(S.t)){delete S.t}
+  const c3=it('t','','<i>Tots</i>','',Fc.length.toLocaleString('ca'),!S.t)+[...ct].sort((a,b)=>b[1]-a[1]).map(([t,n])=>it('t',t,esc(t),'',n,S.t===t)).join('');
+  const Ft=Fc.filter(x=>!S.t||x.o.genere===S.t).sort((a,b)=>(!!b.o.grav.length-!!a.o.grav.length)||(a.o.any||9e3)-(b.o.any||9e3)||a.o.titol.localeCompare(b.o.titol));
+  if(S.o&&!Ft.some(x=>x.o.id===S.o))delete S.o;
+  const c4=Ft.slice(0,400).map(x=>it('o',x.o.id,esc(x.o.titol)+(x.o.grav.length?'':' <em class="ax-sv">sense versió</em>'),[S.c?'':x.c.curt,x.o.cat,anyO(x.o)].filter(Boolean).join(' · '),x.o.grav.length||'',S.o===x.o.id)).join('')+(Ft.length>400?`<li class="ax-buit">I ${Ft.length-400} més. Afina la cerca.</li>`:'');
+  const sc=$$('#p1 .ax-col').map(c=>c.scrollTop);
+  $('#p1').innerHTML=col(0,'Època',c1)+col(1,'Compositor',c2)+col(2,'Tipus',c3)+col(3,`Obres <span>${Ft.length.toLocaleString('ca')}</span>`,c4)+`<section class="pa-panell${act===4?' actiu':''}" id="fx"></section>`;
+  $$('#p1 .ax-col').forEach((c,i)=>{c.scrollTop=sc[i]||0;const z=c.querySelector('.sel');if(z&&(z.offsetTop<c.scrollTop||z.offsetTop>c.scrollTop+c.clientHeight))c.scrollTop=z.offsetTop-c.clientHeight/3});
+  fitxa($('#fx'),S.o&&XO.get(S.o)?.o);escriu();
+  const s=$('#p1 .actiu');if(s&&matchMedia('(max-width:760px)').matches)$('#p1').scrollLeft=s.offsetLeft-10}
+$('#p1').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,v=b.dataset.v;
+  if(k==='e'){S.e=S.e===v?'':v;delete S.c;delete S.t;delete S.o;$('[data-f="e"]').value=S.e;act=1}
+  else if(k==='c'){S.c=v;delete S.t;delete S.o;act=2}else if(k==='t'){S.t=v;delete S.o;act=3}else{S.o=v;act=4}
+  arrenca.refa()};
+arrenca('Columnes',pinta);
+</script>
+</body>
+</html>

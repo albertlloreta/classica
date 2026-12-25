@@ -1,0 +1,517 @@
+const $=s=>document.querySelector(s), main=$('#main'), au=$('#au');
+const PLAY='M7 4v16l13-8z', PAUSA='M6 4h4v16H6zM14 4h4v16h-4z';
+let D, G={}, GK=[], I={}, ara=null, yt=null, ytLlest=false, sona=false, arrossega=false, salts=0;
+const net=s=>s.normalize('NFD').replace(/[\u0300-\u036f·]/g,'').toLowerCase();
+const mmss=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
+const comp=id=>D.compositors.find(c=>c.id===id), obra=id=>D.obres.find(o=>o.id===id)||(D.alias?.[id]?D.obres.find(o=>o.id===D.alias[id]):undefined);
+/* Carpeta de dades: ?dades=anonim prova el format nou (Anònim + reculls). El dia del canvi: DADES='dades/' i fora. */
+const DADES='dades/';
+const RADIO='radio/';
+/* Època d'una obra: la pròpia (obres d'Anònim) o la del compositor */
+const epO=o=>o?.e||ETAPA_DE[o?.c]||comp(o?.c)?.e||'';
+/* Reculls (format nou): D.reculls [{id,nom,anys,segle,t,e,obres,wd}] */
+const recull=id=>D.reculls?.find(r=>r.id===id);
+/* Autor d'una obra: «Anònim (atribuïda a X) · Recull» per a les anònimes; si no, el compositor */
+const autorO=o=>{const c=comp(o.c);return c?.anonim?['Anònim'+(o.atr?` (atribuïda a ${o.atr})`:''),o.recull?.nom].filter(Boolean).join(' · '):c?.nom||''};
+const autorH=o=>{const c=comp(o.c);return c?.anonim?`<p class="autor"><a href="#/compositor/${c.id}">Anònim</a>${o.atr?` (atribuïda a ${esc(o.atr)})`:''}${o.recull?` · <a href="#/recull/${o.recull.id}">${esc(o.recull.nom)}</a>`:''}</p>`:`<a class="autor" href="#/compositor/${c.id}">${c.nom}</a>`};
+const anysR=r=>r.anys?.[0]?(r.anys[0]===r.anys[1]?'c. '+r.anys[0]:r.anys.join('–')):r.segle?'segle '+r.segle:'';
+/* Any d'una obra tal com es mostra: «publ. 1612» si és el de la primera edició, «c. 1612» si és aproximat */
+const anyO=o=>o.any?(o.af==='ed'?'publ. ':o.aprox?'c. ':'')+o.any:'';
+/* Diapason d'Or d'una gravació: g.dor = "AAAA-MM" (mensual) o "A" + any, p. ex. "A2019" (de l'Année) */
+const MESOS=['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
+const dorT=d=>!d?'':d[0]==='A'?`Diapason d'Or de l'Année ${d.slice(1)}`:`Diapason d'Or · ${MESOS[+d.slice(5,7)-1]||''} ${d.slice(0,4)}`;
+const dorAvis=g=>g?.dor?`<p class="dor">${dorT(g.dor)}</p>`:'';
+const dorMarca=g=>g?.dor?` <abbr class="dor-m" title="${dorT(g.dor)}">D'Or</abbr>`:'';
+const versions=n=>n===1?'1 versió':n+' versions';
+const icona=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const enll=p=>`<a href="#/interpret/${p.id}">${p.nom}</a>`+(p.rol?', '+p.rol:'');
+const principal=g=>g.interp[0].nom;
+
+/* ---------- Textos i enllaços (info/<compositor>.json, només quan cal) ---------- */
+const INFO={}, informa=c=>INFO[c]??=fetch(`info/${c}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{delete INFO[c];return {}});
+const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
+const fora=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+const LL={ca:'en català',es:'en castellà',en:'en anglès'};
+const viqui=w=>!w?.u?'':!w.t?`<p class="font">${fora(w.u,'Article a la Viquipèdia')}${w.l==='ca'?'':', '+LL[w.l]}</p>`:`<div lang="${w.l}"><p>${esc(w.t)}</p>${w.mes?.length?`<details class="resta"><summary lang="ca">Llegeix-ne més</summary>${w.mes.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:''}</div><p class="font">Text de la ${fora(w.u,'Viquipèdia')}${w.l==='ca'?'':' '+LL[w.l]}, ${fora('https://creativecommons.org/licenses/by-sa/4.0/deed.ca','CC BY-SA')}</p>`;
+/* Omple el que falta si la pàgina encara és la mateixa */
+async function completa(c,f){const h=location.hash,d=await informa(c);if(location.hash===h)f(d)}
+const plegats=(t,l)=>l?.length?`<details><summary>${t} <span>${l.length}</span></summary><ul>${l.join('')}</ul></details>`:'';
+const enllacos=(t,l)=>l?.length?`<h2>${t}</h2><ul>${l.join('')}</ul>`:'';
+
+/* ---------- Pàgines ---------- */
+const destaca=(p,q)=>(p.auto||0)-(q.auto||0)||(q.imp||0)-(p.imp||0)||!p.wd-!q.wd||q.grav.length-p.grav.length||(p.any||9e3)-(q.any||9e3);
+function inici(){
+  const anys=D.obres.filter(o=>o.grav.length).map(o=>o.any).filter(Boolean);
+  const fitxa=c=>{const o=D.obres.filter(o=>o.c===c.id).sort(destaca),v=o.slice(0,5).sort((p,q)=>(p.any||9e3)-(q.any||9e3));
+    return `<section><a class="cara" href="#/compositor/${c.id}" tabindex="-1" aria-hidden="true"><img src="img/${c.id}.jpg" onerror="this.remove()" alt="" loading="lazy"></a><div><h3><a href="#/compositor/${c.id}">${c.nom}</a></h3><p class="anys">${vida(c)}</p><ul>${v.map(o=>`<li><a href="#/obra/${o.id}">${o.titol}</a></li>`).join('')}</ul>${o.length>5?`<a class="mes" href="#/compositor/${c.id}">${o.length===6?'1 obra més':(o.length-5).toLocaleString('ca')+' obres més'}</a>`:''}</div></section>`};
+  const cat=ETAPES.map(e=>`<section class="etapa e-${e.id}" id="etapa-${e.id}" tabindex="-1"><header><h2><a href="#/etapa/${e.id}">${e.nom}</a></h2><p><b>${e.anys}</b> ${e.text}</p></header><div class="cataleg">${D.compositors.filter(c=>ETAPA_DE[c.id]===e.id).sort((p,q)=>p.neix-q.neix).map(fitxa).join('')}</div></section>`).join('');
+  main.innerHTML=`<div class="inici"><h1>${D.obres.filter(o=>o.grav.length).length.toLocaleString('ca')} obres per escoltar, del ${Math.min(...anys)} al ${Math.max(...anys)}</h1>${Portada.html()}${cat}</div>`;
+  Portada.munta();
+  return 'Cecília · Arxiu sonor de la música clàssica';
+}
+const GRUPS=[['Simfonies',['Simfonia']],['Concerts',['Concert']],['Orquestra',['Orquestra']],['Òpera i escena',['Òpera']],['Ballets',['Ballet']],['Cantates',['Cantata']],['Cor i orquestra',['Coral']],['Veu',['Veu','Veu i piano','Veu i orquestra']],['Cambra',['Cambra','Instrument sol']],['Teclat',['Teclat']],['Orgue',['Orgue']]];
+const natural=new Intl.Collator('ca',{numeric:true}).compare;
+const ordena=l=>l.filter(o=>o.any).length>l.length*.6?l.sort((p,q)=>(p.any||9e3)-(q.any||9e3)||natural(p.cat,q.cat)):l.sort((p,q)=>(!p.cat)-(!q.cat)||natural(p.cat,q.cat)||natural(p.titol,q.titol));
+const anyG=g=>g.font==='ia'?String(g.any):(g.reed?'reedició del ':'disc del ')+g.any;
+const VISTA={}; // filtres de cada compositor, per tornar-hi com estava
+/* Ràdio d'un compositor (radio/mini.js, data-rc): només si té 2 obres escoltables o més */
+let NESC=null;const nEsc=id=>(NESC??=D.obres.reduce((m,o)=>{if(o.grav.length)m[o.c]=(m[o.c]||0)+1;return m},{}))[id]||0;
+const radioC=(c,gran)=>nEsc(c.id)<2?'':`<button class="r-comp${gran?' gran':''}" data-rc="${c.id}" data-rn="${esc(c.curt)}" aria-label="Ràdio: obres de ${esc(c.curt)} a l'atzar"${gran?'':` title="Ràdio: obres de ${esc(c.curt)} a l'atzar"`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>${gran?`<span>${c.anonim?"Ràdio d'Anònim":"Escolta'n obres a l'atzar"}</span>`:''}</button>`;
+const vida=c=>c.anonim?'':c.recull?`c. ${c.neix}`:c.viu?`n. ${c.neix}`:`${c.neix}–${c.mor}`;
+const fila=(o,qui)=>`<li><span>${anyO(o)}</span><a href="#/obra/${o.id}"><b>${o.titol}</b>${qui?` <small>${comp(o.c).curt}</small>`:''}${o.cat?` <small>${o.cat}</small>`:''}</a><span>${o.grav.length>1?versions(o.grav.length):o.grav.length?principal(o.grav[0]):'<i class="sv">sense versió</i>'}</span></li>`;
+/* Catàleg amb filtres i cronologia: el d'un compositor o el d'una etapa */
+function Cataleg(id,c,O){
+  O.sort(destaca);const S=VISTA[id]??={c:new Set,t:new Set,i:new Set,q:'',ordre:'tipus',anys:null,rang:null}, qui=c.etapa?D.compositors.filter(x=>O.some(o=>o.c===x.id)):[];
+  const tipus=GRUPS.map(([nom,gs])=>({nom,obres:O.filter(o=>gs.includes(o.genere))})).filter(g=>g.obres.length); tipus.forEach(g=>g.obres.forEach(o=>o.g=g.nom));
+  const ins=D.instruments.map((n,i)=>[i,n]).filter(([i])=>O.some(o=>o.ins.includes(i))), amb=O.filter(o=>o.any).length, linia=amb>4;
+  const boto=(k,v,n)=>`<button data-f="${k}" data-k="${v}" aria-pressed="false">${n} <small></small></button>`;
+  const html=`<section class="cataleg-c"><div class="cc-cap"><h2>${c.etapa?'Tot el catàleg: ':''}${O.length===1?'1 obra':O.length.toLocaleString('ca')+' obres'}</h2>${linia?`<p id="estat-l" class="estat-l"></p><div class="zooms"><button id="l-mes" aria-label="Apropa la cronologia">+</button><button id="l-menys" aria-label="Allunya la cronologia">−</button><button id="l-tot">${c.etapa?'Tota l\'etapa':'Tota la vida'}</button></div>`:''}</div>
+  ${linia?`<canvas id="linia" tabindex="0" role="img" aria-label="Obres de ${c.curt} per tipus i any. Fletxes per moure's, més i menys per fer zoom. La mateixa informació és a la llista de sota."></canvas>`:''}
+  <div class="filtres"><label class="filtra"><span>Cerca</span><input id="filtra" type="search" autocomplete="off" placeholder="Títol, catàleg o intèrpret"></label>
+  ${qui.length?`<div class="fg" role="group" aria-label="Compositor"><span>Compositor</span><div>${qui.map(x=>boto('c',x.id,x.curt)).join('')}</div></div>`:''}
+  ${tipus.length>1?`<div class="fg" role="group" aria-label="Tipus d'obra"><span>Tipus</span><div>${tipus.map(g=>boto('t',g.nom,g.nom)).join('')}</div></div>`:''}
+  ${ins.length>1?`<div class="fg" role="group" aria-label="Instruments"><span>Instruments</span><div>${ins.map(([i,n])=>boto('i',i,n)).join('')}</div></div>`:''}
+  <div class="fg" role="group" aria-label="Ordre"><span>Endreça per</span><div class="ordre">${[['tipus','Tipus'],['etapa','Etapa'],['any','Any']].map(([k,n])=>`<button data-o="${k}">${n}</button>`).join('')}</div></div></div>
+  <div class="resum"><p id="resum" role="status"></p><button id="neteja" hidden>Treu els filtres</button></div><div id="llista"></div></section>`;
+  function munta(){
+  const f=$('#filtra'); f.value=S.q;
+  for(const o of O) o.net??=net([comp(o.c).nom,o.titol.replace(/[«»"]/g,''),o.cat,o.cat.replace(/[ .]/g,''),...o.grav.map(principal)].join(' '));
+  const passa=(o,menys)=>(menys==='c'||!S.c.size||S.c.has(o.c))&&(menys==='t'||!S.t.size||S.t.has(o.g))&&[...S.i].every(i=>o.ins.includes(i))&&(menys==='a'||!S.anys||o.any>=S.anys[0]&&o.any<=S.anys[1])&&net(S.q).split(/\s+/).every(w=>o.net.includes(w));
+  const L=linia&&Linia($('#linia'),{c,files:tipus,rang:S.rang,canvi(a,r){S.rang=a&&r;if(String(a)!==String(S.anys)){S.anys=a;refes(true)}},tria(g){S.t=new Set([g.nom]);refes()},estat(t){$('#estat-l').textContent=t||'Clica una etapa o un any per apropar-t\'hi'}});
+  if(L)$('#estat-l').textContent='Clica una etapa o un any per apropar-t\'hi';
+  function refes(nomesAnys){
+    const v=O.filter(o=>passa(o)), filtrat=S.c.size||S.t.size||S.i.size||S.anys||S.q.trim();
+    if(L&&!nomesAnys)L.filtra(o=>passa(o,'a'));
+    main.querySelectorAll('[data-f]').forEach(b=>{const t=b.dataset.f!=='i',k=t?b.dataset.k:+b.dataset.k,on=S[b.dataset.f].has(k),n=t?O.filter(o=>(b.dataset.f==='t'?o.g:o.c)===k&&passa(o,b.dataset.f)).length:v.filter(o=>o.ins.includes(k)).length;b.setAttribute('aria-pressed',on);b.disabled=!n&&!on;b.querySelector('small').textContent=n});
+    main.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===S.ordre));
+    const sd=S.anys?O.filter(o=>!o.any&&passa(o,'a')).length:0;
+    $('#resum').textContent=(filtrat?(v.length?`${v.length===1?'1 obra':v.length.toLocaleString('ca')+' obres'}${S.anys?S.anys[0]===S.anys[1]?` del ${S.anys[0]}`:` del ${S.anys[0]} al ${S.anys[1]}`:''}`:'No hi ha cap obra amb aquests filtres')+(sd?`. ${sd===1?'N\'hi ha 1 més sense data':`N'hi ha ${sd} més sense data`}`:'')+'.':amb<O.length&&S.ordre!=='tipus'?`${amb.toLocaleString('ca')} de les ${O.length.toLocaleString('ca')} obres tenen data coneguda.`:'');
+    $('#neteja').hidden=!filtrat;
+    const G=new Map, posa=(k,e,o)=>{G.has(k)||G.set(k,{e,l:[]});G.get(k).l.push(o)};
+    if(S.ordre==='tipus') for(const g of tipus) for(const o of ordena(g.obres.filter(o=>passa(o)))) posa(g.nom,'',o);
+    else for(const o of v.sort((p,q)=>(p.any||9e3)-(q.any||9e3)||natural(p.cat,q.cat))){
+      if(!o.any) posa('Sense data','',o);
+      else if(S.ordre==='etapa'){const e=etapaAny(o.any);posa(e.nom,e.anys,o)}
+      else{const d=Math.floor(o.any/10)*10;posa(`${d}–${d+9}`,c.etapa?'':`de ${Math.max(0,d-c.neix)} a ${Math.min(d+9,c.mor)-c.neix} anys`,o)}}
+    $('#llista').innerHTML=[...G].map(([n,{e,l}])=>`<details class="grup" ${filtrat||S.ordre!=='tipus'&&n!=='Sense data'||l.length<=16||O.length<=40?'open':''}><summary><h3>${n}</h3><span>${l.length}${e?`, ${e}`:''}</span></summary><ul class="llista obres">${l.map(o=>fila(o,qui.length)).join('')}</ul></details>`).join('');
+  }
+  f.oninput=()=>{S.q=f.value;refes()};
+  $('.filtres').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)S.ordre=b.dataset.o;else{const s=S[b.dataset.f],k=b.dataset.f!=='i'?b.dataset.k:+b.dataset.k;s.delete(k)||s.add(k)}refes()};
+  $('#neteja').onclick=()=>{S.c.clear();S.t.clear();S.i.clear();S.q=f.value='';S.anys=S.rang=null;L&&L.tot();refes();f.focus({preventScroll:true})};
+  if(L){$('#l-mes').onclick=()=>L.zoom(.6);$('#l-menys').onclick=()=>L.zoom(1.6);$('#l-tot').onclick=L.tot}
+  refes();
+  }
+  return {html,munta};
+}
+function compositor(id){
+  const c=comp(id); if(!c) return noHiEs();
+  if(c.anonim) return anonimP(c);
+  const con=D.compositors.filter(x=>x!==c&&x.neix<c.mor&&x.mor>c.neix).map(x=>`<a href="#/compositor/${x.id}">${x.curt}</a>`);
+  const cat=Cataleg(id,c,D.obres.filter(o=>o.c===id));
+  main.innerHTML=`<article class="fitxa"><img src="img/${c.id}.jpg" onerror="this.remove()" alt="Retrat de ${c.nom}"><div><h1>${c.nom}</h1><p class="dades">${vida(c)}, ${c.lloc}${ETAPES.find(e=>e.id===ETAPA_DE[c.id])?` · <a class="sub" href="#/etapa/${ETAPA_DE[c.id]}">${ETAPES.find(e=>e.id===ETAPA_DE[c.id]).nom}</a>`:''}</p>${radioC(c,true)}<p class="prosa">${c.text}</p><div class="wiki" id="wiki"></div>${con.length?`<p class="dades">Van coincidir en vida: ${con.join(', ')}</p>`:''}</div><aside class="mes-info" id="mes-info"></aside></article>
+  ${cat.html}`;
+  cat.munta();
+  completa(id,d=>{$('#wiki').innerHTML=viqui(d.bio);
+    $('#mes-info').innerHTML=plegats('Webs i arxius',d.webs?.map(w=>`<li>${fora(w.u,esc(w.n))}</li>`))+plegats('Llibres i pel·lícules',d.mes?.map(m=>`<li>${fora(m.u,esc(m.n))}<small>${[m.q,m.d].filter(Boolean).map(esc).join(', ')}</small></li>`))+plegats('Guies i crítiques',d.guies?.map(g=>`<li>${fora(g.u,esc(g.e))}<small>${esc(g.m)}</small></li>`))});
+  return c.nom;
+}
+/* Anònim (format nou): en lloc de biografia, els reculls amb les seves obres; després, el catàleg de sempre */
+function anonimP(c){
+  const O=D.obres.filter(o=>o.c===c.id), R=(D.reculls||[]).map(r=>({r,O:O.filter(o=>o.recull?.id===r.id)})).filter(x=>x.O.length), N=6;
+  const ord=l=>l.slice().sort((a,b)=>(b.sencer||0)-(a.sencer||0)||(a.recull_ordre||9e3)-(b.recull_ordre||9e3)||a.titol.localeCompare(b.titol,'ca'));
+  const cat=Cataleg(c.id,c,O);
+  main.innerHTML=`<div class="ep an-cap"><h1>${c.nom}</h1><p class="dades">${milP(O.length)} obres${R.length?` · ${R.length} <a class="sub" href="#/reculls">reculls</a>`:''}</p>${radioC(c,true)}</div>
+  ${R.length?`<section class="an-r"><h2>Reculls</h2><ol class="an-rl">${R.map(({r,O})=>`<li class="e-${r.e}"><h3><a href="#/recull/${r.id}">${esc(r.nom)}</a></h3><p class="dades">${[anysR(r),D.territoris?.[r.t],ETAPES.find(e=>e.id===r.e)?.nom].filter(Boolean).map(esc).join(' · ')}</p><ul>${ord(O).slice(0,N).map(o=>`<li><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${o.grav.length?versions(o.grav.length):'sense versió'}</small></li>`).join('')}</ul>${O.length>N?`<a class="an-mes" href="#/recull/${r.id}">Les ${O.length} obres</a>`:''}</li>`).join('')}</ol></section>`:''}
+  ${cat.html}`;
+  cat.munta();
+  return c.nom;
+}
+/* ---------- Guia: textos per nivells (guia.json) ---------- */
+let Guia={etapes:{},obres:{}}, nivell=(()=>{try{return localStorage.nivell}catch{}})()||'basic';
+const NIVELLS=[['basic','Bàsic'],['mitja','Mitjà'],['expert','Expert']];
+const pnivell=(k,v)=>`<div data-n="${k}" ${k===nivell?'':'hidden'}>${[v].flat().map(t=>`<p>${t}</p>`).join('')}</div>`;
+const perNivells=x=>NIVELLS.map(([k])=>pnivell(k,x[k])).join('');
+const tria3=()=>`<div class="nivells" role="group" aria-label="Nivell dels textos">${NIVELLS.map(([k,n])=>`<button data-nivell="${k}" aria-pressed="${k===nivell}">${n}</button>`).join('')}</div>`;
+/* Versió per clau: «#n» = índex únic a GK (robust si dues versions comparteixen id); si no, l'id (guia.json) */
+const GV=s=>s==null?null:s[0]==='#'?GK[+s.slice(1)]:G[s];
+const tocaP=(g,i,nom)=>`<button class="toca" data-g="${g}" data-p="${i}" aria-label="${nom}">${icona(PLAY)}</button>`;
+const fonts=l=>`<p class="font">Fonts: ${l.map(([n,u])=>fora(u,n)).join('; ')}</p>`;
+/* Pàgina d'època: dades, sense itineraris. Ràdio de l'època: radio/mini.js (data-re o Radio.epoca) */
+const milP=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+/* Imatge de capçalera de cada època: img/epoques/<id>.webp (1600×560), crèdits a credits.json */
+const EP_POS={medieval:'50% 30%',renaixement:'50% 25%',barroc:'50% 35%',classicisme:'50% 30%',romanticisme:'50% 25%',tarda:'50% 32%'};
+let EPC=null;const creditsEp=()=>EPC??=fetch('img/epoques/credits.json').then(r=>r.json()).catch(e=>{EPC=null;throw e});
+const deEp=e=>({medieval:"de l'Edat mitjana",'segle-xx':'dels segles XX i XXI'})[e.id]||'del '+e.nom;
+function etapa(id){
+  const e=ETAPES.find(e=>e.id===id); if(!e) return noHiEs();
+  const O=D.obres.filter(o=>epO(o)===id), esc1=O.filter(o=>o.grav.length), i=ETAPES.indexOf(e);
+  const per=(l,f)=>{const m=new Map;for(const o of l){const k=f(o);if(k!=null&&k!=='')m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1])};
+  const nC=per(O,o=>o.c), nE=new Map(per(esc1,o=>o.c)), cs=nC.map(([c,n])=>({c:comp(c),n,s:nE.get(c)||0})).filter(x=>x.c);
+  const top=esc1.slice().sort((a,b)=>b.grav.length-a.grav.length||(a.any||9999)-(b.any||9999)).slice(0,20);
+  const barres=(l,href,nom)=>{const mx=l[0]?.[1]||1;return `<ul class="ep-bar">${l.map(([k,n])=>`<li><a href="${href(k)}"><span>${esc(nom(k))}</span><i><i style="width:${Math.max(1,n/mx*100)}%"></i></i><b>${milP(n)}</b></a></li>`).join('')}</ul>`};
+  const tip=per(O,o=>o.genere), ter=per(O,o=>comp(o.c)?.t), MT=12;
+  const ord=(()=>{try{return localStorage.epOrd==='any'?'any':'esc'}catch{return 'esc'}})();
+  const llista=o=>cs.slice().sort(o==='any'?(a,b)=>(a.c.neix??0)-(b.c.neix??0):(a,b)=>b.s-a.s||b.n-a.n).map(({c,n,s})=>`<li><a href="#/compositor/${c.id}"><b>${esc(c.curt)}</b><small>${vida(c)}</small></a><span class="ep-n" title="${milP(s)} obres escoltables de ${milP(n)}">${milP(s)} <small>de ${milP(n)}</small></span>${radioC(c)}</li>`).join('');
+  const pos=EP_POS[e.id]||'50% 50%';
+  main.innerHTML=`<div class="ep e-${e.id}"><figure class="ep-img"><img src="img/epoques/${e.id}.webp?v=2" alt="" width="1600" height="560" decoding="async" fetchpriority="high" style="object-position:${pos}" onerror="this.parentNode.remove()"><figcaption id="ep-cr"></figcaption></figure><p class="ep-sup"><a href="#/explorador/e=${e.id}">Explorador</a> › Època</p><h1>${e.nom}</h1>
+  <p class="dades">${e.anys} · ${milP(O.length)} obres · ${milP(esc1.length)} escoltables · ${milP(cs.length)} compositors</p><p class="ep-txt">${e.text}</p>
+  <div class="ep-acc">${esc1.length?`<button class="r-comp gran" data-re="${e.id}" data-rn="${esc(e.nom)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg><span>Ràdio ${deEp(e)}</span></button>`:''}<a href="radio/#mida=1&epoca=${e.id}" data-mida data-mida-ep="${e.id}">Ràdio a mida</a><a href="#/explorador/e=${e.id}">Obre-la a l'Explorador</a><a href="#/cronologia/compositors/ep-${e.id}">Situa-la a la Cronologia</a></div>
+  <section><h2>Compositors <span>${cs.length}</span></h2><p class="ep-ord" role="group" aria-label="Ordre">Ordena per <button data-ord="esc" aria-pressed="${ord==='esc'}">obres escoltables</button><button data-ord="any" aria-pressed="${ord==='any'}">any de naixement</button><span class="ep-lleg">Xifres: obres escoltables, de totes les de l'arxiu</span></p><ol class="ep-comp">${llista(ord)}</ol></section>
+  ${top.length?`<section><h2>Les més enregistrades</h2><ol class="ep-top">${top.map(o=>`<li><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${[comp(o.c)?.curt,o.cat,anyO(o)].filter(Boolean).join(' · ')}</small><span>${o.grav.length} versions</span></li>`).join('')}</ol></section>`:''}
+  <div class="ep-dos"><section><h2>Per tipus</h2>${barres(tip.slice(0,MT),k=>`#/explorador/e=${e.id}&t=${encodeURIComponent(k)}`,k=>k)}${tip.length>MT?`<p class="ep-mes"><a href="#/explorador/e=${e.id}">${tip.length-MT} tipus més a l'Explorador</a></p>`:''}</section>
+  <section><h2>Per territori</h2>${barres(ter,k=>`#/explorador/e=${e.id}&tr=${k}`,k=>D.territoris[k]||'—')}</section></div>
+  <nav class="veines">${i?`<a href="#/etapa/${ETAPES[i-1].id}">Abans: ${ETAPES[i-1].nom}</a>`:'<span></span>'}${ETAPES[i+1]?`<a href="#/etapa/${ETAPES[i+1].id}">Després: ${ETAPES[i+1].nom}</a>`:''}</nav></div>`;
+  creditsEp().then(c=>{const x=c[e.id],f=$('#ep-cr');if(x&&f&&f.isConnected)f.innerHTML=`<a href="${x.url}" target="_blank" rel="noopener">${esc(x.curt||x.autor)}, ${esc(x.titol)}, ${x.any} · Wikimedia Commons</a>`}).catch(()=>{});
+  main.querySelector('.ep-ord').onclick=ev=>{const b=ev.target.closest('[data-ord]');if(!b)return;try{localStorage.epOrd=b.dataset.ord}catch{};main.querySelectorAll('[data-ord]').forEach(x=>x.setAttribute('aria-pressed',x===b));main.querySelector('.ep-comp').innerHTML=llista(b.dataset.ord)};
+  return e.nom;
+}
+/* Taula per comparar versions: una fila per moviment, una columna per versió, barres proporcionals a la durada */
+function compara(o){
+  const V=o.grav.filter(g=>!g.propi&&g.pistes.length>1); if(V.length<2||o.movs.length<2) return '';
+  const s=(g,i)=>g.pistes.find(p=>p.m===i)?.s;
+  return `<section class="compara"><h2>Compara-les</h2><p class="ajuda">Clica una durada per escoltar aquell moviment en aquella versió.</p><div class="corre-t"><table><thead><tr><th></th>${V.map(g=>`<th scope="col">${principal(g)}<small>${anyG(g)}</small></th>`).join('')}</tr></thead><tbody>${o.movs.map((n,i)=>{const M=Math.max(...V.map(g=>s(g,i)||0));return `<tr><th scope="row">${n}</th>${V.map(g=>{const t=s(g,i);return `<td>${t?`<button data-g="${g.id}" data-p="${g.pistes.findIndex(p=>p.m===i)}" aria-label="${n}, ${principal(g)}, ${mmss(t)}"><i style="width:${t/M*100}%"></i><span>${mmss(t)}</span></button>`:''}</td>`}).join('')}</tr>`}).join('')}</tbody></table></div></section>`;
+}
+function paginaObra(id){
+  const o=obra(id); if(!o) return noHiEs();
+  const G2=Guia.obres[id], c=comp(o.c), a=1905, b=2025, x=y=>(y-a)/(b-a)*100;
+  main.innerHTML=`<div class="obra-cap">${autorH(o)}<h1>${o.titol}</h1><p class="dades">${[o.cat,anyO(o)].filter(Boolean).join(', ')}${o.wd?` <a class="alcrono" href="#/cronologia/compositors/${o.wd[0]}">Mira-la a la cronologia</a>`:''}</p>${o.text&&!G2?`<p class="prosa">${o.text}</p>`:''}${G2?`${tria3()}<div class="prosa">${perNivells(G2)}</div>`:''}${G2?'':'<div class="wiki" id="wiki"></div>'}</div>
+  ${G2?`<section class="parts"><h2>Què has d'escoltar</h2><ol>${o.movs.map((n,i)=>`<li>${tocaP(G2.millor,i,'Escolta '+n)}<div><h3>${n}</h3>${perNivells(G2.parts[i])}</div></li>`).join('')}</ol></section>`:''}
+  <div class="eix" aria-label="Versions per any">${[1925,1950,1975,2000].map(y=>`<span style="left:${x(y)}%">${y}</span>`).join('')}${o.grav.filter(g=>!g.reed).map(g=>`<button class="${g.font}" data-g="#${g.k}" style="left:${x(g.any)}%" aria-label="Escolta ${principal(g)}, ${g.any}"><em>${principal(g)}, ${g.any}</em></button>`).join('')}</div>
+  <div class="full"><div><h2>Versions</h2>${o.grav.map(g=>`<div class="ver" data-v="#${g.k}"><button class="toca" data-g="#${g.k}" aria-label="Escolta ${principal(g)}, ${g.any}">${icona(PLAY)}</button><div>${dorAvis(g)}<span class="any">${g.font==='ia'?g.any+', àudio lliure':[anyG(g),g.segell,'YouTube'].filter(Boolean).join(', ')}</span><span class="qui">${enll(g.interp[0])}</span><span class="amb">${g.interp.slice(1).map(enll).join('; ')}</span>${G2?.versions[g.id]?`<span class="nota">${G2.versions[g.id]}</span>`:g.nota?`<span class="nota">${g.nota}</span>`:''}</div></div>`).join('')}</div>
+  <div><h2>Parts</h2><p class="ajuda" id="ajuda"></p><ol class="movs" id="movs"></ol></div></div>${compara(o)}${G2?`<p class="prosa prova"><b>Prova això.</b> ${G2.prova}</p><section class="despres"><h2>I després</h2><ul>${G2.despres.map(([k,t])=>`<li><a href="#/obra/${k}"><b>${obra(k).titol}</b></a>, ${comp(obra(k).c).curt}<br>${t}</li>`).join('')}</ul></section>`:''}<section class="critiques" id="critiques"></section>${G2?fonts(G2.fonts):''}`;
+  if(!o.grav.length){main.querySelector('.eix')?.remove();main.querySelector('.full').outerHTML='<p class="sense-v">Encara no n\'hem trobat cap versió per escoltar.</p>'}
+  completa(c.id,d=>{const x=d.obres?.[id];if(!x)return;if(!G2)$('#wiki').innerHTML=viqui(x);$('#critiques').innerHTML=enllacos('Crítiques i guies de discos',x.r?.map(g=>`<li>${fora(g.u,esc(g.m))}<small>${esc(g.e[0].toUpperCase()+g.e.slice(1))}</small></li>`))});
+  return o.titol+', '+(o.recull?.nom||c.curt);
+}
+/* ---------- Intèrprets: cerca, rol i ordre a l'adreça (#/interprets/q=…&rol=…&o=…), llista pintada per trams ---------- */
+const ORD_I=[['cog','Cognom A–Z'],['ver','Més versions'],['obr','Més obres'],['epo','Època']];
+function interprets(){
+  const q0=new URLSearchParams((location.hash.split('/')[2]||'')),S={q:q0.get('q')||'',rol:q0.get('rol')||'',o:ORD_I.some(x=>x[0]===q0.get('o'))?q0.get('o'):'cog'};
+  const L=Object.values(I);
+  for(const p of L)if(!p.t){p.t=net(p.nom+' '+p.rols.join(' '));p.nv=p.grav.length;p.no=new Set(p.grav.map(g=>g.o.id)).size;
+    const e={};for(const g of p.grav){const x=epO(g.o);if(x)e[x]=(e[x]||0)+1}const m=Object.entries(e).sort((a,b)=>b[1]-a[1])[0];p.ep=m?m[0]:'';p.ei=m?ETAPES.findIndex(x=>x.id===m[0]):99}
+  const RC={};for(const p of L)for(const r of p.rols)RC[r]=(RC[r]||0)+1;
+  const ROLS=Object.entries(RC).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ca'));
+  const fmt=n=>n.toLocaleString('ca'),etN=id=>ETAPES.find(e=>e.id===id)?.nom||'';
+  main.innerHTML=`<h1>Intèrprets</h1><div class="in-barra"><input id="in-q" type="search" placeholder="Cerca un intèrpret" autocomplete="off" aria-label="Cerca un intèrpret" value="${esc(S.q)}">
+    <div class="in-pop"><button class="in-bt" id="in-rb" aria-haspopup="listbox" aria-expanded="false"></button><div class="in-pan" id="in-rp" role="listbox" hidden></div></div>
+    <div class="in-pop"><button class="in-bt" id="in-ob" aria-haspopup="listbox" aria-expanded="false"></button><div class="in-pan" id="in-op" role="listbox" hidden></div></div>
+    <span class="in-n" id="in-n" aria-live="polite"></span></div><ol class="in-ll" id="in-ll"></ol><div id="in-mes"></div>`;
+  const ll=$('#in-ll');let res=[],fet=0,obs;
+  const desa=()=>{const p=new URLSearchParams();if(S.q)p.set('q',S.q);if(S.rol)p.set('rol',S.rol);if(S.o!=='cog')p.set('o',S.o);history.replaceState(null,'','#/interprets'+(p.size?'/'+p.toString():''))};
+  const fila=p=>`<li><a href="#/interpret/${p.id}"><span class="in-nom">${esc(p.nom)}</span>${p.rols.length?`<small>${esc(p.rols.slice(0,3).join(', '))}</small>`:''}</a><span class="in-x">${fmt(p.nv)} ${p.nv===1?'versió':'versions'}${p.no!==p.nv?` · ${fmt(p.no)} ${p.no===1?'obra':'obres'}`:''}${p.ep?` · ${esc(etN(p.ep))}`:''}</span></li>`;
+  const tram=()=>{const fi=Math.min(res.length,fet+(fet?300:150));ll.insertAdjacentHTML('beforeend',res.slice(fet,fi).map(fila).join(''));fet=fi;if(fet>=res.length)obs?.disconnect()};
+  const botons=()=>{$('#in-rb').innerHTML=`<span>Rol: ${esc(S.rol||'Tots')}</span>${FLETXA_I}`;$('#in-rb').classList.toggle('on',!!S.rol);$('#in-ob').innerHTML=`<span>Ordre: ${ORD_I.find(x=>x[0]===S.o)[1]}</span>${FLETXA_I}`};
+  const pinta=()=>{const w=net(S.q).split(/\s+/).filter(Boolean);
+    res=L.filter(p=>(!S.rol||p.rols.includes(S.rol))&&w.every(x=>p.t.includes(x)));
+    const cmp={cog:(a,b)=>cognom(a).localeCompare(cognom(b),'ca'),ver:(a,b)=>b.nv-a.nv||cognom(a).localeCompare(cognom(b),'ca'),obr:(a,b)=>b.no-a.no||b.nv-a.nv,epo:(a,b)=>a.ei-b.ei||b.nv-a.nv}[S.o];
+    res.sort(cmp);$('#in-n').textContent=`${fmt(res.length)} ${res.length===1?'intèrpret':'intèrprets'}`;
+    ll.innerHTML='';fet=0;obs?.disconnect();tram();botons();
+    if(fet<res.length){obs=new IntersectionObserver(e=>{if(e[0].isIntersecting)tram()},{rootMargin:'800px'});obs.observe($('#in-mes'))}
+    if(!res.length)ll.innerHTML='<li class="in-buit">Cap intèrpret amb aquesta cerca.</li>';desa()};
+  const tanca=()=>{for(const [b,p] of [['#in-rb','#in-rp'],['#in-ob','#in-op']]){$(p).hidden=true;$(b).setAttribute('aria-expanded','false')}};
+  const obre=(b,p,ops,act,tria)=>{const ob=!$(p).hidden;tanca();if(ob)return;
+    $(p).innerHTML=ops.map(([v,n,c])=>`<button role="option" data-v="${esc(v)}" aria-selected="${v===act}">${esc(n)}${c!=null?`<small>${fmt(c)}</small>`:''}</button>`).join('');
+    $(p).hidden=false;$(b).setAttribute('aria-expanded','true');($(p).querySelector('[aria-selected=true]')||$(p).firstChild)?.focus();
+    $(p).onclick=e=>{const x=e.target.closest('button');if(!x)return;tria(x.dataset.v);tanca();$(b).focus();pinta()};
+    $(p).onkeydown=e=>{const bs=[...$(p).children],i=bs.indexOf(document.activeElement);if(e.key==='ArrowDown'){e.preventDefault();bs[Math.min(i+1,bs.length-1)]?.focus()}else if(e.key==='ArrowUp'){e.preventDefault();bs[Math.max(i-1,0)]?.focus()}else if(e.key==='Escape'){tanca();$(b).focus()}else if(e.key==='Tab')tanca()}};
+  $('#in-rb').onclick=()=>obre('#in-rb','#in-rp',[['','Tots',L.length],...ROLS.map(([r,c])=>[r,r,c])],S.rol,v=>S.rol=v);
+  $('#in-ob').onclick=()=>obre('#in-ob','#in-op',ORD_I.map(([v,n])=>[v,n]),S.o,v=>S.o=v);
+  let tm;$('#in-q').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{S.q=e.target.value;pinta()},120)};
+  const fora=e=>{if(!document.contains($('#in-rb')))return removeEventListener('click',fora,true);if(!e.target.closest('.in-pop'))tanca()};addEventListener('click',fora,true);
+  pinta();
+  return 'Intèrprets';
+}
+/* ---------- Com funciona: text fix; les xifres surten de les dades carregades ---------- */
+function comFunciona(){
+  const f=n=>n.toLocaleString('ca'),ob=D.obres,ev=ob.filter(o=>o.grav.length).length,nv=ob.reduce((t,o)=>t+o.grav.length,0);
+  main.innerHTML=`<article class="cf">
+<h1>Com funciona</h1>
+<p>Cecília és un arxiu sonor de música clàssica. Recull <a href="#/compositors">${f(D.compositors.length)} compositors</a> de <a href="#/epoques">${f(ETAPES.length)} èpoques</a> i <a href="#/explorador/nv=2">${f(ob.length)} obres</a>, de l'edat mitjana fins avui. De <a href="#/explorador/nv=2&amp;v=1">${f(ev)} obres</a> hi ha almenys una versió per escoltar, i en total hi ha <a href="#/versions">${f(nv)} versions</a>, amb <a href="#/interprets">${f((D.interprets||[]).length)} intèrprets</a>.</p>
+<h2>D'on surten les dades</h2>
+<ul>
+<li><b>Compositors i obres.</b> Open Opus i Wikidata, amb correccions fetes a mà. D'aquí surten els anys, els llocs, les èpoques i els números de catàleg.</li>
+<li><b>Versions.</b> Discos publicats pels segells, que sonen des de YouTube. Només hi entren pistes que YouTube identifica com a publicades pel segell i que es poden reproduir fora de YouTube. Unes quantes versions són àudio lliure d'Internet Archive, de discos publicats abans del 1963.</li>
+<li><b>Diapason d'Or.</b> Guardons de la revista Diapason, a partir de diapasonmag.fr i de la Viquipèdia en francès.</li>
+<li><b>Biografies i descripcions.</b> Viquipèdia. Els retrats són de Wikimedia Commons.</li>
+</ul>
+<h2>Les vistes</h2>
+<ul>
+<li><b>Explorador.</b> És la pàgina d'inici. Tries una època, un compositor i una obra, i després una versió. Cada columna filtra la següent. Al mòbil, cada tria passa al nivell següent, i el botó enrere torna al nivell anterior.</li>
+<li><b>Cronologia.</b> Dues vistes del mateix període, amb els mateixos filtres. A <i>Compositors</i>, els compositors per territori al llarg del temps, i a sota la llista o el catàleg. A <i>Obres</i>, cada obra amb any és un punt: l'any de composició i la durada; si arrossegues sobre el gràfic, en veus la llista. A la franja de dalt tries el període, i es manté quan canvies de vista.</li>
+<li><b>Intèrprets.</b> Totes les persones i formacions que apareixen a les versions, amb cerca, rol i ordre.</li>
+<li><b>Fitxa d'obra.</b> Les versions ordenades per any i les parts de cada versió.</li>
+</ul>
+<p>A la Cronologia es poden comparar fins a ${CMPMAX} compositors alhora.</p>
+<h2>Els filtres</h2>
+<p>«Només les que es poden escoltar», «Països Catalans» i «Diapason d'Or» són a sobre de l'Explorador. A «Més filtres» hi ha el territori, compositores o compositors, l'instrument i la durada. La tria queda a l'adreça de la pàgina, i per tant l'enllaç es pot compartir.</p>
+<h2>«Sense versió»</h2>
+<p>L'obra és al catàleg, però encara no n'hem trobat cap enregistrament publicat per un segell que es pugui escoltar aquí. La cerca continua.</p>
+<h2>La ràdio</h2>
+<ul>
+<li><b>Ràdio.</b> Una emissió contínua, les 24 hores: tothom sent la mateixa obra al mateix moment. Sonen obres senceres d'entre 3 i 90 minuts. Cap obra no es repeteix en 30 dies, i mai no sonen seguides dues obres del mateix compositor. El temps es reparteix entre les èpoques amb unes quotes fixes.</li>
+<li><b>Ràdio a mida.</b> Tries èpoques, compositors, instruments, gèneres i filtres, i el navegador sorteja obres d'aquesta tria. No repeteix les obres que has escoltat els últims 14 dies.</li>
+<li><b>Ràdio d'un compositor.</b> A la fitxa de cada compositor amb més d'una obra escoltable hi ha un botó que fa sonar obres seves a l'atzar.</li>
+</ul>
+<p>Pots continuar navegant per la web mentre sona.</p>
+<h2>Privacitat</h2>
+<p>Les versions sonen amb el reproductor de YouTube. Quan prems play, YouTube pot recollir dades del teu navegador, d'acord amb la seva pròpia política de privacitat.</p>
+<p>La web desa al teu navegador algunes preferències: les columnes plegades, la tria de la ràdio a mida i les obres que has escoltat fa poc. Aquestes dades no surten del navegador.</p>
+</article>`;
+  return 'Com funciona';
+}
+const FLETXA_I='<svg class="in-f" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+const cognom=p=>p.k?p.nom.slice(p.k):p.nom;
+/* Pàgina d'intèrpret: dades, sense textos. Ràdio de l'intèrpret: radio/mini.js (data-ri o Radio.interpret) */
+const radioI=(p,gran)=>p.grav.filter(g=>g.font!=='ia').length<2?'':`<button class="r-comp${gran?' gran':''}" data-ri="${p.id}" data-rn="${esc(p.nom)}" aria-label="Ràdio: versions de ${esc(p.nom)} a l'atzar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>${gran?`<span>Ràdio de ${esc(p.nom)}</span>`:''}</button>`;
+function interpret(id){
+  const p=I[id]; if(!p) return noHiEs();
+  const V=p.grav, nO=new Set(V.map(g=>g.o.id)).size, per=(l,f)=>{const m=new Map;for(const x of l)for(const k of [f(x)].flat())if(k!=null)m.set(k,(m.get(k)||0)+1);return [...m].sort((a,b)=>b[1]-a[1])};
+  const pc=per(V,g=>g.o.c), amb=per(V,g=>g.interp.filter(x=>x.id!==id).map(x=>x.id)).filter(([,n])=>n>=2).slice(0,8);
+  const pl=(n,u,v)=>`${milP(n)} ${n===1?u:v}`;
+  const ORD={any:[(a,b)=>(a.any||9999)-(b.any||9999)||a.o.titol.localeCompare(b.o.titol,'ca'),'any del disc'],comp:[(a,b)=>comp(a.o.c).curt.localeCompare(comp(b.o.c).curt,'ca')||(a.o.any||0)-(b.o.any||0),'compositor'],obra:[(a,b)=>a.o.titol.localeCompare(b.o.titol,'ca')||(a.any||0)-(b.any||0),'obra']};
+  const ord=(()=>{try{return ORD[localStorage.ivOrd]?localStorage.ivOrd:'any'}catch{return 'any'}})();
+  const fila=g=>{const o=g.o,c=comp(o.c),alt=g.interp.filter(x=>x.id!==id);return `<li><button class="toca" data-g="#${g.k}" aria-label="Escolta ${esc(o.titol)}, ${g.any||''}">${icona(PLAY)}</button><div class="iv-o"><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${esc(c.curt)}${alt.length?` · amb ${alt.slice(0,3).map(x=>esc(x.nom)).join(', ')}${alt.length>3?` i ${alt.length-3} més`:''}`:''}</small></div><span class="iv-d">${g.any||''}${g.segell?`<small>${esc(g.segell)}</small>`:''}</span><span class="iv-dor">${dorMarca(g)}</span></li>`};
+  const llista=k=>V.slice().sort(ORD[k][0]).map(fila).join('');
+  const barres=pc.slice(0,12).map(([c,n])=>`<li><a href="#/compositor/${c}"><span>${esc(comp(c).curt)}</span><i><i style="width:${Math.max(1,n/pc[0][1]*100)}%"></i></i><b>${milP(n)}</b></a></li>`).join('');
+  main.innerHTML=`<div class="ep iv"><p class="ep-sup"><a href="#/interprets">Intèrprets</a></p><h1>${esc(p.nom)}</h1>
+  <p class="dades">${p.rols.length?esc(p.rols.join(', '))+' · ':''}${pl(V.length,'versió','versions')} · ${pl(nO,'obra','obres')} · ${pl(pc.length,'compositor','compositors')}</p>
+  <div class="ep-acc">${radioI(p,true)}<a href="#/explorador/p=${p.id}">Veure'l a l'Explorador</a><a href="#/cronologia/obres?p=${p.id}">Veure'n les obres a la Cronologia</a></div>
+  ${pc.length>1?`<section><h2>Compositors <span>${pc.length}</span></h2><ul class="ep-bar">${barres}</ul>${pc.length>12?`<p class="ep-mes">I ${pc.length-12} més a la llista de versions</p>`:''}</section>`:''}
+  ${amb.length?`<section><h2>Hi toca amb</h2><ul class="iv-amb">${amb.map(([x,n])=>`<li><a href="#/interpret/${x}">${esc(I[x]?.nom||x)}</a> <small>${pl(n,'versió','versions')}</small></li>`).join('')}</ul></section>`:''}
+  <section><h2>Versions <span>${milP(V.length)}</span></h2><p class="ep-ord" role="group" aria-label="Ordre">Ordena per ${Object.entries(ORD).map(([k,[,n]])=>`<button data-ord="${k}" aria-pressed="${k===ord}">${n}</button>`).join('')}</p><ol class="iv-l">${llista(ord)}</ol></section></div>`;
+  main.querySelector('.ep-ord').onclick=ev=>{const b=ev.target.closest('[data-ord]');if(!b)return;try{localStorage.ivOrd=b.dataset.ord}catch{};main.querySelectorAll('[data-ord]').forEach(x=>x.setAttribute('aria-pressed',x===b));main.querySelector('.iv-l').innerHTML=llista(b.dataset.ord);marca()};
+  return p.nom;
+}
+/* ---------- Comparar compositors: clau cmp=id1,id2 a l'adreça; la Cronologia la llegeix i la conserva ---------- */
+const CMPMAX=6, FORMES=['cercle','quadrat','triangle','rombe','triangle avall','creu'];
+let CMP=[];
+const forma=(i,x,y,r)=>{const a=r*1.15;return ['',`M${x-r},${y-r}h${2*r}v${2*r}h${-2*r}z`,`M${x},${y-a}L${x+a},${y+a*.8}H${x-a}z`,`M${x},${y-a}L${x+a},${y}L${x},${y+a}L${x-a},${y}z`,`M${x},${y+a}L${x+a},${y-a*.8}H${x-a}z`,`M${x-r*.35},${y-a}h${r*.7}v${a-r*.35}h${a-r*.35}v${r*.7}h${r*.35-a}v${a-r*.35}h${-r*.7}v${r*.35-a}h${r*.35-a}v${-r*.7}h${a-r*.35}z`][i]};
+const Compara={
+  get ids(){return CMP}, actiu:()=>CMP.length>=2, te:id=>CMP.includes(id), index:id=>CMP.indexOf(id),
+  amb:h=>{const [b,q]=h.split('?'),u=[...new URLSearchParams(q||'')].filter(([k])=>k!=='cmp').map(([k,v])=>k+'='+v);if(CMP.length)u.unshift('cmp='+CMP.join(','));return b+(u.length?'?'+u.join('&'):'')}, // conserva les altres claus (p= de les Obres)
+  llegeix(q){const v=new URLSearchParams(q||'').get('cmp');if(v!=null)CMP=[...new Set(v.split(','))].filter(id=>comp(id)&&!comp(id).recull&&!comp(id).anonim).slice(0,CMPMAX);return v!=null},
+  html(formes){const x=CMP.map((id,i)=>{const c=comp(id);return `<span class="cmp-x">${formes?`<svg viewBox="0 0 12 12" aria-hidden="true">${i?`<path d="${forma(i,6,6,4)}"/>`:'<circle cx="6" cy="6" r="4.4"/>'}</svg>`:''}${esc(c.curt||c.nom)}<button data-treu="${id}" aria-label="Treu ${esc(c.nom)}">×</button></span>`}).join('');
+    return `<span class="cmp-t">Comparar</span><div class="cmp-xips">${x}</div>${CMP.length<CMPMAX?`<div class="cmp-q"><input type="search" placeholder="${CMP.length?'Afegeix-ne un altre':'Tria dos compositors o més'}" autocomplete="off" aria-label="Afegeix un compositor per comparar"><div class="cmp-res" role="listbox" hidden></div></div>`:''}${CMP.length?`<button class="cmp-buida">Buida</button>`:''}${CMP.length===1?'<span class="cmp-n">Cal un altre compositor per comparar</span>':''}`},
+  munta(el,canvi,formes){
+    const refa=()=>{el.innerHTML=this.html(formes);history.replaceState(null,'',this.amb(location.hash));navCmp();canvi()};
+    el.innerHTML=this.html(formes);el.classList.add('cmp');el.setAttribute('role','group');el.setAttribute('aria-label','Comparar compositors');
+    el.oninput=e=>{const q=e.target.closest('input');if(!q)return;const w=net(q.value).split(/\s+/).filter(Boolean),r=el.querySelector('.cmp-res');
+      const l=w.length?D.compositors.filter(c=>!c.recull&&!c.anonim&&!CMP.includes(c.id)&&w.every(z=>net(c.nom).includes(z))).slice(0,8):[];
+      r.innerHTML=l.map(c=>`<button role="option" data-posa="${c.id}">${esc(c.nom)} <small>${vida(c)}</small></button>`).join('')||(w.length?'<p>Cap compositor amb aquest nom</p>':'');r.hidden=!w.length};
+    el.onkeydown=e=>{const r=el.querySelector('.cmp-res');if(!r)return;const l=[...r.querySelectorAll('button')],i=l.indexOf(document.activeElement);
+      if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();l[0]?.click()}
+      else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=i+(e.key==='ArrowDown'?1:-1);(j<0?el.querySelector('input'):l[Math.min(j,l.length-1)])?.focus()}
+      else if(e.key==='Escape'){r.hidden=true;el.querySelector('input').focus()}};
+    el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.posa){CMP.push(b.dataset.posa);refa();el.querySelector('input')?.focus()}
+      else if(b.dataset.treu){CMP=CMP.filter(id=>id!==b.dataset.treu);refa()}
+      else if(b.classList.contains('cmp-buida')){CMP=[];refa()}};
+  }
+};
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.cmp-q'))document.querySelectorAll('.cmp-res').forEach(r=>r.hidden=true)});
+/* L'enllaç de la capçalera a la Cronologia porta l'estat (pestanya, període, filtres i comparació) */
+function navCmp(){document.querySelectorAll('.cap nav a').forEach(a=>{if(a.getAttribute('href').startsWith('#/cronologia'))a.setAttribute('href',Crono.amb('#/cronologia/'+Crono.vista))})}
+/* Cronologia antiga, fora del menú, per comparar: el fitxer només es baixa si s'hi entra */
+function mapaAntic(id){if(window.MapaAntic)return MapaAntic.pagina(id);const h=location.hash;main.innerHTML='<div class="espera" aria-busy="true"><p>Carregant…</p></div>';const s=document.createElement('script');s.src='mapa-antic.js?v=1';s.onload=()=>{if(location.hash===h)ruta()};document.head.append(s);return 'Cronologia antiga'}
+function noHiEs(){main.innerHTML='<h1>Aquesta pàgina no hi és</h1><p class="dades"><a href="#/">Torna a l\'inici</a></p>';return 'No hi és'}
+function ruta(){
+  const [hh,qq]=location.hash.split('?'),[,t,id]=hh.split('/');
+  if(t==='compositor'&&!comp(id)&&recull(id)){location.replace('#/recull/'+id);return}
+  /* Obres de recull ajuntades amb les del compositor (D.alias, format nou): l'adreça vella passa a la nova */
+  if(t==='obra'&&id&&D.alias?.[id]&&!D.obres.some(o=>o.id===id)){history.replaceState(null,'',location.hash.replace('/obra/'+id,'/obra/'+D.alias[id]));return ruta()}
+  /* Portada amb paràmetres de l'Explorador (adreces d'abans): passen a #/explorador/ */
+  {const ex=t&&t.includes('=')?t:!t&&qq&&/(^|&)(e|c|o|g|p|t|i|q|v|tr|u|a|r|nv|dor)=/.test(qq)?qq:'';if(ex){history.replaceState(null,'','#/explorador/'+ex);return ruta()}}
+  /* Cronologia: #/mapa… i #/nuvol… (adreces antigues) passen a les pestanyes, amb els mateixos paràmetres */
+  if(t==='mapa'||t==='nuvol'||(t==='cronologia'&&id!=='compositors'&&id!=='obres')){history.replaceState(null,'','#/cronologia/'+(t==='nuvol'?'obres':'compositors')+(t==='mapa'&&id?'/'+id:'')+(qq?'?'+qq:''));return ruta()}
+  Compara.llegeix(qq);
+  if(t==='cronologia'){Crono.llegeix(qq);history.replaceState(null,'',Crono.amb(location.hash))}
+  navCmp();
+  const et=t==='etapa'?ETAPES.find(e=>e.id===id)?.id:t==='obra'?epO(obra(id)):t==='recull'?recull(id)?.e:ETAPA_DE[t==='compositor'?id:''];
+  document.body.className=(t==='cronologia'||t==='mapa-antic'?'amb-mapa':t==='arxiu'||t==='explorador'?'amb-arxiu':!t?'amb-inici':'')+(et?' e-'+et:'');
+  const cal=necessita(t,id);
+  if(cal){const h=location.hash;main.innerHTML='<div class="espera" aria-busy="true"><p>Carregant…</p></div>';tanca();
+    cal.then(()=>{if(location.hash===h)ruta()},()=>{if(location.hash===h)main.innerHTML='<h1>No s\'ha pogut carregar</h1><p class="dades">Torna-ho a provar d\'aquí a una estona.</p>'});return}
+  const tit=!t?HUBS.inici():t==='portada'?inici():t==='compositor'?compositor(id):t==='obra'?paginaObra(id):t==='cronologia'?(id==='obres'?Nuvol.pagina():Mapa.pagina(hh.split('/')[3])):t==='mapa-antic'?mapaAntic(id):t==='etapa'?etapa(id):t==='interprets'?interprets():t==='interpret'?interpret(id):t==='com-funciona'?comFunciona():t==='arxiu'||t==='explorador'?Arxiu.pagina(hh.slice(t.length+3)):window.HUBS?.[t]?HUBS[t](id):noHiEs();
+  document.title=tit; tanca(); marca();
+  const sec={'':'inici',arxiu:'explorador',interpret:'interprets',compositor:'compositors',etapa:'epoques'}[t]??t;
+  document.querySelectorAll('.cap nav a').forEach(a=>a.getAttribute('href').split(/[/?]/)[1]===sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#mn-b').classList.toggle('actiu',!!$('#mn-sub a[aria-current]'));obreExp(false);
+  $('.cap').classList.remove('menu-obert','cerca-oberta');$('#menu-b').setAttribute('aria-expanded','false');
+}
+/* Capçalera al mòbil: menú i cerca plegats en icones */
+/* «Explora ▾»: desplegable a l'escriptori; al mòbil, la llista surt sempre oberta dins l'hamburguesa */
+const expObert=()=>$('.mn-exp').classList.contains('obert');
+function obreExp(o){$('.mn-exp').classList.toggle('obert',o);$('#mn-b').setAttribute('aria-expanded',o)}
+$('#mn-b').onclick=()=>obreExp(!expObert());
+document.addEventListener('pointerdown',e=>{if(!e.target.closest?.('.mn-exp')&&expObert())obreExp(false)});
+$('.mn-exp').addEventListener('keydown',e=>{if(e.key==='Escape'&&expObert()){e.stopPropagation();obreExp(false);$('#mn-b').focus()}});
+$('.mn-exp').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))obreExp(false)});
+$('#menu-b').onclick=()=>{const o=$('.cap').classList.toggle('menu-obert');$('.cap').classList.remove('cerca-oberta');$('#menu-b').setAttribute('aria-expanded',o)};
+$('#cerca-b').onclick=()=>{const o=$('.cap').classList.toggle('cerca-oberta');$('.cap').classList.remove('menu-obert');$('#cerca-b').setAttribute('aria-expanded',o);if(o)$('#q').focus()};
+/* Marca què sona a la pàgina oberta */
+function marca(){
+  document.querySelectorAll('[data-g]').forEach(b=>{const p=b.dataset.p,s=!!ara&&ara.g===GV(b.dataset.g)&&(!p||+p===ara.i);b.classList.toggle('sona',s);if(p)b.querySelector('path')?.setAttribute('d',s&&sona?PAUSA:PLAY)});
+  document.querySelectorAll('[data-v]').forEach(v=>{const s=!!ara&&ara.g===GV(v.dataset.v);v.classList.toggle('sona',s);v.querySelector('path')?.setAttribute('d',s&&sona?PAUSA:PLAY)});
+  const ol=$('#movs'); if(!ol) return;
+  const o=obra(location.hash.split('/')[2]); if(!o?.grav.length) return; const g=ara?.g.o===o?ara.g:o.grav[0], m=ara?.g===g?g.pistes[ara.i].m:null, tot=g.pistes[0].m===-1;
+  const focus=ol.contains(document.activeElement)?[...ol.querySelectorAll('button')].indexOf(document.activeElement):-1;
+  $('#ajuda').textContent=g.propi?`Pistes de la versió ${/^[AEIOUÀÈÉÍÒÓÚ]/i.test(principal(g))?"d'":'de '}${principal(g)}.`:o.movs.length>1?'Si canvies de versió mentre escoltes, continua a la mateixa part.':'';
+  ol.innerHTML=g.propi?g.pistes.map((p,i)=>`<li><button data-m="${i}" data-mg="#${g.k}" class="${m===i?'sona':''}">${p.t}<span>${mmss(p.s)}</span></button></li>`).join(''):o.movs.map((n,i)=>{const p=g.pistes.find(p=>p.m===i);return `<li><button data-m="${i}" data-mg="#${g.k}" ${p||tot?'':'disabled'} class="${m===i?'sona':''}">${n}<span>${p?mmss(p.s):''}</span></button></li>`}).join('');
+  if(focus>=0) ol.querySelectorAll('button')[focus]?.focus();
+}
+
+/* ---------- Reproductor ---------- */
+const API=new Promise(ok=>{window.onYouTubeIframeAPIReady=ok});
+function carregaAPI(){if(window.YT||$('#ytapi'))return;const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.append(s)}
+function toca(g,i=0){
+  window.Radio?.cedeix(); // la ràdio de la franja cedeix el lloc a l'obra triada
+  ara={g,i}; sona=true; $('#avis').textContent='';
+  const p=g.pistes[i], o=g.o;
+  $('#rep').hidden=false; $('#rep').className=g.font;
+  $('#r-obra').textContent=(o.recull?.nom||comp(o.c).curt)+': '+o.titol; $('#r-obra').href='#/obra/'+o.id;
+  const mov=p.m<0?(o.movs.length===1?'':'Obra sencera'):g.propi?p.t:o.movs.length>1?o.movs[p.m]:'';
+  $('#r-mov').textContent=mov; $('#r-int').textContent=g.interp.map(x=>x.nom).join(', ');
+  $('#versio').innerHTML=o.grav.map(x=>`<option value="#${x.k}" ${x===g?'selected':''}>${principal(x)}, ${x.any}${x.dor?" · Diapason d'Or":''}</option>`).join('');
+  $('#r-font').href=g.font==='ia'?g.enllac:'https://www.youtube.com/watch?v='+p.v;
+  $('#r-font').textContent=g.font==='ia'?'Fitxa a Internet Archive':'Obre a YouTube';
+  $('#b-ant').disabled=i===0; $('#b-seg').disabled=i===g.pistes.length-1;
+  temps(0,p.s);
+  if(g.font==='ia'){
+    if(ytLlest) yt.pauseVideo();
+    au.src=p.u; au.play().catch(e=>{if(e.name==='NotAllowedError')estat(false)});
+  }else{
+    au.pause(); au.removeAttribute('src');
+    tocaYT(p.v);
+  }
+  if('mediaSession' in navigator&&g.font==='ia'){
+    navigator.mediaSession.metadata=new MediaMetadata({title:mov||o.titol,artist:principal(g),album:comp(o.c).curt+': '+o.titol,artwork:[{src:new URL('img/'+o.c+'.jpg',location).href}]});
+  }
+  estat(true); mida();
+}
+async function tocaYT(v){
+  if(ytLlest) return yt.loadVideoById(v);
+  carregaAPI(); await API;
+  if(yt) return; // encara es crea: onReady agafa el vídeo actual
+  yt=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',width:200,height:200,videoId:v,playerVars:{autoplay:1,controls:0,playsinline:1,rel:0,origin:location.origin},events:{
+    onReady(){ytLlest=true;if(ara?.g.font!=='yt')return;const p=ara.g.pistes[ara.i];p.v===v?yt.playVideo():yt.loadVideoById(p.v)},
+    onStateChange(e){if(ara?.g.font!=='yt')return;if(e.data===1){salts=0;estat(true)}else if(e.data===2)estat(false);else if(e.data===0)seguent()},
+    onError(){if(ara?.g.font==='yt')falla('YouTube no deixa reproduir aquest vídeo aquí.')}}});
+}
+function falla(t){
+  const ult=ara.i>=ara.g.pistes.length-1;
+  if(ult||++salts>2){salts=0;estat(false);$('#avis').textContent=t+' Prova una altra versió.';mida();return}
+  toca(ara.g,ara.i+1); $('#avis').textContent=t+' Hem passat a la part següent.'; mida();
+}
+function estat(s){sona=s;$('#i-play').setAttribute('d',s?PAUSA:PLAY);$('#b-play').setAttribute('aria-label',s?'Pausa':'Reprodueix');marca()}
+function commuta(){
+  if(!ara)return;
+  if(ara.g.font==='ia') au.paused?au.play():au.pause();
+  else if(ytLlest) sona?yt.pauseVideo():yt.playVideo();
+}
+function seguent(){ara.i<ara.g.pistes.length-1?toca(ara.g,ara.i+1):estat(false)}
+function canvia(g){
+  if(ara?.g===g) return commuta();
+  let i=0;
+  if(ara?.g.o===g.o&&!g.propi&&!ara.g.propi){const m=ara.g.pistes[ara.i].m;i=Math.max(0,g.pistes.findIndex(p=>p.m===m))}
+  toca(g,i);
+}
+function temps(t,d){if(!arrossega)$('#pos').value=d?t/d*1000:0;$('#t-ara').textContent=mmss(arrossega?$('#pos').value/1000*d:t);$('#t-tot').textContent=mmss(d)}
+const durada=()=>(ara.g.font==='ia'?au.duration:ytLlest&&yt.getDuration())||ara.g.pistes[ara.i].s;
+/* Tanca el reproductor de l'obra (X de #rep, i també la de la ràdio): atura el so, amaga la barra i allibera l'espai de sota */
+const XS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function tancaRep(){
+  try{au.pause();au.removeAttribute('src');au.load();if(ytLlest)yt.stopVideo()}catch(_){}
+  ara=null;estat(false);$('#rep').hidden=true;$('#avis').textContent='';mida();
+  if('mediaSession' in navigator)navigator.mediaSession.metadata=null;
+}
+{const b=document.createElement('button');b.className='rr-tanca';b.id='r-tanca';b.setAttribute('aria-label','Tanca el reproductor');b.innerHTML=XS;
+ b.onclick=()=>{tancaRep();main.focus({preventScroll:true})};$('#rep').append(b)}
+function mida(){const r=$('#rep-r'),el=r&&!r.hidden?r:$('#rep');document.documentElement.style.setProperty('--rep',el.hidden?'0px':el.offsetHeight+'px')}
+setInterval(()=>{if(!ara)return;temps(ara.g.font==='ia'?au.currentTime:ytLlest?yt.getCurrentTime()||0:0,durada())},400);
+au.onplay=()=>estat(true); au.onplaying=()=>{salts=0};
+au.onpause=()=>{if(ara?.g.font==='ia'&&!au.ended)estat(false)};
+au.onended=seguent;
+au.onerror=()=>{if(ara?.g.font==='ia'&&au.getAttribute('src'))falla('Internet Archive no respon.')};
+$('#b-play').onclick=commuta; $('#b-seg').onclick=seguent; $('#b-ant').onclick=()=>toca(ara.g,ara.i-1);
+$('#pos').oninput=()=>{arrossega=true};
+$('#pos').onchange=e=>{const t=e.target.value/1000*durada();arrossega=false;if(ara.g.font==='ia')au.currentTime=t;else if(ytLlest)yt.seekTo(t,true)};
+$('#versio').onchange=e=>canvia(GV(e.target.value));
+if('mediaSession' in navigator){const s=navigator.mediaSession;s.setActionHandler('nexttrack',()=>ara&&ara.i<ara.g.pistes.length-1&&seguent());s.setActionHandler('previoustrack',()=>ara&&ara.i&&toca(ara.g,ara.i-1))}
+main.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  {const gg=GV(b.dataset.g||b.dataset.mg);if(gg?.o.lleu){b.setAttribute('aria-busy','true');detall(gg.o.c).then(()=>{b.removeAttribute('aria-busy');if(b.isConnected)b.click()},()=>{b.removeAttribute('aria-busy');$('#avis').textContent='No s\'ha pogut carregar aquesta obra.'});return}}
+  if(b.dataset.etapa){const s=$('#etapa-'+b.dataset.etapa);s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});s.focus({preventScroll:true})}
+  else if(b.dataset.nivell){nivell=b.dataset.nivell;try{localStorage.nivell=nivell}catch{}main.querySelectorAll('[data-n]').forEach(d=>d.hidden=d.dataset.n!==nivell);main.querySelectorAll('[data-nivell]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  else if(b.dataset.p){const g=GV(b.dataset.g),i=+b.dataset.p;ara?.g===g&&ara.i===i?commuta():toca(g,i)}
+  else if(b.dataset.g) canvia(GV(b.dataset.g));
+  else if(b.dataset.m){const g=GV(b.dataset.mg);toca(g,Math.max(0,g.pistes.findIndex(p=>p.m===+b.dataset.m)))}
+});
+addEventListener('resize',mida);
+
+/* ---------- Cerca ---------- */
+let index=[];
+function tanca(){$('#res').hidden=true;$('#q').value=''}
+$('#q').oninput=e=>{
+  const q=net(e.target.value).split(/\s+/).filter(Boolean), r=$('#res');
+  if(!q.length){r.hidden=true;return}
+  const t=index.filter(x=>q.every(w=>x.t.includes(w))).slice(0,12);
+  r.innerHTML=t.map(x=>`<a href="${x.h}">${x.n}<small>${x.s}</small></a>`).join('')||'<p>No hi ha cap resultat. Prova amb un cognom o el número de catàleg.</p>';
+  r.hidden=false;
+};
+$('#q').onkeydown=e=>{const a=$('#res a');if(e.key==='Enter'&&a)location.hash=a.getAttribute('href');if(e.key==='Escape')tanca();if(e.key==='ArrowDown'&&a){e.preventDefault();a.focus()}};
+$('#res').onkeydown=e=>{const a=document.activeElement;if(e.key==='ArrowDown'){e.preventDefault();a.nextElementSibling?.focus()}if(e.key==='ArrowUp'){e.preventDefault();(a.previousElementSibling||$('#q')).focus()}if(e.key==='Escape'){tanca();$('#q').focus()}};
+$('#res').onclick=e=>{if(e.target.closest('a'))tanca()};
+document.addEventListener('click',e=>{if(!e.target.closest('.cerca'))$('#res').hidden=true});
+
+/* ---------- Dades: dades/index.json (lleuger, a l'arrencada) i dades/c/<compositor>.json (detall, quan cal). dades.json ja no es demana. ---------- */
+let VER={c:{}};
+const idSencer=(x,pre)=>{x=String(x);return x[0]==='='?x.slice(1):pre+'-'+x};
+/* Reconstrueix D amb la forma de sempre; cada versió porta id, dur (s), interp (id i nom), dor, any i segell; les pistes arriben amb detall() */
+function desplega(ix){
+  const C=ix.compositors,IP=ix.interprets,gn=ix.generes,af=ix.af,sg=ix.segells;
+  const RC=ix.reculls||[];
+  const obres=ix.obres.map(([id,c,titol,cat,any,aprox,genere,ins,a,auto,wd,imp,ro,v,rc,sencer,atr,e])=>{
+    const cid=C[c].id,oid=idSencer(id,cid),o={id:oid,c:cid,titol,cat:cat||'',any:any||null,genere:gn[genere]||'',ins:ins||[],text:'',movs:[],lleu:true};
+    if(a)o.af=af[a];if(aprox)o.aprox=true;if(auto)o.auto=auto;if(wd)o.wd=wd;if(imp)o.imp=imp;if(ro)o.recull_ordre=ro;if(rc&&RC[rc])o.recull=RC[rc];if(sencer)o.sencer=1;if(atr)o.atr=atr;if(e)o.e=e;
+    o.grav=(v||[]).map(([s,d,ip,dor,an,se,r],ord)=>{const g={ord,id:idSencer(s,oid),dur:d||0,interp:(ip||[]).map(k=>({id:IP[k][0],nom:IP[k][1]})),any:an||null,segell:sg[se]||'',pistes:[]};if(dor)g.dor=dor;if(r)g.reed=1;return g});
+    return o});
+  return {compositors:C,obres,instruments:ix.instruments,territoris:ix.territoris,interprets:IP,reculls:RC.filter(Boolean),alias:ix.alias||{}};
+}
+/* Detall d'un compositor (text i moviments de les obres, versions senceres amb pistes); una sola baixada per compositor */
+const DET={};
+function detall(c){
+  return DET[c]??=(VER.c[c]?fetch(`${DADES}c/${c}.json?v=${VER.c[c]}`).then(r=>{if(!r.ok)throw new Error(c+' '+r.status);return r.json()}):Promise.resolve({})).then(d=>{
+    for(const [id,x] of Object.entries(d)){const o=obra(id);if(!o)continue;o.text=x.text||'';o.movs=x.movs||[];
+      const vist={},ord=[...o.grav].sort((p,q)=>p.ord-q.ord);for(const gf of x.grav||[]){const n=vist[gf.id]=(vist[gf.id]??-1)+1,cand=ord.filter(g=>g.id===gf.id),g=cand[n]||cand[0];if(!g)continue;const dur=g.dur;Object.assign(g,gf);g.dur=dur||g.dur;g.o=o;
+        for(const p of g.interp){const y=I[p.id];if(y&&p.rol&&!y.rols.includes(p.rol))y.rols.push(p.rol)}}}
+    for(const o of D.obres)if(o.c===c)delete o.lleu;return true}).catch(e=>{delete DET[c];throw e});
+}
+const detallFet=c=>!D.obres.some(o=>o.c===c&&o.lleu);
+/* guia.json i portada.json, només quan una pàgina els necessita */
+let GUIA=null;const guia=()=>GUIA??=fetch('guia.json',{cache:'no-cache'}).then(r=>r.json()).then(g=>{Guia=g;GUIA.fet=1}).catch(e=>{GUIA=null;throw e});
+/* Què ha d'esperar una pàgina abans de pintar-se (null si ja ho té tot) */
+function necessita(t,id){
+  const l=[],gu=()=>{if(!GUIA?.fet)l.push(guia())};
+  if(t==='obra'){const o=obra(id);if(o?.lleu)l.push(detall(o.c));if(o)gu()}
+  else if(t==='compositor'){if(comp(id)&&!detallFet(id))l.push(detall(id))}
+  else if(t==='interpret'){const p=I[id];if(p)for(const c of new Set(p.grav.map(g=>g.o.c)))if(!detallFet(c))l.push(detall(c))}
+  else if(t==='portada'&&!Portada.fet())l.push(Portada.llest());
+  else if(t==='cronologia'&&id==='obres'&&!Mapa.llest)l.push(Mapa.carrega()); // noms dels territoris
+  return l.length?Promise.all(l):null;
+}
+fetch(DADES+'versio.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error('versio');return r.json()}).then(v=>{VER=v;return fetch(DADES+'index.json?v='+v.index)}).then(r=>{if(!r.ok)throw new Error('index');return r.json()}).then(ix=>{const d=desplega(ix);
+  D=d;for(const c of D.compositors){if(c.e)ETAPA_DE[c.id]=c.e;if(c.id==='anonim'){c.anonim=1;continue}if(!c.mor){c.viu=1;c.mor=new Date().getFullYear()}}
+  for(const o of D.obres){o.grav.sort((a,b)=>a.any-b.any);for(const g of o.grav){g.o=o;g.k=GK.push(g)-1;G[g.id]??=g;for(const p of g.interp){const x=I[p.id]??={id:p.id,nom:p.nom,rols:[],grav:[]};if(p.rol&&!x.rols.includes(p.rol))x.rols.push(p.rol);x.grav.push(g)}}}
+  for(const [pid,,r,k] of D.interprets||[]){const x=I[pid];if(!x)continue;if(r)x.rols=[r].flat();if(k)x.k=k} // rols i on comença el cognom, de l'índex
+  index=[...D.compositors.map(c=>({n:c.nom,s:c.anonim?'Obres anònimes':`Compositor, ${vida(c)}`,h:'#/compositor/'+c.id,t:net(c.nom)})),
+    ...(D.reculls||[]).map(r=>({n:r.nom,s:['Recull',anysR(r)].filter(Boolean).join(', '),h:'#/recull/'+r.id,t:net(r.nom)})),
+    ...D.obres.map(o=>({n:o.titol,s:[autorO(o),o.cat].filter(Boolean).join(', '),h:'#/obra/'+o.id,t:net([o.titol.replace(/[«»]/g,''),o.titol,o.cat,o.cat.replace(/[\s.]/g,''),comp(o.c).nom,o.genere,...(o.movs?.length<15?o.movs:[])].join(' '))})),
+    ...Object.values(I).map(p=>({n:p.nom,s:p.rols.join(', ')||'Intèrpret',h:'#/interpret/'+p.id,t:net(p.nom+' '+p.rols.join(' '))}))];
+  if(D.reculls?.length)$('#mn-rec').hidden=false;
+  addEventListener('hashchange',()=>{const era=$('#cv')||$('#arx');ruta();if(era?.isConnected)return;scrollTo(0,0);main.focus({preventScroll:true})}); ruta();
+  // YouTube només quan algú s'acosta a un play (privacitat): ratolí a sobre, focus o primer toc.
+  {const PLAY='.toca,[data-g],[data-m],[data-mg],[data-r247],.rd-play,#tr-play,#i-play,#b-play,#rr-play,[class*="play"],[aria-label*="Escolta"],[aria-label*="Reprodu"]';
+   const pre=e=>{if(e.target.closest?.(PLAY)){carregaAPI();for(const t of['pointerover','focusin','touchstart'])removeEventListener(t,pre,true)}};
+   for(const t of['pointerover','focusin','touchstart'])addEventListener(t,pre,{capture:true,passive:true})}
+}).catch(()=>{main.innerHTML='<h1>No s\'han pogut carregar les dades</h1><p class="dades">Torna a carregar la pàgina.</p>'});

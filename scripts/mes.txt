@@ -1,0 +1,98 @@
+# compositor|tipus|títol per cercar|autor o article anglès de Viquipèdia
+bach|peli|The Chronicle of Anna Magdalena Bach
+bach|peli|The Silence Before Bach
+bach|peli|My Name Is Bach
+handel|peli|God Rot Tunbridge Wells!
+handel|peli|The Great Mr. Handel
+mozart|peli|Amadeus (film)
+mozart|peli|Mozart's Sister
+beethoven|peli|Immortal Beloved (1994 film)
+beethoven|peli|Eroica (2003 film)
+beethoven|peli|Copying Beethoven
+beethoven|peli|Beethoven's Great Love
+schubert|peli|Gently My Songs Entreat
+schubert|peli|Blossom Time (1934 film)
+schumann|peli|Song of Love (1947 film)
+schumann|peli|Spring Symphony (film)
+schumann|peli|Träumerei (film)
+brahms|peli|Song of Love (1947 film)
+chopin|peli|A Song to Remember
+chopin|peli|Impromptu (1991 film)
+chopin|peli|Chopin: Desire for Love
+chopin|peli|Chopin, a Sonata in Paris
+liszt|peli|Lisztomania (film)
+liszt|peli|Song Without End
+verdi|peli|Giuseppe Verdi (film)
+verdi|serie|The Life of Verdi
+wagner|serie|Wagner (film)
+wagner|peli|Ludwig (1973 film)
+wagner|peli|Magic Fire
+wagner|docu|Wagner & Me
+mahler|peli|Mahler (film)
+mahler|peli|Mahler on the Couch
+mahler|peli|Bride of the Wind
+mussorgski|peli|Mussorgsky (film)
+txaikovski|peli|The Music Lovers
+txaikovski|peli|Tchaikovsky (film)
+txaikovski|peli|Tchaikovsky's Wife
+dvorak|peli|Concert at the End of Summer
+debussy|peli|The Debussy Film
+ravel|peli|Boléro (2024 film)
+sibelius|peli|Sibelius (film)
+stravinski|peli|Coco Chanel & Igor Stravinsky
+stravinski|peli|Riot at the Rite
+xostakovitx|peli|Testimony (1988 film)
+xostakovitx|docu|Dmitri Shostakovich: Sonata for Viola
+albeniz|peli|Albéniz (film)
+monteverdi|llibre|Monteverdi's Musical Theatre|Tim Carter
+bach|llibre|Music in the Castle of Heaven|John Eliot Gardiner
+bach|llibre|The Cello Suites|Eric Siblin
+bach|llibre|Johann Sebastian Bach: the learned musician|Christoph Wolff
+vivaldi|llibre|Vivaldi|Michael Talbot
+handel|llibre|Handel: the man and his music|Jonathan Keates
+haydn|llibre|Haydn: a creative life in music|Karl Geiringer
+mozart|llibre|Mozart: a life|Maynard Solomon
+mozart|llibre|Mozart: portrait of a genius|Norbert Elias
+beethoven|llibre|Beethoven: anguish and triumph|Jan Swafford
+beethoven|llibre|Beethoven|Maynard Solomon
+schubert|llibre|Schubert's Winter Journey|Ian Bostridge
+mendelssohn|llibre|Mendelssohn: a life in music|R. Larry Todd
+schumann|llibre|Robert Schumann: herald of a new poetic age|John Daverio
+chopin|llibre|Fryderyk Chopin|Alan Walker
+chopin|llibre|Chopin's Funeral|Benita Eisler
+liszt|llibre|Franz Liszt|Alan Walker
+verdi|llibre|Verdi: a biography|Mary Jane Phillips-Matz
+wagner|llibre|Wagnerism|Alex Ross
+brahms|llibre|Johannes Brahms: a biography|Jan Swafford
+bruckner|llibre|Bruckner|Derek Watson
+mussorgski|llibre|Musorgsky: his life and works|David Brown
+txaikovski|llibre|Tchaikovsky: the quest for the inner man|Alexander Poznansky
+dvorak|llibre|New worlds of Dvorak|Michael Beckerman
+mahler|llibre|Why Mahler?|Norman Lebrecht
+mahler|llibre|Gustav Mahler|Jens Malte Fischer
+debussy|llibre|Debussy: a painter in sound|Stephen Walsh
+ravel|llibre|Ravel|Jean Echenoz
+ravel|llibre|Ravel Remembered|Roger Nichols
+rakhmaninov|llibre|Goodbye Russia|Fiona Maddocks
+rakhmaninov|llibre|Rachmaninoff: life, works, recordings|Max Harrison
+sibelius|llibre|Sibelius|Andrew Barnett
+bartok|llibre|Béla Bartók|David Cooper
+stravinski|llibre|Stravinsky: a creative spring|Stephen Walsh
+prokofiev|llibre|The love and wars of Lina Prokofiev|Simon Morrison
+xostakovitx|llibre|The noise of time|Julian Barnes
+xostakovitx|llibre|Shostakovich: a life remembered|Elizabeth Wilson
+albeniz|llibre|Isaac Albéniz: portrait of a romantic|Walter Aaron Clark
+granados|llibre|Enrique Granados: poet of the piano|Walter Aaron Clark
+falla|llibre|Sacred passions|Carol A. Hess
+mompou|llibre|La vida callada de Federico Mompou|Clara Janés
+wagner|peli|Ludwig (film)
+verdi|serie|Verdi (miniseries)
+verdi|serie|Verdi (TV series)
+schumann|peli|Träumerei (1944 film)
+schumann|peli|Geliebte Clara
+brahms|peli|Geliebte Clara
+wagner|docu|Wagner and Me
+xostakovitx|peli|Testimony (film)
+xostakovitx|docu|Shostakovich Against Stalin
+stravinski|peli|Riot at the Rite (film)
+beethoven|docu|Louis van Beethoven

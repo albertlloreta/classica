@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Maqueta B · Taula amb filtres · Cecília</title><link rel="icon" type="image/svg+xml" href="../logo/icona.svg">
+<link rel="stylesheet" href="../estil.css"><link rel="stylesheet" href="../etapes.css"><link rel="stylesheet" href="b.css"></head>
+<body>
+<header class="pp-cap"><a href="../#/" aria-label="Cecília, inici"><img src="../logo/cecilia.svg" alt="Cecília" height="26"></a>
+<nav aria-label="Maquetes"><a href="../prototip-plegable/">A</a><a href="../prototip-portada-b/" aria-current="page">B</a><a href="../prototip-portada-c/">C</a><a href="../prototip-portada-d/">D</a></nav></header>
+<main class="pp-main">
+<h1 class="pp-tit">Totes les obres</h1><p class="pp-sub" id="sub">Carregant…</p>
+<div class="tb">
+  <aside class="tb-f" id="f" aria-label="Filtres"></aside>
+  <section class="tb-t">
+    <div class="tb-barra"><input id="q" type="search" placeholder="Filtra per títol, catàleg o compositor" aria-label="Filtra" autocomplete="off"><button class="tb-fb" id="fb" aria-expanded="false" aria-controls="f">Filtres</button><span id="n" aria-live="polite"></span></div>
+    <div class="tb-taula" role="table" aria-label="Obres">
+      <div class="tb-cap" role="row"><button role="columnheader" data-o="titol">Obra</button><button role="columnheader" data-o="comp">Compositor</button><button role="columnheader" data-o="any" class="nm">Any</button><button role="columnheader" data-o="dur" class="nm">Durada</button><button role="columnheader" data-o="nv" class="nm">Versions</button></div>
+      <div id="files"></div><div id="mes"></div>
+    </div>
+  </section>
+</div>
+</main>
+<script src="../linia.js"></script><script src="comu.js"></script><script src="b.js"></script>
+</body></html>

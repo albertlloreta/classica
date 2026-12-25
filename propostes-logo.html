@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Cecília: propostes de logotip</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--fons:#c3d0d9;--full:#f7f9fa;--tinta:#14233a;--suau:#43566b;--vermell:#b3261e;--tit:"Bodoni Moda",Didot,serif;color-scheme:light}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--full);color:var(--tinta);font:16px/1.5 Figtree,system-ui,sans-serif}
+section{padding:36px max(24px,calc(50vw - 560px))}
+h2{font-size:20px;font-weight:600}p{max-width:64ch;color:var(--suau);margin-bottom:18px}
+.g{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.gran{background:var(--fons);grid-row:1/3;min-height:300px;display:grid;place-items:center;padding:24px}
+.neg{background:var(--tinta);color:var(--full);--vermell:#ef7a6d;display:grid;place-items:center;padding:20px}
+.mida{background:var(--fons);display:flex;align-items:center;justify-content:center;gap:22px;padding:20px}
+.logo{display:flex;align-items:center;gap:.26em;font:500 var(--s)/1 var(--tit);letter-spacing:-.01em}
+.logo svg{height:1.08em;width:auto;flex:none}
+.i{position:relative;display:inline-block}.i::after{content:"í";position:absolute;left:0;top:0;color:var(--vermell);clip-path:inset(-20% -40% 64% -40%)}
+@media(max-width:640px){.g{grid-template-columns:1fr}.gran{grid-row:auto;min-height:200px}}
+</style></head><body><main></main><script>{
+const nom='Cec<span class="i">ı</span>lia', pla='Cecília';
+const svg=(c,vb='0 0 64 64')=>`<svg viewBox="${vb}" fill="currentColor" aria-hidden="true">${c}</svg>`;
+const tubs=(hs,w,g)=>{const W=hs.length*w+(hs.length-1)*g;let x=(64-W)/2;return svg(hs.map(h=>{const y=50-h,m=x+w/2,r=`<path d="M${x} ${y}H${x+w}V50L${m+.7} 62H${m-.7}L${x} 50Z"/><path d="M${x+w*.2} 46.5h${w*.6}v-2.6a${w*.3} ${w*.3} 0 0 0-${w*.6} 0z" fill="var(--forat)"/>`;x+=w+g;return r}).join(''))};
+const arcs=(rs,s)=>svg(rs.map(r=>{const a=42*Math.PI/180,x=32+r*Math.cos(a),y=r*Math.sin(a);return `<path d="M${x} ${32-y}A${r} ${r} 0 1 0 ${x} ${32+y}" fill="none" stroke="currentColor" stroke-width="${s}"/>`}).join(''));
+const lletra=(t,y,f,c='currentColor')=>`<text x="32" y="${y}" text-anchor="middle" font-family="Bodoni Moda,Didot,serif" font-weight="600" font-size="${f}" fill="${c}">${t}</text>`;
+const compas=svg([12,22,32,42,52].map(y=>`<rect x="0" y="${y-.6}" width="64" height="1.2"/>`).join('')+lletra('C',47,44,'var(--vermell)'));
+const P=[
+['A. L’accent','Només el nom, amb la lletra que ja fa servir la web i l’accent en vermell. La icona petita és la í.',null,svg(lletra('ı',54,68)+'<path d="M29 14L40 1L46 5L31 16Z" fill="var(--vermell)"/>'),null,nom],
+['B. L’orgue','Set tubs d’orgue, l’atribut de santa Cecília, un per a cada època de l’arxiu. A mida petita en queden cinc.',tubs([28,35,42,48,42,35,28],6.6,2.6),null,tubs([30,40,48,40,30],9.6,3.2),pla],
+['C. El compàs','La C sobre el pentagrama, que és com s’escriu el compàs de quatre per quatre.',compas,null,svg(lletra('C',54,66,'var(--vermell)')),pla],
+['D. El pentagrama','Les cinc línies del pentagrama, corbades fins a fer una C.',arcs([29,24,19,14,9],2.3),null,arcs([27,18,9],5),pla]];
+document.querySelector('main').innerHTML=P.map(([t,d,s,ic,pt,n])=>{const L=z=>`<div class="logo" style="--s:${z}">${s||''}<span>${n}</span></div>`,k=pt||ic;
+return `<section><h2>${t}</h2><p>${d}</p><div class="g"><div class="gran" style="--forat:var(--fons)">${L('clamp(52px,9vw,104px)')}</div><div class="neg" style="--forat:var(--tinta)">${L('46px')}</div><div class="mida" style="--forat:var(--fons)">${L('25px')}${[48,32,16].map(m=>k.replace('<svg',`<svg width="${m}" height="${m}"`)).join('')}</div></div></section>`}).join('')}
+</script></body></html>

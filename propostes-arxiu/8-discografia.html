@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>8. Discografia per compositor</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estil.css">
+<link rel="stylesheet" href="../etapes.css">
+<link rel="stylesheet" href="../arxiu.css">
+<link rel="stylesheet" href="comu.css?v=2">
+<style>
+.p8{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(300px,380px);gap:2px;align-items:start}
+.cl{background:var(--full);position:sticky;top:8px;height:calc(100vh - 150px);display:flex;flex-direction:column}
+body.amb-rf .cl,body.amb-rf .p8 .pa-panell{height:auto;max-height:calc(100vh - 260px)}
+.cl-ord{display:flex;gap:2px;padding:8px;border-bottom:1px solid var(--fons)}
+.cl-ord button{flex:1;background:var(--fons);border:0;padding:6px 8px;font-size:13px}
+.cl-ord button[aria-pressed=true]{background:var(--tinta);color:var(--full)}
+.cl ul{list-style:none;padding:0;overflow:auto;flex:1}
+.cl li.lt{font:600 13px/1 var(--txt);color:var(--suau);padding:12px 12px 4px}
+.cl li button{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;background:none;border:0;border-left:4px solid var(--mig);padding:6px 10px;line-height:1.3;font-size:14px}
+.cl li button:hover{background:var(--fons)}
+.cl li button[aria-current=true]{background:var(--tinta);color:var(--full)}
+.cl small{font-size:13px;color:var(--suau)}.cl li button[aria-current=true] small{color:var(--fons)}
+.cl .n{grid-row:1/span 2;grid-column:2;align-self:center;font-size:13px;color:var(--suau)}
+.dg{background:var(--full);padding:16px 18px 24px;min-height:300px}
+.dg-cap{display:flex;gap:18px;align-items:flex-start;margin-bottom:12px}
+.dg-cap img{width:96px;height:96px;object-fit:cover;filter:grayscale(1)}
+.dg-cap h1{font-size:clamp(30px,3.4vw,42px)}
+.dg-cap p{color:var(--suau);font-size:15px}.dg-cap a{text-decoration:underline;text-underline-offset:3px}
+.dg-tipus{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 16px}
+.dg-tipus a{background:var(--fons);padding:4px 10px;font-size:13px;text-decoration:none}
+.dg-tipus a:hover{background:var(--clar)}
+.dg h2{font:500 24px/1.2 var(--tit);margin:22px 0 4px;display:flex;align-items:baseline;gap:10px}
+.dg h2 span{font:400 14px var(--txt);color:var(--suau)}
+.dg table{width:100%;border-collapse:collapse;font-size:14px}
+.dg td{border-bottom:1px solid var(--fons);padding:0}
+.dg td button{display:grid;grid-template-columns:72px minmax(0,1fr) 120px 84px;gap:10px;width:100%;text-align:left;background:none;border:0;padding:7px 6px;line-height:1.3}
+.dg td button:hover{background:var(--fons)}
+.dg td button[aria-current=true]{background:var(--tinta);color:var(--full)}
+.dg .a,.dg .k,.dg .n{color:var(--suau);font-variant-numeric:tabular-nums}.dg td button[aria-current=true] span{color:inherit}
+.dg .n{text-align:right}.dg .sv .t{color:var(--suau)}
+.p8 .pa-panell{position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:1000px){.p8{grid-template-columns:220px minmax(0,1fr)}.p8 .pa-panell{grid-column:1/-1;position:static;max-height:none}}
+@media(max-width:760px){.p8{grid-template-columns:1fr}.cl{position:static;height:40dvh}.dg td button{grid-template-columns:52px minmax(0,1fr) 60px}.dg .k{display:none}.dg-cap img{width:64px;height:64px}}
+</style>
+</head>
+<body class="amb-arxiu">
+<main class="pa"><div class="p8"><nav class="cl" aria-label="Compositors"><div class="cl-ord" role="group" aria-label="Ordre"><button data-ord="crono" aria-pressed="true">Cronològic</button><button data-ord="az" aria-pressed="false">De la A a la Z</button></div><ul id="cl"></ul></nav><div class="dg" id="dg"></div><section class="pa-panell" id="fx"></section></div></main>
+<script>window.REP_FIX=true</script>
+<script src="../linia.js"></script>
+<script src="comu.js?v=2"></script>
+<script>
+let FF=[],ord='crono',PERC=new Map;
+const RETRAT=new Set('albeniz bach bartok beethoven brahms bruckner chopin debussy dvorak falla granados handel haydn liszt mahler mendelssohn mompou monteverdi mozart mussorgski prokofiev rakhmaninov ravel schubert schumann sibelius stravinski txaikovski verdi vivaldi wagner xostakovitx'.split(' '));
+const lletra=c=>net(c.curt)[0].toUpperCase();
+function llista(){const cs=[...PERC.keys()].map(id=>C.get(id)).sort(ord==='az'?(a,b)=>a.curt.localeCompare(b.curt,'ca'):(a,b)=>a.neix-b.neix||a.nom.localeCompare(b.nom));
+  let g='';$('#cl').innerHTML=cs.map(c=>{const k=ord==='az'?lletra(c):ETAPES.find(e=>e.id===c.e)?.nom;const h=k!==g?`<li class="lt">${k}</li>`:'';g=k;const [n,v]=PERC.get(c.id);
+    return h+`<li><button class="e-${c.e}" data-c="${c.id}" aria-current="${S.c===c.id}"><span>${esc(ord==='az'?c.curt:c.nom)}</span><small>${vida(c)||'Recull'}</small><span class="n" title="${v} escoltables de ${n}">${v}</span></button></li>`}).join('')||'<li class="pa-buit" style="padding:12px">Cap compositor.</li>'}
+function disc(){const c=S.c&&C.get(S.c);if(!c||!PERC.has(c.id)){$('#dg').innerHTML='<p class="pa-buit">Tria un compositor a l\'esquerra.</p>';$('#fx').innerHTML='';return}
+  const l=FF.filter(x=>x.o.c===c.id),g=new Map;for(const x of l){let r=g.get(x.o.genere);if(!r)g.set(x.o.genere,r=[]);r.push(x)}
+  const ts=[...g.keys()].sort((a,b)=>g.get(b).length-g.get(a).length),id=t=>'t-'+net(t).replace(/[^a-z]+/g,'-');
+  $('#dg').innerHTML=`<div class="dg-cap e-${c.e}">${RETRAT.has(c.id)?`<img src="../img/${c.id}.jpg" alt="">`:''}<div><h1>${esc(c.nom)}</h1><p>${[vida(c),c.lloc,ETAPES.find(e=>e.id===c.e)?.nom].filter(Boolean).join(' · ')}. ${l.length} obres, ${l.filter(x=>x.o.grav.length).length} escoltables. <a href="../#/compositor/${c.id}">Fitxa del compositor</a></p></div></div>
+   <nav class="dg-tipus" aria-label="Tipus d'obra">${ts.map(t=>`<a href="#${id(t)}" data-salt="${id(t)}">${esc(t)} ${g.get(t).length}</a>`).join('')}</nav>
+   ${ts.map(t=>`<h2 id="${id(t)}">${esc(t)} <span>${g.get(t).length}</span></h2><table><tbody>${g.get(t).sort((a,b)=>(a.o.any||9e3)-(b.o.any||9e3)||a.o.titol.localeCompare(b.o.titol,'ca')).map(x=>`<tr><td><button class="${x.o.grav.length?'':'sv'}" data-o="${x.o.id}" aria-current="${S.o===x.o.id}"><span class="a">${anyO(x.o)}</span><span class="t">${esc(x.o.titol)}</span><span class="k">${esc(x.o.cat)}</span><span class="n">${x.o.grav.length?x.o.grav.length+(x.o.grav.length>1?' versions':' versió'):'sense versió'}</span></button></td></tr>`).join('')}</tbody></table>`).join('')}`;
+  fitxa($('#fx'),S.o&&l.some(x=>x.o.id===S.o)?XO.get(S.o).o:null)}
+function pinta(F){FF=F;PERC=new Map;for(const x of F){const r=PERC.get(x.o.c)||[0,0];r[0]++;if(x.o.grav.length)r[1]++;PERC.set(x.o.c,r)}
+  if(!S.c||!PERC.has(S.c)){const m=[...PERC].sort((a,b)=>b[1][1]-a[1][1])[0];S.c=m?m[0]:'';delete S.o;escriu()}llista();disc()}
+$('.cl-ord').onclick=e=>{const b=e.target.closest('[data-ord]');if(!b)return;ord=b.dataset.ord;$$('.cl-ord button').forEach(z=>z.setAttribute('aria-pressed',z===b));llista()};
+$('#cl').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.c=b.dataset.c;delete S.o;escriu();$$('#cl [data-c]').forEach(z=>z.setAttribute('aria-current',z===b));disc();$('#dg').scrollIntoView({block:'start',behavior:'auto'})};
+$('#dg').onclick=e=>{const s=e.target.closest('[data-salt]');if(s){e.preventDefault();document.getElementById(s.dataset.salt)?.scrollIntoView({block:'start'});return}
+  const o=e.target.closest('[data-o]');if(!o)return;S.o=o.dataset.o;escriu();$$('#dg [data-o]').forEach(z=>z.setAttribute('aria-current',z===o));fitxa($('#fx'),XO.get(S.o).o);if(matchMedia('(max-width:1000px)').matches)$('#fx').scrollIntoView({block:'start'})};
+arrenca('Discografia',pinta);
+</script>
+</body>
+</html>

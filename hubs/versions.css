@@ -1,0 +1,58 @@
+/* Hub de versions (#/versions) */
+.vs .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vs h1{margin-top:24px}
+.vs-ctl{display:flex;flex-direction:column;gap:12px;margin-top:22px;max-width:980px}
+.vs-q{position:relative;display:block}
+.vs-q svg{position:absolute;left:12px;top:50%;width:17px;height:17px;transform:translateY(-50%);fill:none;stroke:var(--suau);stroke-width:2;pointer-events:none}
+.vs-q input{width:100%;height:42px;background:var(--full);border:1px solid var(--ratlla);border-radius:6px;padding:0 12px 0 38px;font:inherit;font-size:15px;color:var(--tinta)}
+.vs-q input:focus{border-color:var(--tinta);box-shadow:0 0 0 3px rgb(27 25 23/.08);outline:0}
+.vs-f{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vs-x,.vs-sb,.vs-s select{height:34px;border:1px solid var(--ratlla);border-radius:6px;background:var(--full);font:400 14px var(--txt);color:var(--tinta);cursor:pointer}
+.vs-x{padding:0 12px}
+.vs-x small{color:var(--suau);font-size:13px;font-variant-numeric:tabular-nums;margin-left:2px}
+.vs-x[aria-pressed=true],.vs-sb.actiu,.vs-s select.actiu{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.vs-x:hover,.vs-sb:hover,.vs-s select:hover{border-color:var(--suau)}
+.vs-s{position:relative;display:block}
+.vs-s select{appearance:none;-webkit-appearance:none;padding:0 30px 0 12px;max-width:100%}
+.vs-s svg,.vs-sb svg{width:10px;height:6px;flex:none}
+.vs-s svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none}
+.vs-o{margin-left:auto}
+.vs-seg{position:relative}
+.vs-sb{display:flex;align-items:center;gap:10px;padding:0 12px;max-width:260px}
+.vs-sb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs-pop{position:absolute;z-index:6;top:calc(100% + 4px);left:0;width:300px;max-width:calc(100vw - 24px);background:var(--full);border:1px solid var(--ratlla);border-radius:6px;box-shadow:0 8px 24px rgba(27,25,23,.14);padding:8px}
+.vs-pop input{width:100%;height:36px;border:1px solid var(--ratlla);border-radius:6px;padding:0 10px;font:inherit;font-size:14px}
+.vs-pop input:focus{border-color:var(--tinta);outline:0}
+.vs-pl{max-height:300px;overflow:auto;margin-top:6px}
+.vs-pl button{display:flex;width:100%;justify-content:space-between;gap:10px;border:0;background:none;padding:6px 8px;font:400 14px var(--txt);color:var(--tinta);text-align:left;cursor:pointer;border-radius:4px}
+.vs-pl button:hover,.vs-pl button:focus-visible{background:var(--fons)}
+.vs-pl button[aria-pressed=true]{font-weight:600}
+.vs-pl small{color:var(--suau);font-variant-numeric:tabular-nums}
+.vs-pl p{font-size:13px;color:var(--suau);padding:6px 8px}
+/* histograma per dècada: una barra clicable per dècada */
+.vs-h{background:var(--full);border:1px solid var(--ratlla);border-radius:6px;padding:10px 12px 6px}
+.vs-hb{display:flex;align-items:flex-end;gap:3px;height:56px}
+.vs-hb button{flex:1;height:100%;display:flex;align-items:flex-end;border:0;background:none;padding:0;cursor:pointer;border-radius:2px}
+.vs-hb button:disabled{cursor:default}
+.vs-hb i{display:block;width:100%;background:var(--ratlla);border-radius:2px 2px 0 0}
+.vs-hb button:not(:disabled):hover i{background:var(--suau)}
+.vs-hb button[aria-pressed=true] i{background:var(--vermell)}
+.vs-he{display:flex;gap:3px;margin-top:4px;font-size:12px;color:var(--suau);font-variant-numeric:tabular-nums}
+.vs-he span{flex:1;min-width:0;white-space:nowrap;overflow:visible}
+.vs-est{display:flex;align-items:center;gap:12px;margin:22px 0 8px;max-width:980px}
+.vs-n{font-size:15px;color:var(--suau)}
+.vs-tot{border:0;background:none;padding:0;font:inherit;font-size:14px;color:var(--tinta);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.vs-l small a{color:inherit;text-underline-offset:3px}
+.vs-l .vs-c{color:var(--tinta)}
+.vs-peu{max-width:980px;margin-top:14px;text-align:center}
+.vs-mes{height:38px;padding:0 18px;border:1px solid var(--ratlla);border-radius:6px;background:var(--full);font:400 14px var(--txt);color:var(--tinta);cursor:pointer}
+.vs-mes:hover{border-color:var(--tinta)}
+@media(max-width:760px){
+  .vs-f{gap:6px}
+  .vs-o{margin-left:0}
+  .vs-s,.vs-seg{flex:1 1 calc(50% - 3px);min-width:0}
+  .vs-s select,.vs-sb{width:100%;max-width:none}
+  .vs-sb{justify-content:space-between}
+  .vs-hb{gap:2px;height:48px}.vs-he{gap:2px}
+  .vs-l .iv-d small{max-width:11ch}
+}

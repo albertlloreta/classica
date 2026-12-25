@@ -1,0 +1,40 @@
+.pp-cap{max-width:1240px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--ratlla)}
+.pp-cap img{display:block;height:26px;width:auto}
+.pp-cap nav{margin-left:auto;display:flex;gap:4px;font-size:13px;color:var(--suau)}
+.pp-cap nav a{padding:3px 9px;border:1px solid transparent;border-radius:6px;color:inherit;text-decoration:none}
+.pp-cap nav a:hover{border-color:var(--ratlla)}
+.pp-cap nav a[aria-current]{border-color:var(--tinta);color:var(--tinta)}
+.pp-main{max-width:1240px;margin:0 auto;padding:20px 24px 48px}
+.pp-tit{font:500 26px/1.15 var(--tit);margin:0 0 4px}
+.pp-sub{color:var(--suau);font-size:14px;margin:0 0 18px}
+.pp-car{color:var(--suau);font-size:14px;padding:40px 0}
+@media (max-width:600px){.pp-cap,.pp-main{padding-inline:14px}.pp-tit{font-size:22px}}
+.qd-ctl{margin:0 0 14px}
+.qd-tog{display:inline-flex;align-items:center;gap:7px;background:var(--full);border:1px solid var(--ratlla);border-radius:6px;padding:6px 11px;font:inherit;font-size:14px;cursor:pointer}
+.qd-tog::before{content:"";width:12px;height:12px;border:1.5px solid currentColor;border-radius:3px}
+.qd-tog[aria-pressed=true]{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.qd-tog[aria-pressed=true]::before{background:var(--tinta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;border-color:var(--tinta)}
+.qd-w{overflow-x:auto;scrollbar-width:thin}
+.qd{border-collapse:separate;border-spacing:3px;width:100%;min-width:900px;table-layout:fixed}
+.qd th{font:600 11px/1.25 var(--txt);letter-spacing:.06em;text-transform:uppercase;color:var(--suau);text-align:left;padding:4px 6px;vertical-align:bottom}
+.qd thead th small{display:block;font-weight:400;letter-spacing:0;text-transform:none;font-size:11px;margin-top:2px}
+.qd tbody th{font:500 15px/1.2 var(--tit);letter-spacing:0;text-transform:none;color:var(--tinta);vertical-align:middle;width:128px;position:sticky;left:0;background:var(--fons);z-index:1}
+.qd tbody th small{display:block;font:400 11px var(--txt);color:var(--suau);margin-top:2px}
+.qd thead th:first-child{width:128px;position:sticky;left:0;background:var(--fons);z-index:1}
+.qd td{padding:0;height:74px}
+.qd button{display:flex;flex-direction:column;justify-content:space-between;width:100%;height:100%;border:1px solid transparent;border-radius:4px;padding:6px 7px;font:inherit;color:var(--tinta);text-align:left;cursor:pointer;background:var(--b)}
+.qd button:hover{border-color:var(--tinta)}
+.qd button[aria-pressed=true]{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.qd b{font:500 20px/1 var(--tit);font-variant-numeric:lining-nums tabular-nums}
+.qd span{font-size:11px;line-height:1.3;color:color-mix(in srgb,var(--tinta) 75%,transparent);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.qd .buit{display:block;height:100%;border-radius:4px;background:color-mix(in srgb,var(--ratlla) 18%,transparent)}
+.qd-l{margin-top:26px;border-top:1px solid var(--tinta);padding-top:14px}
+.qd-l h2{font:500 22px/1.2 var(--tit);margin:0 0 2px}
+.qd-l p{color:var(--suau);font-size:14px;margin:0 0 12px}
+.qd-o{list-style:none;padding:0;columns:2 340px;column-gap:28px;font-size:14px}
+.qd-o li{break-inside:avoid;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--ratlla) 40%,transparent)}
+.qd-o a{color:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qd-o li[data-sv] a{color:var(--suau)}
+.qd-o small{color:var(--suau);font-variant-numeric:tabular-nums;white-space:nowrap}
+.qd-mes{border:0;background:none;padding:6px 0;font:inherit;font-size:14px;color:var(--suau);text-decoration:underline;cursor:pointer}
+@media (max-width:640px){.qd{min-width:760px}.qd tbody th,.qd thead th:first-child{width:96px}.qd tbody th{font-size:14px}.qd td{height:64px}.qd b{font-size:17px}}

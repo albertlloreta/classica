@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex">
+<title>Cecília: maqueta senzilla</title><link rel="icon" type="image/svg+xml" href="logo/icona.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze:wght@500;600&family=Hanken+Grotesk:wght@400;500;600&display=swap">
+<style>:root{--fons:#eceae4;--fons2:#dcd9d0;--full:#fff;--tinta:#1b1917;--suau:#5c5851;--ratlla:#b3aea3;--vermell:#bf2a1c;--tit:Grenze,Georgia,serif;--txt:"Hanken Grotesk",system-ui,sans-serif;color-scheme:light}</style>
+<link rel="stylesheet" href="etapes.css?v=1223b"><style>
+*{box-sizing:border-box;margin:0;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{background:var(--fons);color:var(--tinta);font:400 16px/1.35 var(--txt);display:flex;flex-direction:column;transition:background .3s}
+a{color:inherit}button,input,select{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;text-align:left}:focus-visible{outline:2px solid var(--vermell);outline-offset:-2px}
+header{display:flex;align-items:center;gap:24px;padding:18px 24px 14px}header svg{height:36px;display:block;fill:currentColor}#q{margin-left:auto;width:min(380px,55%);background:var(--full);border:0;padding:10px 14px}
+nav{display:flex;gap:4px;padding:0 24px 14px;overflow-x:auto;flex:none}nav button{flex:1 0 auto;padding:9px 12px;background:var(--clar);border-bottom:3px solid transparent}nav button[aria-pressed=true]{border-color:var(--tinta);font-weight:600}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(180px,.7fr) minmax(280px,1.3fr) minmax(320px,1.2fr);gap:2px;padding:0 24px 20px}
+.col{background:var(--full);overflow:auto;overscroll-behavior:contain;padding-bottom:16px}
+.col h3{font-size:14px;font-weight:600;color:var(--suau);padding:16px 16px 5px}
+.it{display:block;width:100%;padding:7px 16px}.it small{display:block;font-size:14px;color:var(--suau)}.it:hover{background:var(--fons)}.it.sel{background:var(--tinta);color:var(--full)}.it.sel small{color:var(--fons2)}
+.filtre{display:flex;align-items:center;gap:10px;padding:12px 16px 0}.filtre select{background:var(--fons);border:0;padding:7px 9px;max-width:100%}.filtre button{background:var(--tinta);color:#fff;padding:7px 11px}
+.mes{padding:12px 16px;text-decoration:underline;text-underline-offset:3px}
+#esc{padding:18px 20px 24px}#esc h1{font:600 32px/1.08 var(--tit);margin:2px 0 6px;text-wrap:balance}.m{color:var(--suau);font-size:14px}.lk{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.ret{width:100%;aspect-ratio:5/4;object-fit:cover;object-position:50% 12%;display:block;margin-bottom:14px}
+.ver{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--fons2)}.vers{margin-top:18px}
+.cov{position:relative;width:96px;height:96px;background:var(--fons2)}.cov img{width:100%;height:100%;object-fit:cover;display:block}.cov svg{position:absolute;left:0;bottom:0;width:34px;height:34px;padding:9px;background:var(--tinta);fill:#fff}.cov:hover svg,.sona .cov svg{background:var(--vermell)}
+.qui{display:block;font-weight:500}.qui .m{font-weight:400}
+#rep{position:fixed;inset:auto 0 0;background:var(--tinta);color:#fff;display:flex;z-index:10}
+#video{flex:none;width:200px;height:200px;background:#000}
+#video iframe{display:block;width:200px;height:200px;border:0}
+#rep.ia #video{display:none}
+.rep-cos{flex:1;min-width:0;max-width:1120px;margin-inline:auto;padding:14px 24px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.rep-text{display:flex;flex-wrap:wrap;gap:0 14px;align-items:baseline}
+#r-obra{font:500 20px/1.25 var(--tit)}
+#r-int{color:#dcd9d0}
+.rep-ctl{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:14px}
+.rep-ctl button{width:36px;height:36px;border:0;background:none;padding:8px;flex:none}
+.rep-ctl svg{fill:#fff}
+#b-play{width:44px;height:44px;border-radius:50%;background:var(--vermell);padding:12px}
+#pos{flex:1;min-width:0;accent-color:#fff;height:24px}
+.rep-peu{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;font-size:14px;color:#dcd9d0}
+.rep-peu select{background:#383430;color:#fff;border:0;padding:5px 8px;max-width:min(320px,52vw)}
+#rep :focus-visible{outline-color:#fff}
+#rep{position:static;flex:none}#rep button{color:#fff}
+@media(max-width:800px){html,body{height:auto}body{display:block;padding-bottom:210px}header,nav,main{padding-inline:12px}main{display:flex;flex-direction:column-reverse}.col{max-height:420px}#dre{max-height:none}#rep{position:fixed}.rep-cos{padding:8px 12px;gap:4px}#rep.yt .rep-ctl{flex-wrap:wrap}#rep.yt #pos{flex-basis:100%;order:9}#rep.yt #r-font,#rep.yt #r-int,#t-tot{display:none}#r-obra{font-size:17px}.rep-peu label{font-size:0}.rep-peu select{font-size:14px;max-width:calc(100vw - 230px)}}
+</style></head><body>
+<header><a href="#" id="logo" aria-label="Cecília, inici"><svg viewBox="32 -696 2327 706" aria-hidden="true"><path d="M180 -534Q176 -500 171.5 -467Q167 -434 165 -396.5Q163 -359 163 -311Q163 -219 178.5 -169.5Q194 -120 221 -101V-539Q221 -548 228 -569Q235 -590 244 -614Q249 -616 252.5 -616.5Q256 -617 260 -617Q276 -617 307 -614.5Q338 -612 373.5 -609Q409 -606 437 -602L425 -415H360L347 -525Q336 -528 319.5 -531.5Q303 -535 287.5 -537.5Q280 -538.7 274 -539.3V-137Q274 -131 268 -115.5Q262.8 -102.2 254 -85.5Q267.3 -82 282 -82L424 -83V-14Q410 -10 381.5 -5.5Q353 -1 322 2.5Q291 6 267.5 8Q244 10 238 10Q180 10 133 -20.5Q86 -51 59 -115Q32 -179 32 -280Q32 -344 40.5 -397Q49 -450 62 -483Q75 -500 98 -520.5Q121 -541 147 -560ZM2115 10Q2065 10 2033.5 -8Q2002 -26 1986.5 -57Q1971 -88 1971 -126Q1971 -149 1976.5 -174Q1982 -199 1993 -222L2204 -249.9V-305Q2204 -336 2193.5 -350Q2183 -364 2157 -365Q2142 -367 2118 -367Q2094 -367 2066.5 -366Q2039 -365 2016 -364L2002 -383L2021 -459Q2055 -462 2086 -462.5Q2117 -463 2146 -463Q2175 -463 2201 -460Q2216 -458 2236 -442.5Q2256 -427 2275.5 -405.5Q2295 -384 2308 -362Q2321 -340 2321 -325V-70L2359 -55V-8Q2337 -4 2312 0Q2287 4 2268 7Q2249 10 2243 10Q2240 10 2231.5 3Q2223 -4 2215.5 -13Q2208 -22 2208 -26V-58.3Q2193.3 -47 2177.5 -34.5Q2154 -16 2136.5 -3Q2119 10 2115 10ZM612.4 -200.3Q614.2 -158 626 -132Q640 -101 659 -88.5Q678 -76 694 -76Q697 -76 713 -76.5Q729 -77 751.5 -78Q774 -79 796 -80Q818 -81 833 -82V-32Q817 -26 792.5 -19Q768 -12 742.5 -5.5Q717 1 697 5.5Q677 10 669 10Q620 10 579.5 -14Q539 -38 514.5 -85Q490 -132 490 -202Q490 -251 497.5 -294Q505 -337 515 -358Q524 -370 546.5 -387.5Q569 -405 596 -422.5Q623 -440 646 -451.5Q669 -463 680 -463Q736 -463 773.5 -444Q811 -425 829.5 -373.5Q848 -322 848 -225L612.4 -200.3ZM1566 10Q1563 10 1553.5 2.5Q1544 -5 1535.5 -14Q1527 -23 1527 -26V-572L1489 -587V-634L1500 -635.5Q1511 -637 1527.5 -640Q1544 -643 1561.5 -646Q1579 -649 1592 -650.5Q1605 -652 1608 -652Q1612 -652 1620.5 -644.5Q1629 -637 1636.5 -628.5Q1644 -620 1644 -616V-71L1681 -56V-9L1665 -6Q1649 -3 1628 0.5L1589 7Q1571 10 1566 10ZM1060 10Q1018 10 982 -14Q946 -38 924.5 -85.5Q903 -133 903 -204Q903 -253 910.5 -295.5Q918 -338 928 -359Q937 -371 959 -388Q981 -405 1007 -422.5Q1033 -440 1055.5 -451.5Q1078 -463 1088 -463Q1113 -463 1146 -457.5Q1179 -452 1208 -442L1205 -304H1134L1118 -378Q1108 -383 1093 -388Q1078 -393 1065 -393Q1062 -393 1058.5 -392Q1055 -391 1052 -389Q1044 -383 1038 -359.5Q1032 -336 1029 -300.5Q1026 -265 1026 -222Q1026 -174 1036 -142Q1046 -110 1062 -94.5Q1078 -79 1095 -79H1208V-28Q1192 -23 1171 -16Q1150 -9 1128 -3.5Q1106 2 1088 6Q1070 10 1060 10ZM1336 10Q1333 10 1322 1.5Q1311 -7 1301.5 -16Q1292 -25 1292 -29V-385L1254 -398V-445L1269.5 -448Q1285 -451 1307 -454.5Q1329 -458 1347 -460.5Q1365 -463 1369 -463Q1373 -463 1382.5 -455Q1392 -447 1400.5 -437.5Q1409 -428 1409 -423V-67L1446 -56V-9L1431 -6Q1416 -3 1395.5 0.5Q1375 4 1357.5 7Q1340 10 1336 10ZM1810 10Q1807 10 1796 1.5Q1785 -7 1775.5 -16Q1766 -25 1766 -29V-385L1728 -398V-445L1743.5 -448Q1759 -451 1781 -454.5Q1803 -458 1821 -460.5Q1839 -463 1843 -463Q1847 -463 1856.5 -455Q1866 -447 1874.5 -437.5Q1883 -428 1883 -423V-67L1920 -56V-9L1905 -6Q1890 -3 1869.5 0.5Q1849 4 1831.5 7Q1814 10 1810 10ZM1298 -518 1267 -557 1406 -696 1468 -637 1465 -603Q1442 -591 1413 -576Q1384 -561 1354.5 -546Q1325 -531 1298 -518ZM1756 -622Q1756 -625 1766.5 -633.5Q1777 -642 1790.5 -653Q1804 -664 1815.5 -671.5Q1827 -679 1829 -679Q1834 -679 1845 -670Q1856 -661 1868 -648Q1880 -635 1888.5 -623.5Q1897 -612 1896 -607L1891 -584Q1890 -580 1880 -571.5Q1870 -563 1857 -553Q1844 -543 1832.5 -535.5Q1821 -528 1818 -528Q1813 -528 1802 -537.5Q1791 -547 1779.5 -560Q1768 -573 1760 -584Q1752 -595 1752 -599ZM612.5 -252 730 -273Q731 -329 719.5 -362Q708 -395 675 -397Q668 -398 658.5 -398Q649 -398 641 -394Q628 -387 620 -340Q613.9 -304.3 612.5 -252ZM2204 -109.5V-197.2L2089.9 -172.2Q2088.3 -165.3 2087 -157.5Q2085 -145 2085 -132Q2085 -109 2093.5 -92.5Q2102 -76 2129 -76Q2136 -76 2150.5 -82.5Q2165 -89 2184 -99L2204 -109.5Z"/></svg></a><input id="q" type="search" placeholder="Cerca un compositor, una obra o un intèrpret" aria-label="Cerca" autocomplete="off"></header>
+<nav id="ep" aria-label="Èpoques"></nav>
+<main><section class="col" id="esq" aria-label="Compositors"></section><section class="col" id="mig" aria-label="Obres"><p style="padding:16px">Carregant l’arxiu…</p></section><section class="col" id="dre" aria-label="Versions"></section></main>
+<section id="rep" aria-label="Reproductor" hidden>
+  <div id="video"><div id="yt"></div></div>
+  <div class="rep-cos">
+    <div class="rep-text"><button id="r-obra"></button><span id="r-mov"></span><span id="r-int"></span></div>
+    <div class="rep-ctl">
+      <button id="b-ant" aria-label="Moviment anterior"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button id="b-play" aria-label="Reprodueix"><svg viewBox="0 0 24 24"><path id="i-play" d="M7 4v16l13-8z"/></svg></button>
+      <button id="b-seg" aria-label="Moviment següent"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      <span id="t-ara">0:00</span>
+      <input id="pos" type="range" min="0" max="1000" value="0" aria-label="Posició">
+      <span id="t-tot">0:00</span>
+    </div>
+    <div class="rep-peu"><label>Versió <select id="versio"></select></label><a id="r-font" target="_blank" rel="noopener"></a></div>
+    <p id="avis" role="status"></p>
+  </div>
+</section>
+<audio id="au" preload="auto"></audio><script>{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),net=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),mmss=s=>Math.floor((s||0)/60)+':'+String(Math.floor((s||0)%60)).padStart(2,'0');
+const ET=[['medieval','Edat mitjana'],['renaixement','Renaixement'],['barroc','Barroc'],['classicisme','Classicisme'],['romanticisme','Romanticisme'],['tarda','Romanticisme tardà'],['segle-xx','Segles XX i XXI']];
+const RET=new Set('albeniz bach bartok beethoven brahms bruckner chopin debussy dvorak falla granados handel haydn liszt mahler mendelssohn mompou monteverdi mozart mussorgski prokofiev rakhmaninov ravel schubert schumann sibelius stravinski txaikovski verdi vivaldi wagner xostakovitx'.split(' '));
+let X,O={},G={},C={},I={},F={},lim=200;const anys=c=>c.recull?'c. '+c.neix:`${c.neix}–${c.mor||''}`,princ=g=>g.interp[0]?.nom||'';
+const PLAY='M7 4v16l13-8z',PAUSA='M6 4h4v16H6zM14 4h4v16h-4z',play='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>';
+const img=(g,o)=>{const u=g.font==='ia'?(RET.has(o.c)?`img/${o.c}.jpg`:''):`https://i.ytimg.com/vi/${encodeURIComponent(g.pistes[0].v)}/mqdefault.jpg`;return u?`<img src="${esc(u)}" alt="" loading="lazy">`:''};
+const desa=()=>{const p=new URLSearchParams;for(const k of['e','c','g','i','w','q'])if(F[k])p.set(k,F[k]);if('#'+p!==location.hash)history.pushState(null,'','#'+p)};
+const llegeix=()=>{const p=new URLSearchParams(location.hash.slice(1));F={};for(const k of['e','c','g','i','w','q'])if(p.get(k))F[k]=p.get(k);if(!C[F.c])delete F.c;if(!O[F.w])delete F.w;$('#q').value=F.q||''};
+const ok=(x,no)=>(!F.e||x.e===F.e)&&(no==='c'||!F.c||x.o.c===F.c)&&(no==='g'||no==='c'||!F.g||x.o.genere===F.g)&&(!F.i||x.ints.has(F.i))&&(!F.q||net(F.q).split(/\s+/).every(t=>x.t.includes(t)));
+const fila=(k,v,n,s)=>`<button class="it ${F[k]===v?'sel':''}" data-k="${k}" data-v="${esc(v)}" ${F[k]===v?'aria-current="true"':''}>${esc(n)}${s?`<small>${esc(s)}</small>`:''}</button>`;
+const pinta=(salta)=>{document.body.className=F.e?'e-'+F.e:'';
+ $('#ep').innerHTML=ET.map(([k,n])=>`<button class="e-${k}" data-k="e" data-v="${k}" aria-pressed="${F.e===k}">${n}</button>`).join('');
+ const cs=[...new Set(X.filter(x=>ok(x,'c')).map(x=>x.o.c))].map(k=>C[k]).sort((a,b)=>a.neix-b.neix);let e='';
+ $('#esq').innerHTML=cs.map(c=>(!F.e&&c.e!==e?(e=c.e,`<h3>${ET.find(t=>t[0]===e)[1]}</h3>`):'')+fila('c',c.id,c.curt,anys(c))).join('');
+ const L=X.filter(x=>ok(x)).map(x=>x.o).sort((a,b)=>(a.any||9999)-(b.any||9999)||a.titol.localeCompare(b.titol,'ca')),top=L.filter(o=>o.imp>=2||o.grav.length>1),T=new Set(top),res=L.filter(o=>!T.has(o)),gs=[...new Set(X.filter(x=>ok(x,'g')).map(x=>x.o.genere))].sort((a,b)=>a.localeCompare(b,'ca'));
+ const f=o=>fila('w',o.id,o.titol,[F.c?'':C[o.c].curt,o.cat,o.any,o.grav.length>1?o.grav.length+' versions':''].filter(Boolean).join(' · '));
+ $('#mig').innerHTML=`<div class="filtre"><select id="tip" aria-label="Tipus d’obra"><option value="">Tots els tipus</option>${gs.map(g=>`<option ${F.g===g?'selected':''}>${esc(g)}</option>`).join('')}</select>${F.i?`<button data-treu="i" aria-label="Treu ${esc(I[F.i])}">${esc(I[F.i])} ×</button>`:''}</div>`+(L.length?(top.length?`<h3>Destacades</h3>${top.slice(0,lim).map(f).join('')}<h3>La resta, per any</h3>`:'')+res.slice(0,lim).map(f).join('')+(res.length>lim?'<button class="mes" data-mes>Mostra’n més</button>':''):'<h3>No hi ha cap obra amb aquests filtres.</h3>');
+ dreta();if(salta)for(const c of document.querySelectorAll('.col'))c.scrollTop=Math.max(0,(c.querySelector('.sel')?.offsetTop||0)-c.offsetTop-90)};
+const dreta=()=>{const o=O[F.w],c=C[F.c];$('#dre').innerHTML='<div id="esc">'+(o?`<button class="lk" data-anar="${esc(o.c)}">${esc(C[o.c].nom)}</button><h1>${esc(o.titol)}</h1><p class="m">${[o.cat,o.any,o.genere].filter(Boolean).map(esc).join(' · ')}</p><div class="vers">${[...o.grav].sort((a,b)=>a.any-b.any).map(g=>`<div class="ver ${ara?.g===g?'sona':''}"><button class="cov" data-g="${esc(g.id)}" aria-label="Escolta la versió de ${esc(princ(g))}">${img(g,o)}${play}</button><div>${g.interp.map(i=>`<span class="qui"><button class="lk" data-int="${esc(i.id)}">${esc(i.nom)}</button> <span class="m">${esc(i.rol)}</span></span>`).join('')}<span class="m">${g.any}${g.segell?' · '+esc(g.segell):''}${g.dor?' · Diapason d’Or':''}</span></div></div>`).join('')}</div>`:c?`${RET.has(c.id)?`<img class="ret" src="img/${c.id}.jpg" alt="Retrat de ${esc(c.nom)}">`:''}<h1>${esc(c.nom)}</h1><p class="m">${anys(c)}${c.lloc?', '+esc(c.lloc):''}</p><p style="margin-top:12px">${esc(c.text)}</p>`:'<p class="m">Tria una obra per escoltar-la.</p>')+'</div>'};
+/* Reproductor */
+let ara=null,yt,llest=false,sona=false,arr=false,salts=0;const au=$('#au'),API=new Promise(r=>{window.onYouTubeIframeAPIReady=r});
+const estat=s=>{sona=s;$('#i-play').setAttribute('d',s?PAUSA:PLAY);$('#b-play').setAttribute('aria-label',s?'Pausa':'Reprodueix')};
+const toca=async(g,i=0)=>{const nou=ara?.g!==g;ara={g,i};const o=g.o,p=g.pistes[i];$('#avis').textContent='';$('#rep').hidden=false;$('#rep').className=g.font;$('#r-obra').textContent=C[o.c].curt+': '+o.titol;$('#r-mov').textContent=p.m<0?'':p.t||(o.movs.length>1?o.movs[p.m]||'':'');$('#r-int').textContent=g.interp.map(x=>x.nom).join(', ');
+ $('#versio').innerHTML=o.grav.map(x=>`<option value="${esc(x.id)}" ${x===g?'selected':''}>${esc(princ(x))}, ${x.any}</option>`).join('');$('#r-font').href=g.font==='ia'?g.enllac:'https://www.youtube.com/watch?v='+p.v;$('#r-font').textContent=g.font==='ia'?'Fitxa a Internet Archive':'Obre a YouTube';$('#b-ant').disabled=!i;$('#b-seg').disabled=i===g.pistes.length-1;estat(true);if(nou)dreta();
+ if(g.font==='ia'){if(llest)yt.pauseVideo();au.src=p.u;au.play().catch(()=>estat(false));return}
+ au.pause();au.removeAttribute('src');if(llest)return yt.loadVideoById(p.v);if(!$('#ytapi')){const s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';document.head.append(s)}await API;if(yt)return;
+ yt=new YT.Player('yt',{width:200,height:200,videoId:p.v,playerVars:{autoplay:1,controls:0,playsinline:1,rel:0,origin:location.origin},events:{onReady(){llest=true;if(ara.g.font==='yt')ara.g.pistes[ara.i].v===p.v?yt.playVideo():yt.loadVideoById(ara.g.pistes[ara.i].v)},onStateChange(e){if(ara.g.font!=='yt')return;if(e.data===1){salts=0;estat(true)}else if(e.data===2)estat(false);else if(e.data===0)seg()},onError(){if(ara.g.font==='yt')falla()}}})};
+const seg=()=>ara.i<ara.g.pistes.length-1?toca(ara.g,ara.i+1):estat(false),falla=()=>{if(++salts>2||ara.i>=ara.g.pistes.length-1){salts=0;estat(false);$('#avis').textContent='Aquesta gravació no es pot reproduir aquí. Prova una altra versió.'}else toca(ara.g,ara.i+1)};
+const dur=()=>(ara.g.font==='ia'?au.duration:llest&&yt.getDuration?.())||ara.g.pistes[ara.i].s||0;
+$('#b-play').onclick=()=>{if(ara.g.font==='ia')au.paused?au.play():au.pause();else if(llest)sona?yt.pauseVideo():yt.playVideo()};$('#b-seg').onclick=()=>seg();$('#b-ant').onclick=()=>toca(ara.g,ara.i-1);$('#versio').onchange=e=>toca(G[e.target.value]);
+$('#r-obra').onclick=()=>{const o=ara.g.o;F={e:C[o.c].e,c:o.c,w:o.id};$('#q').value='';desa();pinta(true)};
+$('#pos').oninput=()=>arr=true;$('#pos').onchange=e=>{arr=false;const t=e.target.value/1000*dur();ara.g.font==='ia'?au.currentTime=t:llest&&yt.seekTo(t,true)};
+setInterval(()=>{if(!ara)return;const t=ara.g.font==='ia'?au.currentTime:llest?yt.getCurrentTime?.()||0:0,d=dur();if(!arr)$('#pos').value=d?t/d*1000:0;$('#t-ara').textContent=mmss(t);$('#t-tot').textContent=mmss(d)},400);
+au.onplay=()=>estat(true);au.onpause=()=>{if(ara?.g.font==='ia'&&!au.ended)estat(false)};au.onended=()=>seg();au.onerror=()=>{if(ara?.g.font==='ia'&&au.getAttribute('src'))falla()};
+/* Clics */
+document.onclick=e=>{if(!X)return;const b=e.target.closest('button,#logo');if(!b||b.closest('#rep'))return;const s=b.dataset;
+ if(b.id==='logo'){e.preventDefault();F={};$('#q').value='';desa();pinta(true)}
+ else if(s.g)ara?.g===G[s.g]?$('#b-play').click():toca(G[s.g]);
+ else if(s.int){F={i:s.int,w:F.w};$('#q').value='';desa();pinta(true)}
+ else if(s.anar){F={e:C[s.anar].e,c:s.anar};$('#q').value='';desa();pinta(true)}
+ else if(s.treu){delete F.i;desa();pinta()}
+ else if('mes'in s){const t=$('#mig').scrollTop;lim+=400;pinta();$('#mig').scrollTop=t}
+ else if(s.k==='w'){F.w=s.v;desa();$('#mig .sel')?.classList.remove('sel');b.classList.add('sel');dreta();$('#dre').scrollTop=0;if(innerWidth<=800)$('#dre').scrollIntoView()}
+ else if(s.k){const v=F[s.k]===s.v?undefined:s.v,t=$('#esq').scrollTop;F[s.k]=v;delete F.g;delete F.w;if(s.k==='e')delete F.c;lim=200;desa();pinta();$('#mig').scrollTop=$('#dre').scrollTop=0;$('#esq').scrollTop=s.k==='c'?t:0}};
+document.onchange=e=>{if(e.target.id==='tip'){F.g=e.target.value||undefined;delete F.w;lim=200;desa();pinta();$('#mig').scrollTop=0}};
+let tq;$('#q').oninput=()=>{clearTimeout(tq);tq=setTimeout(()=>{if(!X)return;F={q:$('#q').value.trim()||undefined};lim=200;desa();pinta(true)},200)};
+onpopstate=()=>{if(X){llegeix();pinta(true)}};
+fetch('dades.json').then(r=>r.json()).then(d=>{for(const c of d.compositors)C[c.id]=c;X=d.obres.filter(o=>o.grav.length&&C[o.c]?.e).map(o=>{O[o.id]=o;const s=new Set;for(const g of o.grav){g.o=o;G[g.id]=g;for(const i of g.interp){s.add(i.id);I[i.id]=i.nom}}return{o,e:C[o.c].e,ints:s,t:net([o.titol,o.cat,C[o.c].nom,o.genere,...[...s].map(k=>I[k])].join(' '))}});llegeix();pinta(true)}).catch(e=>{$('#mig').innerHTML='<p style="padding:16px">No s’han pogut carregar les dades.</p>';console.error(e)});
+}</script></body></html>

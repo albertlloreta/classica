@@ -1,0 +1,38 @@
+/* Hub d'èpoques (hubs/epoques.js) */
+.he{max-width:1100px}
+.he h1{margin-top:24px}
+.he h1 span{font:400 18px var(--txt);color:var(--suau);vertical-align:middle;margin-left:6px}
+.he .dades{margin:8px 0 0}
+.he-prop{margin-top:28px}
+.he-prop h2{font:600 13px var(--txt);letter-spacing:.04em;color:var(--suau);margin-bottom:8px}
+.he-barra{display:flex;gap:2px;height:14px;border-radius:6px;overflow:hidden}
+.he-barra a{display:block;min-width:3px}
+.he-barra a:hover{filter:brightness(1.25)}
+.he-lleg{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px}
+.he-lleg li{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.he-lleg i{width:10px;height:10px;border-radius:2px;flex:none}
+.he-lleg span{color:var(--suau);font-variant-numeric:tabular-nums}
+.he-llista{list-style:none;padding:0;margin-top:36px;display:grid;gap:12px}
+.he-llista>li{display:grid;grid-template-columns:260px 1fr;gap:20px;background:var(--full);border:1px solid var(--ratlla);border-radius:6px;padding:12px;min-width:0}
+.he-img{display:block;aspect-ratio:2/1;overflow:hidden;border-radius:4px;background:var(--fons2);align-self:start}
+.he-img img{display:block;width:100%;height:100%;object-fit:cover}
+.he-cos{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.he-cos h2{font:500 28px/1.1 var(--tit);margin:0}
+.he-anys{font-size:14px;color:var(--suau);margin-top:2px}
+.he-txt{margin-top:8px;max-width:62ch}
+.he-n{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px}
+.he-n div{display:flex;flex-direction:column-reverse}
+.he-n dt{font-size:12px;color:var(--suau);letter-spacing:.03em}
+.he-n dd{margin:0;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.he-comp{margin-top:10px;font-size:14px}
+.he-comp a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;text-decoration-color:var(--ratlla)}
+.he-comp a:hover{text-decoration-color:currentColor}
+.he-radio{display:inline-flex;align-items:center;gap:8px;margin-top:12px;height:34px;padding:0 14px 0 10px;border:1px solid var(--ratlla);border-radius:6px;background:var(--full);color:var(--tinta);font-size:14px}
+.he-radio svg{width:14px;height:14px;fill:currentColor}
+.he-radio:hover{border-color:var(--tinta)}
+@media(max-width:700px){
+  .he-llista>li{grid-template-columns:1fr;gap:12px}
+  .he-img{aspect-ratio:3/1}
+  .he-cos h2{font-size:24px}
+  .he-lleg{gap:4px 14px;font-size:13px}
+}

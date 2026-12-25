@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>5. La cerca com a entrada</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estil.css">
+<link rel="stylesheet" href="../etapes.css">
+<link rel="stylesheet" href="../arxiu.css">
+<link rel="stylesheet" href="comu.css?v=2">
+<style>
+.gran{display:block;width:100%;max-width:900px;background:var(--full);border:0;padding:16px 20px;font:400 24px/1.2 var(--txt);margin:6px 0 14px}
+.gran::placeholder{color:var(--suau)}
+.p5{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,420px);gap:2px;align-items:start}
+.grups{background:var(--full);min-height:200px}
+.grup h2{font:600 14px/1 var(--txt);color:var(--suau);padding:14px 14px 8px;border-bottom:1px solid var(--fons);display:flex;gap:8px;align-items:baseline}
+.grup h2 span{font-weight:400}
+.grup ul{list-style:none;padding:0}
+.res{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--fons);padding:8px 14px;line-height:1.3}
+.res:hover{background:var(--fons)}
+.res:focus-visible{outline-offset:-2px}
+.res[aria-current=true]{background:var(--tinta);color:var(--full)}
+.res small{grid-column:1;font-size:13px;color:var(--suau)}.res[aria-current=true] small,.res[aria-current=true] .n{color:var(--fons)}
+.res .n{grid-column:2;grid-row:1/span 2;align-self:center;font-size:13px;color:var(--suau);white-space:nowrap}
+.res .e{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mig);margin-right:8px}
+.res mark{background:none;color:inherit;font-weight:600}
+.mes5{background:none;border:0;padding:8px 14px;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:var(--suau)}
+.det{position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto}
+body.amb-rf .det{max-height:calc(100vh - 260px)}
+.det h3.cap5{font:500 24px/1.15 var(--tit);margin-bottom:4px}
+.det .sub{font-size:14px;color:var(--suau);margin-bottom:8px}
+.det .sub a{text-decoration:underline;text-underline-offset:3px}
+.buit5{padding:18px 14px;color:var(--suau)}
+@media(max-width:760px){.gran{font-size:20px;padding:12px 14px}.p5{grid-template-columns:1fr}.det{position:static;max-height:none}}
+</style>
+</head>
+<body class="amb-arxiu">
+<main class="pa"><input class="gran" id="gran" type="search" placeholder="Cerca un compositor, una obra o un intèrpret" aria-label="Cerca" autocomplete="off" aria-controls="grups"><div class="p5"><div class="grups" id="grups"></div><section class="pa-panell det" id="det"></section></div></main>
+<script>window.REP_FIX=true</script>
+<script src="../linia.js"></script>
+<script src="comu.js?v=2"></script>
+<script>
+const MAX={c:8,o:30,p:8},OBERT={};let FF=[],FQ=[];
+const paraules=()=>net(S.q).split(/\s+/).filter(Boolean);
+const marca=s=>{let r=esc(s);for(const w of paraules()){const i=net(r).indexOf(w);if(i>=0&&w.length>1)r=r.slice(0,i)+'<mark>'+r.slice(i,i+w.length)+'</mark>'+r.slice(i+w.length)}return r};
+function grup(k,tit,l,fila){const n=OBERT[k]?l.length:Math.min(l.length,MAX[k]);if(!l.length)return'';
+  return `<section class="grup"><h2>${tit} <span>${l.length.toLocaleString('ca')}</span></h2><ul>${l.slice(0,n).map(fila).join('')}</ul>${l.length>n?`<button class="mes5" data-mes="${k}">Mostra'ls tots</button>`:''}</section>`}
+function pinta(F){FF=F;const w=paraules(),g=$('#gran');if(document.activeElement!==g)g.value=S.q||'';
+  if(!w.length){$('#grups').innerHTML='<p class="buit5">Escriu el nom d\'un compositor, el títol d\'una obra o un intèrpret. Els filtres de dalt hi actuen.</p>';detall();return}
+  FQ=filtra('q');const perC=new Map;for(const x of FQ)perC.set(x.o.c,(perC.get(x.o.c)||0)+1);
+  const cs=D.compositors.filter(c=>perC.has(c.id)&&w.every(z=>net(c.nom+' '+c.curt).includes(z))).sort((a,b)=>perC.get(b.id)-perC.get(a.id));
+  /* Primer les obres amb la paraula sencera al títol, després les del compositor que es diu així, i la resta */
+  const RW=w.map(z=>new RegExp('(^|[^a-z0-9])'+z.replace(/[^a-z0-9]/g,'')+'($|[^a-z0-9])')),tit=x=>RW.every(r=>r.test(net(x.o.titol+' '+x.o.cat)))?2:RW.every(r=>r.test(net(x.c.nom)))?1:0;
+  const os=[...F].sort((a,b)=>tit(b)-tit(a)||(!!b.o.grav.length-!!a.o.grav.length)||b.o.grav.length-a.o.grav.length);
+  const ids=new Set(FQ.map(x=>x.o.id));
+  const ps=interprets().filter(p=>w.every(z=>p.net.includes(z))).map(p=>({p,n:[...p.obres].filter(id=>ids.has(id)).length})).filter(r=>r.n).sort((a,b)=>b.n-a.n);
+  $('#grups').innerHTML=(grup('c','Compositors',cs,c=>`<li><button class="res e-${c.e}" data-c="${c.id}" aria-current="${S.c===c.id&&!S.o&&!S.p}"><span><i class="e"></i>${marca(c.nom)}</span><small>${[vida(c),etapa(c.e)].filter(Boolean).join(' · ')}</small><span class="n">${perC.get(c.id)} obres</span></button></li>`)
+    +grup('o','Obres',os,x=>`<li><button class="res" data-o="${x.o.id}" aria-current="${S.o===x.o.id}"><span>${marca(x.o.titol)}</span><small>${[x.c.curt,x.o.cat,anyO(x.o)].filter(Boolean).join(' · ')}</small><span class="n">${x.o.grav.length?x.o.grav.length+(x.o.grav.length>1?' versions':' versió'):'sense versió'}</span></button></li>`)
+    +grup('p','Intèrprets',ps,r=>`<li><button class="res" data-p="${r.p.id}" aria-current="${S.p===r.p.id&&!S.o}"><span>${marca(r.p.nom)}</span><span class="n">${r.n} obres</span></button></li>`))||'<p class="buit5">No hi ha res amb aquest text i aquests filtres. Prova una altra paraula o treu algun filtre.</p>';
+  detall()}
+const etapa=id=>ETAPES.find(e=>e.id===id)?.nom||'';
+function detall(){const d=$('#det');
+  if(S.o&&XO.get(S.o)){fitxa(d,XO.get(S.o).o);return}
+  const base=S.q?FQ:FF;
+  if(S.c&&C.get(S.c)){const c=C.get(S.c),l=base.filter(x=>x.o.c===c.id).sort(perObra);d.innerHTML=`<h3 class="cap5">${esc(c.nom)}</h3><p class="sub">${[vida(c),etapa(c.e),l.length+' obres'].filter(Boolean).join(' · ')}. <a href="../#/compositor/${c.id}">Fitxa del compositor</a></p>${llistaObres(l)}`;return}
+  if(S.p){const p=interprets().find(z=>z.id===S.p);if(p){const l=base.filter(x=>p.obres.has(x.o.id)).sort((a,b)=>a.c.neix-b.c.neix||perObra(a,b));d.innerHTML=`<h3 class="cap5">${esc(p.nom)}</h3><p class="sub">${l.length} obres</p>${llistaObres(l)}`;return}}
+  d.innerHTML='<p class="pa-buit">Tria un resultat per veure\'n les obres o escoltar-lo.</p>'}
+let t;$('#gran').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{S.q=e.target.value;for(const k in OBERT)delete OBERT[k];arrenca.refa()},140)};
+$('#gran').onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();$('#grups .res')?.focus()}};
+$('#grups').onkeydown=e=>{const l=$$('#grups .res'),i=l.indexOf(document.activeElement);if(i<0)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const j=i+(e.key==='ArrowDown'?1:-1);if(j<0)$('#gran').focus();else l[Math.min(j,l.length-1)].focus()}
+  else if(e.key==='Escape'){$('#gran').focus()}};
+const tria=b=>{for(const k of ['c','o','p'])delete S[k];if(b.dataset.c)S.c=b.dataset.c;if(b.dataset.p)S.p=b.dataset.p;if(b.dataset.o)S.o=b.dataset.o;escriu();$$('#grups .res').forEach(z=>z.setAttribute('aria-current',z===b));detall();if(matchMedia('(max-width:760px)').matches)$('#det').scrollIntoView({block:'start'})};
+$('#grups').onclick=e=>{const m=e.target.closest('[data-mes]');if(m){OBERT[m.dataset.mes]=1;pinta(FF);return}const b=e.target.closest('.res');if(b)tria(b)};
+$('#det').addEventListener('click',e=>{const b=e.target.closest('[data-o]');if(!b)return;S.o=b.dataset.o;escriu();fitxa($('#det'),XO.get(S.o).o)});
+arrenca('Cerca',pinta,{senseQ:true});
+setTimeout(()=>{$('#gran').value=S.q||'';$('#gran').focus()},0);
+</script>
+</body>
+</html>

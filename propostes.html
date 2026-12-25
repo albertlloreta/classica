@@ -1,0 +1,91 @@
+<!doctype html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Propostes per al mapa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..500&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="estil.css?v=1220b"><link rel="stylesheet" href="etapes.css?v=1220b">
+<style>
+.pcap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 28px;padding:20px 24px 14px}.pcap h1{font-size:30px}.pcap p{flex:1 1 320px;color:var(--suau);max-width:74ch}
+.pcap .tria{display:flex}.pcap button{border:0;background:var(--full);padding:9px 18px}.pcap button[aria-pressed=true]{background:var(--tinta);color:#fff}
+#p{overflow-x:auto;padding:0 24px 40px}#p svg{display:block;width:auto;height:auto;min-width:1100px}
+#p text{font-family:var(--txt);fill:var(--tinta)}#p .t{font-family:var(--tit)}#p a:hover text{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#on{display:flex;flex-wrap:wrap;gap:6px;padding:0 24px 14px}#on button{border:0;background:var(--full);padding:6px 12px}#on button[aria-pressed=true]{background:var(--tinta);color:#fff}#p svg.mira a{opacity:.13}#p svg.mira a.si{opacity:1}@media(prefers-reduced-motion:no-preference){#p a{transition:opacity .2s}}
+</style></head><body><div class="pcap"><h1>Mapa</h1><div class="tria" role="group" aria-label="Proposta"><button data-p="a">A. Franges</button><button data-p="b">B. Pentagrama</button><button data-p="c">C. Riu</button><button data-p="d">D. Sense geografia</button></div><p id="exp"></p></div><div id="on" hidden></div><div id="p"></div>
+<script src="linia.js?v=1220b"></script><script>
+const $=s=>document.querySelector(s),V0=1500,V1=2020;let D,M,L,NOS={};
+const ET=[{id:'renaixement',nom:'Renaixement',a:1400,b:1600},...ETAPES.map(e=>({...e,b:e.id==='segle-xx'?2100:e.b}))];
+const CURT={'Giovanni Pierluigi da Palestrina':'Palestrina','Johann Strauss II':'Strauss II','Johann Strauss':'Strauss pare','Joaquín Rodrigo Vidre':'Rodrigo','Leopold Mozart':'Leopold Mozart','Clara Schumann':'Clara Schumann','Fanny Mendelssohn':'Fanny Mendelssohn','Vicent Martín i Soler':'Martín i Soler','Nadia Boulanger':'Nadia Boulanger','Lili Boulanger':'Lili Boulanger','Alma Mahler':'Alma Mahler','Wilhelm Friedemann Bach':'W. F. Bach','Carl Philipp Emanuel Bach':'C. P. E. Bach','Johann Christian Bach':'J. C. Bach','Michael Haydn':'Michael Haydn','Richard Strauss':'R. Strauss','Josef Strauss':'Josef Strauss','Lluís del Milà':'Lluís del Milà','Mateu Fletxa el Vell':'Fletxa el Vell','Ruperto Chapí Lorente':'Chapí','Alessandro Scarlatti':'A. Scarlatti','Domenico Scarlatti':'D. Scarlatti','Heitor Villa-Lobos':'Villa-Lobos','Anton Rubinstein':'A. Rubinstein','Maria Szymanowska':'Szymanowska','Siegfried Wagner':'Siegfried Wagner','Pau Casals':'Pau Casals','Ralph Vaughan Williams':'Vaughan Williams','John Williams':'John Williams'};
+const curt=x=>NOS[x[5]]?.curt||CURT[x[0]]||x[0].replace(/ i [^ ]+$/,'').split(' ').at(-1);
+const fi=x=>x[2]||Math.min(2026,x[1]+95), et=x=>NOS[x[5]]?ET.find(e=>e.id===ETAPA_DE[NOS[x[5]].id]):ET.find(e=>x[1]+32<e.b)||ET.at(-1), ruta=x=>NOS[x[5]]?`./#/compositor/${NOS[x[5]].id}`:`./#/mapa/${x[5]}`;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const cx=document.createElement('canvas').getContext('2d'), ample=(s,f)=>{cx.font=f;return cx.measureText(s).width};
+const enllac=(x,d)=>`<a href="${ruta(x)}"><title>${esc(x[0])}, ${x[1]}–${x[2]||''}</title>${d}</a>`;
+/* Els més coneguts, i com a mínim uns quants de cada territori. Salta els famosos per una altra cosa (van desordenats a la llista) */
+function tria(n,min,ts){const r=[],k={};let m=1e9;for(const x of L){if(ts&&!ts.includes(x[3]))continue;k[x[3]]??=0;if(r.length<n||k[x[3]]<min||NOS[x[5]]){r.push(x);k[x[3]]++}}return r}
+const vora=(x,W,d)=>Math.min(W,d);
+const EXP={a:'Cada territori és una fila i cada persona una ratlla de vida, amb els colors de les etapes. La mida del nom diu com és de conegut. Ratlla gruixuda: ja el pots escoltar.',
+b:'Cada territori és un pentagrama. El cap de nota marca el naixement i la ratlla, la durada de la vida. En vermell, els que ja pots escoltar. Les etapes són les barres de compàs.',
+c:'Cada territori és un corrent: com més ample, més compositors coneguts hi havia vius. Es veu com el centre de la música passa d\'Itàlia a Alemanya i Àustria, i després s\'obre. En vermell, els que ja pots escoltar.',
+d:'Només temps i fama: els més coneguts al mig i grans, els altres al voltant. El color és l\'etapa i la ratlla gruixuda, que ja el pots escoltar. El lloc no ocupa espai: clica un territori i s\'il·luminen els seus.'};
+const P={
+a(W){
+  const m=168,X=y=>m+(y-V0)/(V1-V0)*(W-m),l=tria(92,3),C={g:[27,34],m:[18,25],p:[14,23]};let y=62,s='',files='';
+  M.terr.forEach((t,i)=>{const lanes=[];for(const x of l.filter(x=>x[3]===i)){const c=x[7]>=110?'g':x[7]>=62||NOS[x[5]]?'m':'p',w=ample(curt(x),`500 ${C[c][0]}px "Bodoni Moda"`),a=X(x[1]),b=X(fi(x)),dr=a+w>W,p=Math.max(m+4,dr?Math.min(W,b)-w:a),q=Math.max(Math.min(W,b),p+w);
+      let n=lanes.find(k=>k.h>=C[c][1]&&k.o.every(([u,v])=>q+10<u||p>v+10));if(!n)lanes.push(n={h:C[c][1],o:[],i:[]});n.o.push([Math.min(p,a),q]);n.i.push({x,c,p,a:Math.max(m,a),b:Math.min(W,b)})}
+    const y0=y;y+=9;for(const k of lanes){y+=k.h;for(const {x,c,p,a,b} of k.i){const e=et(x),nos=NOS[x[5]];
+      s+=enllac(x,`<g class="e-${e.id}"><rect x="${a}" y="${y-(nos?4:2)}" width="${b-a}" height="${nos?5:1.5}" style="fill:var(--${nos?'fort':'mig'},#77808a)"/><text class="t" x="${p}" y="${y-8}" font-size="${C[c][0]}" font-weight="500" ${nos?'':'opacity=".78"'}>${esc(curt(x))}</text></g>`)}}
+    y+=10;files+=`<text x="0" y="${y0+(y-y0)/2+5}" font-size="14">${t}</text><path d="M0 ${y}H${W}" stroke="#14233a" stroke-opacity=".16"/>`});
+  const band=ET.map(e=>{const a=Math.max(m,X(e.a)),b=Math.min(W,X(e.b));return `<g class="e-${e.id}"><rect x="${a}" y="0" width="${b-a}" height="${y}" style="fill:var(--fons,#cdd1d3)"/><text x="${(a+b)/2}" y="${e.id==='tarda'?16:21}" text-anchor="middle" font-size="14" font-weight="500">${e.id==='tarda'?`Romanticisme<tspan x="${(a+b)/2}" dy="16">tardà</tspan>`:e.nom}</text></g>`}).join('');
+  let an='';for(let a=1550;a<V1;a+=50)an+=`<path d="M${X(a)} 48V${y}" stroke="#14233a" stroke-opacity=".1"/><text x="${X(a)}" y="50" text-anchor="middle" font-size="12.5" opacity=".7">${a}</text>`;
+  return [y+6,band+an+files+s];
+},
+b(W){
+  const m=176,E=17,ts=[0,1,2,3,4,5,9,10,8,7,11],X=y=>m+(y-V0)/(V1-V0)*(W-m-14),l=tria(96,4,ts),DALT=58,PAS=E*4+38;let s='',H=DALT+ts.length*PAS;
+  s+=`<rect width="${W}" height="${H}" fill="#f9faf8"/>`;
+  for(let a=1550;a<V1;a+=50)s+=`<text x="${X(a)}" y="46" text-anchor="middle" font-size="12.5" opacity=".6">${a}</text>`;
+  ET.forEach((e,i)=>{const a=Math.max(m,X(e.a));s+=`<text class="t" x="${a+(i?4:0)}" y="22" font-size="13.5" font-style="italic">${e.id==='tarda'?'Rom. tardà':e.nom}</text>`});
+  ts.forEach((t,f)=>{const y0=DALT+f*PAS+14;
+    for(let k=0;k<5;k++)s+=`<path d="M${m-8} ${y0+k*E}H${W-14}" stroke="#14233a" stroke-width=".8" stroke-opacity=".42"/>`;
+    s+=`<path d="M${m-8} ${y0-.4}V${y0+E*4+.4}M${W-22} ${y0}V${y0+E*4}" stroke="#14233a" stroke-width="1.2"/><path d="M${W-16} ${y0-.4}V${y0+E*4+.4}" stroke="#14233a" stroke-width="4"/>`;
+    ET.slice(1).forEach(e=>{s+=`<path d="M${X(e.a)} ${y0}V${y0+E*4}" stroke="#14233a" stroke-width="1"/>`});
+    const nom=M.terr[t].split(/ (?=i |Ucr)/);s+=`<text class="t" x="18" y="${y0+E*2+6-(nom.length-1)*9}" font-size="16">${nom.map((z,i)=>`<tspan x="18" dy="${i?19:0}">${z}</tspan>`).join('')}</text>`;
+    const oc=Array.from({length:6},()=>[]);for(const x of l.filter(x=>x[3]===t)){const nos=NOS[x[5]],g=x[7]>=100||nos,fo=`${g?600:400} 14.5px Figtree`,w=ample(curt(x),fo);let a=X(x[1]),b=Math.min(W-26,X(fi(x)));if(a<m)a=m+4;if(a+w+20>W-26)a=W-46-w;const q=Math.max(b,a+w+22);
+      const k=[1,2,0,3,4,5].map(z=>z===4?-1:z===5?4:z).find(z=>oc[z+1].every(([u,v])=>q+8<u||a-8>v));if(k===undefined)continue;oc[k+1].push([a-6,q]);
+      const y=y0+k*E+E/2,c=nos?'#b3261e':'#14233a';
+      s+=enllac(x,`<ellipse cx="${a}" cy="${y}" rx="7" ry="5.2" transform="rotate(-20 ${a} ${y})" fill="${nos?c:'#f9faf8'}" stroke="${c}" stroke-width="1.6"/>${ET.some(e=>X(e.a)>a+8&&X(e.a)<a+12+w)?`<rect x="${a+9}" y="${y-7}" width="${w+5}" height="14" fill="#f9faf8"/>`:''}<text x="${a+11}" y="${y+5}" font-size="14.5" font-weight="${g?600:400}" style="fill:${c}">${esc(curt(x))}</text>${b>a+w+18?`<path d="M${a+w+16} ${y}H${b}" stroke="${c}" stroke-width="${nos?3:1.5}" stroke-opacity="${nos?1:.6}"/>`:''}`)}
+  });
+  return [H,s];
+},
+c(W){
+  const X=y=>(y-V0)/(V1-V0)*W,T=M.terr.length,n=V1-V0+1,g=Array.from({length:T},()=>new Float64Array(n));
+  for(const x of L){const w=Math.max(0,x[7]-6)**.9;if(!w)continue;for(let y=Math.max(V0,x[1]+18);y<=Math.min(V1,x[2]||x[1]+85);y++)g[x[3]][y-V0]+=w}
+  const K=Array.from({length:61},(_,i)=>Math.exp(-(((i-30)/11)**2)/2));const sv=g.map(r=>r.map((_,i)=>{let a=0,b=0;K.forEach((k,j)=>{const z=i+j-30;if(z>=0&&z<n){a+=k*r[z];b+=k}});return a/b}));
+  const tot=sv[0].map((_,i)=>sv.reduce((a,r)=>a+r[i],0)),H=800,f=tot.map(t=>(150+590*Math.sqrt(t/Math.max(...tot)))/t);
+  const ord=[7,8,11,2,0,1,3,4,5,10,9,6,12],tall=Array.from({length:T},()=>[]);let dalt=tot.map((t,i)=>30+(H-60-t*f[i])/2);
+  for(const t of ord)for(let i=0;i<n;i++){const h=sv[t][i]*f[i];tall[t][i]=[dalt[i],dalt[i]+h];dalt[i]+=h}
+  const TO=[25,52,255,85,350,125,60,225,200,305,155,275,100];let s='';
+  for(const t of ord){const a=tall[t].map(([u],i)=>`${(X(V0+i)).toFixed(1)} ${u.toFixed(1)}`),b=tall[t].map(([,v],i)=>`${X(V0+i).toFixed(1)} ${v.toFixed(1)}`).reverse();s+=`<path d="M${a.join('L')}L${b.join('L')}Z" fill="oklch(.84 .048 ${TO[t]})" stroke="#c3d0d9" stroke-width="2"/>`}
+  const oc=[],cap=(t,p,q,y,h)=>{for(let i=Math.max(0,Math.floor((p/W)*(n-1)));i<=Math.min(n-1,Math.ceil(q/W*(n-1)));i++)if(tall[t][i][0]+2>y||tall[t][i][1]-2<y+h)return false;return oc.every(o=>q+6<o[0]||p>o[1]+6||y+h<o[2]||y>o[3])};
+  const posa=(t,w,h,c,lim,lliure)=>{for(let k=0;k<=lim;k+=6)for(const d of k?[-k,k]:[0]){const p=c+d-w/2;if(p<4||p+w>W-4)continue;const i=Math.round((p+w/2)/W*(n-1)),[u,v]=tall[t][i];const mig=(u+v-h)/2;for(let z=0;z<(lliure?60:(v-u)/2);z+=5)for(const e of z?[-z,z]:[0])if(lliure?oc.every(o=>p+w+6<o[0]||p>o[1]+6||mig+e+h<o[2]||mig+e>o[3]):cap(t,p,p+w,mig+e,h)){oc.push([p,p+w,mig+e,mig+e+h]);return [p,mig+e]}}};
+  let noms='';const grans=x=>NOS[x[5]]?Math.max(17,x[7]**.62):x[7]**.6;
+  const pn=x=>{const z=Math.min(31,Math.max(12.5,grans(x))),w=ample(curt(x),`500 ${z}px "Bodoni Moda"`),on=X((Math.max(x[1]+20,V0)+Math.min(fi(x),V1))/2),q=posa(x[3],w,z*.92,on,46)||NOS[x[5]]&&posa(x[3],w,z*.92,on,60,true);if(q)noms+=enllac(x,`<text class="t" x="${q[0]}" y="${q[1]+z*.76}" font-size="${z}" font-weight="500" style="fill:${NOS[x[5]]?'#9c1d16':'#14233a'}">${esc(curt(x))}</text>`);return !!q};
+  const l=tria(230,6);l.filter(x=>NOS[x[5]]).forEach(pn);
+  for(const t of ord){const h=sv[t].map((v,i)=>v*f[i]),mx=h.indexOf(Math.max(...h)),w=ample(M.terr[t],'600 12.5px Figtree');const q=(posa(t,w,13,X(V0+mx),700)||t===0&&posa(t,w,13,X(1935),60,true));if(q)noms+=`<text x="${q[0]}" y="${q[1]+11}" font-size="12.5" font-weight="600" opacity=".62">${M.terr[t]}</text>`}
+  l.filter(x=>!NOS[x[5]]).forEach(pn);
+  let an='';for(let a=1550;a<V1;a+=50)an+=`<path d="M${X(a)} 22V${H-22}" stroke="#14233a" stroke-opacity=".13"/><text x="${X(a)}" y="14" text-anchor="middle" font-size="13" opacity=".75">${a}</text>`;
+  const b=Math.max(...tall[ord.at(-1)].map(x=>x[1]));return [b+24,s+an.replaceAll(`V${H-22}`,`V${b+14}`)+noms];
+},
+d(W){
+  const TR=[[1500,0],[1650,.15],[1750,.335],[1800,.46],[1900,.79],[1950,.92],[2020,1]],X=y=>{y=Math.max(V0,Math.min(V1,y));const k=TR.findIndex(t=>y<=t[0])||1,[a,p]=TR[k-1],[b,q]=TR[k];return (p+(q-p)*(y-a)/(b-a))*W};
+  const l=tria(84,1),C={g:[30,40],m:[20,27],p:[15.5,23]},lanes=[];
+  for(const x of l){const c=x[7]>=125?'g':x[7]>=72||NOS[x[5]]?'m':'p',w=ample(curt(x),`500 ${C[c][0]}px "Bodoni Moda"`),a=X(x[1]),b=X(fi(x)),p=Math.min(a,W-w-2),q=Math.max(b,p+w);
+    let n=lanes.find(k=>k.h>=C[c][1]&&k.h<=C[c][1]*1.5&&k.o.every(([u,v])=>q+12<u||Math.min(a,p)>v+12));if(!n)lanes.push(n={h:C[c][1],o:[],i:[]});n.o.push([Math.min(a,p),q]);n.i.push({x,c,p,a,b})}
+  const ord=[];lanes.forEach((k,i)=>i%2?ord.push(k):ord.unshift(k));
+  let y=66,s='';for(const k of ord){y+=k.h;for(const {x,c,p,a,b} of k.i){const e=et(x),nos=NOS[x[5]];s+=enllac(x,`<g class="e-${e.id}"><rect x="${a}" y="${y-(nos?5:2)}" width="${Math.max(2,b-a)}" height="${nos?5:1.5}" style="fill:var(--fort,#59626b)"/><text class="t" x="${p}" y="${y-9}" font-size="${C[c][0]}" font-weight="500" ${nos?'':'opacity=".8"'}>${esc(curt(x))}</text></g>`).replace('<a ',`<a data-t="${x[3]}" `)}}
+  y+=22;const band=ET.map(e=>{const a=X(e.a),b=X(e.b);return `<g class="e-${e.id}"><rect x="${a}" y="0" width="${b-a}" height="${y}" style="fill:var(--fons,#cdd1d3)"/><text x="${(a+b)/2}" y="22" text-anchor="middle" font-size="14.5" font-weight="500">${e.nom}</text></g>`}).join('');
+  let an='';for(const a of [1550,1600,1650,1700,1750,1800,1825,1850,1875,1900,1925,1950,2000])an+=`<path d="M${X(a)} 52V${y}" stroke="#14233a" stroke-opacity=".09"/><text x="${X(a)}" y="45" text-anchor="middle" font-size="12.5" opacity=".7">${a}</text>`;
+  return [y,band+an+s];
+}};
+function mostra(p){const W=Math.max(1100,innerWidth-48),[H,s]=P[p](W);$('#p').innerHTML=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Proposta ${p}">${s}</svg>`;$('#exp').textContent=EXP[p];$('#on').hidden=p!=='d';$('#on').innerHTML=p==='d'?M.terr.map((t,i)=>[t,i]).filter(([,i])=>document.querySelector(`#p a[data-t="${i}"]`)).map(([t,i])=>`<button data-ter="${i}" aria-pressed="false">${t}</button>`).join(''):'';document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===p));history.replaceState(null,'','#'+p)}
+document.onclick=e=>{const b=e.target.closest('[data-p]');if(b)mostra(b.dataset.p);const t=e.target.closest('[data-ter]');if(t){const on=t.getAttribute('aria-pressed')!=='true';document.querySelectorAll('[data-ter]').forEach(z=>z.setAttribute('aria-pressed',on&&z===t));$('#p svg').classList.toggle('mira',on);document.querySelectorAll('#p a').forEach(a=>a.classList.toggle('si',a.dataset.t===t.dataset.ter))}};
+Promise.all(['mapa.json','dades.json'].map(u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()))).then(async([m,d])=>{M=m;D=d;for(const c of D.compositors)NOS[c.wd]=c;
+  let k=1e9;L=M.comp.filter(x=>{if(x[7]>k*1.25)return false;k=Math.min(k,x[7]);return true}).filter(x=>fi(x)>V0+20&&x[1]<1965&&x[1]>1440);
+  await Promise.all(['500 20px "Bodoni Moda"','italic 400 16px "Bodoni Moda"','400 14px Figtree','600 14px Figtree'].map(f=>document.fonts.load(f)));window.NOMS=tria(96,4).map(x=>x[0]+' → '+curt(x));mostra(P[location.hash[1]]?location.hash[1]:'a');let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>mostra(location.hash[1]),200)})});
+</script></body></html>

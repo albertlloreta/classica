@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Cecília: gòtica moderna</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Grenze+Gotisch:wght@300;400;600&family=Grenze:wght@500&family=Texturina:opsz,wght@12..72,500&family=Manufacturing+Consent&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:#f7f9fa;color:#14233a;font:16px/1.5 Figtree,system-ui,sans-serif;color-scheme:light}
+main{max-width:1168px;margin:auto;padding:32px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 24px}
+h2{font-size:19px;font-weight:600}p{color:#43566b;min-height:3em;margin-bottom:12px}
+.a{background:#c3d0d9;height:230px;display:grid;place-items:center;overflow:hidden}
+.b{display:grid;grid-template-columns:1fr 84px;gap:8px;margin-top:8px}.b>div{height:84px;display:flex;align-items:center;background:#c3d0d9}
+.w{padding:0 20px;gap:20px;font-size:15px}.b .q{justify-content:center;background:#14233a;color:#f7f9fa}
+.n{line-height:1;white-space:nowrap}
+</style></head><body><main></main><script>{
+const G='"Grenze Gotisch"',P=[
+['1. La de partida','La que havies triat, en fosc sobre el fons de la web.','600 1em '+G,'-.005em',132,38],
+['2. Més lleugera','La mateixa lletra amb menys pes. Perd duresa i guanya aire.','400 1em '+G,'.005em',136,39],
+['3. Fina','El traç gairebé de ploma. La més delicada.','300 1em '+G,'.012em',138,40],
+['4. C romana','La C gòtica, que és la que més costa de llegir, canviada per una de romana de la mateixa família.','400 1em '+G,'.005em',136,39,'500 .8em Grenze'],
+['5. Mig gòtica, mig romana','Proporcions de lletra de llibre amb els angles de la gòtica. La més llegible.','500 1em Texturina','-.02em',106,31],
+['6. Gòtica de capçalera','La gòtica dels diaris antics, per comparar. La més ornamentada.','400 1em "Manufacturing Consent"','0',126,38]];
+document.querySelector('main').innerHTML=P.map(([h,d,f,ls,z,s,c])=>{
+const C=c?`<span style='font:${c};line-height:1'>C</span>`:'C',N=(z,x)=>`<span class="n" style='font:${f};line-height:1;font-size:${z}px;letter-spacing:${ls}'>${x}</span>`;
+return `<section><h2>${h}</h2><p>${d}</p><div class="a">${N(z,C+'ecília')}</div><div class="b"><div class="w">${N(s,C+'ecília')}<span>Arxiu</span><span>Núvol</span><span>Intèrprets</span></div><div class="q">${N(62,C)}</div></div></section>`}).join('')}
+</script></body></html>

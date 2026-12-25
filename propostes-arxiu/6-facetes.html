@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>6. Filtres al costat</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estil.css">
+<link rel="stylesheet" href="../etapes.css">
+<link rel="stylesheet" href="../arxiu.css">
+<link rel="stylesheet" href="comu.css?v=2">
+<style>
+.p6{display:grid;grid-template-columns:250px minmax(0,1fr) minmax(300px,380px);gap:2px;align-items:start}
+.fac{background:var(--full);position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto}
+body.amb-rf .fac,body.amb-rf .p6 .pa-panell{max-height:calc(100vh - 260px)}
+.fac summary{display:none}
+.fac section{border-bottom:1px solid var(--fons);padding:10px 0 8px}
+.fac h2{font:600 13px/1 var(--txt);color:var(--suau);padding:0 12px 6px}
+.fac ul{list-style:none;padding:0}
+.fac button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;padding:4px 12px;font-size:14px;line-height:1.3}
+.fac button:hover{background:var(--fons)}
+.fac button[aria-pressed=true]{background:var(--tinta);color:var(--full)}
+.fac button[disabled]{color:var(--ratlla);cursor:default}.fac button[disabled]:hover{background:none}
+.fac .n{font-size:13px;color:var(--suau);font-variant-numeric:tabular-nums}
+.fac button[aria-pressed=true] .n{color:var(--fons)}
+.fac .e{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mig);margin-right:7px}
+.res6{min-width:0}
+.cg{background:var(--full);margin-bottom:2px}
+.cg h3{display:flex;align-items:baseline;gap:10px;padding:12px 12px 6px;border-left:4px solid var(--mig)}
+.cg h3 a{font:500 21px/1.2 var(--tit)}
+.cg h3 span{font-size:13px;color:var(--suau)}
+.cg .mes6,.mes6{background:none;border:0;padding:8px 12px;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:var(--suau)}
+.p6 .pa-panell{position:sticky;top:8px;max-height:calc(100vh - 24px);overflow:auto}
+@media(max-width:1000px){.p6{grid-template-columns:220px minmax(0,1fr)}.p6 .pa-panell{grid-column:1/-1;position:static;max-height:none}}
+@media(max-width:760px){.p6{grid-template-columns:1fr}.fac{position:static;max-height:none}.fac summary{display:block;padding:10px 12px;font-weight:600;cursor:pointer}.fac:not([open]) section{display:none}}
+</style>
+</head>
+<body class="amb-arxiu">
+<main class="pa"><div class="p6"><details class="fac" id="fac" open><summary>Filtres</summary><div id="facs"></div></details><div class="res6" id="r6"></div><section class="pa-panell" id="fx"></section></div></main>
+<script>window.REP_FIX=true;window.FILTRA_T=true</script>
+<script src="../linia.js"></script>
+<script src="comu.js?v=2"></script>
+<script>
+let FF=[],NC=30;const OBERTS=new Set;
+const compta=(l,f)=>{const m=new Map;for(const x of l){for(const k of [].concat(f(x)))m.set(k,(m.get(k)||0)+1)}return m};
+function faceta(k,tit,opcions,f){const m=compta(filtra(k),f);
+  return `<section><h2>${tit}</h2><ul>${opcions.map(([v,n,cls])=>{const c=m.get(v)||0,on=String(S[k]??'')===String(v);return `<li><button data-k="${k}" data-x="${v}" aria-pressed="${on}" ${!c&&!on?'disabled':''}><span>${cls?`<i class="e ${cls}"></i>`:''}${esc(n)}</span><span class="n">${c.toLocaleString('ca')}</span></button></li>`}).join('')}</ul></section>`}
+function facetes(){const tipus=[...new Set(D.obres.map(o=>o.genere))].sort((a,b)=>a.localeCompare(b,'ca'));
+  $('#facs').innerHTML=faceta('v','Escoltar',[['1','Només les que es poden escoltar']],x=>x.o.grav.length?'1':'0')
+   +faceta('e','Època',ETAPES.map(e=>[e.id,e.nom,'e-'+e.id]),x=>x.e)
+   +faceta('t','Tipus',tipus.map(t=>[t,t]),x=>x.o.genere)
+   +faceta('i','Instrument',D.instruments.map((n,i)=>[String(i),n]),x=>[...x.ins].map(String))
+   +faceta('u','Durada',TRAMS.map(t=>[t[0],t[1]]),x=>(TRAMS.find(t=>x.dur&&x.dur>=t[2]&&x.dur<t[3])||[])[0])
+   +faceta('tr','Territori',D.territoris.map((n,i)=>[String(i),n]),x=>String(x.tr))
+   +faceta('sx','Compositor',[['d','Dones'],['h','Homes']],x=>x.dona?'d':'h')}
+function pinta(F){FF=F;facetes();const g=new Map;for(const x of F){let l=g.get(x.o.c);if(!l)g.set(x.o.c,l=[]);l.push(x)}
+  const cs=[...g.keys()].map(id=>C.get(id)).sort((a,b)=>a.neix-b.neix||a.nom.localeCompare(b.nom));
+  $('#r6').innerHTML=cs.length?cs.slice(0,NC).map(c=>{const l=g.get(c.id).sort(perObra),n=OBERTS.has(c.id)?l.length:6;
+    return `<section class="cg e-${c.e}"><h3><a href="../#/compositor/${c.id}">${esc(c.nom)}</a><span>${[vida(c),l.length+(l.length>1?' obres':' obra')].filter(Boolean).join(' · ')}</span></h3>${llistaObres(l,n).replace(/<p class="pa-buit">I \d+ més. Afina la cerca.<\/p>/,'')}${l.length>n?`<button class="mes6" data-obre="${c.id}">Mostra les ${l.length} obres</button>`:''}</section>`}).join('')+(cs.length>NC?`<button class="mes6" id="mesc">Mostra més compositors (${cs.length-NC} més)</button>`:'')
+   :'<p class="pa-buit">Cap obra no compleix els filtres.</p>';
+  fitxa($('#fx'),S.o&&XO.get(S.o)?.o)}
+$('#facs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||b.disabled)return;const k=b.dataset.k;S[k]=String(S[k]??'')===b.dataset.x?'':b.dataset.x;NC=30;arrenca.refa()};
+$('#r6').onclick=e=>{const o=e.target.closest('[data-o]'),ob=e.target.closest('[data-obre]');
+  if(ob){OBERTS.add(ob.dataset.obre);pinta(FF)}else if(e.target.id==='mesc'){NC+=30;pinta(FF)}
+  else if(o){S.o=o.dataset.o;escriu();$$('#r6 [data-o]').forEach(z=>z.setAttribute('aria-current',z===o));fitxa($('#fx'),XO.get(S.o).o);if(matchMedia('(max-width:1000px)').matches)$('#fx').scrollIntoView({block:'start'})}};
+if(matchMedia('(max-width:760px)').matches)$('#fac').open=false;
+arrenca('Facetes',pinta,{nomesQ:true});
+</script>
+</body>
+</html>

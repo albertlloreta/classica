@@ -1,0 +1,9 @@
+{
+  // classica.allr.cat: Worker amb fitxers estàtics (dist/ el fa desplega.sh).
+  // En proves: tancada amb contrasenya (secret CLAU). Sense CLAU, no entra ningú.
+  "name": "classica",
+  "compatibility_date": "2026-12-20",
+  "main": "src/worker.js",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "run_worker_first": true },
+  "routes": [{ "pattern": "classica.allr.cat", "custom_domain": true }]
+}

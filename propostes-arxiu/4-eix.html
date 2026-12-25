@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>4. Eix del temps</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estil.css">
+<link rel="stylesheet" href="../etapes.css">
+<link rel="stylesheet" href="../arxiu.css">
+<link rel="stylesheet" href="comu.css?v=2">
+<style>
+.ex-marc{background:var(--full);overflow-x:auto}
+.ex{position:relative;min-width:1000px}
+.ex-b{position:absolute;top:0;bottom:0;background:var(--fons);opacity:.55;overflow:hidden}
+.ex-b span{position:absolute;top:6px;left:6px;font-size:13px;color:var(--suau);white-space:nowrap}
+.ex-a{position:absolute;top:26px;font-size:13px;color:var(--suau);transform:translateX(-50%)}
+.ex-a::after{content:"";position:absolute;left:50%;top:18px;width:1px;height:9999px;background:rgb(20 35 58/.08)}
+.ex-c{position:absolute;height:22px;border:0;background:none;padding:0;text-align:left;font-size:13px;line-height:15px;white-space:nowrap;color:var(--tinta)}
+.ex-c i{position:absolute;left:0;bottom:2px;height:4px;border-radius:2px;background:var(--mig)}
+.ex-c:hover i{background:var(--fort)}
+.ex-c.buit{color:var(--suau)}.ex-c.buit i{opacity:.5}
+.ex-c[aria-pressed=true]{font-weight:600}.ex-c[aria-pressed=true] i{background:var(--vermell)}
+.ex-ajuda{font-size:14px;color:var(--suau);padding:8px 0}
+.ob{display:grid;grid-template-columns:1fr minmax(300px,380px);gap:2px;margin-top:2px}
+.ob-l{background:var(--full);max-height:560px;overflow:auto}
+.ob-l h3{position:sticky;top:0;background:var(--full);font:600 14px/1.2 var(--txt);padding:10px;border-bottom:1px solid var(--fons)}
+.ob-l h3 a{font-weight:400;font-size:13px;margin-left:8px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){.ob{grid-template-columns:1fr}.ob-l{max-height:50dvh}}
+</style>
+</head>
+<body class="amb-arxiu">
+<main class="pa"><div class="ex-marc" id="marc"><div class="ex" id="ex"></div></div><p class="ex-ajuda">Cada línia és la vida d'un compositor. En gris, els que no tenen cap obra escoltable amb aquests filtres.</p><div id="ob"></div></main>
+<script src="../linia.js"></script>
+<script src="comu.js?v=2"></script>
+<script>
+let FF=[],M=new Map;const ANYS=[1200,1400,1500,1600,1650,1700,1750,1800,1850,1900,1950,2000];
+const cx=document.createElement('canvas').getContext('2d');cx.font='13px Figtree,sans-serif';
+function dibuixa(){const el=$('#ex'),W=el.clientWidth,X=y=>escAny(y)*(W-8)+4,RH=22,DALT=50;
+  const cs=D.compositors.filter(c=>M.has(c.id)).sort((a,b)=>a.neix-b.neix||a.nom.localeCompare(b.nom)),fil=[];let s='';
+  for(const c of cs){const a=X(c.neix),b=Math.max(a+4,X(c.mor||c.neix)),fi=Math.max(b,a+cx.measureText(c.curt).width+6);let r=fil.findIndex(f=>f<a);if(r<0){r=fil.length;fil.push(0)}fil[r]=fi+8;
+    s+=`<button class="ex-c${M.get(c.id)[1]?'':' buit'} e-${c.e}" data-c="${c.id}" aria-pressed="${S.c===c.id}" title="${esc(c.nom)}${vida(c)?', '+vida(c):''}: ${M.get(c.id)[1]} escoltables de ${M.get(c.id)[0]}" style="left:${a}px;top:${DALT+r*RH}px">${esc(c.curt)}<i style="width:${b-a}px"></i></button>`}
+  const H=DALT+fil.length*RH+12;
+  const bandes=ETAPES.map(e=>`<div class="ex-b e-${e.id}" style="left:${X(Math.max(1100,e.a))}px;width:${X(Math.min(2030,e.b))-X(Math.max(1100,e.a))}px"><span>${e.nom}</span></div>`).join('');
+  const anys=ANYS.map(y=>`<span class="ex-a" style="left:${X(y)}px">${y}</span>`).join('');
+  el.style.height=H+'px';el.innerHTML=bandes+anys+s;
+  /* Anys: es treuen els que toquen el veí amb l'amplada real */
+  let ult=-1e9;for(const t of $$('.ex-a',el)){const x=parseFloat(t.style.left);if(x-ult<44)t.hidden=true;else ult=x}}
+function obres(){const c=S.c&&C.get(S.c);if(!c||!M.has(c.id)){delete S.c;$('#ob').innerHTML='';return}
+  const l=FF.filter(x=>x.o.c===c.id).sort((a,b)=>(!!b.o.grav.length-!!a.o.grav.length)||(a.o.any||9e3)-(b.o.any||9e3)||a.o.titol.localeCompare(b.o.titol,'ca'));
+  if(S.o&&!l.some(x=>x.o.id===S.o))delete S.o;
+  $('#ob').innerHTML=`<div class="ob"><div class="ob-l"><h3>${esc(c.nom)}${vida(c)?', '+vida(c):''}: ${l.length} obres<a href="../#/compositor/${c.id}">Fitxa del compositor</a></h3><ul class="pa-llista">${l.slice(0,600).map(x=>`<li><button class="${x.o.grav.length?'':'sv'}" data-o="${x.o.id}" aria-current="${S.o===x.o.id}"><span class="t">${esc(x.o.titol)}</span><small>${[x.o.genere,x.o.cat,anyO(x.o)].filter(Boolean).join(' · ')}</small><span class="n">${x.o.grav.length?x.o.grav.length+(x.o.grav.length>1?' versions':' versió'):'sense versió'}</span></button></li>`).join('')}</ul></div><section class="pa-panell" id="fx"></section></div>`;
+  fitxa($('#fx'),S.o&&XO.get(S.o)?.o)}
+function pinta(F){FF=F;M=new Map;for(const x of F){const r=M.get(x.o.c)||[0,0];r[0]++;if(x.o.grav.length)r[1]++;M.set(x.o.c,r)}dibuixa();obres();escriu()}
+$('#ex').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.c=S.c===b.dataset.c?'':b.dataset.c;delete S.o;$$('.ex-c').forEach(z=>z.setAttribute('aria-pressed',z===b&&!!S.c));obres();escriu();if(S.c)$('#ob').scrollIntoView({block:'nearest'})};
+$('#ob').onclick=e=>{const o=e.target.closest('[data-o]');if(!o)return;S.o=o.dataset.o;escriu();$$('[data-o]').forEach(z=>z.setAttribute('aria-current',z===o));fitxa($('#fx'),XO.get(S.o).o);if(matchMedia('(max-width:760px)').matches)$('#fx').scrollIntoView({block:'start'})};
+let w0=0;new ResizeObserver(()=>{const w=$('#ex').clientWidth;if(D&&w!==w0){w0=w;dibuixa()}}).observe($('#marc'));
+document.fonts.ready.then(()=>{cx.font='13px Figtree,sans-serif'});
+arrenca('Eix',pinta);
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "medieval": {"autor": "Taller d'Alfons X", "titol": "Cantigas de Santa Maria, Còdex dels músics (f. 39v)", "any": "c. 1280", "url": "https://commons.wikimedia.org/wiki/File:Cantigas_de_Santa_Maria,_Musician%27s_Codex,_page_Bl-2_039V.jpg", "llicencia": "Domini públic", "curt": "Taller d'Alfons X"},
+  "renaixement": {"autor": "Hans Holbein el Jove", "titol": "Els ambaixadors", "any": "1533", "url": "https://commons.wikimedia.org/wiki/File:Hans_Holbein_the_Younger_-_The_Ambassadors_-_Google_Art_Project.jpg", "llicencia": "Domini públic", "curt": "Holbein"},
+  "barroc": {"autor": "Johannes Vermeer", "titol": "La lliçó de música", "any": "c. 1662–65", "url": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Lady_at_the_Virginal_with_a_Gentleman,_%27The_Music_Lesson%27_-_Google_Art_Project.jpg", "llicencia": "Domini públic", "curt": "Vermeer"},
+  "classicisme": {"autor": "Joseph Wright of Derby", "titol": "Un filòsof fa una lliçó amb un planetari", "any": "1766", "url": "https://commons.wikimedia.org/wiki/File:Wright_of_Derby,_The_Orrery.jpg", "llicencia": "Domini públic", "curt": "Wright of Derby"},
+  "romanticisme": {"autor": "Caspar David Friedrich", "titol": "Caminant sobre un mar de boira", "any": "1818", "url": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg", "llicencia": "Domini públic", "curt": "Friedrich"},
+  "tarda": {"autor": "Claude Monet", "titol": "Impressió, sol naixent", "any": "1872", "url": "https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg", "llicencia": "Domini públic", "curt": "Monet"},
+  "segle-xx": {"autor": "Vassili Kandinski", "titol": "Composició VIII", "any": "1923", "url": "https://commons.wikimedia.org/wiki/File:Vassily_Kandinsky,_1923_-_Composition_8,_huile_sur_toile,_140_cm_x_201_cm,_Mus%C3%A9e_Guggenheim,_New_York.jpg", "llicencia": "Domini públic", "curt": "Kandinski"}
+}

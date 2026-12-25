@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>2. Taula d'obres</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..600&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../estil.css">
+<link rel="stylesheet" href="../etapes.css">
+<link rel="stylesheet" href="../arxiu.css">
+<link rel="stylesheet" href="comu.css?v=2">
+<style>
+.p2{display:grid;grid-template-columns:1fr minmax(300px,380px);gap:2px;align-items:start}
+.tb{background:var(--full);min-width:0}
+.tb-f{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(180px,3fr) 110px 86px 76px 70px;align-items:center;gap:0 12px;padding:0 12px}
+.tb-cap{border-bottom:1px solid var(--ratlla)}
+.tb-cap button{background:none;border:0;padding:10px 0;text-align:left;font:600 13px/1 var(--txt);color:var(--suau)}
+.tb-cap button[aria-sort]{color:var(--tinta)}
+.tb-cap button[aria-sort=ascending]::after{content:" ↑"}.tb-cap button[aria-sort=descending]::after{content:" ↓"}
+.tb-cos{position:relative;height:calc(100vh - 190px);min-height:400px;overflow:auto;overscroll-behavior:contain}
+.tb-fila{position:absolute;left:0;right:0;height:40px;border:0;border-bottom:1px solid var(--fons);background:none;text-align:left;font-size:14px;width:100%}
+.tb-fila:hover{background:var(--fons)}
+.tb-fila[aria-current=true]{background:var(--tinta);color:var(--full)}
+.tb-fila span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-fila .o{font-weight:500}.tb-fila .d,.tb-fila .a,.tb-fila .n{font-variant-numeric:tabular-nums;color:var(--suau)}
+.tb-fila[aria-current=true] span{color:inherit}
+.tb-fila .n,.tb-cap .n{text-align:right}
+.tb-fila.sv .o{color:var(--suau);font-weight:400}
+.tb-fila .e{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mig);margin-right:7px;vertical-align:1px}
+.p2 .pa-panell{position:sticky;top:8px;max-height:calc(100vh - 140px);overflow:auto}
+@media(max-width:760px){.p2{grid-template-columns:1fr}.tb-f{grid-template-columns:minmax(0,1fr) 64px 40px;gap:0 8px}.tb-f>:nth-child(1),.tb-f>:nth-child(3),.tb-f>:nth-child(5){display:none}
+.tb-fila{height:52px}.tb-fila .o{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tb-cos{height:55dvh}.p2 .pa-panell{position:static;max-height:none}}
+</style>
+</head>
+<body class="amb-arxiu">
+<main class="pa"><div class="p2"><div class="tb"><div class="tb-f tb-cap" id="cap"></div><div class="tb-cos" id="cos" tabindex="0" aria-label="Obres. Fletxes amunt i avall per triar-ne una."><div id="esp"></div></div></div><section class="pa-panell" id="fx"></section></div></main>
+<script src="../linia.js"></script>
+<script src="comu.js?v=2"></script>
+<script>
+const COLS=[['c','Compositor',x=>x.c.neix*1e4+(x.o.any||9e3)],['o','Obra',null],['t','Tipus',null],['a','Any',x=>x.o.any||9e3],['d','Durada',x=>x.dur||1e9],['n','Versions',x=>-x.o.grav.length]];
+let L=[],ord='c',dir=1,RH=40;
+const fila=(x,i)=>`<button class="tb-fila tb-f${x.o.grav.length?'':' sv'}" data-o="${x.o.id}" aria-current="${S.o===x.o.id}" style="top:${i*RH}px"><span class="c"><i class="e e-${x.e}"></i>${esc(x.c.curt)}</span><span class="o">${esc(x.o.titol)}</span><span class="t">${esc(x.o.genere)}</span><span class="a">${anyO(x.o)}</span><span class="d">${durT(x.dur)}</span><span class="n">${x.o.grav.length||'–'}</span></button>`;
+function finestra(){const c=$('#cos'),a=Math.max(0,Math.floor(c.scrollTop/RH)-10),b=Math.min(L.length,a+Math.ceil(c.clientHeight/RH)+20);
+  $('#esp').style.height=L.length*RH+'px';$('#esp').innerHTML=L.slice(a,b).map((x,k)=>fila(x,a+k)).join('')}
+function ordena(){const [k,,f]=COLS.find(c=>c[0]===ord);const cmp=f?(p,q)=>f(p)-f(q):k==='o'?(p,q)=>p.o.titol.localeCompare(q.o.titol,'ca'):(p,q)=>p.o.genere.localeCompare(q.o.genere,'ca');
+  L.sort((p,q)=>dir*cmp(p,q)||p.o.titol.localeCompare(q.o.titol,'ca'))}
+function capT(){$('#cap').innerHTML=COLS.map(([k,n])=>`<button class="${k}" data-ord="${k}" ${ord===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''}>${n}</button>`).join('')}
+function pinta(F){L=F;ordena();capT();RH=matchMedia('(max-width:760px)').matches?52:40;finestra();fitxa($('#fx'),S.o&&XO.get(S.o)?.o)}
+$('#cos').addEventListener('scroll',()=>requestAnimationFrame(finestra),{passive:true});
+$('#cap').onclick=e=>{const b=e.target.closest('[data-ord]');if(!b)return;if(ord===b.dataset.ord)dir=-dir;else{ord=b.dataset.ord;dir=1}ordena();capT();$('#cos').scrollTop=0;finestra()};
+const tria=o=>{S.o=o.id;escriu();$$('.tb-fila').forEach(z=>z.setAttribute('aria-current',z.dataset.o===o.id));fitxa($('#fx'),o)};
+$('#cos').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;tria(XO.get(b.dataset.o).o);if(matchMedia('(max-width:760px)').matches)$('#fx').scrollIntoView({block:'start'})};
+$('#cos').onkeydown=e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const i=L.findIndex(x=>x.o.id===S.o),j=Math.min(L.length-1,Math.max(0,i+(e.key==='ArrowDown'?1:-1)));if(j<0)return;
+  const c=$('#cos');if(j*RH<c.scrollTop)c.scrollTop=j*RH;else if((j+1)*RH>c.scrollTop+c.clientHeight)c.scrollTop=(j+1)*RH-c.clientHeight;finestra();tria(L[j].o)};
+arrenca('Taula',pinta);
+</script>
+</body>
+</html>

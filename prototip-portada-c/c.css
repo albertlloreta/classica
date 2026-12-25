@@ -1,0 +1,48 @@
+.pp-cap{max-width:1240px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:24px;border-bottom:1px solid var(--ratlla)}
+.pp-cap img{display:block;height:26px;width:auto}
+.pp-cap nav{margin-left:auto;display:flex;gap:4px;font-size:13px;color:var(--suau)}
+.pp-cap nav a{padding:3px 9px;border:1px solid transparent;border-radius:6px;color:inherit;text-decoration:none}
+.pp-cap nav a:hover{border-color:var(--ratlla)}
+.pp-cap nav a[aria-current]{border-color:var(--tinta);color:var(--tinta)}
+.pp-main{max-width:1240px;margin:0 auto;padding:20px 24px 48px}
+.pp-tit{font:500 26px/1.15 var(--tit);margin:0 0 4px}
+.pp-sub{color:var(--suau);font-size:14px;margin:0 0 18px}
+.pp-car{color:var(--suau);font-size:14px;padding:40px 0}
+@media (max-width:600px){.pp-cap,.pp-main{padding-inline:14px}.pp-tit{font-size:22px}}
+.fr-e{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 8px}
+.fr-e button{border:0;background:none;padding:2px 0;font:inherit;color:var(--suau);cursor:pointer;border-bottom:1px solid transparent}
+.fr-e button:hover{color:var(--tinta)}
+.fr-e button[aria-pressed=true]{color:var(--tinta);border-bottom-color:var(--tinta)}
+.fr{position:relative;height:96px;touch-action:none;user-select:none;cursor:crosshair}
+.fr canvas{display:block;width:100%;height:76px}
+.fr-sel{position:absolute;top:0;height:76px;background:color-mix(in srgb,var(--tinta) 8%,transparent);border-inline:1.5px solid var(--tinta);pointer-events:none}
+.fr-eix{position:relative;height:20px;font-size:11px;color:var(--suau);font-variant-numeric:tabular-nums;border-top:1px solid var(--tinta)}
+.fr-eix span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+.fr-ctl{display:flex;align-items:center;gap:16px;margin:10px 0 22px;font-size:14px;flex-wrap:wrap}
+.fr-aj{color:var(--suau);font-size:13px}
+.fr-tog{display:inline-flex;align-items:center;gap:7px;background:var(--full);border:1px solid var(--ratlla);border-radius:6px;padding:6px 11px;font:inherit;font-size:14px;cursor:pointer}
+.fr-tog::before{content:"";width:12px;height:12px;border:1.5px solid currentColor;border-radius:3px}
+.fr-tog[aria-pressed=true]{border-color:var(--tinta);box-shadow:inset 0 0 0 1px var(--tinta)}
+.fr-tog[aria-pressed=true]::before{background:var(--tinta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.6 9.6 3.6' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;border-color:var(--tinta)}
+.fr-l{list-style:none;padding:0;border-top:1px solid var(--tinta)}
+.fr-c{border-bottom:1px solid color-mix(in srgb,var(--ratlla) 50%,transparent)}
+.fr-cb{display:grid;grid-template-columns:minmax(0,220px) 92px minmax(0,1fr) 120px;gap:14px;align-items:center;width:100%;border:0;background:none;padding:8px 0;font:inherit;font-size:14px;color:var(--tinta);text-align:left;cursor:pointer}
+.fr-cb:hover{background:color-mix(in srgb,var(--tinta) 4%,transparent)}
+.fr-n{font:500 17px/1.2 var(--tit);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-a{color:var(--suau);font-size:13px;font-variant-numeric:tabular-nums}
+.fr-b{position:relative;height:6px}
+.fr-b::before{content:"";position:absolute;inset:2.5px 0;background:color-mix(in srgb,var(--ratlla) 45%,transparent)}
+.fr-b i{position:absolute;top:0;height:6px;border-radius:3px;background:var(--mig)}
+.fr-k{text-align:right;color:var(--suau);font-size:13px;font-variant-numeric:tabular-nums}
+.fr-cb[aria-expanded=true] .fr-n{font-weight:600}
+.fr-o{list-style:none;padding:2px 0 14px 0;columns:2 320px;column-gap:28px;font-size:14px}
+.fr-o li{break-inside:avoid;padding:3px 0;display:flex;gap:10px}
+.fr-o a{color:inherit;min-width:0}
+.fr-o li[data-sv] a{color:var(--suau)}
+.fr-o small{color:var(--suau);font-variant-numeric:tabular-nums;flex:none;width:40px}
+.fr-o .fr-mes{border:0;background:none;padding:0;font:inherit;color:var(--suau);text-decoration:underline;cursor:pointer}
+@media (max-width:640px){
+  .fr-cb{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n k" "a a" "b b";gap:3px 10px}
+  .fr-n{grid-area:n}.fr-a{grid-area:a}.fr-b{grid-area:b}.fr-k{grid-area:k}
+  .fr-aj{display:none}
+}
