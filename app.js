@@ -27,12 +27,12 @@ const icona=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></sv
 const enll=p=>`<a href="#/interpret/${p.id}">${p.nom}</a>`+(p.rol?', '+t(p.rol):'');
 const principal=g=>g.interp[0].nom;
 
-/* ---------- Textos i enllaços (info/<compositor>.json, només quan cal) ---------- */
-const INFO={}, informa=c=>INFO[c]??=fetch(`info/${c}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{delete INFO[c];return {}});
+/* ---------- Textos i enllaços (info/<compositor>.json; a /en/, info-en/<compositor>.json, només quan cal) ---------- */
+const INFO={}, informa=c=>INFO[c]??=fetch(`${LANG==='en'?'info-en':'info'}/${c}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{delete INFO[c];return {}});
 const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
 const fora=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 const LL={ca:'en català',es:'en castellà',en:'en anglès'};
-const viqui=w=>!w?.u?'':!w.t?`<p class="font">${fora(w.u,t('Article a la Viquipèdia'))}${w.l==='ca'?'':', '+t(LL[w.l])}</p>`:`<div lang="${w.l}"><p>${esc(w.t)}</p>${w.mes?.length?`<details class="resta"><summary lang="${LANG}">${t('Llegeix-ne més')}</summary>${w.mes.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:''}</div><p class="font">${t('Text de la {0}{1}, {2}',fora(w.u,t('Viquipèdia')),w.l==='ca'?'':' '+t(LL[w.l]),fora('https://creativecommons.org/licenses/by-sa/4.0/deed.ca','CC BY-SA'))}</p>`;
+const viqui=w=>!w?.u?'':!w.t?`<p class="font">${fora(w.u,t('Article a la Viquipèdia'))}${w.l===LANG?'':', '+t(LL[w.l])}</p>`:`<div lang="${w.l}"><p>${esc(w.t)}</p>${w.mes?.length?`<details class="resta"><summary lang="${LANG}">${t('Llegeix-ne més')}</summary>${w.mes.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:''}</div><p class="font">${t('Text de la {0}{1}, {2}',fora(w.u,t('Viquipèdia')),w.l===LANG?'':' '+t(LL[w.l]),fora('https://creativecommons.org/licenses/by-sa/4.0/deed.'+(LANG==='en'?'en':'ca'),'CC BY-SA'))}</p>`;
 /* Omple el que falta si la pàgina encara és la mateixa */
 async function completa(c,f){const h=location.hash,d=await informa(c);if(location.hash===h)f(d)}
 const plegats=(t,l)=>l?.length?`<details><summary>${t} <span>${l.length}</span></summary><ul>${l.join('')}</ul></details>`:'';
