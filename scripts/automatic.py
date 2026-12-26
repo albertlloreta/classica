@@ -99,6 +99,22 @@ def suma_auto(C,O,cm,Wc,eines):
     for o in O:
         JA[o["c"]]|=cats(o["cat"].replace("–","-")); tit[o["c"]].add(net(re.sub("«.*?»","",o["titol"])))
     vist={}; st=collections.Counter(); nou=[]
+    # Dues obres amb la mateixa primera pista (2026-12-26): se la queda la primera del catàleg, tret que una altra tingui el número de catàleg al títol de la pista i la primera no
+    def nota(o,x):
+        tp=net(x["pistes"][0]["t"])
+        n=sum(1 for k in cats(o["en"]) if re.search(r"\b"+re.escape(k[1])+r"\b",tp) and (not k[2] or re.search(r"\b"+re.escape(k[2])+r"\b",tp)))
+        w={y for y in net(re.sub(r"\(.*?\)","",o["en"])).split() if len(y)>2 and not y.isdigit() and y not in ("the","and","for","major","minor","with","der","die","das","und")}
+        m=sum(y[:5] in tp for y in w); return (n, m/len(w) if w else 0, m)
+    millor={}
+    for c,L in obres().items():
+        for o in L:
+            if o["id"] in FORA or o["id"] in MALES or any(tuple(k) in JA[c] for k in o["cats"]): continue
+            f=A/"brut/obres"/(o["id"]+".json")
+            if not f.exists(): continue
+            x=json.loads(f.read_text())
+            if not x or not x.get("pistes"): continue
+            k=(c,x["pistes"][0]["id"]); v=nota(o,x)
+            if k not in millor or (v[0] and not millor[k][0][0]) or (not v[0] and not millor[k][0][0] and v[1]>=millor[k][0][1]+0.5): millor[k]=(v,o["id"])
     for c,L in obres().items():
         for o in L:
             if o["id"] in MALES and not any(tuple(k) in JA[c] for k in o["cats"]): st["gravació dolenta (sense versió)"]+=1; nou.append(buida(o,c,cm,Wc,num,tit,usats)); continue   # l'obra es queda al catàleg
@@ -110,7 +126,7 @@ def suma_auto(C,O,cm,Wc,eines):
             t,nom=(o["ca"],"") if o.get("ca") else catala(o["en"]); t=TITOL.get(t,per_regla(t)); nom=SOBRENOM.get(nom,nom)
             if not cats(o["en"]) and net(t) in tit[c]: st["títol repetit"]+=1; continue
             k=(c,x["pistes"][0]["id"])
-            if k in vist: st["mateixa pista"]+=1; nou.append(buida(o,c,cm,Wc,num,tit,usats)); continue
+            if k in vist or millor.get(k,(0,o["id"]))[1]!=o["id"]: st["mateixa pista"]+=1; nou.append(buida(o,c,cm,Wc,num,tit,usats)); continue
             g=dades(o,x,eines)
             if not g: st["sense crèdits"]+=1; nou.append(buida(o,c,cm,Wc,num,tit,usats)); continue
             vist[k]=1; tit[c].add(net(t)); ct=cat_text(o)
@@ -183,6 +199,10 @@ def suma_interprets(O,eines):
             t["grav"].append(g); st["versió nova"]+=1
         st["proposades (no entren)"]+=len(r.get("proposades") or [])
         # Peces d'un disc de manuscrit (decisió de l'Albert, 2026-12-23): obres del recull, amb el seu número
+        # Disc amb el mateix títol repetit més de dues vegades (decisió de l'Albert, 2026-12-26): no se separa en peces, només queda el disc sencer
+        from atribucions import ATRV
+        rep=collections.Counter(net(pc["titol"] or "")+"|"+str((ATRV.get(pc["id"]) or [None,None])[1]) for pc in r.get("peces") or [])   # amb l'autor atribuït (Old Hall) ja no és repetit
+        if rep and max(rep.values())>2: st["disc amb títols repetits: no se separa"]+=1; continue
         for pc in r.get("peces") or []:
             c=pc["recull"]
             if not peces_ok(c,r.get("interpret"),r.get("c") or []): continue   # sibilla mai; gregoria només dels cors de CORS_GREG
@@ -198,7 +218,7 @@ def suma_interprets(O,eines):
                 tt=pc["titol"]+" ("+cognom(a[1])+")" if a and a[1] else None
                 while not tt or any(y["c"]==c and y["titol"]==tt for y in O):
                     if tt and a: a=None; k=2
-                    tt=pc["titol"]+" "+["","","II","III","IV","V","VI"][min(k,6)]; k+=1
+                    tt=pc["titol"]+" "+(["","","II","III","IV","V","VI","VII","VIII","IX","X"][k] if k<11 else str(k)); k+=1   # sense sostre: abans VI es repetia i el bucle no acabava
                 pc=dict(pc,titol=tt); t=next((y for y in O if y["c"]==c and y["titol"]==tt),None)
             x=dict(base,pistes=[dict(id=pc["id"],t=pc["titol"],s=pc["s"],c="")])
             if t:
