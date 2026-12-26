@@ -1,0 +1,7 @@
+{
+  "name": "classica-game",
+  "formation": { "web": { "quantity": 1 } },
+  "healthchecks": {
+    "web": [{ "type": "startup", "name": "web check", "path": "/api/health", "attempts": 3 }]
+  }
+}

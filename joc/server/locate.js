@@ -1,0 +1,41 @@
+// Which file answers a request. /en/... is the same file without the prefix, as in src/worker.js.
+
+// Same exclusions as desplega.sh
+const PRIVATE_NAMES = new Set([
+  'scripts',
+  'dist',
+  'src',
+  'node_modules',
+  'dades-anonim',
+  'radio-anonim',
+]);
+const PRIVATE_FILES = new Set([
+  'app.json',
+  'dades.json',
+  'radio/graella.json',
+  'radio/pistes.json',
+]);
+
+// Names starting with a dot include '..', so nothing outside the site can be reached
+const isPrivate = (name) =>
+  name === '' ||
+  name.startsWith('.') ||
+  name.startsWith('propostes') ||
+  name.startsWith('maqueta') ||
+  name.includes('\\') ||
+  name.includes('\0') ||
+  PRIVATE_NAMES.has(name);
+
+/** @returns {{file: string, english: boolean} | null} null when the path is not public */
+export function locate(pathname) {
+  const english = pathname.startsWith('/en/');
+  let page = english ? pathname.slice(3) : pathname;
+  if (english && page === '/legal.html') page = '/legal-en.html';
+  if (page.endsWith('/')) page += 'index.html';
+
+  const names = page.slice(1).split('/');
+  if (names.some(isPrivate) || PRIVATE_FILES.has(names.join('/'))) return null;
+  // Of the game's folder, only joc/web/ is public: /joc/x is joc/web/x
+  if (names[0] === 'joc') names.splice(1, 0, 'web');
+  return { file: names.join('/'), english };
+}
