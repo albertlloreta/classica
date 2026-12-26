@@ -32,7 +32,7 @@ const INFO={}, informa=c=>INFO[c]??=fetch(`${LANG==='en'?'info-en':'info'}/${c}.
 const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
 const fora=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 const LL={ca:'en català',es:'en castellà',en:'en anglès'};
-const viqui=w=>!w?.u?'':!w.t?`<p class="font">${fora(w.u,t('Article a la Viquipèdia'))}${w.l===LANG?'':', '+t(LL[w.l])}</p>`:`<div lang="${w.l}"><p>${esc(w.t)}</p>${w.mes?.length?`<details class="resta"><summary lang="${LANG}">${t('Llegeix-ne més')}</summary>${w.mes.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:''}</div><p class="font">${t('Text de la {0}{1}, {2}',fora(w.u,t('Viquipèdia')),w.l===LANG?'':' '+t(LL[w.l]),fora('https://creativecommons.org/licenses/by-sa/4.0/deed.'+(LANG==='en'?'en':'ca'),'CC BY-SA'))}</p>`;
+const viqui=w=>!w?.u?'':!w.t?`<p class="font">${fora(w.u,t('Article a la Viquipèdia'))}${w.l===LANG?'':', '+t(LL[w.l])}</p>`:`<div lang="${w.tl||w.l}"><p>${esc(w.t)}</p>${w.mes?.length?`<details class="resta"><summary lang="${LANG}">${t('Llegeix-ne més')}</summary>${w.mes.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:''}</div><p class="font">${t(w.tl?'Traduït de la {0}{1}, {2}':'Text de la {0}{1}, {2}',fora(w.u,t('Viquipèdia')),w.l===LANG?'':' '+t(LL[w.l]),fora('https://creativecommons.org/licenses/by-sa/4.0/deed.'+(LANG==='en'?'en':'ca'),'CC BY-SA'))}</p>`;
 /* Omple el que falta si la pàgina encara és la mateixa */
 async function completa(c,f){const h=location.hash,d=await informa(c);if(location.hash===h)f(d)}
 const plegats=(t,l)=>l?.length?`<details><summary>${t} <span>${l.length}</span></summary><ul>${l.join('')}</ul></details>`:'';
@@ -518,7 +518,7 @@ function desplega(ix){
 const DET={};
 function detall(c){
   return DET[c]??=(VER.c[c]?fetch(`${DADES}c/${c}.json?v=${VER.c[c]}`).then(r=>{if(!r.ok)throw new Error(c+' '+r.status);return r.json()}):Promise.resolve({})).then(d=>{
-    for(const [id,x] of Object.entries(d)){const o=obra(id);if(!o)continue;o.text=x.text||'';o.movs=x.movs||[];if(D.E)enObra(o,id,D.E);
+    for(const [id,x] of Object.entries(d)){const o=obra(id);if(!o)continue;o.text=t(x.text||'');o.movs=x.movs||[];if(D.E)enObra(o,id,D.E);
       const vist={},ord=[...o.grav].sort((p,q)=>p.ord-q.ord);for(const gf of x.grav||[]){const n=vist[gf.id]=(vist[gf.id]??-1)+1,cand=ord.filter(g=>g.id===gf.id),g=cand[n]||cand[0];if(!g)continue;const dur=g.dur;Object.assign(g,gf);g.dur=dur||g.dur;g.o=o;
         for(const p of g.interp){const y=I[p.id];if(y&&p.rol&&!y.rols.includes(p.rol))y.rols.push(p.rol)}}}
     for(const o of D.obres)if(o.c===c)delete o.lleu;return true}).catch(e=>{delete DET[c];throw e});

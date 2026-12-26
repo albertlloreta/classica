@@ -93,9 +93,10 @@ for l in (A/"webs.txt").read_text().splitlines():
     c,u,n=l.split("|"); webs[c].append(dict(n=ETQ.get(n,n),u=u))
 P=AQ.parent/"info-en"; P.mkdir(exist_ok=True)
 NOMES=set(sys.argv[1:]); B=collections.Counter(); CA=[]; CAP=[]
+TRAD_BIO={"blancafort": {"t": "Manuel Blancafort i de Rosselló (La Garriga, 12 August 1897 – Barcelona, 8 January 1987) was one of the most important Catalan composers of the 20th century, with a significant and internationally recognised symphonic output. He received the Creu de Sant Jordi in 1982 and the Gold Medal of Barcelona City Council in 1986.", "mes": ["His personal archive is held at the Biblioteca de Catalunya (National Library of Catalonia)."], "tl": "en"}, "benguerel": {"t": "Xavier Benguerel i Godó (Barcelona, 9 February 1931 – 10 August 2017) was a Catalan composer, the son of the writer Xavier Benguerel i Llobet (Premi d'Honor de les Lletres Catalanes, 1988). He worked in every musical genre, from intimate pieces to opera.", "mes": [], "tl": "en"}}  # biografies sense article anglès, traduïdes del català (es manté l'enllaç a la Viquipèdia en català)
 for c in D["compositors"]:
     if NOMES and c["id"] not in NOMES: continue
-    i=c["id"]; b=text(BIO[c["wd"]],600,6000); B[b.get("l","cap") if "t" in b else "cap"]+=1
+    i=c["id"]; b=text(BIO[c["wd"]],600,6000); b.update(TRAD_BIO.get(i,{})) if b.get("l")=="ca" else None; B[b.get("l","cap") if "t" in b else "cap"]+=1
     if b.get("l")=="ca" and "t" in b: CA.append(i)
     if "t" not in b: CAP.append(i)
     (P/f"{i}.json").write_text(json.dumps(dict(bio=b,webs=webs[i],mes=mes[i],guies=GUIA[i],obres=OB[i]),ensure_ascii=False,separators=(",",":")))

@@ -261,3 +261,22 @@ window.ENLLOC={
 'província de Salamanca':'province of Salamanca',
 'Àvila':'Ávila',
 };
+
+/* Textos d'obra escrits a mà (dades/c/*.json, camp text) */
+Object.assign(EN,{
+"Una ària i trenta variacions sobre el mateix baix, amb un cànon cada tres. Al final torna l'ària, idèntica.": "An aria and thirty variations on the same bass, with a canon every third variation. At the end the aria returns, unchanged.",
+"Un instrument que sembla que faci de melodia i d'acompanyament alhora. Va ser repertori d'estudi fins que Casals la va portar a les sales de concert.": "A single instrument that seems to play melody and accompaniment at once. It was study repertoire until Casals brought it into the concert hall.",
+"Dos solistes d'igual a igual, que s'encalcen i s'entrellacen. El moviment lent és una de les pàgines més cantables de Bach.": "Two soloists on equal terms, chasing and intertwining. The slow movement is one of Bach's most songlike pages.",
+"Beethoven la va titular «quasi una fantasia». El nom de clar de lluna l'hi van posar anys després de la seva mort.": "Beethoven called it ‘quasi una fantasia’. The name ‘Moonlight’ was given to it years after his death.",
+"Comença amb cinc cops de timbal. L'estrena va passar sense pena ni glòria, i no es va imposar fins que Joachim el va recuperar el 1844.": "It opens with five timpani strokes. The premiere went largely unnoticed, and the work only became established when Joachim revived it in 1844.",
+"Quatre notes que ho governen tot, del do menor inicial al do major triomfal del final.": "Four notes that govern everything, from the opening C minor to the triumphant C major of the finale.",
+"La de la marxa fúnebre. Després ve un final de minut i mig, sense melodia ni acords, que va desconcertar tothom.": "The one with the funeral march. It is followed by a finale lasting a minute and a half, with neither melody nor chords, which baffled everyone.",
+"Quatre relats sense paraules, compostos entre el 1831 i el 1842. Chopin va ser el primer a fer servir el nom de balada per a una peça instrumental d'aquesta mena.": "Four stories without words, composed between 1831 and 1842. Chopin was the first to use the name ballade for an instrumental piece of this kind.",
+"Una flauta sola, sense to ni compàs clars, a partir d'un poema de Mallarmé. Per a Pierre Boulez, la música moderna desperta aquí.": "A solo flute, with no clear key or metre, inspired by a poem by Mallarmé. For Pierre Boulez, this is where modern music awakens.",
+"Tres esbossos simfònics, en bona part escrits lluny de la costa. Debussy deia que els seus records del mar valien més que tenir-lo al davant.": "Three symphonic sketches, largely written far from the coast. Debussy said his memories of the sea were worth more than having it in front of him.",
+"Dotze peces breus. Debussy en va posar el títol al final de cada partitura, entre parèntesis, perquè primer s'escoltés la música.": "Twelve short pieces. Debussy put each title at the end of the score, in brackets, so that the music would be heard first.",
+"El primer dels dos únics concerts per a piano de Mozart en mode menor. Beethoven l'admirava i en va escriure les cadències.": "The first of Mozart's only two piano concertos in a minor key. Beethoven admired it and wrote cadenzas for it.",
+"L'última simfonia de Mozart. Al final, cinc temes acaben sonant tots alhora.": "Mozart's last symphony. In the finale, five themes end up sounding all at once.",
+"Escrit per a Anton Stadler, amic de Mozart i gran clarinetista. El clarinet hi és un més entre les cordes, no pas un solista.": "Written for Anton Stadler, Mozart's friend and a great clarinettist. The clarinet is one voice among the strings rather than a soloist.",
+"Mozart va morir sense acabar-lo. El va completar el seu deixeble Franz Xaver Süssmayr a partir dels esbossos.": "Mozart died before finishing it. His pupil Franz Xaver Süssmayr completed it from the sketches."
+});
