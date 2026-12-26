@@ -1,0 +1,41 @@
+name: "40-check-production-build: Check the Docker image (if this fails, deploying to Dokku will fail)"
+
+# Builds the image as Dokku does, starts it and asks it for a few pages.
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  production-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t classica-joc .
+      - name: Start it
+        run: |
+          docker run -d --name joc -e PORT=5000 -p 5000:5000 classica-joc
+          curl --retry 20 --retry-delay 1 --retry-all-errors -fsS http://localhost:5000/api/health
+      - name: Check the pages in both languages, and that private files are not served
+        run: |
+          check() {
+            status=$(curl -s -o /dev/null -w '%{http_code}' "http://localhost:5000$1")
+            echo "$status $1"
+            [ "$status" = "$2" ] || { echo "::error::$1 answered $status, not $2"; exit 1; }
+          }
+          for page in / /en/ /radio/ /en/radio/ /legal.html /en/legal.html /dades/index.json /radio/cataleg.json; do check "$page" 200; done
+          for page in /dades.json /app.json /joc/server/app.js /scripts/build.py; do check "$page" 404; done
+          curl -fsS http://localhost:5000/en/ | grep -q '<html lang="en"'
+      - name: Check that it does not run as root, and that it stops when asked
+        run: |
+          [ "$(docker exec joc id -u)" != 0 ]
+          docker stop --time 8 joc
+          [ "$(docker inspect -f '{{.State.ExitCode}}' joc)" = 0 ]
+      - name: Show the log
+        if: ${{ failure() }}
+        run: docker logs joc

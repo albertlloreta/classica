@@ -1,0 +1,35 @@
+name: "32-coverage: Unit tests and coverage (Vitest)"
+
+# Fails if a test fails, or if any line or branch is not covered (joc/vitest.config.js).
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: joc
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: joc/package-lock.json
+      - run: npm ci
+      - run: npm run coverage
+      - name: Keep the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: joc/coverage
+          if-no-files-found: ignore
