@@ -183,7 +183,7 @@ Object.assign(EN,{
 /* Llocs de naixement i mort (dades/index.json, compositors[].lloc, «Naixement – Mort»), via enComp(). Etiqueta anglesa de Wikidata (P19/P20) o a mà;
    només els que canvien. Mapa a part per no barrejar-los amb els textos d'interfície. */
 window.ENLLOC={
-'Alacant':'Alicante',
+
 'Alger':'Algiers',
 'Avinyó':'Avignon',
 'Berlín':'Berlin',
@@ -238,13 +238,13 @@ window.ENLLOC={
 'Regne de França':'Kingdom of France',
 'Reial Monestir de Santa Maria de Poblet':'Poblet Monastery',
 'Roma':'Rome',
-'Sagunt':'Sagunto',
+
 'Sant Petersburg':'Saint Petersburg',
 'Sevilla':'Seville',
 'Timòixivka':'Tymoshivka',
 'Txístopol':'Chistopol',
 'Tòquio':'Tokyo',
-'València':'Valencia',
+
 'Varsòvia':'Warsaw',
 'Venècia':'Venice',
 'Viena':'Vienna',
