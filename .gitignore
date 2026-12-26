@@ -1,4 +1,5 @@
 scripts/brut/
+scripts/brut-en/
 dist/
 .wrangler/
 __pycache__/

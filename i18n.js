@@ -41,6 +41,6 @@ function enObra(o,id,E){
   if(E.m[id])o.movs=E.m[id];
   return o;
 }
-function enComp(c){if(LANG==='en'&&c){if(c.nom)c.nom=t(c.nom);if(c.curt)c.curt=t(c.curt)}return c}
+function enComp(c){if(LANG==='en'&&c){if(c.nom)c.nom=t(c.nom);if(c.curt)c.curt=t(c.curt);if(c.text)c.text=t(c.text);if(c.lloc)c.lloc=c.lloc.split(' – ').map(l=>window.ENLLOC?.[l]??l).join(' – ')}return c}
 /* Ràdio a mida: les obres no porten id; es dedueix de l'id d'una versió (id de l'obra + intèrpret), del prefix més llarg que hi ha a titols-en */
 function idObraEn(o,E){if(o.id)return o.id;const v=Object.keys(o.v||{})[0];if(!v)return '';const p=v.split('-');for(let i=p.length-1;i>1;i--){const k=p.slice(0,i).join('-');if(E.t[k]||E.m[k])return k}return ''}
