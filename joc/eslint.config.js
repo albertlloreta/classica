@@ -16,7 +16,13 @@ export default [
   js.configs.recommended,
   { files: ['server/**', 'test/**', '*.config.js'], languageOptions: { globals: globals.node } },
   {
-    files: ['web/**', 'test/browser/**', 'test/pages.js', 'test/unit/{page,laptop,phone}.test.js'],
+    files: [
+      'web/**',
+      'test/browser/**',
+      'test/pages.js',
+      'test/youtube.js',
+      'test/unit/{page,laptop,phone,player,awake,answer}.test.js',
+    ],
     languageOptions: { globals: globals.browser },
   },
   // From the site's i18n.js

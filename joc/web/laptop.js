@@ -1,6 +1,10 @@
-// The laptop's page: creates a game, and shows how to join it and who has
+// The laptop's page: creates a game, shows how to join it and who has, and plays the music
+import { showAnswer } from './answer.js';
+import { keepAwake } from './awake.js';
 import { call, ENDED, every } from './call.js';
 import { message } from './messages.js';
+import { createPlayer } from './player.js';
+import { SILENT } from './shared/screens.js';
 import { load, save } from './store.js';
 import qrcode from './vendor/qrcode.js';
 
@@ -13,10 +17,27 @@ function drawQr(address) {
   return qr.createSvgTag({ scalable: true });
 }
 
-export async function startLaptop({ t }) {
+export async function startLaptop({ t, lang }) {
   const element = (id) => document.getElementById(id);
   let room = load(STORED);
   let shown;
+  let player = null;
+  let screen = SILENT;
+  let played; // what the player was last told to play
+
+  // Browsers allow sound only after a click
+  element('activa').addEventListener('click', async () => {
+    element('activa').hidden = true;
+    element('problema').textContent = '';
+    player = await createPlayer('reproductor', (status) => {
+      screen = status;
+    });
+    if (player) return keepAwake();
+    element('activa').hidden = false;
+    element('problema').textContent = t(
+      "No s'ha pogut carregar YouTube. Comprova la connexió i torna-ho a provar.",
+    );
+  });
 
   const network = await call('GET', 'network');
 
@@ -29,6 +50,7 @@ export async function startLaptop({ t }) {
     element('adreca').textContent = phonePage.href;
     element('qr').innerHTML = drawQr(phonePage.href);
     element('partida').hidden = false;
+    element('so').hidden = false;
   }
 
   function showPlayers(players) {
@@ -39,11 +61,20 @@ export async function startLaptop({ t }) {
       : '';
   }
 
+  function follow({ play, videos }) {
+    const wanted = `${room.code} ${play}`;
+    if (!player || played === wanted) return;
+    played = wanted;
+    player.play(videos);
+  }
+
+  let failing; // whether the last request failed
   every(async () => {
     if (!room) {
       const created = await call('POST', 'rooms');
       if (created.error) {
         element('problema').textContent = message(t, created.error);
+        failing = true;
         return;
       }
       room = created.data;
@@ -54,9 +85,13 @@ export async function startLaptop({ t }) {
       room = null; // the server has restarted, or the game was too old: the next turn creates another
       return;
     }
-    element('problema').textContent = error ? message(t, error) : '';
+    if (error || failing) element('problema').textContent = error ? message(t, error) : '';
+    failing = Boolean(error);
     if (error) return;
     showRoom();
     showPlayers(data.players);
+    showAnswer(element('resposta'), data.answer, { t, lang });
+    follow(data);
+    if (screen !== data.screen) await call('POST', `rooms/${room.code}/screen/${screen}`, room.key);
   });
 }

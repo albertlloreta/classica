@@ -16,6 +16,9 @@ Object.assign(EN, {
   "No s'ha pogut connectar amb el servidor.": "Can't reach the server.",
   'Alguna cosa ha anat malament.': 'Something went wrong.',
 
+  // The answer
+  'Intèrprets: {0}': 'Performers: {0}',
+
   // Laptop
   "Endevina l'obra · Cecília": 'Guess the piece · Cecília',
   "En aquest ordinador sona una obra, i tothom prova d'endevinar-la des del mòbil.":
@@ -23,7 +26,11 @@ Object.assign(EN, {
   'Uneix-te a la partida amb el mòbil.': 'Join the game on your phone.',
   "Gira la pantalla perquè no la vegi ningú. La portada del disc sol delatar l'obra.":
     'Turn the screen so that nobody can see it. The album cover usually gives the piece away.',
+  'Activa el so': 'Turn on the sound',
+  'Clica «Activa el so» en aquest ordinador.': 'Click “Turn on the sound” on this computer.',
   'Escolta i endevina.': 'Listen and guess.',
+  "No s'ha pogut carregar YouTube. Comprova la connexió i torna-ho a provar.":
+    "Can't load YouTube. Check the connection and try again.",
   'Codi QR per unir-se a la partida': 'QR code to join the game',
   'Escaneja el codi QR amb el mòbil, o obre aquesta adreça:':
     'Scan the QR code with your phone, or open this address:',
@@ -37,7 +44,17 @@ Object.assign(EN, {
   "Uneix-m'hi": 'Join',
   'Surt de la partida': 'Leave the game',
   'Partida {0} · Mòbil {1}': 'Game {0} · Phone {1}',
-  "L'ordinador està connectat.": 'The computer is connected.',
+  "Clica «Activa el so» a l'ordinador.": 'Click “Turn on the sound” on the computer.',
+  "L'ordinador està a punt.": 'The computer is ready.',
+  "L'obra encara no sona. Si no comença, clica el vídeo de l'ordinador.":
+    "The piece isn't playing yet. If it doesn't start, click the video on the computer.",
+  'Sona una obra. Quina és?': 'A piece is playing. What is it?',
+  'Aquesta obra no es pot reproduir. Passa a la següent.':
+    "This piece can't be played. Go on to the next one.",
+  Comença: 'Start',
+  'Mostra la resposta': 'Show the answer',
+  'Torna-la a posar': 'Play it again',
+  Següent: 'Next',
   "S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.":
     'Lost contact with the computer. Check that its page is open.',
   "No miris la pantalla de l'ordinador!": "Don't look at the computer screen!",

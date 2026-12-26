@@ -1,9 +1,19 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { startLaptop } from '../../web/laptop.js';
+import { ANSWER, fakeYouTube } from '../youtube.js';
 import { fakeServer, openPage, t, text, visible } from '../pages.js';
 
 const ROOM = { code: 'CDFG', key: 'k1' };
+const state = (more) => ({
+  players: [],
+  round: 0,
+  play: 0,
+  videos: [],
+  screen: 'silent',
+  answer: null,
+  ...more,
+});
 const player = (number, contact) => ({ number, contact });
 let answers, requests;
 
@@ -14,7 +24,7 @@ beforeEach(() => {
   answers = {
     'GET network': { address: null },
     'POST rooms': ROOM,
-    'GET rooms/CDFG': { players: [] },
+    'GET rooms/CDFG': state(),
   };
   requests = fakeServer(answers);
 });
@@ -23,7 +33,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 const start = async () => {
-  startLaptop({ t });
+  startLaptop({ t, lang: 'en' });
   await vi.advanceTimersByTimeAsync(0);
 };
 const nextTurn = () => vi.advanceTimersByTimeAsync(1000);
@@ -64,7 +74,7 @@ test('works without knowing the address in the local network', async () => {
 
 test('returns to the same game after a reload', async () => {
   localStorage.setItem('joc.ordinador', JSON.stringify({ code: 'WXYT', key: 'k9' }));
-  answers['GET rooms/WXYT'] = { players: [] };
+  answers['GET rooms/WXYT'] = state({ players: [] });
   await start();
   expect(text('codi')).toBe('WXYT');
   expect(requests.map(([request]) => request)).not.toContain('POST rooms');
@@ -74,7 +84,7 @@ test('shows how many phones there are, and which have lost contact', async () =>
   await start();
   expect(text('mobils')).toBe('t(Mòbils connectats: {0}|0)');
   expect(text('perduts')).toBe('');
-  answers['GET rooms/CDFG'] = { players: [1, 2, 3].map((n) => player(n, n === 2)) };
+  answers['GET rooms/CDFG'] = state({ players: [1, 2, 3].map((n) => player(n, n === 2)) });
   await nextTurn();
   expect(text('mobils')).toBe('t(Mòbils connectats: {0}|1)');
   expect(text('perduts')).toBe("t(S'ha perdut el contacte amb aquests mòbils: {0}|1, 3)");
@@ -93,7 +103,7 @@ test('says when there is no connection, and goes on when it is back', async () =
   await nextTurn();
   expect(text('problema')).toBe("t(No s'ha pogut connectar amb el servidor.)");
   expect(text('codi')).toBe('CDFG');
-  answers['GET rooms/CDFG'] = { players: [player(1, true)] };
+  answers['GET rooms/CDFG'] = state({ players: [player(1, true)] });
   await nextTurn();
   expect(text('problema')).toBe('');
   expect(text('mobils')).toBe('t(Mòbils connectats: {0}|1)');
@@ -115,10 +125,126 @@ test('creates another game when the server no longer has it', async () => {
   await start();
   answers['GET rooms/CDFG'] = 'room_not_found';
   answers['POST rooms'] = { code: 'WXYT', key: 'k2' };
-  answers['GET rooms/WXYT'] = { players: [] };
+  answers['GET rooms/WXYT'] = state({ players: [] });
   await nextTurn();
   expect(text('problema')).toBe('');
   await nextTurn();
   expect(text('codi')).toBe('WXYT');
   expect(text('adreca')).toMatch(/#WXYT$/);
+});
+
+describe('the music', () => {
+  let youtube;
+  const reports = () =>
+    requests.map(([request]) => request).filter((request) => request.includes('/screen/'));
+  // Like the server, which remembers the last report
+  const says = (more) => {
+    answers['GET rooms/CDFG'] = () =>
+      state({ screen: reports().at(-1)?.split('/').at(-1) ?? 'silent', ...more });
+  };
+  const click = async () => {
+    document.getElementById('activa').click();
+    await vi.advanceTimersByTimeAsync(0);
+  };
+  beforeEach(async () => {
+    youtube = fakeYouTube();
+    for (const screen of ['silent', 'ready', 'playing', 'failed'])
+      answers[`POST rooms/CDFG/screen/${screen}`] = {};
+    says();
+    expect(visible('so')).toBe(false);
+    await start();
+  });
+
+  test('loads YouTube only when the sound is turned on, and then says that it is ready', async () => {
+    says({ round: 1, play: 1, videos: ['a'] });
+    await nextTurn();
+    expect(visible('so')).toBe(true);
+    expect(visible('activa')).toBe(true);
+    expect(youtube.scripts()).toHaveLength(0);
+    expect(reports()).toEqual([]);
+    await click();
+    expect(youtube.scripts()).toHaveLength(1);
+    expect(visible('activa')).toBe(false);
+    youtube.load();
+    expect(youtube.element).toBe('reproductor');
+    says();
+    await nextTurn();
+    expect(reports()).toEqual(['POST rooms/CDFG/screen/ready']);
+    expect(requests.at(-1)[1]).toBe('k1');
+    await nextTurn();
+    expect(reports()).toHaveLength(1);
+  });
+
+  test('plays each piece once, and again when a phone asks for it', async () => {
+    await click();
+    youtube.load();
+    says({ round: 1, play: 1, videos: ['a', 'b'] });
+    await nextTurn();
+    await nextTurn();
+    expect(youtube.played).toEqual(['a']);
+    youtube.state(1);
+    await nextTurn();
+    expect(reports().at(-1)).toMatch(/playing$/);
+    says({ round: 1, play: 2, videos: ['a', 'b'] });
+    await nextTurn();
+    expect(youtube.played).toEqual(['a', 'a']);
+    youtube.fail();
+    await nextTurn();
+    expect(reports().at(-1)).toMatch(/failed$/);
+  });
+
+  test('a reload says that the sound is off again', async () => {
+    answers['GET rooms/CDFG'] = state({ screen: 'playing' });
+    await nextTurn();
+    expect(reports()).toEqual(['POST rooms/CDFG/screen/silent']);
+  });
+
+  test('another game starts from its own first piece', async () => {
+    await click();
+    youtube.load();
+    says({ round: 1, play: 1, videos: ['a'] });
+    await nextTurn();
+    answers['GET rooms/CDFG'] = 'room_not_found';
+    answers['POST rooms'] = { code: 'WXYT', key: 'k2' };
+    answers['GET rooms/WXYT'] = state({ round: 1, play: 1, videos: ['c'], screen: 'ready' });
+    await nextTurn();
+    await nextTurn();
+    expect(youtube.played).toEqual(['a', 'c']);
+  });
+
+  test('keeps the screen on', async () => {
+    const request = vi.fn(async () => {});
+    navigator.wakeLock = { request };
+    await click();
+    expect(request).not.toHaveBeenCalled();
+    youtube.load();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(request).toHaveBeenCalledWith('screen');
+    delete navigator.wakeLock;
+  });
+
+  test('says when YouTube cannot be loaded, and lets it be tried again', async () => {
+    await click();
+    youtube.scripts()[0].onerror();
+    await nextTurn();
+    expect(text('problema')).toMatch(/^t\(No s'ha pogut carregar YouTube/);
+    expect(visible('activa')).toBe(true);
+    expect(reports()).toEqual([]);
+    await click();
+    expect(text('problema')).toBe('');
+    youtube.load();
+    await nextTurn();
+    expect(reports()).toEqual(['POST rooms/CDFG/screen/ready']);
+  });
+
+  test('shows the answer when the round is over, and hides it in the next one', async () => {
+    expect(visible('resposta')).toBe(false);
+    says({ round: 1, answer: ANSWER });
+    await nextTurn();
+    expect(visible('resposta')).toBe(true);
+    expect(text('resposta')).toMatch(/^Lark/);
+    says({ round: 2 });
+    await nextTurn();
+    expect(visible('resposta')).toBe(false);
+  });
 });

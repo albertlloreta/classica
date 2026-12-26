@@ -15,7 +15,7 @@
       import { startLaptop } from './laptop.js';
       import { startPage } from './page.js';
       startPage({ t, lang: LANG, otherAddress: altreIdioma });
-      startLaptop({ t });
+      startLaptop({ t, lang: LANG });
     </script>
   </head>
   <body class="jc">
@@ -35,6 +35,10 @@
         En aquest ordinador sona una obra, i tothom prova d'endevinar-la des del mòbil.
       </p>
       <p class="jc-avis" id="problema" role="status"></p>
+      <section class="jc-so" id="so" hidden>
+        <button type="button" id="activa">Activa el so</button>
+        <div id="reproductor"></div>
+      </section>
       <section class="jc-partida" id="partida" hidden>
         <div id="qr" role="img" aria-label="Codi QR per unir-se a la partida"></div>
         <div>
@@ -46,8 +50,10 @@
           <p id="perduts" role="status"></p>
         </div>
       </section>
+      <section class="jc-resposta" id="resposta" hidden></section>
       <ol class="jc-passos">
         <li>Uneix-te a la partida amb el mòbil.</li>
+        <li>Clica «Activa el so» en aquest ordinador.</li>
         <li>Gira la pantalla perquè no la vegi ningú. La portada del disc sol delatar l'obra.</li>
         <li>Escolta i endevina.</li>
       </ol>

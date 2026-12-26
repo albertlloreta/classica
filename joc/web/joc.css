@@ -80,8 +80,49 @@
   font-size: 20px;
   font-weight: 600;
 }
+.jc-ordres {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+  margin-bottom: 24px;
+}
+/* Our own hidden parts have a display of their own */
+.jc [hidden] {
+  display: none;
+}
+.jc .jc-discret {
+  padding-inline: 0;
+  background: none;
+  color: var(--suau);
+  text-decoration: underline;
+}
 #surt {
   margin-bottom: 24px;
+}
+.jc-so,
+.jc-resposta {
+  max-width: 640px;
+  margin-bottom: 24px;
+}
+/* YouTube asks for 200×200 at least, with nothing in front */
+.jc-so iframe {
+  display: block;
+  max-width: 100%;
+  border: 0;
+}
+.jc-resposta {
+  padding: 20px 16px 4px;
+  background: var(--full);
+}
+.jc-resposta h2 {
+  font: 500 28px/1.2 var(--tit);
+  margin-bottom: 8px;
+}
+.jc-resposta ol {
+  max-height: 240px;
+  overflow: auto;
+  margin-bottom: 16px;
+  padding-left: 1.8em;
 }
 @media (max-width: 640px) {
   .jc-partida {

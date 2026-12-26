@@ -8,7 +8,15 @@ const TEXTS = {
     leave: 'Surt de la partida',
     phones: (n) => `Mòbils connectats: ${n}`,
     who: (code, n) => `Partida ${code} · Mòbil ${n}`,
-    connected: "L'ordinador està connectat.",
+    silent: "Clica «Activa el so» a l'ordinador.",
+    turnOn: 'Activa el so',
+    ready: "L'ordinador està a punt.",
+    playing: 'Sona una obra. Quina és?',
+    failed: 'Aquesta obra no es pot reproduir. Passa a la següent.',
+    start: 'Comença',
+    next: 'Següent',
+    replay: 'Torna-la a posar',
+    reveal: 'Mostra la resposta',
     lost: "S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.",
     notFound: 'No hi ha cap partida amb aquest codi.',
   },
@@ -18,14 +26,46 @@ const TEXTS = {
     leave: 'Leave the game',
     phones: (n) => `Phones connected: ${n}`,
     who: (code, n) => `Game ${code} · Phone ${n}`,
-    connected: 'The computer is connected.',
+    silent: 'Click “Turn on the sound” on the computer.',
+    turnOn: 'Turn on the sound',
+    ready: 'The computer is ready.',
+    playing: 'A piece is playing. What is it?',
+    failed: "This piece can't be played. Go on to the next one.",
+    start: 'Start',
+    next: 'Next',
+    replay: 'Play it again',
+    reveal: 'Show the answer',
     lost: 'Lost contact with the computer. Check that its page is open.',
     notFound: 'There is no game with this code.',
   },
 };
 
+// Takes the place of YouTube's script, so that the tests do not depend on the network
+function standIn() {
+  window.played = [];
+  window.YT = {
+    Player: class {
+      constructor(id, { width, height, events }) {
+        const frame = Object.assign(document.createElement('iframe'), { id, width, height });
+        document.getElementById(id).replaceWith(frame);
+        window.youtube = events;
+        setTimeout(events.onReady);
+      }
+      loadVideoById(video) {
+        window.played.push(video);
+        setTimeout(() => window.youtube.onStateChange({ data: 1 }));
+      }
+      stopVideo() {}
+    },
+  };
+  window.onYouTubeIframeAPIReady();
+}
+
 async function openLaptop(browser, lang) {
   const page = await (await browser.newContext()).newPage();
+  await page.route('https://www.youtube.com/iframe_api', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: `(${standIn})()` }),
+  );
   await page.goto(`${TEXTS[lang].path}/joc/`);
   await expect(page.locator('#codi')).toHaveText(/^[A-Z]{4}$/);
   return { page, code: await page.locator('#codi').textContent() };
@@ -55,7 +95,7 @@ for (const [laptopLang, phoneLang] of [
     await phone.locator('#codi').fill(code.toLowerCase());
     await phone.getByRole('button', { name: onPhone.join }).click();
     await expect(phone.locator('#qui')).toHaveText(onPhone.who(code, 1));
-    await expect(phone.locator('#ordinador')).toHaveText(onPhone.connected);
+    await expect(phone.locator('#ordinador')).toHaveText(onPhone.silent);
     await expect(laptop.locator('#mobils')).toHaveText(onLaptop.phones(1));
 
     // With the code in the address, as the QR code has it
@@ -80,6 +120,56 @@ for (const [laptopLang, phoneLang] of [
 
     await laptop.close();
     await expect(phone.locator('#ordinador')).toHaveText(onPhone.lost, { timeout: 15_000 });
+  });
+
+  test(`the music, with a laptop in ${laptopLang} and a phone in ${phoneLang}`, async ({
+    browser,
+  }) => {
+    const { page: laptop, code } = await openLaptop(browser, laptopLang);
+    await laptop.setViewportSize({ width: 1280, height: 650 }); // a small laptop
+    const phone = await openPhone(browser, phoneLang, `#${code}`);
+    const says = (text) => expect(phone.locator('#ordinador')).toHaveText(text);
+    const press = (name) => phone.getByRole('button', { name, exact: true }).click();
+    const played = () => laptop.evaluate(() => window.played);
+
+    await says(onPhone.silent);
+    await laptop.getByRole('button', { name: onLaptop.turnOn }).click();
+    await says(onPhone.ready);
+    await press(onPhone.start);
+    await says(onPhone.playing);
+    const [first] = await played();
+
+    // YouTube's rules: 200×200 at least, more than half of it seen, and nothing in front
+    await expect(laptop.locator('#reproductor')).toBeInViewport({ ratio: 0.51 });
+    const covered = await laptop.locator('#reproductor').evaluate((frame) => {
+      frame.scrollIntoView({ block: 'center' });
+      const { left, top, width, height } = frame.getBoundingClientRect();
+      const points = [0.02, 0.5, 0.98].flatMap((x) => [0.02, 0.5, 0.98].map((y) => [x, y]));
+      return {
+        small: Math.min(width, height) < 200,
+        points: points.filter(
+          ([x, y]) => document.elementFromPoint(left + x * width, top + y * height) !== frame,
+        ),
+      };
+    });
+    expect(covered).toEqual({ small: false, points: [] });
+
+    await press(onPhone.replay);
+    await expect.poll(played).toEqual([first, first]);
+    await expect(phone.locator('#resposta')).toBeHidden();
+    await expect(laptop.locator('#resposta')).toBeHidden();
+
+    await press(onPhone.reveal);
+    await expect(phone.locator('#resposta h2')).not.toBeEmpty();
+    await expect(laptop.locator('#resposta h2')).not.toBeEmpty();
+
+    await press(onPhone.next);
+    await expect(phone.locator('#resposta')).toBeHidden();
+    await expect.poll(async () => (await played()).length).toBe(3);
+    expect((await played())[2]).not.toBe(first);
+
+    await laptop.evaluate(() => window.youtube.onError());
+    await says(onPhone.failed);
   });
 
   test(`a wrong code in ${phoneLang}`, async ({ browser }) => {
