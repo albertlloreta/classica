@@ -1,9 +1,18 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { startPhone } from '../../web/phone.js';
+import { ANSWER } from '../youtube.js';
 import { fakeServer, openPage, t, text, visible } from '../pages.js';
 
-const CONNECTED = "t(L'ordinador està connectat.)";
+const CONNECTED = "t(L'ordinador està a punt.)";
+const state = (more) => ({
+  number: 1,
+  laptop: true,
+  round: 0,
+  screen: 'ready',
+  answer: null,
+  ...more,
+});
 const NOT_FOUND = 't(No hi ha cap partida amb aquest codi.)';
 let answers, requests, listeners;
 
@@ -14,7 +23,7 @@ beforeEach(() => {
   openPage('jugar/index.html');
   answers = {
     'POST rooms/CDFG/players': { code: 'CDFG', key: 'k1' },
-    'GET rooms/CDFG': { number: 1, laptop: true },
+    'GET rooms/CDFG': state({ number: 1, laptop: true }),
     'DELETE rooms/CDFG/players': {},
   };
   requests = fakeServer(answers);
@@ -34,7 +43,7 @@ afterEach(() => {
 const settle = (ms = 1000) => vi.advanceTimersByTimeAsync(ms);
 const start = async (hash = '') => {
   history.replaceState(null, '', `/${hash}`);
-  startPhone({ t });
+  startPhone({ t, lang: 'ca' });
   await settle();
 };
 const input = () => document.getElementById('codi');
@@ -101,7 +110,7 @@ describe('with the code of the QR', () => {
   test('changes to another game when the address changes', async () => {
     await start('#CDFG');
     answers['POST rooms/WXYT/players'] = { code: 'WXYT', key: 'k2' };
-    answers['GET rooms/WXYT'] = { number: 4, laptop: true };
+    answers['GET rooms/WXYT'] = state({ number: 4, laptop: true });
     location.hash = '#WXYT';
     await settle();
     await settle();
@@ -145,7 +154,7 @@ describe('after a reload', () => {
 
   test('a code in the address is preferred to the remembered game', async () => {
     answers['POST rooms/WXYT/players'] = { code: 'WXYT', key: 'k2' };
-    answers['GET rooms/WXYT'] = { number: 1, laptop: true };
+    answers['GET rooms/WXYT'] = state({ number: 1, laptop: true });
     await start('#WXYT');
     expect(joins()).toEqual(['POST rooms/WXYT/players']);
   });
@@ -168,10 +177,10 @@ describe('after a reload', () => {
 describe('during the game', () => {
   test('says when the laptop has lost contact, and when it is back', async () => {
     await start('#CDFG');
-    answers['GET rooms/CDFG'] = { number: 1, laptop: false };
+    answers['GET rooms/CDFG'] = state({ number: 1, laptop: false });
     await settle();
     expect(text('ordinador')).toMatch(/perdut el contacte amb l'ordinador/);
-    answers['GET rooms/CDFG'] = { number: 1, laptop: true };
+    answers['GET rooms/CDFG'] = state({ number: 1, laptop: true });
     await settle();
     expect(text('ordinador')).toBe(CONNECTED);
   });
@@ -182,7 +191,7 @@ describe('during the game', () => {
     await settle();
     expect(text('problema')).toBe("t(No s'ha pogut connectar amb el servidor.)");
     expect(visible('partida')).toBe(true);
-    answers['GET rooms/CDFG'] = { number: 1, laptop: true };
+    answers['GET rooms/CDFG'] = state({ number: 1, laptop: true });
     await settle();
     expect(text('problema')).toBe('');
   });
@@ -207,10 +216,70 @@ describe('during the game', () => {
   test('an answer that arrives after leaving is ignored', async () => {
     await start('#CDFG');
     answers['GET rooms/CDFG'] = () =>
-      new Promise((done) => setTimeout(done, 500, { number: 1, laptop: true }));
+      new Promise((done) => setTimeout(done, 500, state({ number: 1, laptop: true })));
     await settle();
     document.getElementById('surt').click();
     await settle(3000);
     expect(text('qui')).toBe('');
+  });
+});
+
+describe('the orders', () => {
+  const BUTTONS = ['comenca', 'mostra', 'torna', 'seguent'];
+  const buttons = () => (visible('ordres') ? BUTTONS.filter(visible) : []);
+  const shows = async (more) => {
+    answers['GET rooms/CDFG'] = state(more);
+    await settle();
+  };
+  const press = async (button) => {
+    document.getElementById(button).click();
+    await settle(0);
+  };
+  beforeEach(() => start('#CDFG'));
+
+  test.each([
+    [{ screen: 'silent' }, /Activa el so/, []],
+    [{ screen: 'silent', round: 1 }, /Activa el so/, []],
+    [{ laptop: false, round: 1 }, /perdut el contacte/, []],
+    [{}, /està a punt/, ['comenca']],
+    [{ screen: 'failed' }, /està a punt/, ['comenca']],
+    [{ round: 1 }, /encara no sona/, ['mostra', 'torna', 'seguent']],
+    [{ round: 1, screen: 'playing' }, /Sona una obra/, ['mostra', 'torna', 'seguent']],
+    [{ round: 1, screen: 'failed' }, /no es pot reproduir/, ['mostra', 'torna', 'seguent']],
+    [{ round: 1, screen: 'playing', answer: ANSWER }, /^$/, ['torna', 'seguent']],
+  ])('with %j', async (more, says, expected) => {
+    await shows(more);
+    expect(text('ordinador')).toMatch(says);
+    expect(buttons()).toEqual(expected);
+  });
+
+  test.each([
+    ['comenca', 0, 'next'],
+    ['seguent', 3, 'next'],
+    ['torna', 3, 'replay'],
+    ['mostra', 3, 'reveal'],
+  ])('%s in round %d sends %s, and the result is seen at once', async (button, round, order) => {
+    await shows({ round });
+    answers[`POST rooms/CDFG/${order}/${round}`] = state({ round: 8, screen: 'playing' });
+    await press(button);
+    expect(requests.at(-1)).toEqual([`POST rooms/CDFG/${order}/${round}`, 'k1']);
+    expect(text('ordinador')).toMatch(/Sona una obra/);
+  });
+
+  test('the answer is in the language of the phone, and goes away in the next round', async () => {
+    await shows({ round: 1 });
+    expect(visible('resposta')).toBe(false);
+    await shows({ round: 1, answer: ANSWER });
+    expect(visible('resposta')).toBe(true);
+    expect(text('resposta')).toMatch(/^Alosa/);
+    await shows({ round: 2 });
+    expect(visible('resposta')).toBe(false);
+  });
+
+  test('leaving hides the orders and the answer', async () => {
+    await shows({ round: 1, answer: ANSWER });
+    document.getElementById('surt').click();
+    expect(visible('ordres')).toBe(false);
+    expect(visible('resposta')).toBe(false);
   });
 });

@@ -4,10 +4,15 @@ import { LETTERS } from '../../web/shared/code.js';
 
 const HOUR = 60 * 60 * 1000;
 let time, rooms;
+const PIECES = [1, 2, 3].map((n) => ({ videos: [`video${n}`], answer: { id: `work${n}` } }));
+const draw = (used) => {
+  used.add(used.size);
+  return PIECES[used.size - 1];
+};
 const now = () => time;
 beforeEach(() => {
   time = 1_000_000;
-  rooms = createRooms({ now });
+  rooms = createRooms({ now, draw });
 });
 
 test('the limits', () => {
@@ -24,20 +29,20 @@ describe('creating', () => {
 
   test('never repeats the code of another game', () => {
     const codes = ['CCCC', 'CCCC', 'CCCC', 'DDDD'];
-    rooms = createRooms({ now, newCode: () => codes.shift() });
+    rooms = createRooms({ now, draw, newCode: () => codes.shift() });
     expect(rooms.create().code).toBe('CCCC');
     expect(rooms.create().code).toBe('DDDD');
   });
 
   test('stops at the limit, until an old game is deleted', () => {
-    rooms = createRooms({ now, limits: { ...LIMITS, rooms: 2 } });
+    rooms = createRooms({ now, draw, limits: { ...LIMITS, rooms: 2 } });
     rooms.create();
     time += 1;
     const second = rooms.create();
     expect(() => rooms.create()).toThrow('too_many_rooms');
     time += LIMITS.idle;
     rooms.create();
-    expect(rooms.state(second.code, second.key)).toEqual({ players: [] });
+    expect(rooms.state(second.code, second.key)).toMatchObject({ players: [] });
     expect(() => rooms.create()).toThrow('too_many_rooms');
   });
 });
@@ -49,8 +54,8 @@ describe('joining', () => {
     const b = rooms.join(code);
     expect(a.code).toBe(code);
     expect(a.key).not.toBe(b.key);
-    expect(rooms.state(code, a.key)).toEqual({ number: 1, laptop: true });
-    expect(rooms.state(code, b.key)).toEqual({ number: 2, laptop: true });
+    expect(rooms.state(code, a.key)).toMatchObject({ number: 1, laptop: true });
+    expect(rooms.state(code, b.key)).toMatchObject({ number: 2, laptop: true });
   });
 
   test('needs an existing game', () => {
@@ -58,7 +63,7 @@ describe('joining', () => {
   });
 
   test('stops when the game is full', () => {
-    rooms = createRooms({ now, limits: { ...LIMITS, players: 2 } });
+    rooms = createRooms({ now, draw, limits: { ...LIMITS, players: 2 } });
     const { code } = rooms.create();
     rooms.join(code);
     rooms.join(code);
@@ -73,13 +78,13 @@ describe('leaving', () => {
     expect(rooms.leave(code, a.key)).toEqual({});
     expect(() => rooms.state(code, a.key)).toThrow('wrong_key');
     rooms.join(code);
-    expect(rooms.state(code, key)).toEqual({ players: [{ number: 2, contact: true }] });
+    expect(rooms.state(code, key)).toMatchObject({ players: [{ number: 2, contact: true }] });
   });
 
   test('is not for the laptop', () => {
     const { code, key } = rooms.create();
     expect(() => rooms.leave(code, key)).toThrow('wrong_key');
-    expect(rooms.state(code, key)).toEqual({ players: [] });
+    expect(rooms.state(code, key)).toMatchObject({ players: [] });
   });
 });
 
@@ -96,13 +101,13 @@ describe('the state', () => {
     const { code, key } = rooms.create();
     const player = rooms.join(code);
     time += LIMITS.contact;
-    expect(rooms.state(code, key)).toEqual({ players: [{ number: 1, contact: true }] });
+    expect(rooms.state(code, key)).toMatchObject({ players: [{ number: 1, contact: true }] });
     time += 1;
-    expect(rooms.state(code, key)).toEqual({ players: [{ number: 1, contact: false }] });
-    expect(rooms.state(code, player.key)).toEqual({ number: 1, laptop: true });
-    expect(rooms.state(code, key)).toEqual({ players: [{ number: 1, contact: true }] });
+    expect(rooms.state(code, key)).toMatchObject({ players: [{ number: 1, contact: false }] });
+    expect(rooms.state(code, player.key)).toMatchObject({ number: 1, laptop: true });
+    expect(rooms.state(code, key)).toMatchObject({ players: [{ number: 1, contact: true }] });
     time += LIMITS.contact + 1;
-    expect(rooms.state(code, player.key)).toEqual({ number: 1, laptop: false });
+    expect(rooms.state(code, player.key)).toMatchObject({ number: 1, laptop: false });
   });
 
   test('a game ends when nobody has used it for a long time', () => {
@@ -116,5 +121,83 @@ describe('the state', () => {
     time += LIMITS.idle + 1;
     expect(() => rooms.state(code, key)).toThrow('room_not_found');
     expect(() => rooms.join(code)).toThrow('room_not_found');
+  });
+});
+
+describe('playing', () => {
+  let code, laptop, phone;
+  beforeEach(() => {
+    const room = rooms.create();
+    code = room.code;
+    laptop = room.key;
+    phone = rooms.join(code).key;
+  });
+
+  test('before the first piece', () => {
+    expect(rooms.state(code, laptop)).toEqual({
+      round: 0,
+      play: 0,
+      screen: 'silent',
+      videos: [],
+      answer: null,
+      players: [{ number: 1, contact: true }],
+    });
+    expect(rooms.state(code, phone)).toEqual({
+      round: 0,
+      screen: 'silent',
+      answer: null,
+      number: 1,
+      laptop: true,
+    });
+    expect(rooms.reveal(code, phone, 0).answer).toBeNull();
+  });
+
+  test('only the laptop gets the videos, and nobody the answer until it is asked for', () => {
+    const seen = rooms.next(code, phone, 0);
+    expect(seen).toEqual({ round: 1, screen: 'silent', answer: null, number: 1, laptop: true });
+    expect(rooms.state(code, laptop)).toMatchObject({
+      round: 1,
+      play: 1,
+      videos: ['video1'],
+      answer: null,
+    });
+    expect(rooms.reveal(code, phone, 1)).toMatchObject({ round: 1, answer: { id: 'work1' } });
+    expect(rooms.state(code, laptop)).toMatchObject({ play: 1, answer: { id: 'work1' } });
+  });
+
+  test('the next piece is another one, and its answer is not seen yet', () => {
+    rooms.next(code, phone, 0);
+    rooms.reveal(code, phone, 1);
+    expect(rooms.next(code, phone, 1)).toMatchObject({ round: 2, answer: null });
+    expect(rooms.state(code, laptop)).toMatchObject({ play: 2, videos: ['video2'] });
+  });
+
+  test('playing again changes only what the laptop has to do', () => {
+    rooms.next(code, phone, 0);
+    expect(rooms.replay(code, phone, 1)).toMatchObject({ round: 1, answer: null });
+    expect(rooms.state(code, laptop)).toMatchObject({ round: 1, play: 2, videos: ['video1'] });
+  });
+
+  test('orders for another round do nothing', () => {
+    rooms.next(code, phone, 0);
+    const before = rooms.state(code, laptop);
+    for (const order of ['next', 'replay', 'reveal'])
+      expect(rooms[order](code, phone, 0)).toMatchObject({ round: 1, answer: null });
+    expect(rooms.state(code, laptop)).toEqual(before);
+  });
+
+  test('orders come only from phones', () => {
+    for (const order of ['next', 'replay', 'reveal']) {
+      expect(() => rooms[order](code, laptop, 0)).toThrow('wrong_key');
+      expect(() => rooms[order](code, 'x', 0)).toThrow('wrong_key');
+    }
+  });
+
+  test('phones see what the laptop says that it is doing', () => {
+    expect(rooms.report(code, laptop, 'playing')).toEqual({});
+    expect(rooms.state(code, phone).screen).toBe('playing');
+    expect(() => rooms.report(code, phone, 'failed')).toThrow('wrong_key');
+    expect(() => rooms.report(code, laptop, 'other')).toThrow('not_found');
+    expect(rooms.state(code, phone).screen).toBe('playing');
   });
 });

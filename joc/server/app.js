@@ -46,8 +46,8 @@ function redirect(res, location) {
   res.end();
 }
 
-export function createApp({ root, sourceUrl, now = Date.now }) {
-  const api = createApi({ now });
+export function createApp({ root, sourceUrl, draw, now = Date.now }) {
+  const api = createApi({ now, draw });
 
   async function sendFile(req, res, { file, english }) {
     const extension = path.extname(file);

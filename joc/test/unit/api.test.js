@@ -6,6 +6,7 @@ beforeEach(() => {
   time = 0;
   api = createApi({
     now: () => time,
+    draw: () => ({ videos: ['v'], answer: { id: 'w' } }),
     networkInterfaces: () => ({ en0: [{ family: 'IPv4', internal: false, address: '10.0.0.2' }] }),
   });
 });
@@ -26,14 +27,27 @@ test('a laptop and a phone share a game', () => {
   expect(joined.status).toBe(200);
   const phone = joined.data;
   const room = `/rooms/${laptop.code}`;
-  expect(ask('GET', room, laptop)).toEqual({
+  expect(ask('GET', room, laptop)).toMatchObject({
     status: 200,
     data: { players: [{ number: 1, contact: true }] },
   });
-  expect(ask('GET', room, phone)).toEqual({ status: 200, data: { number: 1, laptop: true } });
+  expect(ask('GET', room, phone)).toMatchObject({ status: 200, data: { number: 1, laptop: true } });
   expect(ask('DELETE', `${room}/players`, phone)).toEqual({ status: 200, data: {} });
   expect(ask('GET', room, phone)).toEqual(error(403, 'wrong_key'));
   expect(ask('GET', room)).toEqual(error(403, 'wrong_key'));
+});
+
+test('orders and reports', () => {
+  const laptop = ask('POST', '/rooms').data;
+  const room = `/rooms/${laptop.code}`;
+  const phone = ask('POST', `${room}/players`).data;
+  expect(ask('POST', `${room}/screen/ready`, laptop)).toEqual({ status: 200, data: {} });
+  expect(ask('POST', `${room}/next/0`, phone).data).toMatchObject({ round: 1, screen: 'ready' });
+  expect(ask('POST', `${room}/replay/1`, phone).data).toMatchObject({ round: 1, answer: null });
+  expect(ask('GET', room, laptop).data).toMatchObject({ play: 2, videos: ['v'] });
+  expect(ask('POST', `${room}/reveal/1`, phone).data).toMatchObject({ answer: { id: 'w' } });
+  expect(ask('POST', `${room}/next/1/2`, phone)).toEqual(error(404, 'not_found'));
+  expect(ask('POST', `${room}/screen/other`, laptop)).toEqual(error(404, 'not_found'));
 });
 
 test('the address in the local network', () => {

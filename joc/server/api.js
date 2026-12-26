@@ -24,36 +24,43 @@ const keyOf = (req) => req.headers.authorization?.replace('Bearer ', '');
 const isTooLarge = ({ headers }) =>
   'transfer-encoding' in headers || Number(headers['content-length'] ?? 0) > MAX_BODY;
 
-export function createApi({ now, networkInterfaces = os.networkInterfaces }) {
-  const rooms = createRooms({ now });
+export function createApi({ now, draw, networkInterfaces = os.networkInterfaces }) {
+  const rooms = createRooms({ now, draw });
   const creations = createLimiter({ now, perMinute: NEW_ROOMS_PER_MINUTE });
   const mistakes = createLimiter({ now, perMinute: WRONG_TRIES_PER_MINUTE });
 
   const actions = {
-    'GET /health': () => ({ ok: true }),
-    'GET /network': (req) => ({ address: lanAddress(req.headers.host, networkInterfaces()) }),
-    'POST /rooms': (req) => {
+    'GET health': () => ({ ok: true }),
+    'GET network': (req) => ({ address: lanAddress(req.headers.host, networkInterfaces()) }),
+    'POST rooms': (req) => {
       const visitor = visitorOf(req);
       if (creations.spent(visitor)) throw new GameError('too_many_tries');
       creations.spend(visitor);
       return rooms.create();
     },
-    'GET /rooms/:code': (req, code) => rooms.state(code, keyOf(req)),
-    'POST /rooms/:code/players': (req, code) => rooms.join(code),
-    'DELETE /rooms/:code/players': (req, code) => rooms.leave(code, keyOf(req)),
+    'GET rooms/:code': (req, code) => rooms.state(code, keyOf(req)),
+    'POST rooms/:code/players': (req, code) => rooms.join(code),
+    'DELETE rooms/:code/players': (req, code) => rooms.leave(code, keyOf(req)),
+    'POST rooms/:code/screen/:value': (req, code, value) => rooms.report(code, keyOf(req), value),
+    'POST rooms/:code/next/:value': (req, code, value) =>
+      rooms.next(code, keyOf(req), Number(value)),
+    'POST rooms/:code/replay/:value': (req, code, value) =>
+      rooms.replay(code, keyOf(req), Number(value)),
+    'POST rooms/:code/reveal/:value': (req, code, value) =>
+      rooms.reveal(code, keyOf(req), Number(value)),
   };
 
   function run(req, pathname) {
     if (isTooLarge(req)) throw new GameError('too_large');
-    const code = pathname.split('/')[3]; // /api/rooms/:code/…
-    const route = pathname.slice('/api'.length).replace(`/rooms/${code}`, '/rooms/:code');
+    const parts = pathname.split('/').slice(2); // without /api/
+    const route = parts.map((part, i) => ({ 1: ':code', 3: ':value' })[i] ?? part).join('/');
     const action = actions[`${req.method} ${route}`];
     if (!action) throw new GameError('not_found');
 
     const visitor = visitorOf(req);
     if (mistakes.spent(visitor)) throw new GameError('too_many_tries');
     try {
-      return action(req, code);
+      return action(req, parts[1], parts[3]);
     } catch (error) {
       if (WRONG.has(error.message)) mistakes.spend(visitor);
       throw error;

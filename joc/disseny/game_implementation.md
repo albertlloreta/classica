@@ -31,6 +31,7 @@ A catalogue row is `[composer, genre, instruments[], seconds, award, year, perio
 - **Genre 0 is `Ballet`**, not "none". That is different from `dades/index.json`, where 0 means none.
 - Leave out rows with an empty instruments list.
 - The period is the composer's, unless the row has its own (`row[6]`, for anonymous works).
+- The archive calls some performers `NULL`, and some movements have no name. Both are left out.
 - Row numbers change with every build. Use the stable key `k` or the work id for anything saved.
 
 The server picks a work not yet used in the room, then one of its recordings, and sends the laptop the list of video ids and lengths.
@@ -45,14 +46,16 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 | `POST /api/rooms/:code/players` | Phone | Join. Returns a private key |
 | `DELETE /api/rooms/:code/players` | Phone | Leave the game |
 | `GET /api/rooms/:code` | Both | Current state, limited to what that device may see |
-| `POST /api/rooms/:code/commands` | Phone | `start`, `next`, `replay`, `give_up` |
-| `POST /api/rooms/:code/guesses` | Phone | Send a guess |
-| `POST /api/rooms/:code/screen` | Laptop | Report `ready`, `playing`, `failed` or `ended` |
+| `POST /api/rooms/:code/next/:round` | Phone | Start, or go on to the next piece |
+| `POST /api/rooms/:code/replay/:round` | Phone | Play the piece from the beginning |
+| `POST /api/rooms/:code/reveal/:round` | Phone | Show the answer, on every device |
+| `POST /api/rooms/:code/guesses` | Phone | Send a guess (not built yet) |
+| `POST /api/rooms/:code/screen/:status` | Laptop | Report `silent`, `ready`, `playing` or `failed` |
 | `GET /api/network` | Laptop | The computer's address in the local network, when its page was opened as `localhost`. The QR code needs one that a phone can reach |
 | `GET /api/titles` | Phone | Titles in both languages, for the search |
 
 - **The answer is never sent to a phone** until that player's round is over.
-- Commands and guesses carry an id, so a repeated request isn't counted twice.
+- Orders name the round that the phone was seeing. One for another round does nothing, so a double tap, or two players at once, can't skip a piece.
 - Each device sends its private key as `Authorization: Bearer <key>`.
 - Errors are codes with a suitable HTTP status, never sentences.
 
@@ -77,7 +80,8 @@ Rooms are kept in memory. A restart ends games in progress, and only one web pro
 ## 5. The laptop
 
 - One YouTube player, at least 200×200, with nothing in front of it. No second hidden player.
-- The first click turns on the sound and tells the server the laptop is ready.
+- The first click turns on the sound and tells the server the laptop is ready. YouTube is not contacted before it.
+- The player is near the top of the page, so that more than half of it is seen on a small laptop.
 - Keep the page in front and the screen awake (the browser's Wake Lock, where available). YouTube requires the player to be visible when a piece starts automatically.
 - Hide our own text about the piece until the round is over. This helps against glances, but the video still shows the cover.
 - When a video fails (`onError`), report it. The server sends another piece without using up a guess, and stops after several failures in a row with a message on the phone.

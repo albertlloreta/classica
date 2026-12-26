@@ -74,7 +74,7 @@ describe('API', () => {
     const created = JSON.parse((await request('/api/rooms', { method: 'POST' })).body);
     const headers = { Authorization: `Bearer ${created.key}` };
     const state = await request(`/api/rooms/${created.code}`, { headers });
-    expect(state).toMatchObject({ status: 200, body: '{"players":[]}' });
+    expect(state).toMatchObject({ status: 200, body: expect.stringContaining('"players":[]') });
   });
 
   test('unknown addresses answer with a code', async () => {

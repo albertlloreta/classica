@@ -1,15 +1,18 @@
 // The phone's page: joins the game whose code is after the # of the address
+import { showAnswer } from './answer.js';
 import { call, ENDED, every } from './call.js';
 import { message } from './messages.js';
 import { tidy } from './shared/code.js';
+import { FAILED, PLAYING, SILENT } from './shared/screens.js';
 import { forget, load, save } from './store.js';
 
 const STORED = 'joc.mobil';
 
-export function startPhone({ t }) {
+export function startPhone({ t, lang }) {
   const element = (id) => document.getElementById(id);
   let room = null;
   let wanted = null; // the code of the game that this phone is in, or is joining
+  let round; // the one that this phone is showing
 
   function show(error) {
     element('entrada').hidden = room !== null;
@@ -17,6 +20,31 @@ export function startPhone({ t }) {
     element('problema').textContent = error ? message(t, error) : '';
     element('qui').textContent = '';
     element('ordinador').textContent = '';
+    element('ordres').hidden = true;
+    showAnswer(element('resposta'), null);
+  }
+
+  function laptopText({ laptop, screen, round, answer }) {
+    if (!laptop)
+      return t("S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.");
+    if (screen === SILENT) return t("Clica «Activa el so» a l'ordinador.");
+    if (!round) return t("L'ordinador està a punt.");
+    if (screen === FAILED) return t('Aquesta obra no es pot reproduir. Passa a la següent.');
+    if (answer) return '';
+    if (screen === PLAYING) return t('Sona una obra. Quina és?');
+    return t("L'obra encara no sona. Si no comença, clica el vídeo de l'ordinador.");
+  }
+
+  function showGame(data) {
+    round = data.round;
+    element('qui').textContent = t('Partida {0} · Mòbil {1}', room.code, data.number);
+    element('ordinador').textContent = laptopText(data);
+    element('ordres').hidden = !data.laptop || data.screen === SILENT;
+    element('comenca').hidden = round > 0;
+    element('mostra').hidden = !round || data.answer !== null;
+    element('torna').hidden = !round;
+    element('seguent').hidden = !round;
+    showAnswer(element('resposta'), data.answer, { t, lang });
   }
 
   async function enter() {
@@ -68,20 +96,25 @@ export function startPhone({ t }) {
   if (saved && !tidy(location.hash)) location.replace(`#${saved.code}`);
   enter();
 
-  every(async () => {
-    if (!room) return;
+  async function ask(method, path) {
     const asked = room;
-    const { data, error } = await call('GET', `rooms/${room.code}`, room.key);
+    const { data, error } = await call(method, `rooms/${room.code}${path}`, room.key);
     if (room !== asked) return; // it has left meanwhile
     if (ENDED.has(error)) {
       goOut(error);
       return;
     }
     element('problema').textContent = error ? message(t, error) : '';
-    if (error) return;
-    element('qui').textContent = t('Partida {0} · Mòbil {1}', room.code, data.number);
-    element('ordinador').textContent = data.laptop
-      ? t("L'ordinador està connectat.")
-      : t("S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.");
+    if (data) showGame(data);
+  }
+  const order = (button, command) =>
+    element(button).addEventListener('click', () => ask('POST', `/${command}/${round}`));
+  order('comenca', 'next');
+  order('seguent', 'next');
+  order('torna', 'replay');
+  order('mostra', 'reveal');
+
+  every(async () => {
+    if (room) await ask('GET', '');
   });
 }
