@@ -2,25 +2,29 @@
 import { showAnswer } from './answer.js';
 import { call, ENDED, every } from './call.js';
 import { message } from './messages.js';
+import { createSearch } from './search.js';
 import { tidy } from './shared/code.js';
 import { FAILED, PLAYING, SILENT } from './shared/screens.js';
 import { forget, load, save } from './store.js';
 
 const STORED = 'joc.mobil';
 
-export function startPhone({ t, lang }) {
+export function startPhone({ t, lang, english }) {
   const element = (id) => document.getElementById(id);
+  const search = createSearch({ t, lang, english });
   let room = null;
   let wanted = null; // the code of the game that this phone is in, or is joining
   let round; // the one that this phone is showing
 
   function show(error) {
+    round = undefined;
     element('entrada').hidden = room !== null;
     element('partida').hidden = room === null;
     element('problema').textContent = error ? message(t, error) : '';
     element('qui').textContent = '';
     element('ordinador').textContent = '';
     element('ordres').hidden = true;
+    element('busca').hidden = true;
     showAnswer(element('resposta'), null);
   }
 
@@ -36,10 +40,15 @@ export function startPhone({ t, lang }) {
   }
 
   function showGame(data) {
+    if (round !== data.round) search.clear();
     round = data.round;
+    const canPlay = data.laptop && data.screen !== SILENT;
+    const guessing = canPlay && round > 0 && !data.answer;
     element('qui').textContent = t('Partida {0} · Mòbil {1}', room.code, data.number);
     element('ordinador').textContent = laptopText(data);
-    element('ordres').hidden = !data.laptop || data.screen === SILENT;
+    element('ordres').hidden = !canPlay;
+    element('busca').hidden = !guessing;
+    if (guessing) search.prepare();
     element('comenca').hidden = round > 0;
     element('mostra').hidden = !round || data.answer !== null;
     element('torna').hidden = !round;

@@ -3,12 +3,19 @@
 import path from 'node:path';
 import { createApp } from './app.js';
 import { createDraw, loadPieces } from './pieces.js';
+import { listTitles } from './titles.js';
 
 const port = Number(process.env.PORT) || 5000; // Dokku sets PORT; 5000 is its own default
 const root = path.resolve(import.meta.dirname, '../..');
 const sourceUrl = process.env.SOURCE_URL || 'https://github.com/pconrad/classica';
 
-const server = createApp({ root, sourceUrl, draw: createDraw(loadPieces(root)) });
+const pieces = loadPieces(root);
+const server = createApp({
+  root,
+  sourceUrl,
+  draw: createDraw(pieces),
+  titles: JSON.stringify(listTitles(pieces)),
+});
 server.listen(port, () => console.log(`Listening on http://localhost:${port}/`));
 
 // Dokku stops the old container with SIGTERM on every deploy

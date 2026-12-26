@@ -52,7 +52,7 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 | `POST /api/rooms/:code/guesses` | Phone | Send a guess (not built yet) |
 | `POST /api/rooms/:code/screen/:status` | Laptop | Report `silent`, `ready`, `playing` or `failed` |
 | `GET /api/network` | Laptop | The computer's address in the local network, when its page was opened as `localhost`. The QR code needs one that a phone can reach |
-| `GET /api/titles` | Phone | Titles in both languages, for the search |
+| `GET /api/titles` | Phone | Titles in both languages, for the search, with the most recorded works first. Browsers keep it |
 
 - **The answer is never sent to a phone** until that player's round is over.
 - Orders name the round that the phone was seeing. One for another round does nothing, so a double tap, or two players at once, can't skip a piece.
@@ -90,7 +90,7 @@ Rooms are kept in memory. A restart ends games in progress, and only one web pro
 ## 6. The phone
 
 - Loads `radio/cataleg.json` to work out which choices are still possible.
-- **Search:** ignores accents and case, every word must match, and looks in Catalan titles, English titles and catalogue numbers. Results are in the phone's language.
+- **Search:** ignores accents and case, every word must match, and looks in titles and composers in both languages and in catalogue numbers. Words can be incomplete, but not numbers. Up to 8 results are shown, in the phone's language, with the most recorded works first.
 - **Narrowing:** the custom radio's `tria()` can't be used, because it accepts works with *any* chosen instrument and can't exclude wrong guesses. Confirmed instruments must *all* be present.
 - Keeps its key in `localStorage`, so a reload returns to the same round.
 

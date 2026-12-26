@@ -15,7 +15,7 @@
       import { startPage } from '../page.js';
       import { startPhone } from '../phone.js';
       startPage({ t, lang: LANG, otherAddress: altreIdioma });
-      startPhone({ t, lang: LANG });
+      startPhone({ t, lang: LANG, english: EN });
     </script>
   </head>
   <body class="jc">
@@ -48,6 +48,26 @@
       <section id="partida" hidden>
         <p class="jc-qui" id="qui"></p>
         <p id="ordinador" role="status"></p>
+        <div class="jc-busca" id="busca" hidden>
+          <label for="obra">Busca l'obra: títol, compositor o número de catàleg</label>
+          <input
+            id="obra"
+            type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls="resultats"
+            aria-expanded="false"
+            aria-describedby="recompte"
+            autocomplete="off"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="done"
+          />
+          <p id="recompte" role="status"></p>
+          <ul id="resultats" role="listbox" aria-label="Obres" hidden></ul>
+        </div>
+        <p class="jc-triada" id="triada" role="status"></p>
         <div class="jc-ordres" id="ordres" hidden>
           <button type="button" id="comenca">Comença</button>
           <button type="button" id="mostra">Mostra la resposta</button>

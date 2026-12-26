@@ -31,7 +31,7 @@ beforeAll(async () => {
   }
   await mkdir(path.join(root, 'folder.json'));
   await chmod(path.join(root, 'unreadable.json'), 0);
-  server = createApp({ root, sourceUrl: 'https://example.org/source' });
+  server = createApp({ root, sourceUrl: 'https://example.org/source', titles: '{"é":1}' });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   port = server.address().port;
 });
@@ -75,6 +75,19 @@ describe('API', () => {
     const headers = { Authorization: `Bearer ${created.key}` };
     const state = await request(`/api/rooms/${created.code}`, { headers });
     expect(state).toMatchObject({ status: 200, body: expect.stringContaining('"players":[]') });
+  });
+
+  test('browsers keep the list of titles', async () => {
+    const first = await request('/api/titles');
+    expect(first).toMatchObject({ status: 200, body: '{"é":1}' });
+    expect(first.headers).toMatchObject({
+      'content-type': 'application/json; charset=utf-8',
+      'content-length': '8',
+      'cache-control': 'no-cache',
+    });
+    const headers = { 'If-None-Match': first.headers.etag };
+    expect(await request('/api/titles', { headers })).toMatchObject({ status: 304, body: '' });
+    expect((await request('/api/titles', { method: 'POST' })).status).toBe(405);
   });
 
   test('unknown addresses answer with a code', async () => {

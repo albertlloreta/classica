@@ -29,6 +29,8 @@ const CACHE = {
 };
 const REVALIDATE = 'no-cache'; // everything else is checked with its ETag on every use
 
+const TITLES = '/api/titles';
+
 const MISSING = new Set(['ENOENT', 'ENOTDIR', 'EISDIR']);
 
 function sendText(res, status, message, headers) {
@@ -46,7 +48,22 @@ function redirect(res, location) {
   res.end();
 }
 
-export function createApp({ root, sourceUrl, draw, now = Date.now }) {
+function sendBody(req, res, { body, type, cache }) {
+  const etag = `W/"${createHash('sha256').update(body).digest('base64url')}"`;
+  const headers = { ETag: etag, 'Cache-Control': cache };
+  if (req.headers['if-none-match'] === etag) {
+    res.writeHead(304, headers);
+    return res.end();
+  }
+  res.writeHead(200, {
+    ...headers,
+    'Content-Type': type,
+    'Content-Length': Buffer.byteLength(body),
+  });
+  res.end(body); // Node leaves the body out for HEAD
+}
+
+export function createApp({ root, sourceUrl, draw, titles, now = Date.now }) {
   const api = createApi({ now, draw });
 
   async function sendFile(req, res, { file, english }) {
@@ -63,25 +80,21 @@ export function createApp({ root, sourceUrl, draw, now = Date.now }) {
     }
     if (extension === '.html') body = Buffer.from(adapt(body.toString(), { english, sourceUrl }));
 
-    const etag = `W/"${createHash('sha256').update(body).digest('base64url')}"`;
-    const headers = { ETag: etag, 'Cache-Control': CACHE[extension] ?? REVALIDATE };
-    if (req.headers['if-none-match'] === etag) {
-      res.writeHead(304, headers);
-      return res.end();
-    }
-    res.writeHead(200, { ...headers, 'Content-Type': type, 'Content-Length': body.length });
-    res.end(body); // Node leaves the body out for HEAD
+    sendBody(req, res, { body, type, cache: CACHE[extension] ?? REVALIDATE });
   }
 
   async function handle(req, res) {
     const url = new URL('http://localhost' + req.url);
-    if (url.pathname.startsWith('/api/')) {
+    if (url.pathname.startsWith('/api/') && url.pathname !== TITLES) {
       const { status, data } = api(req, url.pathname);
       return sendJson(res, status, data);
     }
 
     if (req.method !== 'GET' && req.method !== 'HEAD')
       return sendText(res, 405, 'Method not allowed', { Allow: 'GET, HEAD' });
+    // It is long and always the same, so browsers keep it
+    if (url.pathname === TITLES)
+      return sendBody(req, res, { body: titles, type: TYPES['.json'], cache: REVALIDATE });
     if (url.pathname === '/robots.txt') return sendText(res, 200, 'User-agent: *\nDisallow: /\n');
 
     const pathname = decodeURIComponent(url.pathname);

@@ -51,6 +51,15 @@ Object.assign(EN, {
   'Sona una obra. Quina és?': 'A piece is playing. What is it?',
   'Aquesta obra no es pot reproduir. Passa a la següent.':
     "This piece can't be played. Go on to the next one.",
+  "Busca l'obra: títol, compositor o número de catàleg":
+    'Search for the piece: title, composer or catalogue number',
+  Obres: 'Pieces',
+  "S'està carregant la llista d'obres…": 'Loading the list of pieces…',
+  'Obres trobades: {0}': 'Pieces found: {0}',
+  'Hi ha més obres. Escriu més paraules per trobar la teva.':
+    'There are more pieces. Type more words to find yours.',
+  'Cap obra amb aquestes paraules.': 'No piece has these words.',
+  'Has triat: {0}': 'You chose: {0}',
   Comença: 'Start',
   'Mostra la resposta': 'Show the answer',
   'Torna-la a posar': 'Play it again',
