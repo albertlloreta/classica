@@ -18,7 +18,7 @@ Everything is inside `joc/`, so the original site and radio stay as they are. It
 - `/joc/` is Catalan and `/en/joc/` is English, using the site's [i18n.js](../../i18n.js). The Catalan text is the key: `t('Endevina')`.
 - English text goes in `joc/web/en-joc.js`, in the same change as the Catalan.
 - **The server never sends text for display.** It sends codes and ids, such as `room_not_found`, a composer id or a genre name, and each page shows them in its own language. This is what lets devices in different languages share a game.
-- Periods, genres, instruments and composers already have translations in `i18n/en-vocab.js` and `linia.js`. English titles are in `i18n/titols-en.json`, by work id, and movements in `i18n/movs-en.json`.
+- Periods already have translations in `i18n/en-vistes.js`, and genres, instruments and composers in `i18n/en-vocab.js`. Both pages load these files. English titles are in `i18n/titols-en.json`, by work id, and movements in `i18n/movs-en.json`.
 - The QR code opens the phone page in the laptop's language. The phone can switch without leaving the game.
 - A test checks that every text used by the game has an English entry, and that no entry is unused.
 

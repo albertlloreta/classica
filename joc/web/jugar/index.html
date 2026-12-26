@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Juga des del mòbil · Endevina l'obra</title>
+    <link rel="icon" type="image/svg+xml" href="../../logo/icona.svg" />
+    <link rel="stylesheet" href="../../estil.css" />
+    <link rel="stylesheet" href="../joc.css" />
+    <script src="../../i18n.js"></script>
+    <script src="../../i18n/en-vistes.js"></script>
+    <script src="../../i18n/en-vocab.js"></script>
+    <script src="../en-joc.js"></script>
+    <script type="module">
+      import { startPage } from '../page.js';
+      startPage({ t, lang: LANG, otherAddress: altreIdioma });
+    </script>
+  </head>
+  <body class="jc">
+    <div class="util">
+      <a class="idioma" id="idioma" href="/en/joc/jugar/" hreflang="en" lang="en" translate="no"
+        >English</a
+      >
+    </div>
+    <header class="cap">
+      <a class="jc-marca" href="../../" translate="no"
+        ><img src="../../logo/cecilia.svg" alt="Cecília"
+      /></a>
+    </header>
+    <main>
+      <h1>Endevina l'obra</h1>
+      <p class="jc-intro">Escolta l'obra que sona a l'ordinador i digues quina és.</p>
+      <p>No miris la pantalla de l'ordinador!</p>
+      <p class="jc-avis">El joc encara s'està construint.</p>
+    </main>
+    <footer class="peu">
+      <a href="https://github.com/albertlloreta/classica">Codi font</a>
+    </footer>
+  </body>
+</html>
