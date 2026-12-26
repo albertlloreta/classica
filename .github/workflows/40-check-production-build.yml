@@ -28,7 +28,7 @@ jobs:
             echo "$status $1"
             [ "$status" = "$2" ] || { echo "::error::$1 answered $status, not $2"; exit 1; }
           }
-          for page in / /en/ /radio/ /en/radio/ /legal.html /en/legal.html /dades/index.json /radio/cataleg.json; do check "$page" 200; done
+          for page in / /en/ /joc/ /en/joc/ /joc/jugar/ /en/joc/jugar/ /radio/ /en/radio/ /legal.html /en/legal.html /dades/index.json /radio/cataleg.json; do check "$page" 200; done
           for page in /dades.json /app.json /joc/server/app.js /scripts/build.py; do check "$page" 404; done
           curl -fsS http://localhost:5000/en/ | grep -q '<html lang="en"'
       - name: Check that it does not run as root, and that it stops when asked

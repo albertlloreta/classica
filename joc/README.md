@@ -6,13 +6,35 @@
 
 Un petit servidor de Node per al joc «Endevina l'obra». Serveix la web, també la versió anglesa a `/en/`, i acollirà l'API del joc. No té dependències. La configuració de Cloudflare (`src/worker.js`, `wrangler.jsonc`) no canvia.
 
+### Executar-lo en local
+
+Cal Node 22 o posterior. No cal instal·lar res més. Des de la carpeta principal del repositori:
+
 ```sh
-cd joc
-npm start     # http://localhost:5000/ i http://localhost:5000/en/
-npm test
+cd joc && PORT=8080 npm start
 ```
 
-Cal Node 22 o posterior. Les comprovacions s'expliquen a la secció en anglès, i GitHub les passa a cada «pull request». La cobertura de les proves i la de mutacions han de ser sempre del 100 %. Per desplegar-lo a Dokku, vegeu les ordres de la secció en anglès. Només hi pot haver un procés web, perquè les partides es desaran a la memòria.
+| Pàgina | Català | Anglès |
+|---|---|---|
+| Joc, a l'ordinador | http://localhost:8080/joc/ | http://localhost:8080/en/joc/ |
+| Joc, al mòbil | http://localhost:8080/joc/jugar/ | http://localhost:8080/en/joc/jugar/ |
+| Web | http://localhost:8080/ | http://localhost:8080/en/ |
+
+Per aturar-lo, premeu Ctrl+C. Sense `PORT`, fa servir el port 5000, que al Mac sol estar ocupat pel receptor d'AirPlay.
+
+**Des del mòbil:** amb el servidor en marxa, busqueu l'adreça Wi-Fi de l'ordinador en una altra finestra del terminal. Al Mac:
+
+```sh
+ipconfig getifaddr en0
+```
+
+Si surt `192.168.1.20`, per exemple, obriu `http://192.168.1.20:8080/joc/jugar/` al mòbil. Si no surt res, proveu `en1` en lloc d'`en0`. El mòbil ha de ser a la mateixa xarxa Wi-Fi. Les xarxes de campus o de convidats sovint no deixen que els aparells es connectin entre ells.
+
+De moment el joc encara no es pot jugar: només hi ha les dues pàgines.
+
+### Comprovacions i desplegament
+
+Les comprovacions s'expliquen a la secció en anglès, i GitHub les passa a cada «pull request». La cobertura de les proves i la de mutacions han de ser sempre del 100 %. Per desplegar-lo a Dokku, vegeu les ordres de la secció en anglès. Només hi pot haver un procés web, perquè les partides es desaran a la memòria.
 
 En servir les pàgines, aquesta còpia no envia visites a les estadístiques de la web original, enllaça amb el codi font d'aquesta bifurcació i demana als cercadors que no la indexin.
 
@@ -24,15 +46,35 @@ The Cloudflare setup (`src/worker.js`, `wrangler.jsonc`) is unchanged.
 
 ### Run it locally
 
-Needs Node 22 or later.
+You need Node 22 or later, and nothing else. From the top folder of the repository:
 
 ```sh
-cd joc
-npm start     # http://localhost:5000/ and http://localhost:5000/en/
-npm test
+cd joc && PORT=8080 npm start
 ```
 
-Use `PORT=8080 npm start` for another port. On a Mac, AirPlay Receiver may already be using port 5000.
+| Page | Catalan | English |
+|---|---|---|
+| Game, on the laptop | http://localhost:8080/joc/ | http://localhost:8080/en/joc/ |
+| Game, on the phone | http://localhost:8080/joc/jugar/ | http://localhost:8080/en/joc/jugar/ |
+| Site | http://localhost:8080/ | http://localhost:8080/en/ |
+
+Press Ctrl+C to stop it. Without `PORT` it uses port 5000, which AirPlay Receiver usually occupies on a Mac.
+
+While changing the server's code, use `PORT=8080 npm run dev`, which restarts it whenever you save.
+
+**On your phone:** with the server running, find your laptop's Wi-Fi address in a second terminal window. On a Mac:
+
+```sh
+ipconfig getifaddr en0
+```
+
+If that prints `192.168.1.20`, for example, open `http://192.168.1.20:8080/en/joc/jugar/` on your phone. If it prints nothing, try `en1` instead of `en0`. The phone has to be on the same Wi-Fi network, and campus or guest networks often block devices from reaching each other.
+
+The game can't be played yet: for now there are only the two pages.
+
+### Add or change text
+
+Every text is written in Catalan, with its English in `web/en-joc.js`, in the same change. The unit tests fail if either language is missing or a translation is left over. Mark names that stay the same in both with `translate="no"`.
 
 ### Check your changes
 

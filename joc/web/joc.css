@@ -1,0 +1,30 @@
+/* Endevina l'obra: the laptop and phone pages. Colours and fonts come from estil.css */
+.jc-marca img {
+  display: block;
+  height: 30px;
+}
+.jc main {
+  padding-block: 24px 48px;
+}
+.jc h1 {
+  font: 500 clamp(34px, 8vw, 56px) / 1.1 var(--tit);
+  margin-bottom: 16px;
+}
+.jc main p,
+.jc-passos {
+  max-width: 640px;
+  margin-bottom: 16px;
+}
+.jc-intro {
+  font-size: 20px;
+}
+.jc-passos {
+  padding-left: 1.4em;
+}
+.jc-passos li {
+  margin-bottom: 6px;
+}
+.jc-avis {
+  padding: 12px 16px;
+  background: var(--full);
+}

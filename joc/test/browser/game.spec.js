@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test';
+
+const PAGES = [
+  { path: '/joc/', title: { ca: "Endevina l'obra · Cecília", en: 'Guess the piece · Cecília' } },
+  {
+    path: '/joc/jugar/',
+    title: {
+      ca: "Juga des del mòbil · Endevina l'obra",
+      en: 'Play on your phone · Guess the piece',
+    },
+  },
+];
+const HEADING = { ca: "Endevina l'obra", en: 'Guess the piece' };
+const PHONE = { width: 360, height: 640 };
+
+for (const { path, title } of PAGES) {
+  for (const lang of ['ca', 'en']) {
+    const other = lang === 'ca' ? 'en' : 'ca';
+
+    test(`${path} works in ${lang}, and changing language keeps the game code`, async ({
+      page,
+      baseURL,
+    }) => {
+      const problems = [];
+      page.on('pageerror', (e) => problems.push(e.message));
+      page.on('response', (r) => {
+        if (r.status() >= 400) problems.push(`${r.status()} ${r.url()}`);
+      });
+      page.on('request', (r) => {
+        if (!r.url().startsWith(baseURL)) problems.push(`outside request: ${r.url()}`);
+      });
+      const address = { ca: path + '#ABCD', en: '/en' + path + '#ABCD' };
+
+      await page.goto(address[lang]);
+      await expect(page).toHaveTitle(title[lang]);
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(HEADING[lang]);
+
+      await page.locator('#idioma').click();
+      await expect(page).toHaveURL(baseURL + address[other]);
+      await expect(page).toHaveTitle(title[other]);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(HEADING[other]);
+      expect(problems).toEqual([]);
+    });
+
+    test(`${path} fits a phone in ${lang}`, async ({ page }) => {
+      await page.setViewportSize(PHONE);
+      await page.goto((lang === 'en' ? '/en' : '') + path);
+      const width = await page.evaluate(() => document.documentElement.scrollWidth);
+      expect(width).toBeLessThanOrEqual(PHONE.width);
+    });
+  }
+}
