@@ -43,7 +43,7 @@ const destaca=(p,q)=>(p.auto||0)-(q.auto||0)||(q.imp||0)-(p.imp||0)||!p.wd-!q.wd
 function inici(){
   const anys=D.obres.filter(o=>o.grav.length).map(o=>o.any).filter(Boolean);
   const fitxa=c=>{const o=D.obres.filter(o=>o.c===c.id).sort(destaca),v=o.slice(0,5).sort((p,q)=>(p.any||9e3)-(q.any||9e3));
-    return `<section><a class="cara" href="#/compositor/${c.id}" tabindex="-1" aria-hidden="true"><img src="img/${c.id}.jpg" onerror="this.remove()" alt="" loading="lazy"></a><div><h3><a href="#/compositor/${c.id}">${c.nom}</a></h3><p class="anys">${vida(c)}</p><ul>${v.map(o=>`<li><a href="#/obra/${o.id}">${o.titol}</a></li>`).join('')}</ul>${o.length>5?`<a class="mes" href="#/compositor/${c.id}">${o.length===6?t('1 obra més'):t('{0} obres més',nf(o.length-5))}</a>`:''}</div></section>`};
+    return `<section><a class="cara" href="#/compositor/${c.id}" tabindex="-1" aria-hidden="true">${retrat(c.id,'alt="" loading="lazy"')}</a><div><h3><a href="#/compositor/${c.id}">${c.nom}</a></h3><p class="anys">${vida(c)}</p><ul>${v.map(o=>`<li><a href="#/obra/${o.id}">${o.titol}</a></li>`).join('')}</ul>${o.length>5?`<a class="mes" href="#/compositor/${c.id}">${o.length===6?t('1 obra més'):t('{0} obres més',nf(o.length-5))}</a>`:''}</div></section>`};
   const cat=ETAPES.map(e=>`<section class="etapa e-${e.id}" id="etapa-${e.id}" tabindex="-1"><header><h2><a href="#/etapa/${e.id}">${t(e.nom)}</a></h2><p><b>${t(e.anys)}</b> ${t(e.text)}</p></header><div class="cataleg">${D.compositors.filter(c=>ETAPA_DE[c.id]===e.id).sort((p,q)=>p.neix-q.neix).map(fitxa).join('')}</div></section>`).join('');
   main.innerHTML=`<div class="inici"><h1>${t('{0} obres per escoltar, del {1} al {2}',nf(D.obres.filter(o=>o.grav.length).length),Math.min(...anys),Math.max(...anys))}</h1>${Portada.html()}${cat}</div>`;
   Portada.munta();
@@ -109,7 +109,7 @@ function compositor(id){
   if(c.anonim) return anonimP(c);
   const con=D.compositors.filter(x=>x!==c&&x.neix<c.mor&&x.mor>c.neix).map(x=>`<a href="#/compositor/${x.id}">${x.curt}</a>`);
   const cat=Cataleg(id,c,D.obres.filter(o=>o.c===id));
-  main.innerHTML=`<article class="fitxa"><img src="img/${c.id}.jpg" onerror="this.remove()" alt="${t('Retrat de {0}',c.nom)}"><div><h1>${c.nom}</h1><p class="dades">${vida(c)}, ${c.lloc}${ETAPES.find(e=>e.id===ETAPA_DE[c.id])?` · <a class="sub" href="#/etapa/${ETAPA_DE[c.id]}">${t(ETAPES.find(e=>e.id===ETAPA_DE[c.id]).nom)}</a>`:''}</p>${radioC(c,true)}<p class="prosa">${c.text}</p><div class="wiki" id="wiki"></div>${con.length?`<p class="dades">${t('Van coincidir en vida: ')}${con.join(', ')}</p>`:''}</div><aside class="mes-info" id="mes-info"></aside></article>
+  main.innerHTML=`<article class="fitxa">${retrat(c.id,`alt="${t('Retrat de {0}',c.nom)}"`)}<div><h1>${c.nom}</h1><p class="dades">${vida(c)}, ${c.lloc}${ETAPES.find(e=>e.id===ETAPA_DE[c.id])?` · <a class="sub" href="#/etapa/${ETAPA_DE[c.id]}">${t(ETAPES.find(e=>e.id===ETAPA_DE[c.id]).nom)}</a>`:''}</p>${radioC(c,true)}<p class="prosa">${c.text}</p><div class="wiki" id="wiki"></div>${con.length?`<p class="dades">${t('Van coincidir en vida: ')}${con.join(', ')}</p>`:''}</div><aside class="mes-info" id="mes-info"></aside></article>
   ${cat.html}`;
   cat.munta();
   completa(id,d=>{$('#wiki').innerHTML=viqui(d.bio);
@@ -422,7 +422,7 @@ function toca(g,i=0){
     tocaYT(p.v);
   }
   if('mediaSession' in navigator&&g.font==='ia'){
-    navigator.mediaSession.metadata=new MediaMetadata({title:mov||o.titol,artist:principal(g),album:comp(o.c).curt+': '+o.titol,artwork:[{src:new URL('img/'+o.c+'.jpg',location).href}]});
+    navigator.mediaSession.metadata=new MediaMetadata({title:mov||o.titol,artist:principal(g),album:comp(o.c).curt+': '+o.titol,artwork:RETRATS.has(o.c)?[{src:new URL('img/'+o.c+'.jpg',location).href}]:[]});
   }
   estat(true); mida();
 }

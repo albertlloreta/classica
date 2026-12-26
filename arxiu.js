@@ -87,7 +87,7 @@ const Arxiu=(()=>{
   const fitxaE=e=>`<p class="ax-autor">${t(e.anys)}</p><h3 class="ax-tit">${t(e.nom)}</h3><p class="ax-txt">${t(e.text)}</p>`;
   function fitxaC(c,sol){
     const con=D.compositors.filter(x=>x!==c&&x.neix<c.mor&&x.mor>c.neix).map(x=>`<button class="ax-chip" data-k="c" data-x="${x.id}">${x.curt}</button>`).join('');
-    return `<section class="ax-comp${sol?' sol':''}"><img src="img/${c.id}.jpg" onerror="this.remove()" alt="" loading="lazy"><p class="ax-autor">${[vida(c),c.lloc].filter(Boolean).join(' · ')}</p><h3 class="ax-tit">${c.nom}</h3><p class="ax-txt">${c.text}</p><div id="ax-cinfo"></div>${con?`<h4>${t('Van coincidir en vida')}</h4><p>${con}</p>`:''}</section>`;
+    return `<section class="ax-comp${sol?' sol':''}">${retrat(c.id,'alt="" loading="lazy"')}<p class="ax-autor">${[vida(c),c.lloc].filter(Boolean).join(' · ')}</p><h3 class="ax-tit">${c.nom}</h3><p class="ax-txt">${c.text}</p><div id="ax-cinfo"></div>${con?`<h4>${t('Van coincidir en vida')}</h4><p>${con}</p>`:''}</section>`;
   }
   const llista=(h,l)=>l?.length?`<h4>${h}</h4><ul class="ax-crit">${l.join('')}</ul>`:'';
   function info(){

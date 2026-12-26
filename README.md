@@ -13,7 +13,7 @@ Hi ha dues maneres:
 - **Només la versió catalana:** `python3 -m http.server 8797` i obrir http://localhost:8797. No cal instal·lar res.
 - **Català i anglès, com a producció:** `./desenvolupa.sh` (o `./desenvolupa.sh 8797` per triar el port) i obrir http://localhost:8797 o http://localhost:8797/en/. Cal tenir Node.js; la primera vegada `npx` baixa Wrangler.
 
-Per què calen dues? La versió anglesa viu a `/en/…`, però no hi ha cap carpeta `en/`: a producció, el Worker de Cloudflare ([src/worker.js](src/worker.js)) treu el prefix, serveix els mateixos fitxers i reescriu el títol i les metadades de l'HTML; [i18n.js](i18n.js) tria l'idioma pel camí. Un servidor de fitxers com `http.server` no coneix aquesta regla i a `/en/` respon 404 (l'enllaç «English» no funciona). `desenvolupa.sh` executa el mateix Worker en local amb `wrangler dev`, davant dels fitxers del repositori, de manera que els canvis es veuen en recarregar sense cap pas de construcció. El fitxer [.assetsignore](.assetsignore) diu a Wrangler quines carpetes no ha de servir (`.git`, `scripts`…); el desplegament ([desplega.sh](desplega.sh)) no el fa servir.
+Per què calen dues? La versió anglesa viu a `/en/…`, però al repositori no hi ha cap carpeta `en/`: la fa [construeix.sh](construeix.sh) dins de `dist/`, copiant els fitxers i canviant el títol i les metadades de l'HTML ([scripts/angles.py](scripts/angles.py)); [i18n.js](i18n.js) tria l'idioma pel camí. `desenvolupa.sh` serveix `dist/` i el refà quan canvia algun fitxer: només cal recarregar. [desplega.sh](desplega.sh) publica la mateixa carpeta.
 
 Amb `http.server`, també es pot veure l'anglès afegint `?lang=en` a l'adreça, però els enllaços entre pàgines tornen al català.
 
@@ -40,7 +40,7 @@ There are two ways:
 - **Catalan version only:** `python3 -m http.server 8797` and open http://localhost:8797. Nothing to install.
 - **Catalan and English, as in production:** `./desenvolupa.sh` (or `./desenvolupa.sh 8797` to choose the port) and open http://localhost:8797 or http://localhost:8797/en/. Requires Node.js; the first run downloads Wrangler via `npx`.
 
-Why two? The English version lives at `/en/…`, but there is no `en/` folder: in production, the Cloudflare Worker ([src/worker.js](src/worker.js)) strips the prefix, serves the same files and rewrites the HTML title and metadata; [i18n.js](i18n.js) picks the language from the path. A plain file server such as `http.server` knows nothing of this rule and answers 404 at `/en/` (the "English" link does not work). `desenvolupa.sh` runs that same Worker locally with `wrangler dev`, in front of the repository files, so edits show up on reload with no build step. The [.assetsignore](.assetsignore) file tells Wrangler which folders not to serve (`.git`, `scripts`…); deployment ([desplega.sh](desplega.sh)) does not use it.
+Why two? The English version lives at `/en/…`, but there is no `en/` folder in the repository: [construeix.sh](construeix.sh) builds it inside `dist/`, copying the files and changing the HTML title and metadata ([scripts/angles.py](scripts/angles.py)); [i18n.js](i18n.js) picks the language from the path. `desenvolupa.sh` serves `dist/` and rebuilds it when a file changes, so you only need to reload. [desplega.sh](desplega.sh) publishes that same folder.
 
 With `http.server`, English can also be viewed by adding `?lang=en` to the address, but links between pages fall back to Catalan.
 
