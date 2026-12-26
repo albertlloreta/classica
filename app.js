@@ -68,9 +68,9 @@ function Cataleg(id,c,O){
   const html=`<section class="cataleg-c"><div class="cc-cap"><h2>${c.etapa?t('Tot el catàleg: '):''}${obresN(O.length)}</h2>${linia?`<p id="estat-l" class="estat-l"></p><div class="zooms"><button id="l-mes" aria-label="${t('Apropa la cronologia')}">+</button><button id="l-menys" aria-label="${t('Allunya la cronologia')}">−</button><button id="l-tot">${c.etapa?t('Tota l\'etapa'):t('Tota la vida')}</button></div>`:''}</div>
   ${linia?`<canvas id="linia" tabindex="0" role="img" aria-label="${t("Obres de {0} per tipus i any. Fletxes per moure's, més i menys per fer zoom. La mateixa informació és a la llista de sota.",c.curt)}"></canvas>`:''}
   <div class="filtres"><label class="filtra"><span>${t('Cerca')}</span><input id="filtra" type="search" autocomplete="off" placeholder="${t('Títol, catàleg o intèrpret')}"></label>
-  ${qui.length?`<div class="fg" role="group" aria-label="${t('Compositor/a')}"><span>${t('Compositor/a')}</span><div>${qui.map(x=>boto('c',x.id,x.curt)).join('')}</div></div>`:''}
-  ${tipus.length>1?`<div class="fg" role="group" aria-label="${t("Tipus d'obra")}"><span>${t('Tipus')}</span><div>${tipus.map(g=>boto('t',g.nom,t(g.nom))).join('')}</div></div>`:''}
-  ${ins.length>1?`<div class="fg" role="group" aria-label="${t('Instruments')}"><span>${t('Instruments')}</span><div>${ins.map(([i,n])=>boto('i',i,t(n))).join('')}</div></div>`:''}
+  ${qui.length?`<div class="fg" role="group" aria-label="${t('Compositor/a')}"><span>${t('Compositor/a')}</span><div><button data-tot="c" aria-pressed="true">${t('Tots')}</button>${qui.map(x=>boto('c',x.id,x.curt)).join('')}</div></div>`:''}
+  ${tipus.length>1?`<div class="fg" role="group" aria-label="${t("Tipus d'obra")}"><span>${t('Tipus')}</span><div><button data-tot="t" aria-pressed="true">${t('Tots')}</button>${tipus.map(g=>boto('t',g.nom,t(g.nom))).join('')}</div></div>`:''}
+  ${ins.length>1?`<div class="fg" role="group" aria-label="${t('Instruments')}"><span>${t('Instruments')}</span><div><button data-tot="i" aria-pressed="true">${t('Tots')}</button>${ins.map(([i,n])=>boto('i',i,t(n))).join('')}</div></div>`:''}
   <div class="fg" role="group" aria-label="${t('Ordre')}"><span>${t('Endreça per')}</span><div class="ordre">${[['tipus','Tipus'],['etapa','Etapa'],['any','Any']].map(([k,n])=>`<button data-o="${k}">${t(n)}</button>`).join('')}</div></div></div>
   <div class="resum"><p id="resum" role="status"></p><button id="neteja" hidden>${t('Treu els filtres')}</button></div><div id="llista"></div></section>`;
   function munta(){
@@ -82,6 +82,7 @@ function Cataleg(id,c,O){
   function refes(nomesAnys){
     const v=O.filter(o=>passa(o)), filtrat=S.c.size||S.t.size||S.i.size||S.anys||S.q.trim();
     if(L&&!nomesAnys)L.filtra(o=>passa(o,'a'));
+    main.querySelectorAll('[data-tot]').forEach(b=>b.setAttribute('aria-pressed',!S[b.dataset.tot].size));
     main.querySelectorAll('[data-f]').forEach(b=>{const t=b.dataset.f!=='i',k=t?b.dataset.k:+b.dataset.k,on=S[b.dataset.f].has(k),n=t?O.filter(o=>(b.dataset.f==='t'?o.g:o.c)===k&&passa(o,b.dataset.f)).length:v.filter(o=>o.ins.includes(k)).length;b.setAttribute('aria-pressed',on);b.disabled=!n&&!on;b.querySelector('small').textContent=n});
     main.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===S.ordre));
     const sd=S.anys?O.filter(o=>!o.any&&passa(o,'a')).length:0;
@@ -96,7 +97,7 @@ function Cataleg(id,c,O){
     $('#llista').innerHTML=[...G].map(([n,{e,l}])=>`<details class="grup" ${filtrat||S.ordre!=='tipus'&&n!=='Sense data'||l.length<=16||O.length<=40?'open':''}><summary><h3>${t(n)}</h3><span>${l.length}${e?`, ${e}`:''}</span></summary><ul class="llista obres">${l.map(o=>fila(o,qui.length)).join('')}</ul></details>`).join('');
   }
   f.oninput=()=>{S.q=f.value;refes()};
-  $('.filtres').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)S.ordre=b.dataset.o;else{const s=S[b.dataset.f],k=b.dataset.f!=='i'?b.dataset.k:+b.dataset.k;s.delete(k)||s.add(k)}refes()};
+  $('.filtres').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)S.ordre=b.dataset.o;else if(b.dataset.tot)S[b.dataset.tot].clear();else{const s=S[b.dataset.f],k=b.dataset.f!=='i'?b.dataset.k:+b.dataset.k;s.delete(k)||s.add(k)}refes()};
   $('#neteja').onclick=()=>{S.c.clear();S.t.clear();S.i.clear();S.q=f.value='';S.anys=S.rang=null;L&&L.tot();refes();f.focus({preventScroll:true})};
   if(L){$('#l-mes').onclick=()=>L.zoom(.6);$('#l-menys').onclick=()=>L.zoom(1.6);$('#l-tot').onclick=L.tot}
   refes();
