@@ -56,7 +56,7 @@ Object.assign(EN,{
 'Àsia, Àfrica i Oceania':'Asia, Africa and Oceania',
 /* Regions dels Països Catalans (mapa.json «reg») */
 'Catalunya':'Catalonia',
-'País Valencià':'Valencia',
+'País Valencià':'Valencian Country',
 'Illes Balears':'Balearic Islands',
 'Catalunya Nord':'Northern Catalonia',
 
@@ -85,7 +85,7 @@ Object.assign(EN,{
 'trompeta':'trumpet',
 'guitarra':'guitar',
 'arpa':'harp',
-'piano i direcció':'piano and director',
+'piano i direcció':'piano/director',
 'òpera':'opera',
 
 /* Notes de versió (grav[].nota a dades.json): tipus de gravació */
