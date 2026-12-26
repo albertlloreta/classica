@@ -709,10 +709,6 @@ body.amb-arxiu footer.peu{display:grid}
 .mn-b svg{width:10px;height:6px;fill:none;stroke:currentColor;stroke-width:1.6;transition:transform .15s}
 .mn-b[aria-expanded="true"] svg{transform:rotate(180deg)}
 .mn-b:hover{border-bottom-color:var(--ratlla)}.mn-b.actiu{border-bottom-color:var(--vermell)}
-/* Enllaç a l'altre idioma, a la capçalera */
-.idioma{flex:none;font-size:13px;font-weight:500;color:var(--suau);white-space:nowrap;padding-block:6px;border-bottom:2px solid transparent}
-.idioma:hover{text-decoration:none;color:var(--tinta);border-bottom-color:var(--ratlla)}
-@media(max-width:760px){.idioma{padding:8px 4px;border:0}}
 .mn-sub{position:absolute;left:-14px;top:calc(100% + 6px);z-index:8;display:flex;flex-direction:column;min-width:220px;padding:6px 0;background:var(--full);box-shadow:0 6px 20px rgb(0 0 0/.12)}
 .mn-exp:not(.obert) .mn-sub{display:none}
 .cap nav .mn-sub a{padding:8px 16px;border:0}
@@ -731,3 +727,7 @@ body.amb-arxiu footer.peu{display:grid}
 :root{--play:#a8473a}
 .tira-r>button svg,#b-play,#rr-play{background:var(--play)}
 .toca.sona,.ver.sona .toca{background:var(--play);border-color:var(--play)}
+/* Franja superior: suport i idioma */
+.util{max-width:1120px;margin-inline:auto;padding:6px 24px 0;display:flex;justify-content:flex-end;gap:20px;font-size:13px;line-height:20px}
+.util a{color:var(--suau);text-decoration:none}
+.util a:hover{color:var(--tinta);text-decoration:underline;text-underline-offset:3px}

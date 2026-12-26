@@ -381,6 +381,8 @@ $('.mn-exp').addEventListener('keydown',e=>{if(e.key==='Escape'&&expObert()){e.s
 $('.mn-exp').addEventListener('focusout',e=>{if(!e.currentTarget.contains(e.relatedTarget))obreExp(false)});
 $('#menu-b').onclick=()=>{const o=$('.cap').classList.toggle('menu-obert');$('.cap').classList.remove('cerca-oberta');$('#menu-b').setAttribute('aria-expanded',o)};
 $('#cerca-b').onclick=()=>{const o=$('.cap').classList.toggle('cerca-oberta');$('.cap').classList.remove('menu-obert');$('#cerca-b').setAttribute('aria-expanded',o);if(o)$('#q').focus()};
+/* «Dona suport»: baixa al bloc de suport del peu sense tocar la ruta */
+{const b=$('#suport-b');if(b)b.addEventListener('click',e=>{e.preventDefault();$('#suport')?.scrollIntoView({behavior:'smooth'})})}
 /* Enllaç a l'altre idioma (capçalera): conserva la pàgina oberta */
 {const l=$('#idioma');if(l){l.textContent=LANG==='en'?'Català':'English';l.hreflang=l.lang=LANG==='en'?'ca':'en';const posa=()=>{l.href=altreIdioma()};posa();addEventListener('hashchange',posa);for(const e of ['pointerdown','focus','click'])l.addEventListener(e,posa)}} // replaceState no avisa: també en tocar-lo
 /* Marca què sona a la pàgina oberta */

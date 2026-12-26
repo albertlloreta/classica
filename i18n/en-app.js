@@ -4,6 +4,7 @@ const pl=(u,v)=>n=>String(n)==='1'?'1 '+u:n+' '+v;
 const ord=n=>{n=+n;return n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th')};
 const roma=x=>{const v={I:1,V:5,X:10,L:50,C:100};let n=0;for(let i=0;i<x.length;i++){const a=v[x[i]],b=v[x[i+1]]||0;n+=a<b?-a:a}return n};
 Object.assign(EN,{
+'Dona suport':'Support',
 __titol:'Cecília · Classical music sound archive',
 'Cecília · Arxiu sonor de la música clàssica':'Cecília · Classical music sound archive',
 
