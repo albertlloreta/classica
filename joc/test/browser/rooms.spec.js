@@ -9,6 +9,8 @@ const TEXTS = {
     phones: (n) => `Mòbils connectats: ${n}`,
     who: (code, n) => `Partida ${code} · Mòbil ${n}`,
     silent: "Clica «Activa el so» a l'ordinador.",
+    found: 'Variacions Goldberg',
+    chosen: 'Has triat: Variacions Goldberg (Johann Sebastian Bach · BWV 988)',
     turnOn: 'Activa el so',
     ready: "L'ordinador està a punt.",
     playing: 'Sona una obra. Quina és?',
@@ -27,6 +29,8 @@ const TEXTS = {
     phones: (n) => `Phones connected: ${n}`,
     who: (code, n) => `Game ${code} · Phone ${n}`,
     silent: 'Click “Turn on the sound” on the computer.',
+    found: 'Goldberg Variations',
+    chosen: 'You chose: Goldberg Variations (Johann Sebastian Bach · BWV 988)',
     turnOn: 'Turn on the sound',
     ready: 'The computer is ready.',
     playing: 'A piece is playing. What is it?',
@@ -153,6 +157,16 @@ for (const [laptopLang, phoneLang] of [
       };
     });
     expect(covered).toEqual({ small: false, points: [] });
+
+    // In both languages, whichever the phone has, and with the keyboard
+    const search = phone.getByRole('combobox');
+    for (const typed of ['variacions goldberg', 'goldberg variations', 'bwv988']) {
+      await search.fill(typed);
+      await expect(phone.getByRole('option').first()).toContainText(onPhone.found);
+    }
+    await search.press('ArrowDown');
+    await search.press('Enter');
+    await expect(phone.locator('#triada')).toHaveText(onPhone.chosen);
 
     await press(onPhone.replay);
     await expect.poll(played).toEqual([first, first]);

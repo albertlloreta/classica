@@ -25,6 +25,7 @@ beforeEach(() => {
     'POST rooms/CDFG/players': { code: 'CDFG', key: 'k1' },
     'GET rooms/CDFG': state({ number: 1, laptop: true }),
     'DELETE rooms/CDFG/players': {},
+    'GET titles': { composers: ['Bach'], works: [['m', 0, 'Missa', 'Mass', '']] },
   };
   requests = fakeServer(answers);
   // Pages of earlier tests stay open in the same window: only the newest may listen
@@ -43,7 +44,7 @@ afterEach(() => {
 const settle = (ms = 1000) => vi.advanceTimersByTimeAsync(ms);
 const start = async (hash = '') => {
   history.replaceState(null, '', `/${hash}`);
-  startPhone({ t, lang: 'ca' });
+  startPhone({ t, lang: 'ca', english: { Bach: 'Baix' } });
   await settle();
 };
 const input = () => document.getElementById('codi');
@@ -262,7 +263,7 @@ describe('the orders', () => {
     await shows({ round });
     answers[`POST rooms/CDFG/${order}/${round}`] = state({ round: 8, screen: 'playing' });
     await press(button);
-    expect(requests.at(-1)).toEqual([`POST rooms/CDFG/${order}/${round}`, 'k1']);
+    expect(requests).toContainEqual([`POST rooms/CDFG/${order}/${round}`, 'k1']);
     expect(text('ordinador')).toMatch(/Sona una obra/);
   });
 
@@ -281,5 +282,56 @@ describe('the orders', () => {
     document.getElementById('surt').click();
     expect(visible('ordres')).toBe(false);
     expect(visible('resposta')).toBe(false);
+  });
+});
+
+describe('searching for the piece', () => {
+  const shows = async (more) => {
+    answers['GET rooms/CDFG'] = state(more);
+    await settle();
+  };
+  const choose = (typed) => {
+    const box = document.getElementById('obra');
+    box.value = typed;
+    box.dispatchEvent(new Event('input'));
+    document.querySelector('#resultats li').click();
+  };
+  beforeEach(() => start('#CDFG'));
+
+  test('is possible while a piece is to be guessed', async () => {
+    expect(visible('busca')).toBe(false);
+    expect(sent()).not.toContain('GET titles');
+    await shows({ round: 1, screen: 'playing' });
+    expect(visible('busca')).toBe(true);
+    await shows({ round: 1, screen: 'silent' });
+    expect(visible('busca')).toBe(false);
+    await shows({ round: 1, laptop: false });
+    expect(visible('busca')).toBe(false);
+    await shows({ round: 1 });
+    expect(visible('busca')).toBe(true);
+    await shows({ round: 1, answer: ANSWER });
+    expect(visible('busca')).toBe(false);
+    expect(sent().filter((request) => request === 'GET titles')).toHaveLength(1);
+  });
+
+  test('the choice stays until the next round', async () => {
+    await shows({ round: 1 });
+    choose('baix');
+    expect(text('triada')).toBe('t(Has triat: {0}|Missa (t(Bach)))');
+    await shows({ round: 1, answer: ANSWER });
+    expect(text('triada')).not.toBe('');
+    await shows({ round: 2 });
+    expect(text('triada')).toBe('');
+  });
+
+  test('another game does not have the choice of the last one', async () => {
+    await shows({ round: 1 });
+    choose('missa');
+    document.getElementById('surt').click();
+    expect(visible('busca')).toBe(false);
+    submit('CDFG');
+    await settle();
+    expect(visible('busca')).toBe(true);
+    expect(text('triada')).toBe('');
   });
 });
