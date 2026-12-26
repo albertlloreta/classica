@@ -161,8 +161,13 @@ describe('drawing', () => {
     expect([...used]).toEqual(['c', 'b']);
   });
 
+  test('is random unless told otherwise', () => {
+    expect(createDraw(pieces)(new Set())).toMatch(/^[abc][12]$/);
+  });
+
   test('repeats no work until all have been played', () => {
-    const draw = createDraw(pieces);
+    // Always the first one left: by chance, random ones could look right when they are not
+    const draw = createDraw(pieces, () => 0);
     const used = new Set();
     const works = () => [1, 2, 3].map(() => draw(used)[0]).sort();
     expect(works()).toEqual(['a', 'b', 'c']);
