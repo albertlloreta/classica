@@ -13,7 +13,9 @@
     <script src="../en-joc.js"></script>
     <script type="module">
       import { startPage } from '../page.js';
+      import { startPhone } from '../phone.js';
       startPage({ t, lang: LANG, otherAddress: altreIdioma });
+      startPhone({ t });
     </script>
   </head>
   <body class="jc">
@@ -30,6 +32,24 @@
     <main>
       <h1>Endevina l'obra</h1>
       <p class="jc-intro">Escolta l'obra que sona a l'ordinador i digues quina és.</p>
+      <form class="jc-entrada" id="entrada" hidden>
+        <label for="codi">Codi de la partida</label>
+        <input
+          id="codi"
+          required
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          enterkeyhint="go"
+        />
+        <button>Uneix-m'hi</button>
+      </form>
+      <p class="jc-avis" id="problema" role="alert"></p>
+      <section id="partida" hidden>
+        <p class="jc-qui" id="qui"></p>
+        <p id="ordinador" role="status"></p>
+        <button type="button" id="surt">Surt de la partida</button>
+      </section>
       <p>No miris la pantalla de l'ordinador!</p>
       <p class="jc-avis">El joc encara s'està construint.</p>
     </main>

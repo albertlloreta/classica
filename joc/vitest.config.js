@@ -7,7 +7,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['server/**/*.js', 'web/**/*.js'],
       // The entry point is started by the browser tests and the Docker check instead
-      exclude: ['server/index.js'],
+      exclude: ['server/index.js', 'web/vendor/**'],
       reporter: ['text', 'html'],
       thresholds: { 100: true },
     },

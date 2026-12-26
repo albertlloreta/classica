@@ -1,0 +1,113 @@
+import { beforeEach, describe, expect, test } from 'vitest';
+import { createApi, NEW_ROOMS_PER_MINUTE, WRONG_TRIES_PER_MINUTE } from '../../server/api.js';
+
+let api, time;
+beforeEach(() => {
+  time = 0;
+  api = createApi({
+    now: () => time,
+    networkInterfaces: () => ({ en0: [{ family: 'IPv4', internal: false, address: '10.0.0.2' }] }),
+  });
+});
+
+function ask(method, path, { key, from = '1.1.1.1', headers } = {}) {
+  const all = {
+    host: 'localhost:8080',
+    ...(key && { authorization: `Bearer ${key}` }),
+    ...headers,
+  };
+  return api({ method, headers: all, socket: { remoteAddress: from } }, `/api${path}`);
+}
+const error = (status, code) => ({ status, data: { error: code } });
+
+test('a laptop and a phone share a game', () => {
+  const laptop = ask('POST', '/rooms').data;
+  const joined = ask('POST', `/rooms/${laptop.code}/players`);
+  expect(joined.status).toBe(200);
+  const phone = joined.data;
+  const room = `/rooms/${laptop.code}`;
+  expect(ask('GET', room, laptop)).toEqual({
+    status: 200,
+    data: { players: [{ number: 1, contact: true }] },
+  });
+  expect(ask('GET', room, phone)).toEqual({ status: 200, data: { number: 1, laptop: true } });
+  expect(ask('DELETE', `${room}/players`, phone)).toEqual({ status: 200, data: {} });
+  expect(ask('GET', room, phone)).toEqual(error(403, 'wrong_key'));
+  expect(ask('GET', room)).toEqual(error(403, 'wrong_key'));
+});
+
+test('the address in the local network', () => {
+  expect(ask('GET', '/network')).toEqual({ status: 200, data: { address: '10.0.0.2' } });
+});
+
+test.each([
+  ['GET', '/rooms'],
+  ['PUT', '/rooms/CDFG'],
+  ['GET', '/rooms/CDFG/other'],
+  ['GET', '/rooms/CDFG/players/1'],
+  ['GET', '/x/rooms/CDFG'],
+  ['GET', '/'],
+])('%s %s does not exist', (method, path) => {
+  expect(ask(method, path)).toEqual(error(404, 'not_found'));
+});
+
+test('a game that does not exist', () => {
+  expect(ask('POST', '/rooms/XXXX/players')).toEqual(error(404, 'room_not_found'));
+});
+
+test('requests with a large body are refused', () => {
+  const size = (headers) => ask('GET', '/health', { headers }).status;
+  expect(size({ 'content-length': '1024' })).toBe(200);
+  expect(size({ 'content-length': '1025' })).toBe(413);
+  expect(size({ 'transfer-encoding': 'chunked' })).toBe(413);
+});
+
+describe('limits for each visitor', () => {
+  test('new games', () => {
+    expect(NEW_ROOMS_PER_MINUTE).toBe(10);
+    for (let i = 0; i < NEW_ROOMS_PER_MINUTE; i++) expect(ask('POST', '/rooms').status).toBe(200);
+    expect(ask('POST', '/rooms')).toEqual(error(429, 'too_many_tries'));
+    expect(ask('POST', '/rooms', { from: '2.2.2.2' }).status).toBe(200);
+    time += 60_000;
+    expect(ask('POST', '/rooms').status).toBe(200);
+  });
+
+  test.each([
+    ['codes', (room) => ask('POST', '/rooms/XXXX/players', room)],
+    ['keys', (room) => ask('GET', `/rooms/${room.code}`, { key: 'wrong' })],
+  ])('wrong %s', (_, tryWrong) => {
+    expect(WRONG_TRIES_PER_MINUTE).toBe(60);
+    const room = ask('POST', '/rooms').data;
+    for (let i = 0; i < WRONG_TRIES_PER_MINUTE; i++) expect(tryWrong(room).status).not.toBe(429);
+    expect(ask('GET', `/rooms/${room.code}`, room)).toEqual(error(429, 'too_many_tries'));
+    expect(ask('GET', `/rooms/${room.code}`, { ...room, from: '2.2.2.2' }).status).toBe(200);
+  });
+
+  test('right requests, and other errors, are not counted as wrong tries', () => {
+    const room = ask('POST', '/rooms').data;
+    const path = `/rooms/${room.code}`;
+    for (let i = 0; i < 20; i++) ask('POST', `${path}/players`);
+    for (let i = 0; i <= WRONG_TRIES_PER_MINUTE; i++) {
+      expect(ask('GET', path, room).status).toBe(200);
+      expect(ask('POST', `${path}/players`)).toEqual(error(409, 'room_full'));
+    }
+  });
+
+  test('behind a proxy, the visitor is the last address that it passes on', () => {
+    const create = (forwarded) =>
+      ask('POST', '/rooms', { headers: { 'x-forwarded-for': forwarded } }).status;
+    for (let i = 0; i < NEW_ROOMS_PER_MINUTE; i++) create(`${i}.0.0.0, 5.5.5.5`);
+    expect(create('5.5.5.5')).toBe(429);
+    expect(create('5.5.5.5, 6.6.6.5')).toBe(200);
+  });
+});
+
+test('unexpected errors are not hidden', () => {
+  api = createApi({
+    now: () => 0,
+    networkInterfaces: () => {
+      throw new Error('unexpected');
+    },
+  });
+  expect(() => ask('GET', '/network')).toThrow('unexpected');
+});

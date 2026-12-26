@@ -4,7 +4,7 @@
 
 ## Català
 
-Un petit servidor de Node per al joc «Endevina l'obra». Serveix la web, també la versió anglesa a `/en/`, i acollirà l'API del joc. No té dependències. La configuració de Cloudflare (`src/worker.js`, `wrangler.jsonc`) no canvia.
+Un petit servidor de Node per al joc «Endevina l'obra». Serveix la web, també la versió anglesa a `/en/`, i també l'API del joc. No té dependències. La configuració de Cloudflare (`src/worker.js`, `wrangler.jsonc`) no canvia.
 
 ### Executar-lo en local
 
@@ -22,7 +22,7 @@ cd joc && PORT=8080 npm start
 
 Per aturar-lo, premeu Ctrl+C. Sense `PORT`, fa servir el port 5000, que al Mac sol estar ocupat pel receptor d'AirPlay.
 
-**Des del mòbil:** amb el servidor en marxa, busqueu l'adreça Wi-Fi de l'ordinador en una altra finestra del terminal. Al Mac:
+**Des del mòbil:** obriu el joc a l'ordinador i escanegeu el codi QR, que ja porta l'adreça de l'ordinador a la xarxa. Si no funciona, busqueu l'adreça Wi-Fi de l'ordinador en una altra finestra del terminal, amb el servidor en marxa. Al Mac:
 
 ```sh
 ipconfig getifaddr en0
@@ -30,17 +30,17 @@ ipconfig getifaddr en0
 
 Si surt `192.168.1.20`, per exemple, obriu `http://192.168.1.20:8080/joc/jugar/` al mòbil. Si no surt res, proveu `en1` en lloc d'`en0`. El mòbil ha de ser a la mateixa xarxa Wi-Fi. Les xarxes de campus o de convidats sovint no deixen que els aparells es connectin entre ells.
 
-De moment el joc encara no es pot jugar: només hi ha les dues pàgines.
+De moment el mòbil es pot unir a la partida de l'ordinador, amb el codi QR o escrivint el codi, però encara no sona cap obra.
 
 ### Comprovacions i desplegament
 
-Les comprovacions s'expliquen a la secció en anglès, i GitHub les passa a cada «pull request». La cobertura de les proves i la de mutacions han de ser sempre del 100 %. Per desplegar-lo a Dokku, vegeu les ordres de la secció en anglès. Només hi pot haver un procés web, perquè les partides es desaran a la memòria.
+Les comprovacions s'expliquen a la secció en anglès, i GitHub les passa a cada «pull request». La cobertura de les proves i la de mutacions han de ser sempre del 100 %. Per desplegar-lo a Dokku, vegeu les ordres de la secció en anglès. Només hi pot haver un procés web, perquè les partides es desen a la memòria.
 
 En servir les pàgines, aquesta còpia no envia visites a les estadístiques de la web original, enllaça amb el codi font d'aquesta bifurcació i demana als cercadors que no la indexin.
 
 ## English
 
-A small Node server for the "Guess the Piece" game. It serves the site, including the English version at `/en/`, and will host the game's API. It has no dependencies.
+A small Node server for the "Guess the Piece" game. It serves the site, including the English version at `/en/`, and the game's API. It has no dependencies.
 
 The Cloudflare setup (`src/worker.js`, `wrangler.jsonc`) is unchanged.
 
@@ -62,7 +62,7 @@ Press Ctrl+C to stop it. Without `PORT` it uses port 5000, which AirPlay Receive
 
 While changing the server's code, use `PORT=8080 npm run dev`, which restarts it whenever you save.
 
-**On your phone:** with the server running, find your laptop's Wi-Fi address in a second terminal window. On a Mac:
+**On your phone:** open the game on the laptop and scan the QR code, which already has the laptop's network address. If that doesn't work, find your laptop's Wi-Fi address in a second terminal window, with the server running. On a Mac:
 
 ```sh
 ipconfig getifaddr en0
@@ -70,7 +70,7 @@ ipconfig getifaddr en0
 
 If that prints `192.168.1.20`, for example, open `http://192.168.1.20:8080/en/joc/jugar/` on your phone. If it prints nothing, try `en1` instead of `en0`. The phone has to be on the same Wi-Fi network, and campus or guest networks often block devices from reaching each other.
 
-The game can't be played yet: for now there are only the two pages.
+For now a phone can join the laptop's game, by scanning the QR code or typing the code, but no music plays yet.
 
 ### Add or change text
 
@@ -102,6 +102,10 @@ docker build -t classica-game .
 docker run --rm -e PORT=5000 -p 8080:5000 classica-game     # http://localhost:8080/
 ```
 
+### Other people's code
+
+The QR codes are drawn by [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0.4 (MIT licence), copied unchanged to `web/vendor/`.
+
 ### Deploy to Dokku
 
 On the server, using your own app name and domain:
@@ -120,7 +124,7 @@ git push dokku main
 
 The first branch pushed becomes the app's deploy branch. For HTTPS, install the [dokku-letsencrypt](https://github.com/dokku/dokku-letsencrypt) plugin and follow its instructions.
 
-**Run only one web process.** Games will be kept in memory, so two processes would not see each other's games, and a deploy or restart will end any game in progress. `app.json` sets this.
+**Run only one web process.** Games are kept in memory, so two processes would not see each other's games, and a deploy or restart ends any game in progress. `app.json` sets this.
 
 ### What differs from the original site
 

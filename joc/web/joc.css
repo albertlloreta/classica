@@ -28,3 +28,63 @@
   padding: 12px 16px;
   background: var(--full);
 }
+#problema {
+  border-left: 4px solid var(--vermell);
+}
+.jc-avis:empty,
+.jc p:empty {
+  display: none;
+}
+.jc-partida {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  margin-block: 8px 24px;
+}
+.jc-partida svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.jc-adreca {
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.jc-codi,
+.jc-entrada input {
+  font: 600 44px/1.1 var(--txt);
+  letter-spacing: 0.12em;
+}
+.jc-entrada {
+  display: grid;
+  gap: 8px;
+  max-width: 360px;
+  margin-bottom: 16px;
+}
+.jc-entrada input {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--ratlla);
+  background: var(--full);
+  text-transform: uppercase;
+}
+.jc button {
+  border: 0;
+  padding: 12px 20px;
+  background: var(--tinta);
+  color: var(--full);
+  font-weight: 500;
+}
+.jc-qui {
+  font-size: 20px;
+  font-weight: 600;
+}
+#surt {
+  margin-bottom: 24px;
+}
+@media (max-width: 640px) {
+  .jc-partida {
+    grid-template-columns: 1fr;
+  }
+}
