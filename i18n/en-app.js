@@ -45,7 +45,6 @@ __titol:'Cecília · Classical music sound archive',
 'Codi font':'Source code',
 'Música':'Music',
 'Vocal i instrumental':'Vocal and instrumental',
-'Johann Wolfgang von Goethe, cançó de Mignon, <i>Wilhelm Meisters Lehrjahre</i>, 1795':'Johann Wolfgang von Goethe, Mignon\'s song, <i>Wilhelm Meisters Lehrjahre</i>, 1795',
 '(lliure, a GitHub)':'(open source, on GitHub)',
 
 /* Reproductors */
