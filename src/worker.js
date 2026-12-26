@@ -3,8 +3,8 @@
 // Versió anglesa: /en/... serveix els mateixos fitxers sense el prefix (l'idioma el tria i18n.js pel camí).
 // A les pàgines HTML de /en/ es reescriuen lang, títol i metadades perquè cercadors i xarxes vegin l'anglès.
 const META = {
-  '/': ['Cecília · Sound archive of classical music', 'An archive to listen to, place and compare classical music, from the Middle Ages to today, through albums released by record labels.'],
-  '/radio/': ['Radio · Cecília', 'A classical music radio that plays around the clock, and one you can make your own: choose periods, instruments and composers.'],
+  '/': ['Cecília · Classical music sound archive', 'An archive for listening to, comparing and placing classical music in context, from the Middle Ages to the present day, drawing on albums released by record labels.'],
+  '/radio/': ['Radio · Cecília', 'Classical music radio around the clock, plus a custom station: choose periods, instruments and composers.'],
 };
 class Attr { constructor(a, v) { this.a = a; this.v = v; } element(e) { e.setAttribute(this.a, this.v); } }
 class Text { constructor(v) { this.v = v; } element(e) { e.setInnerContent(this.v); } }

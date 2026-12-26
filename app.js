@@ -227,31 +227,31 @@ function comFunciona(){
   const f=nf,ob=D.obres,ev=ob.filter(o=>o.grav.length).length,nv=ob.reduce((s,o)=>s+o.grav.length,0);
   main.innerHTML=LANG==='en'?`<article class="cf">
 <h1>How it works</h1>
-<p>Cecília is a sound archive of classical music. It brings together <a href="#/compositors">${f(D.compositors.filter(c=>!c.anonim).length)} composers</a> from <a href="#/epoques">${f(ETAPES.length)} periods</a> and <a href="#/explorador/nv=2">${f(ob.length)} works</a>, from the Middle Ages to today. For <a href="#/explorador/nv=2&amp;v=1">${f(ev)} works</a> there is at least one recording to listen to, and in total there are <a href="#/versions">${f(nv)} recordings</a>, with <a href="#/interprets">${f((D.interprets||[]).length)} performers</a>.</p>
+<p>Cecília is a classical music sound archive. It brings together <a href="#/compositors">${f(D.compositors.filter(c=>!c.anonim).length)} composers</a> from <a href="#/epoques">${f(ETAPES.length)} periods</a> and <a href="#/explorador/nv=2">${f(ob.length)} works</a>, from the Middle Ages to today. For <a href="#/explorador/nv=2&amp;v=1">${f(ev)} works</a> there is at least one recording to listen to, and in total there are <a href="#/versions">${f(nv)} recordings</a>, with <a href="#/interprets">${f((D.interprets||[]).length)} performers</a>.</p>
 <h2>Where the data comes from</h2>
 <ul>
-<li><b>Composers and works.</b> Open Opus and Wikidata, with corrections made by hand. This is the source of the years, places, periods and catalogue numbers.</li>
-<li><b>Recordings.</b> Albums released by record labels, played from YouTube. Only tracks that YouTube identifies as released by the label and that can be played outside YouTube are included. A few recordings are free audio from Internet Archive, from albums released before 1963.</li>
-<li><b>Diapason d'Or.</b> Awards from the magazine Diapason, based on diapasonmag.fr and the French Wikipedia.</li>
+<li><b>Composers and works.</b> Open Opus and Wikidata, with corrections made by hand. They provide the years, places, periods and catalogue numbers.</li>
+<li><b>Recordings.</b> Albums released by record labels, streamed from YouTube. Only tracks that YouTube identifies as released by the label and that can be played outside YouTube are included. A few recordings are free audio from Internet Archive, from albums released before 1963.</li>
+<li><b>Diapason d'Or.</b> Awards from Diapason magazine, compiled from diapasonmag.fr and the French Wikipedia.</li>
 <li><b>Biographies and descriptions.</b> Wikipedia. The portraits are from Wikimedia Commons.</li>
 </ul>
 <h2>The views</h2>
 <ul>
 <li><b>Explorer.</b> You choose a period, a composer and a work, and then a recording. Each column filters the next. On mobile, each choice takes you to the next level, and the back button returns to the previous one.</li>
-<li><b>Timeline.</b> Two views of the same period, with the same filters. In <i>Composers</i>, the composers by region over time, with the list or the catalogue below. In <i>Works</i>, each work with a year is a dot: the year of composition and the duration; if you drag across the chart, you see the list. In the strip at the top you choose the period, and it stays when you switch views.</li>
-<li><b>Performers.</b> All the people and ensembles that appear in the recordings, with search, role and order.</li>
+<li><b>Timeline.</b> Two views of the same period, with the same filters. In <i>Composers</i>, the composers by region over time, with the list or the catalogue below. In <i>Works</i>, each dated work is a dot plotted by year of composition and duration; drag across the chart to see the list. The strip at the top sets the period, which is kept when you switch views.</li>
+<li><b>Performers.</b> All the people and ensembles that appear in the recordings, with search, a role filter and sorting.</li>
 <li><b>Work page.</b> The recordings sorted by year and the movements of each recording.</li>
 </ul>
 <p>On the Timeline you can compare up to ${CMPMAX} composers at once.</p>
 <h2>The filters</h2>
-<p>“Playable only”, “${t('Països Catalans')}” and “Diapason d'Or” are at the top of the Explorer. Under “More filters” are the region, women or men composers, the instrument and the duration. Your choice is kept in the page address, so the link can be shared.</p>
+<p>“Playable only”, “${t('Països Catalans')}” and “Diapason d'Or” are at the top of the Explorer. “More filters” covers region, composer gender, instrument and duration. Your selection is saved in the page address, so the link can be shared.</p>
 <h2>“No recording”</h2>
-<p>The work is in the catalogue, but we have not yet found a recording released by a label that can be played here. The search continues.</p>
+<p>The work is in the catalogue, but we have not yet found a recording released by a label that can be played here. We are still looking.</p>
 <h2>The radio</h2>
 <ul>
-<li><b>Radio.</b> A continuous broadcast, 24 hours a day: everyone hears the same work at the same moment. It plays complete works of between 3 and 90 minutes. No work is repeated within 30 days, and two works by the same composer are never played in a row. Air time is shared among the periods with fixed quotas.</li>
-<li><b>Custom radio.</b> You choose periods, composers, instruments, genres and filters, and the browser draws works at random from that selection. It does not repeat works you have listened to in the last 14 days.</li>
-<li><b>Composer radio.</b> On the page of each composer with more than one playable work there is a button that plays their works at random.</li>
+<li><b>Radio.</b> A continuous broadcast, 24 hours a day: everyone hears the same work at the same moment. It plays complete works of between 3 and 90 minutes. No work is repeated within 30 days, and two works by the same composer are never played in a row. Air time is divided between the periods according to fixed quotas.</li>
+<li><b>Custom radio.</b> You choose periods, composers, instruments, genres and filters, and the browser picks works at random from that selection. It does not repeat works you have listened to in the last 14 days.</li>
+<li><b>Composer radio.</b> Every composer with more than one playable work has a button on their page that plays their works at random.</li>
 </ul>
 <p>You can keep browsing the site while it plays.</p>
 <h2>Privacy</h2>
