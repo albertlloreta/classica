@@ -1,0 +1,6 @@
+# Fitxers que «wrangler dev --assets ./» (desenvolupa.sh) no ha de servir. El desplegament (desplega.sh) usa dist/ i no el llegeix.
+.git
+.wrangler
+dist
+node_modules
+scripts
