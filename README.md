@@ -4,7 +4,18 @@ Un arxiu per escoltar, situar i comparar la música clàssica, de l'edat mitjana
 
 https://cecilia.allr.cat
 
-Web estàtica en HTML, CSS i JavaScript, sense dependències. Per provar-la en local: `python3 -m http.server 8797` i obrir http://localhost:8797.
+Web estàtica en HTML, CSS i JavaScript, sense dependències.
+
+## Provar-la en local
+
+Hi ha dues maneres:
+
+- **Només la versió catalana:** `python3 -m http.server 8797` i obrir http://localhost:8797. No cal instal·lar res.
+- **Català i anglès, com a producció:** `./desenvolupa.sh` (o `./desenvolupa.sh 8797` per triar el port) i obrir http://localhost:8797 o http://localhost:8797/en/. Cal tenir Node.js; la primera vegada `npx` baixa Wrangler.
+
+Per què calen dues? La versió anglesa viu a `/en/…`, però no hi ha cap carpeta `en/`: a producció, el Worker de Cloudflare ([src/worker.js](src/worker.js)) treu el prefix, serveix els mateixos fitxers i reescriu el títol i les metadades de l'HTML; [i18n.js](i18n.js) tria l'idioma pel camí. Un servidor de fitxers com `http.server` no coneix aquesta regla i a `/en/` respon 404 (l'enllaç «English» no funciona). `desenvolupa.sh` executa el mateix Worker en local amb `wrangler dev`, davant dels fitxers del repositori, de manera que els canvis es veuen en recarregar sense cap pas de construcció. El fitxer [.assetsignore](.assetsignore) diu a Wrangler quines carpetes no ha de servir (`.git`, `scripts`…); el desplegament ([desplega.sh](desplega.sh)) no el fa servir.
+
+Amb `http.server`, també es pot veure l'anglès afegint `?lang=en` a l'adreça, però els enllaços entre pàgines tornen al català.
 
 ## Llicència
 
@@ -20,7 +31,18 @@ An archive for listening to, contextualizing, and comparing classical music—fr
 
 https://cecilia.allr.cat
 
-A static website built with HTML, CSS, and JavaScript, with no external dependencies. To run it locally, use: `python3 -m http.server 8797` and open `http://localhost:8797`.
+A static website built with HTML, CSS, and JavaScript, with no external dependencies.
+
+## Running it locally
+
+There are two ways:
+
+- **Catalan version only:** `python3 -m http.server 8797` and open http://localhost:8797. Nothing to install.
+- **Catalan and English, as in production:** `./desenvolupa.sh` (or `./desenvolupa.sh 8797` to choose the port) and open http://localhost:8797 or http://localhost:8797/en/. Requires Node.js; the first run downloads Wrangler via `npx`.
+
+Why two? The English version lives at `/en/…`, but there is no `en/` folder: in production, the Cloudflare Worker ([src/worker.js](src/worker.js)) strips the prefix, serves the same files and rewrites the HTML title and metadata; [i18n.js](i18n.js) picks the language from the path. A plain file server such as `http.server` knows nothing of this rule and answers 404 at `/en/` (the "English" link does not work). `desenvolupa.sh` runs that same Worker locally with `wrangler dev`, in front of the repository files, so edits show up on reload with no build step. The [.assetsignore](.assetsignore) file tells Wrangler which folders not to serve (`.git`, `scripts`…); deployment ([desplega.sh](desplega.sh)) does not use it.
+
+With `http.server`, English can also be viewed by adding `?lang=en` to the address, but links between pages fall back to Catalan.
 
 ## License
 
