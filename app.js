@@ -366,7 +366,7 @@ function ruta(){
   if(cal){const h=location.hash;main.innerHTML=`<div class="espera" aria-busy="true"><p>${window.t('Carregant…')}</p></div>`;tanca();
     cal.then(()=>{if(location.hash===h)ruta()},()=>{if(location.hash===h)main.innerHTML=`<h1>${window.t('No s\'ha pogut carregar')}</h1><p class="dades">${window.t('Torna-ho a provar d\'aquí a una estona.')}</p>`});return}
   const tit=!t?HUBS.inici():t==='portada'?inici():t==='compositor'?compositor(id):t==='obra'?paginaObra(id):t==='cronologia'?(id==='obres'?Nuvol.pagina():Mapa.pagina(hh.split('/')[3])):t==='mapa-antic'?mapaAntic(id):t==='etapa'?etapa(id):t==='interprets'?interprets():t==='interpret'?interpret(id):t==='com-funciona'?comFunciona():t==='arxiu'||t==='explorador'?Arxiu.pagina(hh.slice(t.length+3)):window.HUBS?.[t]?HUBS[t](id):noHiEs();
-  document.title=tit; tanca(); marca();
+  document.title=tit; tanca(); marca(); document.body.classList.toggle('a-inici',!t);
   const sec={'':'inici',arxiu:'explorador',interpret:'interprets',compositor:'compositors',etapa:'epoques'}[t]??t;
   document.querySelectorAll('.cap nav a').forEach(a=>a.getAttribute('href').split(/[/?]/)[1]===sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('#mn-b').classList.toggle('actiu',!!$('#mn-sub a[aria-current]'));obreExp(false);

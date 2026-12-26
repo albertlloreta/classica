@@ -135,7 +135,7 @@ const Arxiu=(()=>{
   /* Entradeta de la portada (text de l'Albert), només a la ruta principal */
   let INICI=false;
   /* Capçalera de l'Explorador (la portada és hubs/inici.js) */
-  const entrada=()=>`<div class="ax-intro ax-intro-ex"><div class="ax-ent"><h1 class="ax-que">${t('Explorador')}</h1><p class="ax-aj">${t('Tria una època, un compositor o compositora i una obra per arribar a les versions.')}</p></div></div>`;
+  const entrada=()=>`<div class="ax-intro ax-intro-ex"><div class="ax-ent"><h1 class="ax-que">${t('Explorador')}</h1></div></div>`;
   function tancaPop(){document.querySelectorAll('.ax-panell:not([hidden])').forEach(p=>{p.hidden=true;p.parentElement.querySelector('[data-pop]').setAttribute('aria-expanded','false')})}
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('.ax-pop'))tancaPop()});
   document.addEventListener('keydown',e=>{const p=e.target.closest?.('.ax-pop');if(!p)return;const pn=p.querySelector('.ax-panell');if(pn.hidden)return;
