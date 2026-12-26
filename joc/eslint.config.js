@@ -4,6 +4,7 @@ import globals from 'globals';
 export default [
   {
     ignores: [
+      'web/vendor/',
       'node_modules/',
       'coverage/',
       'reports/',
@@ -15,7 +16,7 @@ export default [
   js.configs.recommended,
   { files: ['server/**', 'test/**', '*.config.js'], languageOptions: { globals: globals.node } },
   {
-    files: ['web/**', 'test/browser/**', 'test/unit/page.test.js'],
+    files: ['web/**', 'test/browser/**', 'test/pages.js', 'test/unit/{page,laptop,phone}.test.js'],
     languageOptions: { globals: globals.browser },
   },
   // From the site's i18n.js

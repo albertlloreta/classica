@@ -43,19 +43,34 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 |---|---|---|
 | `POST /api/rooms` | Laptop | Create a room. Returns the code and a private key |
 | `POST /api/rooms/:code/players` | Phone | Join. Returns a private key |
+| `DELETE /api/rooms/:code/players` | Phone | Leave the game |
 | `GET /api/rooms/:code` | Both | Current state, limited to what that device may see |
 | `POST /api/rooms/:code/commands` | Phone | `start`, `next`, `replay`, `give_up` |
 | `POST /api/rooms/:code/guesses` | Phone | Send a guess |
 | `POST /api/rooms/:code/screen` | Laptop | Report `ready`, `playing`, `failed` or `ended` |
+| `GET /api/network` | Laptop | The computer's address in the local network, when its page was opened as `localhost`. The QR code needs one that a phone can reach |
 | `GET /api/titles` | Phone | Titles in both languages, for the search |
 
 - **The answer is never sent to a phone** until that player's round is over.
 - Commands and guesses carry an id, so a repeated request isn't counted twice.
+- Each device sends its private key as `Authorization: Bearer <key>`.
 - Errors are codes with a suitable HTTP status, never sentences.
 
 ### Limits
 
-The server will be on the public internet, so it must limit the size of requests, the number of rooms and players, and how fast codes can be tried. Codes avoid characters that are easily confused. Rooms are deleted after a few hours without use.
+The server will be on the public internet, so it must limit the size of requests, the number of rooms and players, and how fast codes can be tried. Codes avoid characters that are easily confused.
+
+| Limit | Value |
+|---|---|
+| Request body | 1 KB |
+| Rooms at once | 500 |
+| Players in a room | 20 |
+| New rooms per visitor per minute | 10 |
+| Wrong codes or keys per visitor per minute | 60 |
+| A room without use is deleted after | 3 hours |
+| A device has lost contact after | 10 seconds |
+
+A visitor is an internet address, so people on the same network share these limits. Behind Dokku's proxy it is the last address in `X-Forwarded-For`.
 
 Rooms are kept in memory. A restart ends games in progress, and only one web process can run.
 

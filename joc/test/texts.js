@@ -44,9 +44,9 @@ export function codeTexts(js) {
   );
 }
 
-/** All the texts of the pages and scripts in joc/web */
+/** All the texts of the pages and scripts in joc/web. Stryker's copy has altered code, which can't be searched */
 export function gameTexts() {
-  const web = path.join(GAME, 'web');
+  const web = path.join(siteRoot(), 'joc/web');
   const read = (extension) =>
     readdirSync(web, { recursive: true })
       .filter((file) => file.endsWith(extension))

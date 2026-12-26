@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { adapt } from './adapt.js';
+import { createApi } from './api.js';
 import { locate } from './locate.js';
 
 // Files of any other type are not served
@@ -35,7 +36,6 @@ function sendText(res, status, message, headers) {
   res.end(message);
 }
 
-// The API answers with codes, never with sentences: each page shows them in its own language
 function sendJson(res, status, data) {
   res.writeHead(status, { 'Content-Type': TYPES['.json'], 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(data));
@@ -46,7 +46,9 @@ function redirect(res, location) {
   res.end();
 }
 
-export function createApp({ root, sourceUrl }) {
+export function createApp({ root, sourceUrl, now = Date.now }) {
+  const api = createApi({ now });
+
   async function sendFile(req, res, { file, english }) {
     const extension = path.extname(file);
     const type = TYPES[extension];
@@ -73,8 +75,10 @@ export function createApp({ root, sourceUrl }) {
 
   async function handle(req, res) {
     const url = new URL('http://localhost' + req.url);
-    if (url.pathname === '/api/health') return sendJson(res, 200, { ok: true });
-    if (url.pathname.startsWith('/api/')) return sendJson(res, 404, { error: 'not_found' });
+    if (url.pathname.startsWith('/api/')) {
+      const { status, data } = api(req, url.pathname);
+      return sendJson(res, status, data);
+    }
 
     if (req.method !== 'GET' && req.method !== 'HEAD')
       return sendText(res, 405, 'Method not allowed', { Allow: 'GET, HEAD' });

@@ -4,6 +4,7 @@ const port = 8790;
 
 export default defineConfig({
   testDir: 'test/browser',
+  fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './visitor.js';
 
 const PAGES = [
   { path: '/joc/', title: { ca: "Endevina l'obra · Cecília", en: 'Guess the piece · Cecília' } },
@@ -20,7 +20,9 @@ for (const { path, title } of PAGES) {
     test(`${path} works in ${lang}, and changing language keeps the game code`, async ({
       page,
       baseURL,
+      request,
     }) => {
+      const { code } = await (await request.post('/api/rooms')).json();
       const problems = [];
       page.on('pageerror', (e) => problems.push(e.message));
       page.on('response', (r) => {
@@ -29,7 +31,7 @@ for (const { path, title } of PAGES) {
       page.on('request', (r) => {
         if (!r.url().startsWith(baseURL)) problems.push(`outside request: ${r.url()}`);
       });
-      const address = { ca: path + '#ABCD', en: '/en' + path + '#ABCD' };
+      const address = { ca: `${path}#${code}`, en: `/en${path}#${code}` };
 
       await page.goto(address[lang]);
       await expect(page).toHaveTitle(title[lang]);
@@ -43,9 +45,11 @@ for (const { path, title } of PAGES) {
       expect(problems).toEqual([]);
     });
 
-    test(`${path} fits a phone in ${lang}`, async ({ page }) => {
+    test(`${path} fits a phone in ${lang}`, async ({ page, request }) => {
+      const { code } = await (await request.post('/api/rooms')).json();
       await page.setViewportSize(PHONE);
-      await page.goto((lang === 'en' ? '/en' : '') + path);
+      await page.goto(`${lang === 'en' ? '/en' : ''}${path}#${code}`);
+      await expect(page.locator('#partida')).toBeVisible();
       const width = await page.evaluate(() => document.documentElement.scrollWidth);
       expect(width).toBeLessThanOrEqual(PHONE.width);
     });

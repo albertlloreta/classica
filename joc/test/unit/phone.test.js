@@ -1,0 +1,216 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { startPhone } from '../../web/phone.js';
+import { fakeServer, openPage, t, text, visible } from '../pages.js';
+
+const CONNECTED = "t(L'ordinador està connectat.)";
+const NOT_FOUND = 't(No hi ha cap partida amb aquest codi.)';
+let answers, requests, listeners;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  localStorage.clear();
+  history.replaceState(null, '', '/');
+  openPage('jugar/index.html');
+  answers = {
+    'POST rooms/CDFG/players': { code: 'CDFG', key: 'k1' },
+    'GET rooms/CDFG': { number: 1, laptop: true },
+    'DELETE rooms/CDFG/players': {},
+  };
+  requests = fakeServer(answers);
+  // Pages of earlier tests stay open in the same window: only the newest may listen
+  listeners = [];
+  const add = window.addEventListener.bind(window);
+  vi.stubGlobal('addEventListener', (type, listener) => {
+    listeners.push([type, listener]);
+    add(type, listener);
+  });
+});
+afterEach(() => {
+  for (const [type, listener] of listeners) window.removeEventListener(type, listener);
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+const settle = (ms = 1000) => vi.advanceTimersByTimeAsync(ms);
+const start = async (hash = '') => {
+  history.replaceState(null, '', `/${hash}`);
+  startPhone({ t });
+  await settle();
+};
+const input = () => document.getElementById('codi');
+const submit = (code) => {
+  input().value = code;
+  document.querySelector('#entrada button').click();
+};
+const sent = () => requests.map(([request]) => request);
+const joins = () => sent().filter((request) => request.startsWith('POST'));
+
+describe('without a code', () => {
+  test('asks for it', async () => {
+    await start();
+    expect(visible('entrada')).toBe(true);
+    expect(visible('partida')).toBe(false);
+    expect(text('problema')).toBe('');
+    expect(requests).toEqual([]);
+  });
+
+  test('joins with a typed code, only once, and the address has it', async () => {
+    await start();
+    submit(' cdfg');
+    await settle();
+    expect(joins()).toEqual(['POST rooms/CDFG/players']);
+    expect(location.hash).toBe('#CDFG');
+    expect(visible('entrada')).toBe(false);
+    expect(visible('partida')).toBe(true);
+  });
+
+  test('sending the form does not reload the page', async () => {
+    await start();
+    const event = new Event('submit', { cancelable: true });
+    document.getElementById('entrada').dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+});
+
+describe('with the code of the QR', () => {
+  test('joins by itself and says who and where it is', async () => {
+    await start('#CDFG');
+    expect(text('qui')).toBe('t(Partida {0} · Mòbil {1}|CDFG|1)');
+    expect(text('ordinador')).toBe(CONNECTED);
+    expect(text('problema')).toBe('');
+    expect(JSON.parse(localStorage.getItem('joc.mobil'))).toEqual({ code: 'CDFG', key: 'k1' });
+    expect(requests[0]).toEqual(['POST rooms/CDFG/players', undefined]);
+    expect(requests[1]).toEqual(['GET rooms/CDFG', 'k1']);
+  });
+
+  test('says when the code is wrong, and lets it be corrected or tried again', async () => {
+    answers['POST rooms/XXXX/players'] = 'room_not_found';
+    await start('#XXXX');
+    expect(text('problema')).toBe(NOT_FOUND);
+    expect(visible('entrada')).toBe(true);
+    expect(input().value).toBe('XXXX');
+    submit('XXXX');
+    await settle();
+    expect(joins()).toHaveLength(2);
+    submit('CDFG');
+    expect(text('problema')).toBe('');
+    await settle();
+    expect(visible('partida')).toBe(true);
+  });
+
+  test('changes to another game when the address changes', async () => {
+    await start('#CDFG');
+    answers['POST rooms/WXYT/players'] = { code: 'WXYT', key: 'k2' };
+    answers['GET rooms/WXYT'] = { number: 4, laptop: true };
+    location.hash = '#WXYT';
+    await settle();
+    await settle();
+    expect(text('qui')).toBe('t(Partida {0} · Mòbil {1}|WXYT|4)');
+  });
+
+  test('asks for a code again when the address loses it', async () => {
+    await start('#CDFG');
+    location.hash = '';
+    await settle();
+    const before = requests.length;
+    await settle(3000);
+    expect(visible('entrada')).toBe(true);
+    expect(visible('partida')).toBe(false);
+    expect(text('problema')).toBe('');
+    expect(requests).toHaveLength(before);
+  });
+
+  test('a late answer about another code is ignored', async () => {
+    answers['POST rooms/XXXX/players'] = () =>
+      new Promise((done) => setTimeout(done, 3500, 'room_not_found'));
+    await start('#XXXX');
+    submit('CDFG');
+    await settle(2600); // just after the late answer, before the next turn
+    expect(visible('partida')).toBe(true);
+    expect(text('problema')).toBe('');
+    expect(text('qui')).toMatch(/CDFG/);
+  });
+});
+
+describe('after a reload', () => {
+  beforeEach(() => localStorage.setItem('joc.mobil', '{"code":"CDFG","key":"k7"}'));
+
+  test.each(['#CDFG', ''])('returns to the same game (%j)', async (hash) => {
+    await start(hash);
+    expect(location.hash).toBe('#CDFG');
+    expect(visible('partida')).toBe(true);
+    expect(joins()).toEqual([]);
+    expect(requests[0]).toEqual(['GET rooms/CDFG', 'k7']);
+  });
+
+  test('a code in the address is preferred to the remembered game', async () => {
+    answers['POST rooms/WXYT/players'] = { code: 'WXYT', key: 'k2' };
+    answers['GET rooms/WXYT'] = { number: 1, laptop: true };
+    await start('#WXYT');
+    expect(joins()).toEqual(['POST rooms/WXYT/players']);
+  });
+
+  test('says so if the game no longer exists, and forgets it', async () => {
+    answers['GET rooms/CDFG'] = 'room_not_found';
+    await start();
+    expect(text('problema')).toBe(NOT_FOUND);
+    expect(visible('entrada')).toBe(true);
+    expect(visible('partida')).toBe(false);
+    expect(localStorage.getItem('joc.mobil')).toBeNull();
+    expect(location.href).toMatch(/\/#$/); // without the #, the page would reload
+    const before = requests.length;
+    await settle(3000);
+    expect(requests).toHaveLength(before);
+    expect(text('problema')).toBe(NOT_FOUND);
+  });
+});
+
+describe('during the game', () => {
+  test('says when the laptop has lost contact, and when it is back', async () => {
+    await start('#CDFG');
+    answers['GET rooms/CDFG'] = { number: 1, laptop: false };
+    await settle();
+    expect(text('ordinador')).toMatch(/perdut el contacte amb l'ordinador/);
+    answers['GET rooms/CDFG'] = { number: 1, laptop: true };
+    await settle();
+    expect(text('ordinador')).toBe(CONNECTED);
+  });
+
+  test('says when there is no connection, and stays in the game', async () => {
+    await start('#CDFG');
+    answers['GET rooms/CDFG'] = 'no_connection';
+    await settle();
+    expect(text('problema')).toBe("t(No s'ha pogut connectar amb el servidor.)");
+    expect(visible('partida')).toBe(true);
+    answers['GET rooms/CDFG'] = { number: 1, laptop: true };
+    await settle();
+    expect(text('problema')).toBe('');
+  });
+
+  test('leaves, and can join again as a new player', async () => {
+    await start('#CDFG');
+    document.getElementById('surt').click();
+    await settle(3000);
+    expect(requests.at(-1)).toEqual(['DELETE rooms/CDFG/players', 'k1']);
+    expect(visible('entrada')).toBe(true);
+    expect(text('problema')).toBe('');
+    expect(text('qui')).toBe('');
+    expect(text('ordinador')).toBe('');
+    expect(input().value).toBe('CDFG');
+    expect(localStorage.getItem('joc.mobil')).toBeNull();
+    submit('CDFG');
+    await settle();
+    expect(joins()).toHaveLength(2);
+    expect(visible('partida')).toBe(true);
+  });
+
+  test('an answer that arrives after leaving is ignored', async () => {
+    await start('#CDFG');
+    answers['GET rooms/CDFG'] = () =>
+      new Promise((done) => setTimeout(done, 500, { number: 1, laptop: true }));
+    await settle();
+    document.getElementById('surt').click();
+    await settle(3000);
+    expect(text('qui')).toBe('');
+  });
+});

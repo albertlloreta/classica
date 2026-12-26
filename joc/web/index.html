@@ -12,8 +12,10 @@
     <script src="../i18n/en-vocab.js"></script>
     <script src="en-joc.js"></script>
     <script type="module">
+      import { startLaptop } from './laptop.js';
       import { startPage } from './page.js';
       startPage({ t, lang: LANG, otherAddress: altreIdioma });
+      startLaptop({ t });
     </script>
   </head>
   <body class="jc">
@@ -32,6 +34,18 @@
       <p class="jc-intro">
         En aquest ordinador sona una obra, i tothom prova d'endevinar-la des del mòbil.
       </p>
+      <p class="jc-avis" id="problema" role="status"></p>
+      <section class="jc-partida" id="partida" hidden>
+        <div id="qr" role="img" aria-label="Codi QR per unir-se a la partida"></div>
+        <div>
+          <p>Escaneja el codi QR amb el mòbil, o obre aquesta adreça:</p>
+          <p class="jc-adreca" id="adreca" translate="no"></p>
+          <p>Codi de la partida</p>
+          <p class="jc-codi" id="codi" translate="no"></p>
+          <p id="mobils" role="status"></p>
+          <p id="perduts" role="status"></p>
+        </div>
+      </section>
       <ol class="jc-passos">
         <li>Uneix-te a la partida amb el mòbil.</li>
         <li>Gira la pantalla perquè no la vegi ningú. La portada del disc sol delatar l'obra.</li>
