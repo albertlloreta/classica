@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="../etapes.css?v=1223c">
 <link rel="stylesheet" href="radio.css?v=1226en">
 <script src="../i18n.js?v=1226b"></script>
-<script src="../i18n/en-app.js?v=1226d"></script>
+<script src="../i18n/en-app.js?v=1226e"></script>
 <script src="../i18n/en-hubs.js?v=1226en"></script>
 <script src="../i18n/en-vistes.js?v=1226en"></script>
 <script src="../i18n/en-radio.js?v=1226en"></script>
@@ -35,7 +35,7 @@
 // Visites en directe: avisa de quina part de la web es mira. Què recull i què no: ../legal.html
 {
   const VISITES = 'https://visites.albert-lloreta.workers.dev', s = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? `http://${location.hostname}:8792` : VISITES;
-  if (s) { const e = document.createElement('script'); e.src = s + '/v.js'; e.dataset.web = 'classica'; document.head.append(e); }
+  if (s) { const e = document.createElement('script'); e.src = s + '/v.js'; e.dataset.web = /^\/en(\/|$)/.test(location.pathname) ? 'classicaen' : 'classica'; document.head.append(e); }
 }
 </script>
 </head>
