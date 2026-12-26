@@ -731,3 +731,6 @@ body.amb-arxiu footer.peu{display:grid}
 .util{max-width:1120px;margin-inline:auto;padding:6px 24px 0;display:flex;justify-content:flex-end;gap:20px;font-size:13px;line-height:20px}
 .util a{color:var(--suau);text-decoration:none}
 .util a:hover{color:var(--tinta);text-decoration:underline;text-underline-offset:3px}
+#suport{align-self:start;border-radius:2px;transition:background .5s,box-shadow .5s}
+#suport.destaca{background:var(--full);box-shadow:0 0 0 14px var(--full),0 0 0 15px var(--ratlla)}
+#suport.destaca .suport a{border-color:var(--tinta)}

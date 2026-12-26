@@ -30,6 +30,7 @@ export default {
       .on('meta[property="og:title"]', new Attr('content', m[0]))
       .on('meta[property="og:description"]', new Attr('content', m[1]))
       .on('meta[property="og:image:alt"]', new Attr('content', m[0]))
+      .on('meta[property="og:image"]', new Attr('content', 'https://cecilia.allr.cat/img/og-en.jpg?2'))
       .on('meta[property="og:url"]', new Attr('content', url))
       .on('meta[property="og:locale"]', new Attr('content', 'en_GB'))
       .on('link[rel="canonical"]', new Attr('href', url))
