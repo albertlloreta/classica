@@ -8,8 +8,10 @@ ISO={i:n for n,(_,l) in enumerate(T) if l for i in l.split()}
 CAT={q(x["x"]) for x in J("catalans")}
 P={q(x["x"]):x for x in J("oo-wd2")["pais"]}
 LL={q(x["x"]):x for x in J("llocs")}; SX={q(x["x"]):x["q"].split() for x in J("sexe")}
+FIXT={"Q215134":7,"Q110294":6}   # Dunstable (Anglaterra) i Sweelinck (Països Baixos): Wikidata no en dona el país de naixement (2026-12-27)
 def terr(i):
     if i in CAT: return 0
+    if i in FIXT: return FIXT[i]
     for k in("naix","nac"):
         l=(P.get(i) or LL.get(i) or {}).get(k,"").split()
         if l:

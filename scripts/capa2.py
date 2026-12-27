@@ -13,8 +13,9 @@ NOM={"Leonardo Balada":"Lleonard Balada","Vicent Martín i Soler":"Vicent Martí
 CURT={"Hildegard of Bingen":"Hildegarda","Alfonso X of Castile":"Alfons X","Mateu Fletxa el Vell":"Fletxa el Vell","Mateu Fletxa el Jove":"Fletxa el Jove","Luis de Milán":"Milà",
       "Juan del Encina":"Juan del Encina","Antoni Soler":"Antoni Soler","Josep Soler i Sardà":"Josep Soler","Vicent Martín i Soler":"Martín i Soler","Andrea Gabrieli":"Andrea Gabrieli","Giovanni Gabrieli":"Giovanni Gabrieli",
       "Giulio Caccini":"Giulio Caccini","Francesca Caccini":"Francesca Caccini","Clara Schumann":"Clara Schumann","Fanny Mendelssohn":"Fanny Mendelssohn","Élisabeth Jacquet de La Guerre":"Jacquet de La Guerre",
-      "Monsieur de Sainte-Colombe":"Sainte-Colombe","Lili Boulanger":"Lili Boulanger","Pere Alberch Vila":"Alberch Vila","Philippe de Vitry":"Vitry","Cristóbal de Morales":"Morales","Antonio de Cabezón":"Cabezón","Cipriano de Rore":"Rore"}
+      "Monsieur de Sainte-Colombe":"Sainte-Colombe","Lili Boulanger":"Lili Boulanger","Nadia Boulanger":"Nadia Boulanger","Hélène de Montgeroult":"Montgeroult","Pere Alberch Vila":"Alberch Vila","Philippe de Vitry":"Vitry","Cristóbal de Morales":"Morales","Antonio de Cabezón":"Cabezón","Cipriano de Rore":"Rore"}
 MOR={"Francesca Caccini":1641}
+ECO={"Lili Boulanger":"lili boulanger","Nadia Boulanger":"nadia boulanger","Rebecca Clarke":"rebecca clarke"}   # les dues germanes: que l'una no passi per l'altra
 ETAPA={"Ramon Carnicer":"romanticisme"}
 TERR={"Joan Brudieu":0}
 SOL={"Francesc Tàrrega","Silvius Leopold Weiss","Luis de Milán","Alonso Mudarra"}; TEC={"Antonio de Cabezón","Joan Baptista Cabanilles","Antoni Soler"}; CAM={"Pau Casals","Gaspar Cassadó","Monsieur de Sainte-Colombe","Joan Manén"}
@@ -44,7 +45,7 @@ for r in WD:
     i=slug(curt)
     while i in ja: i+="-"+str(neix)
     ja.add(i); curts.add(curt)
-    x=dict(id=i,nom=nom,curt=curt,neix=neix,mor=mor,lloc=" – ".join(dict.fromkeys(l for l in (r.get("lneix"),r.get("lmor")) if l and l!="None")),e=ETAPA.get(n) or etapa(neix),oo="",wd=r["wd"],imp=0,eco=net(curt).split()[-1],capa=2)
+    x=dict(id=i,nom=nom,curt=curt,neix=neix,mor=mor,lloc=" – ".join(dict.fromkeys(l for l in (r.get("lneix"),r.get("lmor")) if l and l!="None")),e=ETAPA.get(n) or etapa(neix),oo="",wd=r["wd"],imp=0,eco=ECO.get(n) or net(curt).split()[-1],capa=2)
     if n in TERR: x["t"]=TERR[n]
     if r.get("sexe")=="Q6581072": x["dona"]=1
     NOUS.append(x)
