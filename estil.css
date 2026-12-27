@@ -689,6 +689,13 @@ button.pt-banda:hover{background:linear-gradient(var(--fons2) 56px,var(--fons) 5
 @media(max-width:760px){.iv-l li{grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:8px 10px}.iv-dor{grid-column:2/4;text-align:left}.iv-dor:empty{display:none}.iv-d small{max-width:11ch}}
 .iv-l .toca{padding:7px}
 .iv .ep-bar{max-width:720px}
+/* Retrat i text de la Viquipèdia (fitxa de compositor i d'intèrpret), amb el crèdit de la imatge a sota */
+.retrat{margin:0}.retrat .font{margin-top:8px;overflow-wrap:anywhere}
+.iv-bio{display:grid;grid-template-columns:200px minmax(0,1fr);gap:36px;align-items:start;margin-top:32px;max-width:980px}
+.iv-bio.sense-foto{grid-template-columns:minmax(0,1fr)}
+.iv-bio img{width:100%;height:auto;max-height:320px;object-fit:cover;object-position:50% 20%;display:block}
+.iv-bio .wiki{margin-top:12px}
+@media(max-width:760px){.iv-bio{grid-template-columns:minmax(0,1fr);gap:16px}.iv-bio .retrat{max-width:200px}}
 .iv .ep-bar a>i>i{background:var(--ratlla)}.iv .ep-bar a:hover>i>i{background:var(--tinta)}
 /* Comparar al mòbil (Cronologia, Núvol): el camp ocupa l'amplada que queda, sense desplaçament lateral ni barra estranya */
 @media(max-width:760px){.cmp{flex-wrap:wrap;overflow:visible;padding-bottom:0}.cmp-xips{flex-wrap:wrap}.cmp-q{flex:1 1 100%;min-width:0}.cmp-n{white-space:normal}}
