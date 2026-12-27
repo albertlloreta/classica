@@ -1,7 +1,15 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { createApi, NEW_ROOMS_PER_MINUTE, WRONG_TRIES_PER_MINUTE } from '../../server/api.js';
 
-const WORK = { id: 'w', composer: 'X', catalogue: '', title: { ca: 'Obra', en: 'Work' } };
+const WORK = {
+  id: 'w',
+  composer: 'X',
+  period: 'p',
+  genre: 'g',
+  instruments: ['i', 'j'],
+  catalogue: '',
+  title: { ca: 'Obra', en: 'Work' },
+};
 let api, time;
 beforeEach(() => {
   time = 0;
@@ -22,7 +30,10 @@ function ask(method, path, { key, from = '1.1.1.1', headers } = {}) {
     ...(key && { authorization: `Bearer ${key}` }),
     ...headers,
   };
-  return api({ method, headers: all, socket: { remoteAddress: from } }, `/api${path}`);
+  return api(
+    { method, headers: all, socket: { remoteAddress: from } },
+    new URL(`http://x/api${path}`),
+  );
 }
 const error = (status, code) => ({ status, data: { error: code } });
 
@@ -37,6 +48,15 @@ test('a laptop and a phone share a game', () => {
     data: { players: [{ number: 1, contact: true }] },
   });
   expect(ask('GET', room, phone)).toMatchObject({ status: 200, data: { number: 1, laptop: true } });
+  const named = ask('POST', `${room}/players?name=Anna%20B`).data;
+  expect(ask('GET', room, laptop).data).toMatchObject({
+    players: [{ name: '' }, { name: 'Anna B' }],
+  });
+  expect(ask('POST', `${room}/name?name=Pau`, named)).toMatchObject({
+    status: 200,
+    data: { number: 2, players: [{ name: '' }, { name: 'Pau' }] },
+  });
+  expect(ask('POST', `${room}/name`, named).data).toMatchObject({ players: [{}, { name: '' }] });
   expect(ask('DELETE', `${room}/players`, phone)).toEqual({ status: 200, data: {} });
   expect(ask('GET', room, phone)).toEqual(error(403, 'wrong_key'));
   expect(ask('GET', room)).toEqual(error(403, 'wrong_key'));
@@ -46,15 +66,28 @@ test('orders and reports', () => {
   const laptop = ask('POST', '/rooms').data;
   const room = `/rooms/${laptop.code}`;
   const phone = ask('POST', `${room}/players`).data;
-  expect(ask('POST', `${room}/screen/ready`, laptop)).toEqual({ status: 200, data: {} });
+  expect(ask('POST', `${room}/screen/ready?page=one`, laptop)).toEqual({ status: 200, data: {} });
+  expect(ask('GET', `${room}?page=one`, laptop).data.page).toBe('one');
   expect(ask('POST', `${room}/next/0`, phone).data).toMatchObject({ round: 1, screen: 'ready' });
   expect(ask('POST', `${room}/replay/1`, phone).data).toMatchObject({ round: 1, answer: null });
   expect(ask('GET', room, laptop).data).toMatchObject({ play: 2, videos: ['v'] });
-  expect(ask('POST', `${room}/guess/1/x`, phone).data).toMatchObject({ guesses: ['x'] });
-  expect(ask('POST', `${room}/guess/1/w`, phone).data).toMatchObject({ points: 9, answer: WORK });
+  const first = `${room}/guess/1/0?composer=Y&instruments=i&instruments=j`;
+  expect(ask('POST', first, phone).data).toMatchObject({
+    guesses: [
+      [
+        { field: 'composer', value: 'Y', right: false },
+        { field: 'instruments', value: 'i', right: true },
+        { field: 'instruments', value: 'j', right: true },
+      ],
+    ],
+  });
+  expect(ask('POST', `${room}/guess/1/1?work=w`, phone).data).toMatchObject({
+    points: 9,
+    answer: WORK,
+  });
   ask('POST', `${room}/next/1`, phone);
   expect(ask('POST', `${room}/give_up/2`, phone).data).toMatchObject({ answer: WORK });
-  expect(ask('POST', `${room}/guess/2/w/1`, phone)).toEqual(error(404, 'not_found'));
+  expect(ask('POST', `${room}/guess/2/0/1?work=w`, phone)).toEqual(error(404, 'not_found'));
   expect(ask('POST', `${room}/next/1/2`, phone)).toEqual(error(404, 'not_found'));
   expect(ask('POST', `${room}/screen/other`, laptop)).toEqual(error(404, 'not_found'));
 });
@@ -133,4 +166,15 @@ test('unexpected errors are not hidden', () => {
     },
   });
   expect(() => ask('GET', '/network')).toThrow('unexpected');
+});
+
+test('a tab of the laptop stays in charge while it asks', () => {
+  const laptop = ask('POST', '/rooms').data;
+  const room = `/rooms/${laptop.code}`;
+  ask('POST', `${room}/screen/playing?page=one`, laptop);
+  time += 3000;
+  ask('GET', `${room}?page=one`, laptop);
+  time += 3000;
+  ask('POST', `${room}/screen/silent?page=two`, laptop);
+  expect(ask('GET', room, laptop).data).toMatchObject({ screen: 'playing', page: 'one' });
 });

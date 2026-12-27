@@ -1,0 +1,216 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { createGuess } from '../../web/guess.js';
+import { ENGLISH, LIST } from '../list.js';
+import { fakeServer, openPage, t, text, visible } from '../pages.js';
+
+let answers, requests, form, onSend;
+const byId = (id) => document.getElementById(id);
+const type = (id, value) => {
+  byId(id).value = value;
+  byId(id).dispatchEvent(new Event('input'));
+};
+const results = (id) =>
+  [...document.querySelectorAll(`#${id}-llista li`)].map((o) => o.textContent);
+const choose = (id, value) => {
+  type(id, value);
+  document.querySelector(`#${id}-llista li`).click();
+};
+const options = (id) => [...byId(id).options].map((o) => o.textContent);
+const select = (id, value) => {
+  byId(id).value = value;
+  byId(id).dispatchEvent(new Event('change', { bubbles: true }));
+};
+const instruments = () => [...document.querySelectorAll('#instruments label')];
+const check = (name) =>
+  instruments()
+    .find((label) => label.textContent === `t(${name})`)
+    .click();
+const clue = (field, value, right) => ({ field, value, right });
+
+beforeEach(() => {
+  openPage('jugar/index.html');
+  byId('partida').hidden = false;
+  byId('intents').hidden = false;
+  answers = { 'GET titles': LIST };
+  requests = fakeServer(answers);
+  onSend = vi.fn();
+});
+afterEach(() => vi.unstubAllGlobals());
+async function start(lang = 'ca', guesses = []) {
+  form = createGuess({ t, lang, english: ENGLISH, onSend });
+  await form.show(1, guesses);
+  form.show(1, guesses);
+}
+
+test('gets the list of works once, and says that it is loading', async () => {
+  form = createGuess({ t, lang: 'ca', english: ENGLISH, onSend });
+  const loaded = form.show(1, []);
+  form.show(1, []);
+  expect(visible('carregant')).toBe(true);
+  expect(visible('formulari')).toBe(false);
+  await loaded;
+  form.show(1, []);
+  expect(visible('carregant')).toBe(false);
+  expect(visible('formulari')).toBe(true);
+  expect(requests).toHaveLength(1);
+});
+
+test('tries again if the list does not arrive', async () => {
+  answers['GET titles'] = 'no_connection';
+  form = createGuess({ t, lang: 'ca', english: ENGLISH, onSend });
+  await form.show(1, []);
+  form.show(1, []);
+  expect(visible('formulari')).toBe(false);
+  answers['GET titles'] = LIST;
+  await vi.waitFor(async () => {
+    await form.show(1, []);
+    expect(visible('formulari')).toBe(true);
+  });
+});
+
+test('starts with everything possible', async () => {
+  await start();
+  expect(text('intent')).toBe('t(Intent {0} de {1}|1|10)');
+  expect(text('possibles')).toBe('t(Obres possibles: {0}|6)');
+  expect(text('sabut')).toBe('');
+  expect(text('anteriors')).toBe('');
+  // The periods in order of time, and the rest by name
+  expect(options('epoca')).toEqual([
+    't(No ho sé)',
+    't(Edat mitjana)',
+    't(Barroc)',
+    't(Romanticisme tardà)',
+  ]);
+  expect(options('genere')).toEqual(['t(No ho sé)', 't(Cambra)', 't(Simfonia)', 't(Veu)']);
+  expect(byId('epoca').value).toBe('');
+  expect(instruments().map((label) => label.textContent)).toEqual([
+    't(Cor)',
+    't(Orquestra)',
+    't(Veu)',
+    't(Violí)',
+  ]);
+  for (const field of ['compositor', 'epoca', 'genere', 'instruments'])
+    expect(visible(`${field}-camp`)).toBe(true);
+  expect(byId('endevina').disabled).toBe(true);
+});
+
+test('sorts the choices by their name in the language of the phone', async () => {
+  const names = { Cor: 'Zither', Violí: 'Óboe', Orquestra: 'oud', Cambra: 'Zarzuela' };
+  form = createGuess({ t: (text) => names[text] ?? text, lang: 'en', english: {}, onSend });
+  await form.show(1, []);
+  form.show(1, []);
+  expect(instruments().map((label) => label.textContent)).toEqual(['Óboe', 'oud', 'Veu', 'Zither']);
+  expect(options('genere').slice(1)).toEqual(['Simfonia', 'Veu', 'Zarzuela']);
+});
+
+test('sends all that is filled in', async () => {
+  await start();
+  const focus = vi.spyOn(byId('endevina'), 'focus');
+  choose('obra', 'missa');
+  expect(focus).toHaveBeenCalledWith({ preventScroll: true }); // the page must not jump
+  expect(text('obra-triat')).toBe('t(Has triat: {0}|Missa (t(Bach) · BWV 232))');
+  expect(byId('endevina').disabled).toBe(false);
+  expect(document.activeElement).toBe(byId('endevina'));
+  choose('compositor', 'tchai');
+  expect(text('compositor-triat')).toBe('t(Has triat: {0}|t(Txaikovski))');
+  select('epoca', 'barroc');
+  select('genere', 'Veu');
+  check('Violí');
+  check('Cor');
+  byId('endevina').click();
+  expect(onSend).toHaveBeenCalledTimes(1);
+  const [path, query] = onSend.mock.calls[0][0].split('?');
+  expect(path).toBe('/guess/1/0');
+  expect([...new URLSearchParams(query)]).toEqual([
+    ['work', 'missa'],
+    ['composer', 'Txaikovski'],
+    ['period', 'barroc'],
+    ['genre', 'Veu'],
+    ['instruments', 'Cor'],
+    ['instruments', 'Violí'],
+  ]);
+});
+
+test('one clue is enough, but an empty guess cannot be sent', async () => {
+  await start();
+  check('Cor');
+  expect(byId('endevina').disabled).toBe(false);
+  check('Cor');
+  expect(byId('endevina').disabled).toBe(true);
+  select('epoca', 'barroc');
+  expect(byId('endevina').disabled).toBe(false);
+  select('epoca', '');
+  expect(byId('endevina').disabled).toBe(true);
+});
+
+test('offers only what is still possible after a guess', async () => {
+  await start('ca', [
+    [clue('composer', 'Txaikovski', false), clue('instruments', 'Veu', true)],
+    [clue('work', 'missa', false)],
+    [clue('period', 'medieval', true)],
+  ]);
+  expect(text('intent')).toBe('t(Intent {0} de {1}|4|10)');
+  expect([...byId('anteriors').children].map((li) => li.textContent)).toEqual([
+    't(Encertat: {0}|t(Veu)). t(Equivocat: {0}|t(Txaikovski))',
+    't(Equivocat: {0}|Missa (t(Bach) · BWV 232))',
+    't(Encertat: {0}|t(Edat mitjana))',
+  ]);
+  expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
+  expect(text('sabut')).toBe('t(Ja saps: {0}|t(Anònim), t(Edat mitjana), t(Veu), t(Veu))');
+  for (const field of ['compositor', 'epoca', 'genere', 'instruments'])
+    expect(visible(`${field}-camp`)).toBe(false);
+  type('obra', 'missa');
+  expect(results('obra')).toEqual([]);
+  type('obra', 'cant');
+  expect(results('obra')).toEqual(['Cant de la Sibil·la (t(Anònim))']);
+});
+
+test('several clues of a guess are listed together, and composers are narrowed', async () => {
+  await start('ca', [[clue('composer', 'Bach', false), clue('genre', 'Cambra', false)]]);
+  expect(text('anteriors')).toBe('t(Equivocat: {0}|t(Bach), t(Cambra))');
+  type('compositor', 'bach');
+  expect(results('compositor')).toEqual([]);
+  type('compositor', 'txai');
+  expect(results('compositor')).toEqual(['t(Txaikovski)']);
+});
+
+test('names and numbers are in the language of the phone', async () => {
+  const works = Array.from({ length: 1234 }, (_, i) => [`${i}`, 1, 'Obra', 'Work', '', 0, 0, [0]]);
+  answers['GET titles'] = { ...LIST, works };
+  await start('en');
+  expect(text('possibles')).toBe('t(Obres possibles: {0}|1,234)');
+  type('obra', 'obra');
+  expect(results('obra')).toEqual(['Work (t(Bach))']);
+});
+
+test('keeps what is filled in until the guess has been counted', async () => {
+  await start();
+  choose('obra', 'missa');
+  choose('compositor', 'bach');
+  select('epoca', 'barroc');
+  form.show(1, []);
+  expect(byId('epoca').value).toBe('barroc');
+  expect(text('obra-triat')).not.toBe('');
+  byId('obra').focus();
+  form.show(1, [[clue('genre', 'Veu', true)]]);
+  expect(byId('epoca').value).toBe('');
+  expect(text('obra-triat')).toBe('');
+  expect(text('compositor-triat')).toBe('');
+  expect(byId('endevina').disabled).toBe(true);
+  expect(document.activeElement).toBe(byId('obra'));
+  select('epoca', 'barroc');
+  form.show(2, []);
+  expect(byId('epoca').value).toBe('');
+  byId('endevina').disabled = false;
+  byId('endevina').click();
+  expect(onSend).toHaveBeenLastCalledWith('/guess/2/0?');
+});
+
+test('another game starts empty, even in the same round', async () => {
+  await start();
+  choose('obra', 'missa');
+  form.forget();
+  form.show(1, []);
+  expect(text('obra-triat')).toBe('');
+});

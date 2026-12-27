@@ -1,13 +1,14 @@
 // The games in progress, in memory. A room has one laptop and some phones, called players.
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
-import { GUESSES, looksSame, pointsFor } from '../web/shared/rules.js';
-import { SCREENS, SILENT } from '../web/shared/screens.js';
+import { FACTS, GUESSES, isTrue, PIECES, pointsFor } from '../web/shared/rules.js';
+import { FAILED, PLAYING, READY, SCREENS, SILENT } from '../web/shared/screens.js';
 
 export const LIMITS = {
   rooms: 500,
   players: 20,
   idle: 3 * 60 * 60 * 1000, // a room that nobody has used for this long is deleted
+  page: 4000, // another tab of the laptop can take the place of one that has not asked for this long
   contact: 10_000, // a device that has not asked for this long has lost contact
 };
 
@@ -15,7 +16,12 @@ export const LIMITS = {
 export class GameError extends Error {}
 
 const LAPTOP = 0; // players are 1, 2, 3…
+const LONGEST_NAME = 20;
+const MOST_CLUES = 20; // one of each field, and every instrument
+export const MOST_FAILURES = 5; // pieces in a row that the laptop can't play before it gives up
 const NO_PIECE = { videos: [], answer: null };
+
+const tidyName = (name) => [...name.trim()].slice(0, LONGEST_NAME).join('');
 
 const randomCode = () =>
   Array.from({ length: LENGTH }, () => LETTERS[randomInt(LETTERS.length)]).join('');
@@ -26,6 +32,12 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
   const isIdle = (room) => now() - room.used > limits.idle;
   const inContact = (device) => now() - device.seen <= limits.contact;
 
+  /** Whether a clue has a value that some work has */
+  const exists = (clue) =>
+    clue.field === 'work'
+      ? works.has(clue.value)
+      : FACTS.includes(clue.field) && [...works.values()].some((work) => isTrue(work, clue));
+
   function find(code) {
     const room = rooms.get(code);
     if (!room || isIdle(room)) throw new GameError('room_not_found');
@@ -34,11 +46,20 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
 
   const newRound = () => ({ guesses: [], points: 0, over: false });
 
-  function add(room, number) {
+  function add(room, number, name) {
     const key = randomBytes(16).toString('base64url');
     room.used = now();
-    room.devices.set(key, { number, seen: now(), ...newRound() });
+    room.devices.set(key, { number, name, seen: now(), total: 0, ...newRound() });
     return key;
+  }
+
+  /** Whether the answer can be seen by all. Nobody waits for a phone that has lost contact */
+  function isFinished(room) {
+    const [, ...players] = room.devices.values();
+    return (
+      players.some(({ over }) => over) &&
+      players.every((player) => player.over || !inContact(player))
+    );
   }
 
   /** The device with that private key, which is now in contact */
@@ -59,33 +80,46 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
 
   /**
    * The game as one device may see it. A phone never gets the videos, nor the answer until its own
-   * round is over. The laptop, which everyone may see, waits for all of the phones in contact.
+   * round is over. The laptop, which everyone may see, waits for all of the phones in contact. The
+   * names and scores are for everyone.
    */
-  function state(code, key) {
+  function state(code, key, page) {
     const { room, device } = identify(code, key);
-    const [laptop, ...players] = [...room.devices.values()];
-    const { round, screen } = room;
-    const { videos, answer } = room.piece;
+    if (page === room.page) room.pageSeen = now();
+    const [laptop, ...others] = room.devices.values();
+    const players = others.map((player) => ({
+      number: player.number,
+      name: player.name, // empty if the player has not chosen one
+      total: player.total,
+      over: player.over,
+      contact: inContact(player),
+    }));
+    const { round, screen, failures, piece } = room;
+    const { videos, answer } = room.playing;
     if (device !== laptop) {
-      const { number, guesses, points, over } = device;
+      const { number, guesses, points, total, over } = device;
       return {
         round,
         screen,
         number,
         laptop: inContact(laptop),
+        players,
+        failures,
+        piece,
         guesses,
         points,
+        total,
         answer: over ? answer : null,
       };
     }
-    const playing = players.filter(inContact);
     return {
       round,
       screen,
-      answer: playing.length && playing.every(({ over }) => over) ? answer : null,
+      answer: isFinished(room) ? answer : null,
+      page: room.page,
       play: room.play,
       videos,
-      players: players.map((player) => ({ number: player.number, contact: inContact(player) })),
+      players,
     };
   }
 
@@ -93,11 +127,28 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
    * An order from a phone. It names the round that the phone was seeing, so that a repeated one,
    * or two players at once, do not skip a piece.
    */
-  const command = (act) => (code, key, round, work) => {
-    const { room, player } = identifyPlayer(code, key);
-    if (round === room.round) act(room, player, work);
-    return state(code, key);
-  };
+  const command =
+    (act) =>
+    (code, key, round, ...rest) => {
+      const { room, player } = identifyPlayer(code, key);
+      if (round === room.round) act(room, player, ...rest);
+      return state(code, key);
+    };
+
+  function startRound(room) {
+    room.round += 1;
+    room.play += 1;
+    room.playing = draw(room.drawn);
+    for (const device of room.devices.values()) Object.assign(device, newRound());
+  }
+
+  /** The laptop can't play the piece: another one starts, unless it has already been guessed */
+  function skip(room) {
+    room.failures += 1;
+    if (room.failures === MOST_FAILURES || isFinished(room)) return;
+    startRound(room);
+    room.screen = READY;
+  }
 
   return {
     create() {
@@ -110,19 +161,29 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         joined: 0,
         screen: SILENT,
         round: 0, // 0 until the first piece
+        piece: 0, // which one of the session it is. A piece that is skipped does not count
+        failures: 0, // pieces in a row that the laptop could not play
+        page: '', // the laptop can have the game open in several tabs: the one in charge
+        pageSeen: 0,
         play: 0, // changes whenever the laptop has to play from the beginning
-        piece: NO_PIECE,
+        playing: NO_PIECE,
         drawn: new Set(), // works that have already been played
       };
       rooms.set(code, room);
       return { code, key: add(room, LAPTOP) };
     },
 
-    join(code) {
+    /** A player can join at any moment, and starts without points */
+    join(code, name) {
       const room = find(code);
       if (room.devices.size > limits.players) throw new GameError('room_full');
       room.joined += 1;
-      return { code, key: add(room, room.joined) };
+      return { code, key: add(room, room.joined, tidyName(name)) };
+    },
+
+    rename(code, key, name) {
+      identifyPlayer(code, key).player.name = tidyName(name);
+      return state(code, key);
     },
 
     /** A player leaves. The laptop cannot, because the game would have no music */
@@ -133,21 +194,30 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
 
     state,
 
-    /** The laptop says what it is doing */
-    report(code, key, screen) {
+    /**
+     * A tab of the laptop says what it is doing, and takes charge. One without sound does not
+     * take it from another that is still there.
+     */
+    report(code, key, screen, page) {
       const { room, device } = identify(code, key);
       if (device.number !== LAPTOP) throw new GameError('wrong_key');
       if (!SCREENS.has(screen)) throw new GameError('not_found');
+      const taken = page !== room.page && now() - room.pageSeen <= limits.page;
+      if (taken && screen === SILENT) return {};
+      room.page = page;
+      room.pageSeen = now();
       room.screen = screen;
+      if (screen === PLAYING) room.failures = 0;
+      if (screen === FAILED) skip(room);
       return {};
     },
 
-    /** Starts the first round, or goes on to the next one */
+    /** Goes on to the next piece. After the last one, it starts another session */
     next: command((room) => {
-      room.round += 1;
-      room.play += 1;
-      room.piece = draw(room.drawn);
-      for (const device of room.devices.values()) Object.assign(device, newRound());
+      room.failures = 0;
+      room.piece = (room.piece % PIECES) + 1;
+      if (room.piece === 1) for (const device of room.devices.values()) device.total = 0;
+      startRound(room);
     }),
 
     replay: command((room) => {
@@ -158,15 +228,21 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       player.over = true;
     }),
 
-    /** A guess sent twice counts once */
-    guess: command((room, player, id) => {
-      const work = works.get(id);
-      if (!work || !room.round) throw new GameError('not_found');
-      if (player.over || player.guesses.includes(id)) return;
-      player.guesses.push(id);
+    /**
+     * A guess has some clues (web/shared/rules.js). It also says how many guesses there were
+     * before it, so that one sent twice counts once.
+     */
+    guess: command((room, player, before, clues) => {
+      if (!room.round || !clues.length || clues.length > MOST_CLUES || !clues.every(exists))
+        throw new GameError('not_found');
+      if (player.over || before !== player.guesses.length) return;
+      const { answer } = room.playing;
+      const guess = clues.map((clue) => ({ ...clue, right: isTrue(answer, clue, works) }));
+      player.guesses.push(guess);
       const used = player.guesses.length;
-      const right = looksSame(work, room.piece.answer);
+      const right = guess.some((clue) => clue.field === 'work' && clue.right);
       if (right) player.points = pointsFor(used);
+      player.total += player.points;
       player.over = right || used === GUESSES;
     }),
   };

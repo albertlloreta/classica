@@ -1,9 +1,11 @@
 // The laptop's page: creates a game, shows how to join it and who has, and plays the music
 import { showAnswer } from './answer.js';
 import { keepAwake } from './awake.js';
+import { createBlocked } from './blocked.js';
 import { call, ENDED, every } from './call.js';
 import { message } from './messages.js';
 import { createPlayer } from './player.js';
+import { nameOf, showRanking } from './ranking.js';
 import { SILENT } from './shared/screens.js';
 import { load, save } from './store.js';
 import qrcode from './vendor/qrcode.js';
@@ -17,21 +19,20 @@ function drawQr(address) {
   return qr.createSvgTag({ scalable: true });
 }
 
-export async function startLaptop({ t, lang }) {
+/** page tells apart the tabs that have the same game open. Only the last one with sound plays */
+export async function startLaptop({ t, lang, page, reload }) {
   const element = (id) => document.getElementById(id);
   let room = load(STORED);
   let shown;
   let player = null;
-  let screen = SILENT;
+  let inCharge; // whether this is the tab that plays, and the server knows it
   let played; // what the player was last told to play
 
   // Browsers allow sound only after a click
   element('activa').addEventListener('click', async () => {
     element('activa').hidden = true;
     element('problema').textContent = '';
-    player = await createPlayer('reproductor', (status) => {
-      screen = status;
-    });
+    player = await createPlayer('reproductor', createBlocked());
     if (player) return keepAwake();
     element('activa').hidden = false;
     element('problema').textContent = t(
@@ -53,12 +54,14 @@ export async function startLaptop({ t, lang }) {
     element('so').hidden = false;
   }
 
-  function showPlayers(players) {
-    const lost = players.filter((player) => !player.contact).map((player) => player.number);
+  function showPlayers(data) {
+    const { players } = data;
+    const lost = players.filter((player) => !player.contact).map((player) => nameOf(t, player));
     element('mobils').textContent = t('Mòbils connectats: {0}', players.length - lost.length);
     element('perduts').textContent = lost.length
       ? t("S'ha perdut el contacte amb aquests mòbils: {0}", lost.join(', '))
       : '';
+    showRanking(element('classificacio'), data, { t });
   }
 
   function follow({ play, videos }) {
@@ -80,18 +83,24 @@ export async function startLaptop({ t, lang }) {
       room = created.data;
       save(STORED, room);
     }
-    const { data, error } = await call('GET', `rooms/${room.code}`, room.key);
+    const { data, error } = await call('GET', `rooms/${room.code}?page=${page}`, room.key);
     if (ENDED.has(error)) {
+      inCharge = false;
       room = null; // the server has restarted, or the game was too old: the next turn creates another
       return;
     }
     if (error || failing) element('problema').textContent = error ? message(t, error) : '';
     failing = Boolean(error);
     if (error) return;
+    const known = data.page === page;
+    if (inCharge && !known) return reload(); // the sound was turned on in another tab: this one stops
+    inCharge = known && player !== null;
     showRoom();
-    showPlayers(data.players);
+    showPlayers(data);
     showAnswer(element('resposta'), data.answer, { t, lang });
     follow(data);
-    if (screen !== data.screen) await call('POST', `rooms/${room.code}/screen/${screen}`, room.key);
+    const screen = player ? player.status() : SILENT;
+    if (screen !== data.screen || (player && !known))
+      await call('POST', `rooms/${room.code}/screen/${screen}?page=${page}`, room.key);
   });
 }

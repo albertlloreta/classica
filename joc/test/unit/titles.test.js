@@ -1,39 +1,54 @@
 import { expect, test } from 'vitest';
 import { listTitles } from '../../server/titles.js';
-import { createIndex, MOST, search } from '../../web/shared/titles.js';
+import { createIndex, findComposers, findWorks, MOST } from '../../web/shared/titles.js';
+import { ENGLISH, LIST } from '../list.js';
 
-const LIST = {
-  composers: ['Txaikovski', 'Händel', 'Anònim'],
-  works: [
-    ['t5', 0, 'Simfonia núm. 5', 'Symphony No. 5', 'Op. 64'],
-    ['t51', 0, 'Simfonia núm. 51', 'Symphony No. 51', ''],
-    ['h', 1, 'Música aquàtica', 'Water Music', 'HWV 348-350'],
-    ['s', 2, 'Cant de la Sibil·la', 'Song of the Sibyl', ''],
-    ['g', 2, 'Große Fuge', '', 'BWV 988a'],
-    ['same1', 2, 'Kyrie', 'Kyrie eleison', ''],
-    ['same2', 2, 'Kyrie', 'Lord', ''],
-  ],
-};
-const index = createIndex(LIST, { Txaikovski: 'Tchaikovsky' });
-const ids = (typed, lang = 'ca') => search(index, typed, lang).works.map(({ id }) => id);
+const index = createIndex(LIST, ENGLISH);
+const search = (typed, lang) => findWorks(index.values(), typed, lang);
+const ids = (typed, lang = 'ca') => search(typed, lang).found.map(({ id }) => id);
 
 test('the list has the best-known works first, and does not repeat what it can', () => {
   const piece = (id, count, answer) => ({ id, recordings: Array(count).fill({ answer }) });
-  const answer = (composer, ca, en, catalogue) => ({ composer, title: { ca, en }, catalogue });
+  const answer = (composer, ca, en, catalogue, period, genre, instruments) => ({
+    composer,
+    title: { ca, en },
+    catalogue,
+    period,
+    genre,
+    instruments,
+  });
   expect(
     listTitles([
-      piece('a', 1, answer('X', 'Cant', 'Song', '')),
-      piece('b', 3, answer('Y', 'Kyrie', 'Kyrie', 'Op. 1')),
-      piece('c', 1, answer('X', 'Missa', 'Mass', '')),
+      piece('a', 1, answer('X', 'Cant', 'Song', '', 'barroc', 'Veu', ['Veu', 'Orgue'])),
+      piece('b', 3, answer('Y', 'Kyrie', 'Kyrie', 'Op. 1', 'medieval', 'Veu', ['Cor'])),
+      piece('c', 1, answer('X', 'Missa', 'Mass', '', 'barroc', 'Coral', ['Orgue', 'Cor'])),
     ]),
   ).toEqual({
-    composers: ['X', 'Y'],
+    composers: ['Y', 'X'],
+    periods: ['medieval', 'barroc'],
+    genres: ['Veu', 'Coral'],
+    instruments: ['Cor', 'Veu', 'Orgue'],
     works: [
-      ['b', 1, 'Kyrie', '', 'Op. 1'],
-      ['a', 0, 'Cant', 'Song', ''],
-      ['c', 0, 'Missa', 'Mass', ''],
+      ['b', 0, 'Kyrie', '', 'Op. 1', 0, 0, [0]],
+      ['a', 1, 'Cant', 'Song', '', 1, 0, [1, 2]],
+      ['c', 1, 'Missa', 'Mass', '', 1, 1, [2, 0]],
     ],
   });
+});
+
+test('the index has all that is known of each work', () => {
+  expect([...index.keys()]).toEqual(['t5', 't51', 'missa', 'trio', 'cant', 'cant2']);
+  expect(index.get('missa')).toEqual({
+    id: 'missa',
+    composer: 'Bach',
+    title: { ca: 'Missa', en: 'Mass' },
+    catalogue: 'BWV 232',
+    period: 'barroc',
+    genre: 'Veu',
+    instruments: ['Orquestra', 'Veu', 'Cor'],
+    words: expect.any(String),
+  });
+  expect(index.get('trio').title).toEqual({ ca: 'Trio', en: 'Trio' });
 });
 
 test.each([
@@ -41,78 +56,63 @@ test.each([
   ['SYMPHONY 5', ['t5']],
   ['5 simf', ['t5']],
   ['fonia', []],
-  ['musica aquatica', ['h']],
-  ['Water Music', ['h']],
-  ['water symphony', []],
-  ['handel', ['h']],
+  ['mass', ['missa']],
+  ['mass symphony', []],
   ['txaikovski', ['t5', 't51']],
   ['tchaik', ['t5', 't51']],
-  ['sibilla', ['s']],
-  ['sibil·la', ['s']],
-  ['grosse', ['g']],
-  ['große', ['g']],
-  ['bwv 988', ['g']],
-  ['bwv988', ['g']],
+  ['another', ['cant2']],
+  ['bwv 232', ['missa']],
+  ['bwv232', ['missa']],
   ['op64', ['t5']],
-  ['98', []],
+  ['23', []],
   ['undefined', []],
   ['', []],
   [' .,', []],
 ])('%j finds %j', (typed, expected) => {
   expect(ids(typed)).toEqual(expected);
   expect(ids(typed, 'en')).toEqual(expected);
+  expect(search(typed, 'ca').more).toBe(false);
 });
 
-test('gives what is needed to show a work in both languages', () => {
-  expect(search(index, 'fuge', 'en')).toEqual({
-    works: [
-      expect.objectContaining({
-        id: 'g',
-        composer: 'Anònim',
-        title: { ca: 'Große Fuge', en: 'Große Fuge' },
-        catalogue: 'BWV 988a',
-      }),
-    ],
-    more: false,
-  });
-  expect(search(index, '', 'en')).toEqual({ works: [], more: false });
-  expect(search(index, 'water', 'en').works[0].title.en).toBe('Water Music');
+test('accents, capitals and ß do not matter', () => {
+  const works = [['g', 0, 'Große Fuge', '', '', 0, 0, []]];
+  const german = createIndex({ ...LIST, composers: ['Händel'], works }, {});
+  for (const typed of ['grosse', 'große', 'GROSSE', 'handel', 'Händel'])
+    expect(findWorks(german.values(), typed, 'ca').found).toHaveLength(1);
+  expect(ids('sibilla')).toEqual(['cant']);
+  expect(ids('SIBIL·LA')).toEqual(['cant']);
 });
 
 test('works that look the same appear once, in the language where they do', () => {
-  expect(ids('kyrie', 'ca')).toEqual(['same1']);
-  expect(ids('kyrie', 'en')).toEqual(['same1', 'same2']);
+  expect(ids('cant sibil', 'ca')).toEqual(['cant']);
+  expect(ids('cant sibil', 'en')).toEqual(['cant', 'cant2']);
 });
 
-test('works that differ only in the catalogue number, or in the composer, do not look the same', () => {
+test('works that differ in the catalogue number, or in the composer, do not look the same', () => {
   const works = [
-    ['a', 0, 'Missa', '', '1'],
-    ['b', 0, 'Missa', '', '2'],
-    ['c', 1, 'Missa', '', '1'],
-    ['d', 0, 'Missa 1', '', '2'],
-    ['e', 0, 'Missa ', '', '1|2'],
-    ['f', 0, 'Missa ', '', '12'],
-  ];
-  const found = search(createIndex({ composers: ['X', 'Y'], works }, {}), 'missa', 'ca').works;
+    ['a', 0, 'Missa', '1'],
+    ['b', 0, 'Missa', '2'],
+    ['c', 1, 'Missa', '1'],
+    ['d', 0, 'Missa 1', '2'],
+    ['e', 0, 'Missa ', '1|2'],
+    ['f', 0, 'Missa ', '12'],
+  ].map(([id, c, title, catalogue]) => [id, c, title, '', catalogue, 0, 0, []]);
+  const all = createIndex({ ...LIST, works }, {});
+  const { found } = findWorks(all.values(), 'missa', 'ca');
   expect(found.map(({ id }) => id)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);
 });
 
-test('says when there are more works than it shows', () => {
+test('says when there are more than it shows', () => {
   expect(MOST).toBe(8);
-  const many = (n) =>
-    search(
-      createIndex(
-        {
-          composers: ['X'],
-          works: Array.from({ length: n }, (_, i) => [`${i}`, 0, `Cant ${i}`, '', '']),
-        },
-        {},
-      ),
-      'cant',
-      'ca',
-    );
-  expect(many(MOST).works).toHaveLength(MOST);
-  expect(many(MOST).more).toBe(false);
-  expect(many(MOST + 1).works.map(({ id }) => id)).toEqual([...'01234567']);
-  expect(many(MOST + 1).more).toBe(true);
+  const names = (n) => Array.from({ length: n }, (_, i) => `Bach ${i}`);
+  expect(findComposers(names(MOST), 'bach', {})).toEqual({ found: names(MOST), more: false });
+  expect(findComposers(names(MOST + 1), 'bach', {})).toEqual({ found: names(MOST), more: true });
+});
+
+test('composers are found in both languages, among those given', () => {
+  const names = ['Txaikovski', 'Bach'];
+  expect(findComposers(names, 'tchai', ENGLISH).found).toEqual(['Txaikovski']);
+  expect(findComposers(names, 'txai', ENGLISH).found).toEqual(['Txaikovski']);
+  expect(findComposers(names, 'undefined', ENGLISH).found).toEqual([]);
+  expect(findComposers(['Bach'], 'txai', ENGLISH).found).toEqual([]);
 });

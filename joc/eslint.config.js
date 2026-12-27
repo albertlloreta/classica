@@ -21,7 +21,7 @@ export default [
       'test/browser/**',
       'test/pages.js',
       'test/youtube.js',
-      'test/unit/{page,laptop,phone,search,player,awake,answer}.test.js',
+      'test/unit/{page,laptop,phone,blocked,combobox,guess,player,awake,answer,ranking}.test.js',
     ],
     languageOptions: { globals: globals.browser },
   },

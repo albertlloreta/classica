@@ -4,7 +4,6 @@ name: 00 - All Checks Pass
 # To require it before merging, add "enforce / enforce" to the required checks of the main branch.
 on:
   pull_request:
-    branches: [main]
 
 permissions:
   actions: read

@@ -1,85 +1,110 @@
 // The phone's page: joins the game whose code is after the # of the address
 import { showAnswer } from './answer.js';
 import { call, ENDED, every } from './call.js';
+import { createGuess } from './guess.js';
+import { addSession } from './history.js';
 import { message } from './messages.js';
-import { createSearch } from './search.js';
+import { nameOf, showRanking } from './ranking.js';
 import { tidy } from './shared/code.js';
-import { GUESSES } from './shared/rules.js';
-import { FAILED, PLAYING, SILENT } from './shared/screens.js';
+import { PIECES } from './shared/rules.js';
+import { FAILED, HIDDEN, MUTED, PLAYING, SILENT } from './shared/screens.js';
 import { forget, load, save } from './store.js';
 
 const STORED = 'joc.mobil';
+const NAME = 'joc.nom';
 
 export function startPhone({ t, lang, english }) {
   const element = (id) => document.getElementById(id);
-  let chosen = null; // the work to send as a guess
-  const search = createSearch({
-    t,
-    lang,
-    english,
-    onChoose(work) {
-      chosen = work;
-      element('endevina').hidden = !work;
-      // It also puts the phone's keyboard away. While hidden, it can't have the focus
-      element('endevina').focus();
-    },
-  });
+  const guess = createGuess({ t, lang, english, onSend: (path) => ask('POST', path) });
   let room = null;
   let wanted = null; // the code of the game that this phone is in, or is joining
   let round; // the one that this phone is showing
-  let turn; // the round and the guess
   let latest; // the last request that was sent
 
   function show(error) {
-    turn = undefined;
+    guess.forget();
     element('entrada').hidden = room !== null;
     element('partida').hidden = room === null;
     element('problema').textContent = error ? message(t, error) : '';
     element('qui').textContent = '';
     element('ordinador').textContent = '';
     element('ordres').hidden = true;
-    element('busca').hidden = true;
+    element('intents').hidden = true;
     showAnswer(element('resposta'), null);
   }
 
-  function laptopText({ laptop, screen, round, answer, points }) {
+  function laptopText({ laptop, screen, round, answer, points, failures }) {
     if (!laptop)
       return t("S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.");
     if (screen === SILENT) return t("Clica «Activa el so» a l'ordinador.");
+    if (screen === HIDDEN)
+      return t("La pàgina del joc no es veu a l'ordinador. Posa-la davant de les altres.");
     if (!round) return t("L'ordinador està a punt.");
-    if (screen === FAILED) return t('Aquesta obra no es pot reproduir. Passa a la següent.');
     if (points) return t("L'has encertada! Punts: {0}", points);
     if (answer) return t('Aquesta vegada no. La resposta era:');
     if (screen === PLAYING) return t('Sona una obra. Quina és?');
+    if (screen === MUTED) return t("El vídeo de l'ordinador no té el so activat.");
+    if (screen === FAILED)
+      return t(
+        "L'ordinador no ha pogut reproduir les últimes obres. Comprova'n la connexió i passa a la següent.",
+      );
+    if (failures) return t("Aquella obra no es pot reproduir aquí. N'hi ha una altra en camí.");
     return t("L'obra encara no sona. Si no comença, clica el vídeo de l'ordinador.");
   }
 
   function showGame(data) {
-    const used = data.guesses.length;
     round = data.round;
-    if (turn !== `${round} ${used}`) search.clear();
-    turn = `${round} ${used}`;
     const canPlay = data.laptop && data.screen !== SILENT;
     const guessing = canPlay && round > 0 && !data.answer;
-    element('qui').textContent = t('Partida {0} · Mòbil {1}', room.code, data.number);
+    const own = data.players.find(({ number }) => number === data.number);
+    element('qui').textContent = t('Partida {0} · {1}', room.code, nameOf(t, own));
+    // Until the first piece, and later for whoever needs a name to be told apart
+    element('nom-entrada').hidden = round > 0 && (own.name !== '' || data.players.length === 1);
     element('ordinador').textContent = laptopText(data);
     element('ordres').hidden = !canPlay;
-    element('busca').hidden = !guessing;
-    if (guessing) search.prepare();
-    const counter = t('Intent {0} de {1}', used + 1, GUESSES);
-    element('intent').textContent = used ? `${t('No és aquesta.')} ${counter}` : counter;
-    element('fallades').replaceChildren(
-      ...data.guesses.map((id) => {
-        const item = document.createElement('li');
-        item.textContent = search.name(id);
-        return item;
-      }),
-    );
+    element('intents').hidden = !guessing;
+    if (guessing) guess.show(round, data.guesses);
     element('comenca').hidden = round > 0;
     element('rendicio').hidden = !round || data.answer !== null;
     element('torna').hidden = !round;
     element('seguent').hidden = !round;
+    showSession(data);
     showAnswer(element('resposta'), data.answer, { t, lang });
+  }
+
+  /** The score, and at the end of the session the best ones on this phone */
+  function showSession(data) {
+    const { number, players, piece, total, answer } = data;
+    element('marcador').textContent = piece
+      ? t('Obra {0} de {1} · Punts: {2}', piece, PIECES, total)
+      : '';
+    const ended = piece === PIECES && answer !== null;
+    const waiting = players.some(
+      (other) => other.number !== number && other.contact && !other.over,
+    );
+    if (waiting) element('seguent').textContent = t('Següent, sense esperar els altres');
+    else element('seguent').textContent = ended ? t('Una altra partida') : t('Següent');
+    const ranking = element('classificacio');
+    showRanking(ranking, data, { t, own: number });
+    if (!answer) ranking.hidden = true;
+    element('final').hidden = !ended;
+    if (!ended) return;
+    element('total').textContent = t('Partida acabada. Punts: {0} de {1}', total, PIECES * 10);
+    const id = `${room.code}/${round}`;
+    const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' });
+    element('millors').replaceChildren(
+      ...addSession({ id, points: total, time: Date.now() }).map((session) => {
+        const item = document.createElement('li');
+        item.textContent = `${t('Punts: {0}', session.points)} · ${date.format(session.time)}`;
+        if (session.id === id) item.setAttribute('aria-current', 'true');
+        return item;
+      }),
+    );
+  }
+
+  function nameQuery() {
+    const name = load(NAME);
+    return name ? `?name=${encodeURIComponent(name)}` : '';
   }
 
   async function enter() {
@@ -95,7 +120,7 @@ export function startPhone({ t, lang, english }) {
     if (saved?.code === code) {
       room = saved;
     } else {
-      const { data, error } = await call('POST', `rooms/${code}/players`);
+      const { data, error } = await call('POST', `rooms/${code}/players${nameQuery()}`);
       if (wanted !== code) return; // another code was entered meanwhile
       if (error) {
         wanted = null;
@@ -121,6 +146,13 @@ export function startPhone({ t, lang, english }) {
     location.replace(`#${tidy(element('codi').value)}`);
     enter();
   });
+  element('nom').value = load(NAME);
+  element('nom-entrada').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = element('nom').value;
+    save(NAME, name);
+    ask('POST', `/name?name=${encodeURIComponent(name)}`);
+  });
   element('surt').addEventListener('click', () => {
     call('DELETE', `rooms/${room.code}/players`, room.key);
     goOut();
@@ -138,7 +170,7 @@ export function startPhone({ t, lang, english }) {
     // It has left meanwhile, or a later request has fresher news
     if (room !== asked || latest !== mine) return;
     if (ENDED.has(error)) {
-      goOut(error);
+      goOut(error === 'room_not_found' ? 'room_ended' : error);
       return;
     }
     element('problema').textContent = error ? message(t, error) : '';
@@ -150,7 +182,6 @@ export function startPhone({ t, lang, english }) {
   order('seguent', 'next');
   order('torna', 'replay');
   order('rendicio', 'give_up');
-  element('endevina').addEventListener('click', () => ask('POST', `/guess/${round}/${chosen.id}`));
 
   every(async () => {
     if (room) await ask('GET', '');

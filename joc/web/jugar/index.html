@@ -47,29 +47,97 @@
       <p class="jc-avis" id="problema" role="alert"></p>
       <section id="partida" hidden>
         <p class="jc-qui" id="qui"></p>
-        <p id="ordinador" role="status"></p>
-        <div class="jc-busca" id="busca" hidden>
-          <p id="intent" role="status"></p>
-          <ul class="jc-fallades" id="fallades" aria-label="Respostes equivocades"></ul>
-          <label for="obra">Busca l'obra: títol, compositor o número de catàleg</label>
+        <form class="jc-camp jc-nom" id="nom-entrada">
+          <label for="nom">El teu nom, si hi jugueu uns quants</label>
           <input
-            id="obra"
+            id="nom"
             type="text"
-            role="combobox"
-            aria-autocomplete="list"
-            aria-controls="resultats"
-            aria-expanded="false"
-            aria-describedby="recompte"
-            autocomplete="off"
-            autocapitalize="off"
-            autocorrect="off"
+            maxlength="20"
+            autocomplete="nickname"
             spellcheck="false"
             enterkeyhint="done"
           />
-          <p id="recompte" role="status"></p>
-          <ul id="resultats" role="listbox" aria-label="Obres" hidden></ul>
-          <p class="jc-triada" id="triada" role="status"></p>
-          <button type="button" id="endevina" hidden>Endevina</button>
+          <button>Desa el nom</button>
+        </form>
+        <p id="marcador"></p>
+        <p id="ordinador" role="status"></p>
+        <section class="jc-resposta" id="final" hidden>
+          <h2 id="total" role="status"></h2>
+          <h3>Les teves millors partides en aquest mòbil</h3>
+          <ol id="millors"></ol>
+        </section>
+        <div class="jc-intents" id="intents" hidden>
+          <p id="carregant" role="status">S'està carregant la llista d'obres…</p>
+          <div id="formulari" hidden>
+            <div role="status">
+              <p class="jc-qui" id="intent"></p>
+              <ul id="anteriors" aria-label="Intents anteriors"></ul>
+              <p id="sabut"></p>
+              <p id="possibles"></p>
+            </div>
+            <div class="jc-camp">
+              <label for="obra">Busca l'obra: títol, compositor o número de catàleg</label>
+              <input
+                id="obra"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="obra-llista"
+                aria-expanded="false"
+                aria-describedby="obra-recompte"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="done"
+              />
+              <p id="obra-recompte" role="status"></p>
+              <ul id="obra-llista" role="listbox" aria-label="Obres" hidden></ul>
+              <p class="jc-triat" id="obra-triat" role="status"></p>
+              <button type="button" class="jc-discret" id="obra-treu" hidden>Treu-ho</button>
+            </div>
+            <details id="pistes">
+              <summary>
+                No la saps? Prova el compositor, l'època, el gènere o els instruments.
+              </summary>
+              <div class="jc-camp" id="compositor-camp">
+                <label for="compositor">Compositor</label>
+                <input
+                  id="compositor"
+                  type="text"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="compositor-llista"
+                  aria-expanded="false"
+                  aria-describedby="compositor-recompte"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="done"
+                />
+                <p id="compositor-recompte" role="status"></p>
+                <ul id="compositor-llista" role="listbox" aria-label="Compositors" hidden></ul>
+                <p class="jc-triat" id="compositor-triat" role="status"></p>
+                <button type="button" class="jc-discret" id="compositor-treu" hidden>
+                  Treu-ho
+                </button>
+              </div>
+              <div class="jc-camp" id="epoca-camp">
+                <label for="epoca">Època</label
+                ><select id="epoca"></select>
+              </div>
+              <div class="jc-camp" id="genere-camp">
+                <label for="genere">Gènere</label
+                ><select id="genere"></select>
+              </div>
+              <fieldset class="jc-camp" id="instruments-camp">
+                <legend translate="no">Instruments</legend>
+                <div class="jc-caselles" id="instruments"></div>
+              </fieldset>
+            </details>
+            <button type="button" id="endevina" disabled>Endevina</button>
+          </div>
         </div>
         <div class="jc-ordres" id="ordres" hidden>
           <button type="button" id="comenca">Comença</button>
@@ -77,6 +145,10 @@
           <button type="button" id="torna">Torna-la a posar</button>
           <button type="button" id="seguent">Següent</button>
         </div>
+        <section class="jc-resposta" id="classificacio" hidden>
+          <h2>Classificació</h2>
+          <ol></ol>
+        </section>
         <section class="jc-resposta" id="resposta" hidden></section>
         <button type="button" class="jc-discret" id="surt">Surt de la partida</button>
       </section>

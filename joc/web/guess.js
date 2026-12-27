@@ -1,0 +1,167 @@
+// The form to guess on the phone. It offers only what is still possible after the wrong guesses.
+import { call } from './call.js';
+import { createCombobox } from './combobox.js';
+import { PERIODS } from './shared/periods.js';
+import { FACTS, GUESSES, stillPossible, valuesOf } from './shared/rules.js';
+import { createIndex, findComposers, findWorks } from './shared/titles.js';
+
+const PERIOD_ORDER = Object.keys(PERIODS);
+
+/** onSend gets the part of the address that sends the guess */
+export function createGuess({ t, lang, english, onSend }) {
+  const element = (id) => document.getElementById(id);
+  const number = new Intl.NumberFormat(lang);
+  let works = null; // all of them, by id
+  let loading = false;
+  let possible; // the works, and among them the composers, that fit the guesses so far
+  let composers;
+  let turn; // the round and the number of the guess that the form is for
+
+  const nameOf = ({ field, value }) => t(field === 'period' ? PERIODS[value] : value);
+  function describeWork({ title, composer, catalogue }) {
+    const details = [t(composer), catalogue].filter(Boolean).join(' · ');
+    return { title: title[lang], details: ` (${details})` };
+  }
+  function textOf(clue) {
+    if (clue.field !== 'work') return nameOf(clue);
+    const { title, details } = describeWork(works.get(clue.value));
+    return title + details;
+  }
+
+  /** What the player has filled in, as clues (web/shared/rules.js) */
+  function clues() {
+    const checked = [...element('instruments').querySelectorAll('input:checked')];
+    return [
+      { field: 'work', value: work.chosen()?.id },
+      { field: 'composer', value: composer.chosen() },
+      { field: 'period', value: element('epoca').value },
+      { field: 'genre', value: element('genere').value },
+      ...checked.map(({ value }) => ({ field: 'instruments', value })),
+    ].filter(({ value }) => value);
+  }
+  const refresh = () => {
+    element('endevina').disabled = !clues().length;
+  };
+  /** Someone who has just chosen is likely to send it. It also puts the phone's keyboard away */
+  const onChange = (item) => {
+    refresh();
+    if (item) element('endevina').focus({ preventScroll: true });
+  };
+  const work = createCombobox({
+    t,
+    id: 'obra',
+    find: (typed) => findWorks(possible, typed, lang),
+    describe: describeWork,
+    onChange,
+  });
+  const composer = createCombobox({
+    t,
+    id: 'compositor',
+    find: (typed) => findComposers(composers, typed, english),
+    describe: (name) => ({ title: t(name), details: '' }),
+    onChange,
+  });
+  element('pistes').addEventListener('change', refresh);
+  element('endevina').addEventListener('click', () => {
+    const query = new URLSearchParams(clues().map(({ field, value }) => [field, value]));
+    onSend(`/guess/${turn}?${query}`);
+  });
+
+  const items = (texts) =>
+    texts.map((text) => {
+      const item = document.createElement('li');
+      item.textContent = text;
+      return item;
+    });
+
+  function showGuesses(guesses) {
+    element('intent').textContent = t('Intent {0} de {1}', guesses.length + 1, GUESSES);
+    const listed = (guess, right) =>
+      guess
+        .filter((clue) => clue.right === right)
+        .map(textOf)
+        .join(', ');
+    element('anteriors').replaceChildren(
+      ...items(
+        guesses.map((guess) => {
+          const right = listed(guess, true);
+          const wrong = listed(guess, false);
+          return [right && t('Encertat: {0}', right), wrong && t('Equivocat: {0}', wrong)]
+            .filter(Boolean)
+            .join('. ');
+        }),
+      ),
+    );
+  }
+
+  const byName = (a, b) => t(a).localeCompare(t(b), lang);
+
+  function fillSelect(id, values, text) {
+    element(`${id}-camp`).hidden = !values.length;
+    element(id).replaceChildren(
+      new Option(t('No ho sé'), ''),
+      ...values.map((value) => new Option(text(value), value)),
+    );
+  }
+
+  function showChoices() {
+    const [composerValues, period, genre, instruments] = FACTS.map((field) =>
+      valuesOf(possible, field),
+    );
+    element('possibles').textContent = t('Obres possibles: {0}', number.format(possible.length));
+    const known = [composerValues, period, genre, instruments].flatMap((values, i) =>
+      values.known.map((value) => nameOf({ field: FACTS[i], value })),
+    );
+    element('sabut').textContent = known.length ? t('Ja saps: {0}', known.join(', ')) : '';
+
+    composers = composerValues.open;
+    element('compositor-camp').hidden = !composers.length;
+    fillSelect(
+      'epoca',
+      PERIOD_ORDER.filter((value) => period.open.includes(value)),
+      (value) => t(PERIODS[value]),
+    );
+    fillSelect('genere', genre.open.sort(byName), t);
+    element('instruments-camp').hidden = !instruments.open.length;
+    element('instruments').replaceChildren(
+      ...instruments.open.sort(byName).map((value) => {
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.value = value;
+        label.append(box, t(value));
+        return label;
+      }),
+    );
+  }
+
+  /** Gets the list of works. If that fails, the next call tries again */
+  async function load() {
+    if (loading) return;
+    loading = true;
+    const { data } = await call('GET', 'titles');
+    loading = false;
+    if (data) works = createIndex(data, english);
+  }
+
+  return {
+    /** Shows the form for a round, given the guesses so far. It keeps what is filled in */
+    show(round, guesses) {
+      element('carregant').hidden = works !== null;
+      element('formulari').hidden = works === null;
+      if (!works) return load();
+      const now = `${round}/${guesses.length}`;
+      if (turn === now) return;
+      turn = now;
+      possible = stillPossible(works, guesses.flat());
+      showGuesses(guesses);
+      showChoices();
+      work.clear();
+      composer.clear();
+    },
+    /** Another game can have the same round number */
+    forget() {
+      turn = undefined;
+    },
+  };
+}

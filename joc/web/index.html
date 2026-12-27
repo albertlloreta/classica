@@ -15,7 +15,8 @@
       import { startLaptop } from './laptop.js';
       import { startPage } from './page.js';
       startPage({ t, lang: LANG, otherAddress: altreIdioma });
-      startLaptop({ t, lang: LANG });
+      const page = Math.random().toString(36).slice(2);
+      startLaptop({ t, lang: LANG, page, reload: () => location.reload() });
     </script>
   </head>
   <body class="jc">
@@ -49,6 +50,10 @@
           <p id="mobils" role="status"></p>
           <p id="perduts" role="status"></p>
         </div>
+      </section>
+      <section class="jc-resposta" id="classificacio" hidden>
+        <h2>Classificació</h2>
+        <ol></ol>
       </section>
       <section class="jc-resposta" id="resposta" hidden></section>
       <ol class="jc-passos">

@@ -1,5 +1,15 @@
-import { expect, test } from 'vitest';
-import { GUESSES, looksSame, pointsFor } from '../../web/shared/rules.js';
+import { describe, expect, test } from 'vitest';
+import {
+  FACTS,
+  GUESSES,
+  isTrue,
+  looksSame,
+  pointsFor,
+  stillPossible,
+  valuesOf,
+} from '../../web/shared/rules.js';
+import { createIndex } from '../../web/shared/titles.js';
+import { LIST } from '../list.js';
 
 test('10 guesses, worth from 10 points to 1', () => {
   expect(GUESSES).toBe(10);
@@ -10,7 +20,7 @@ test('10 guesses, worth from 10 points to 1', () => {
 const WORK = { composer: 'Bach', catalogue: 'BWV 1', title: { ca: 'Missa', en: 'Mass' } };
 test.each([
   [{}, true],
-  [{ composer: 'BACH' }, true],
+  [{ catalogue: 'bwv 1' }, true],
   [{ title: { ca: 'Míssa', en: 'Other' } }, true],
   [{ title: { ca: 'Una altra', en: 'mass' } }, true],
   [{ title: { ca: 'Una altra', en: 'Other' } }, false],
@@ -18,4 +28,70 @@ test.each([
   [{ catalogue: 'BWV 2' }, false],
 ])('a work with %j looks the same: %j', (change, expected) => {
   expect(looksSame(WORK, { ...WORK, ...change })).toBe(expected);
+});
+
+describe('clues', () => {
+  const works = createIndex(LIST, {});
+  const mass = works.get('missa');
+
+  test.each([
+    ['work', 'missa', true],
+    ['work', 'trio', false],
+    ['composer', 'Bach', true],
+    ['composer', 'Anònim', false],
+    ['period', 'barroc', true],
+    ['genre', 'Cambra', false],
+    ['instruments', 'Cor', true],
+    ['instruments', 'Violí', false],
+  ])('%s %s: %j', (field, value, expected) => {
+    expect(isTrue(mass, { field, value }, works)).toBe(expected);
+  });
+
+  const possible = (...clues) =>
+    stillPossible(
+      works,
+      clues.map(([field, value, right]) => ({ field, value, right })),
+    ).map(({ id }) => id);
+
+  test('leave only the works that fit all of them', () => {
+    expect(possible()).toEqual([...works.keys()]);
+    expect(possible(['composer', 'Bach', true])).toEqual(['missa', 'trio']);
+    expect(possible(['composer', 'Bach', false], ['period', 'tarda', false])).toEqual([
+      'cant',
+      'cant2',
+    ]);
+    expect(possible(['instruments', 'Veu', true], ['instruments', 'Cor', true])).toEqual(['missa']);
+    expect(possible(['work', 't5', false], ['genre', 'Simfonia', true])).toEqual(['t51']);
+  });
+
+  test('a wrong work takes with it those that look the same', () => {
+    expect(possible(['work', 'cant', false], ['composer', 'Anònim', true])).toEqual([]);
+  });
+
+  test('the right work always remains possible, whatever is guessed', () => {
+    const values = ['work', ...FACTS].flatMap((field) =>
+      field === 'work'
+        ? [...works.keys()].map((value) => ({ field, value }))
+        : [...works.values()].flatMap((work) =>
+            [work[field]].flat().map((value) => ({ field, value })),
+          ),
+    );
+    for (const answer of works.values()) {
+      const clues = values.map((clue) => ({ ...clue, right: isTrue(answer, clue, works) }));
+      expect(stillPossible(works, clues)).toContain(answer);
+    }
+  });
+
+  test('tell what all the works have, and what only some do', () => {
+    const some = (...ids) => ids.map((id) => works.get(id));
+    expect(valuesOf(some('missa', 'trio'), 'composer')).toEqual({ known: ['Bach'], open: [] });
+    expect(valuesOf(some('missa', 'trio'), 'genre')).toEqual({
+      known: [],
+      open: ['Veu', 'Cambra'],
+    });
+    expect(valuesOf(some('missa', 'cant'), 'instruments')).toEqual({
+      known: ['Veu'],
+      open: ['Orquestra', 'Cor'],
+    });
+  });
 });

@@ -80,65 +80,85 @@
   font-size: 20px;
   font-weight: 600;
 }
-.jc-busca {
+.jc-intents {
   max-width: 640px;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
-.jc-busca input {
+.jc-intents #anteriors {
+  margin-bottom: 16px;
+  padding-left: 1.2em;
+}
+.jc-camp {
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+}
+.jc-camp input[type='text'],
+.jc-camp select {
   width: 100%;
   margin-top: 8px;
   padding: 12px;
   border: 1px solid var(--ratlla);
+  border-radius: 0;
   background: var(--full);
+  color: inherit;
   font: inherit; /* 16px: with less, an iPhone zooms in */
 }
-.jc main .jc-busca p {
+.jc main .jc-camp p {
   margin-block: 8px;
-  color: var(--suau);
 }
-.jc-busca ul {
+.jc-camp [role='listbox'] {
   margin: 0;
   padding: 0;
   border: 1px solid var(--ratlla);
   background: var(--full);
   list-style: none;
 }
-.jc-busca li {
+.jc-camp li {
   padding: 10px 12px;
+  color: var(--suau);
   cursor: pointer;
 }
-.jc-busca li + li {
+.jc-camp li + li {
   border-top: 1px solid var(--ratlla);
 }
-.jc-busca li[aria-selected='true'],
-.jc-busca li:hover {
+.jc-camp li[aria-selected='true'],
+.jc-camp li:hover {
   background: var(--fons2);
 }
-.jc-busca li span {
-  display: block;
-  color: var(--suau);
+.jc-camp li strong {
+  color: var(--tinta);
 }
-/* A mark, so that wrong guesses are not shown by colour alone */
-.jc .jc-fallades {
-  margin-bottom: 16px;
-  border: 0;
-  background: none;
+.jc-nom {
+  max-width: 360px;
 }
-.jc .jc-fallades li {
-  padding: 2px 0;
-  border: 0;
-  background: none;
-  cursor: auto;
+.jc-nom button {
+  margin-top: 8px;
 }
-.jc-fallades li::before {
-  content: '✗ ';
-  color: var(--vermell);
-}
-.jc main .jc-busca .jc-triada {
-  color: inherit;
-}
-.jc-triada {
+.jc-triat {
   font-weight: 600;
+}
+.jc-caselles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 4px 12px;
+  margin-top: 8px;
+}
+.jc-caselles label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+}
+.jc-intents details {
+  margin-bottom: 16px;
+}
+.jc-intents summary {
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+.jc button:disabled {
+  opacity: 0.4;
 }
 .jc-ordres {
   display: grid;
@@ -177,6 +197,13 @@
 .jc-resposta h2 {
   font: 500 28px/1.2 var(--tit);
   margin-bottom: 8px;
+}
+.jc-resposta h3 {
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.jc-resposta li[aria-current] {
+  font-weight: 600;
 }
 .jc-resposta ol {
   max-height: 240px;
