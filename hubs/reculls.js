@@ -24,15 +24,17 @@
 
   /* Cronologia: una barra per recull sobre l'eix 800–1600, en carrils perquè no es trepitgin les etiquetes */
   function crono(R,cur){
-    const W=1000,x=a=>(Math.min(A1,Math.max(A0,a))-A0)/(A1-A0)*W,fi=[],L=[];
+    /* Franges de segle alternes, eix a dalt; punt per a les dates d'any, traç suau quan només se sap el segle */
+    const W=1000,LH=34,TOP=34,x=a=>(Math.min(A1,Math.max(A0,a))-A0)/(A1-A0)*W,fi=[],L=[],amp=r=>curt(r).length*7.8+18;
     for(const r of R.map(x=>x.r||x).filter(periode).sort((a,b)=>periode(a)[0]-periode(b)[0]||periode(a)[1]-periode(b)[1])){
-      const [a,b]=periode(r),x0=x(a),x1=Math.max(x(b),x0+4),fin=Math.max(x1,x0+curt(r).length*7.4+10);
-      let k=fi.findIndex(f=>f<=x0);if(k<0){k=fi.length;fi.push(0)}fi[k]=fin;L.push({r,x0,x1,k});
+      const [a,b]=periode(r),x0=x(a)+3,x1=Math.max(x(b)-3,x0+2),dreta=x0+amp(r)>W,ini=dreta?x1-amp(r):x0,fin=Math.max(x1,ini+amp(r));
+      let k=fi.findIndex(f=>f<=ini);if(k<0){k=fi.length;fi.push(0)}fi[k]=fin+6;L.push({r,x0,x1,k,dreta});
     }
-    const H=30+fi.length*24,seg=[];for(let a=A0;a<=A1;a+=100)seg.push(a);
+    const H=TOP+fi.length*LH+6,seg=[];for(let a=A0;a<A1;a+=100)seg.push(a);
     return `<svg class="rc-crono" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('Cronologia dels reculls')}">
-      ${seg.map(a=>`<line x1="${x(a)}" x2="${x(a)}" y1="0" y2="${H-22}"/>${a<A1?`<text class="rc-ax" x="${x(a+50)}" y="${H-6}">${t('segle {0}',romà(a/100+1))}</text>`:''}`).join('')}
-      ${L.map(({r,x0,x1,k})=>{const y=8+k*24,ex=r.anys?.[0];return `<a href="#/recull/${r.id}" class="e-${r.e}${cur?(r.id===cur?' act':' fluix'):''}"><title>${esc(r.nom)}, ${esc(anysR(r))}</title>${ex&&x1-x0<6?`<circle cx="${x0+2}" cy="${y+15}" r="4"/>`:`<rect class="${ex?'':'seg'}" x="${x0+2}" y="${y+13}" width="${Math.max(2,x1-x0-4)}" height="4" rx="2"/>`}${x0+curt(r).length*7>W?`<text x="${x1-2}" y="${y+8}" text-anchor="end">`:`<text x="${x0+2}" y="${y+8}">`}${esc(curt(r))}</text></a>`}).join('')}
+      ${seg.map((a,i)=>`${i%2?'':`<rect class="rc-banda" x="${x(a)}" y="0" width="${x(a+100)-x(a)}" height="${H}"/>`}<text class="rc-ax" x="${x(a+50)}" y="20">${t('segle {0}',romà(a/100+1))}</text>`).join('')}
+      ${L.map(({r,x0,x1,k,dreta})=>{const y=TOP+k*LH,ex=r.anys?.[0],pt=ex&&x1-x0<8;
+        return `<a href="#/recull/${r.id}" class="e-${r.e}${cur?(r.id===cur?' act':' fluix'):''}"><title>${esc(r.nom)}, ${esc(anysR(r))}</title>${pt?`<circle cx="${x0+2}" cy="${y+22}" r="5"/>`:`<line class="${ex?'':'seg'}" x1="${x0}" x2="${x1}" y1="${y+22}" y2="${y+22}"/>`}<text x="${dreta?x1:x0}" y="${y+12}"${dreta?' text-anchor="end"':''}>${esc(curt(r))}</text></a>`}).join('')}
     </svg>`;
   }
 
@@ -47,6 +49,8 @@
     </svg>`;
   }
 
+  const segle=r=>{const p=periode(r);return p?Math.floor(p[0]/100)+1:0};
+  const grups=R=>{const g={};for(const x of R.slice().sort((a,b)=>(periode(a.r)?.[0]??9e3)-(periode(b.r)?.[0]??9e3))){(g[segle(x.r)]??=[]).push(x)}return Object.entries(g).map(([s,G])=>[+s,G]).sort((a,b)=>(a[0]||99)-(b[0]||99))};
   HUBS.reculls=()=>{
     const R=(D.reculls||[]).map(r=>({r,O:obresR(r.id)})).filter(x=>x.O.length);
     if(!R.length)return noHiEs();
@@ -54,7 +58,7 @@
     main.innerHTML=`<div class="rc"><h1>${t('Reculls')} <span>${R.length}</span></h1>
     <p class="dades">${milP(R.reduce((t,x)=>t+x.O.length,0))} ${t('obres anònimes')}</p>
     <section class="rc-vis">${crono(R)}</section>
-    <div class="rc-cos${m?'':' sol'}">${m?`<div class="rc-mapa-c">${m}</div>`:''}<ol class="rc-llista">${R.map(({r,O})=>`<li class="${ep(r)?'e-'+r.e:''}"><a href="#/recull/${r.id}">${r.img?`<img src="img/r/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="rc-t">${esc(r.nom)}</span><span class="rc-n">${[r.sig,anysR(r)].filter(Boolean).map(esc).join(' · ')}</span><span class="rc-n">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</span></a></li>`).join('')}</ol></div></div>`;
+    <div class="rc-cos${m?'':' sol'}">${m?`<div class="rc-mapa-c">${m}</div>`:''}<ol class="rc-llista">${grups(R).flatMap(g=>g[1]).map(({r,O})=>`<li class="${ep(r)?'e-'+r.e:''}"><a href="#/recull/${r.id}">${r.img?`<img src="img/r/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="rc-t">${esc(r.nom)}</span><span class="rc-n">${[r.sig,anysR(r)].filter(Boolean).map(esc).join(' · ')}</span><span class="rc-n">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</span></a></li>`).join('')}</ol></div></div>`;
     return t('Reculls');
   };
 

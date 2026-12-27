@@ -29,7 +29,7 @@
 @media(max-width:760px){.rc-obres li{grid-template-columns:32px minmax(0,1fr)}.rc-obres li>span{grid-column:2}.rc-sc a{font-size:20px}}
 .an-cap h1{margin-top:24px}
 /* Llista: targetes senceres clicables */
-.rc-llista{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.rc-llista{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .rc-llista li{background:var(--full);border-top:3px solid var(--fort,var(--ratlla))}
 .rc-llista a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;color:var(--tinta);text-decoration:none;height:100%;box-sizing:border-box}
 .rc-llista a:hover .rc-t{text-decoration:underline;text-underline-offset:3px}
@@ -37,12 +37,14 @@
 .rc-t{font:500 20px/1.2 var(--tit)}
 .rc-n{font-size:14px;color:var(--suau)}
 /* Cronologia (sencera) i mapa (al costat de les targetes, o a la columna de la fitxa) */
-.rc-vis{margin:28px 0}
-.rc-vis svg,.rc-mapa-c svg{display:block;width:100%;height:auto;background:var(--full)}
-.rc-crono line{stroke:var(--fons2);stroke-width:1}
-.rc-crono .rc-ax{font:12px var(--txt);fill:var(--suau);text-anchor:middle}
-.rc-crono a text{font:13px var(--txt);fill:var(--tinta)}
-.rc-crono rect,.rc-crono circle{fill:var(--fort,var(--tinta))}.rc-crono rect.seg{opacity:.5}
+.rc-vis{margin:28px 0 36px}
+.rc-crono .rc-banda{fill:var(--fons2);opacity:.3}
+.rc-crono .rc-ax{font:500 13px var(--txt);fill:var(--suau);text-anchor:middle;letter-spacing:.02em}
+.rc-crono a text{font:15px var(--txt);fill:var(--tinta)}
+.rc-crono circle{fill:var(--fort,var(--tinta))}
+.rc-crono a line{stroke:var(--fort,var(--tinta));stroke-width:4;stroke-linecap:round}.rc-crono a line.seg{opacity:.45}
+.rc-crono a:hover text{text-decoration:underline;text-underline-offset:3px}
+.rc-vis svg{display:block;width:100%;height:auto;overflow:visible}.rc-mapa-c svg{display:block;width:100%;height:auto;background:var(--full)}
 .rc-vis a.fluix,.rc-mapa g.fluix{opacity:.4}.rc-vis a.act text,.rc-mapa tspan.act{font-weight:600}
 .rc-vis a:hover text,.rc-mapa a:hover tspan{text-decoration:underline}
 .rc-cos{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
@@ -70,3 +72,5 @@
 .rc-formes .xip:hover{border-color:var(--tinta)}
 .rc-formes .xip[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:var(--full)}.rc-formes .xip[aria-pressed=true] small{color:inherit}
 @media(max-width:760px){.rc-cap,.rc-cos{grid-template-columns:minmax(0,1fr)}.rc-cos .rc-mapa-c{position:static}.rc-img{max-width:320px}}
+.rc-seg{margin:0 0 28px}.rc-seg h2{font:500 22px/1.2 var(--tit);margin:0 0 10px}
+.rc-cos .rc-seg:first-child{margin-top:0}
