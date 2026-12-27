@@ -457,7 +457,9 @@ describe('several players', () => {
   };
   const saveName = async (name) => {
     document.getElementById('nom').value = name;
-    document.getElementById('nom-entrada').dispatchEvent(new Event('submit', { cancelable: true }));
+    const submitted = new Event('submit', { cancelable: true });
+    document.getElementById('nom-entrada').dispatchEvent(submitted);
+    expect(submitted.defaultPrevented).toBe(true); // or the page would reload
     await settle(0);
   };
 
@@ -465,10 +467,12 @@ describe('several players', () => {
     await start('#CDFG');
     expect(document.getElementById('nom').value).toBe('');
     answers['POST rooms/CDFG/name?name=Anna%20%26%20Pau'] = state({
-      players: [player(1, { name: 'Anna & Pau' })],
+      number: 2,
+      players: [player(1, { name: 'Mar' }), player(2, { name: 'Anna & Pau' })],
     });
     await saveName('Anna & Pau');
     expect(text('qui')).toBe('t(Partida {0} · {1}|CDFG|Anna & Pau)');
+    expect(localStorage.getItem('joc.nom')).toBe('"Anna & Pau"');
 
     document.getElementById('surt').click();
     openPage('jugar/index.html');

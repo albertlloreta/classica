@@ -165,7 +165,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         drawn: new Set(), // works that have already been played
       };
       rooms.set(code, room);
-      return { code, key: add(room, LAPTOP, '') };
+      return { code, key: add(room, LAPTOP) };
     },
 
     /** A player can join at any moment, and starts without points */
