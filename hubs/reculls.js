@@ -62,6 +62,7 @@
     main.innerHTML=`<div class="rc"><h1>${t('Reculls i tradicions')} <span>${R.length}</span></h1>
     <p class="dades">${milP(R.reduce((t,x)=>t+x.O.length,0))} ${t('obres anònimes')}</p>
     ${queH()}
+    <div class="ep-acc rc-acc">${comp('anonim')?radioC(comp('anonim'),true):''}</div>
     <section class="rc-vis">${crono(R)}</section>
     <div class="rc-cos${m?'':' sol'}">${m?`<div class="rc-mapa-c">${m}</div>`:''}<div>${[[t('Reculls'),grups(R.filter(x=>!trad(x.r)))],[t('Tradicions'),grups(R.filter(x=>trad(x.r)))]].filter(([,g])=>g.length).map(([h,g])=>`<h2 class="rc-h">${h}</h2><ol class="rc-llista">${g.flatMap(x=>x[1]).map(({r,O})=>`<li class="${ep(r)?'e-'+r.e:''}"><a href="#/recull/${r.id}">${r.img?`<img src="img/r/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="rc-t">${esc(r.nom)}</span><span class="rc-n">${[r.sig,anysR(r)].filter(Boolean).map(esc).join(' · ')}</span><span class="rc-n">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</span></a></li>`).join('')}</ol>`).join('')}</div></div></div>`;
     return t('Reculls i tradicions');

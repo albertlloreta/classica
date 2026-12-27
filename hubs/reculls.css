@@ -77,3 +77,4 @@
 .rc-que{max-width:68ch;margin:16px 0 0;font-size:17px;line-height:1.5}
 .rc-crono a line.obert{stroke-dasharray:2 7;opacity:.55}.rc-crono a path.fl{fill:none;stroke:var(--fort,var(--tinta));stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
 .rc-h{font:500 24px/1.2 var(--tit);margin:0 0 12px}.rc-llista+.rc-h{margin-top:32px}
+.rc-acc{margin:16px 0 0}
