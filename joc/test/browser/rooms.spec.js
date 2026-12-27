@@ -2,7 +2,7 @@
 import { loadPieces } from '../../server/pieces.js';
 import { listTitles } from '../../server/titles.js';
 import { looksSame } from '../../web/shared/rules.js';
-import { createIndex, search as find } from '../../web/shared/titles.js';
+import { createIndex, findWorks } from '../../web/shared/titles.js';
 import { siteRoot } from '../texts.js';
 import { expect, test } from './visitor.js';
 
@@ -14,12 +14,12 @@ function howToFind(video, lang) {
   const { recordings } = pieces.find((piece) =>
     piece.recordings.some(({ videos }) => videos[0] === video),
   );
-  const { title, composer, catalogue } = recordings[0].answer;
+  const { title, composer, catalogue, period } = recordings[0].answer;
   const words = `${title[lang]} ${composer} ${catalogue}`;
-  const { works } = find(index, words, lang);
-  const position = works.findIndex((work) => looksSame(work, recordings[0].answer));
+  const { found } = findWorks(index.values(), words, lang);
+  const position = found.findIndex((work) => looksSame(work, recordings[0].answer));
   const wrong = composer === 'Johann Sebastian Bach' ? 'eroica' : 'bwv988';
-  return position < 0 ? null : { words, position, title: title[lang], wrong };
+  return position < 0 ? null : { words, position, title: title[lang], period, wrong };
 }
 
 const TEXTS = {
@@ -41,9 +41,13 @@ const TEXTS = {
     replay: 'Torna-la a posar',
     giveUp: 'Em rendeixo',
     guess: 'Endevina',
+    wrong: 'Equivocat: ',
+    right: 'Encertat: ',
+    know: 'Ja saps: ',
+    hints: 'No la saps?',
     first: 'Intent 1 de 10',
-    second: 'No és aquesta. Intent 2 de 10',
-    won: "L'has encertada! Punts: 9",
+    second: 'Intent 2 de 10',
+    won: "L'has encertada! Punts: 8",
     gone: 'Aquesta vegada no. La resposta era:',
     lost: "S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.",
     notFound: 'No hi ha cap partida amb aquest codi.',
@@ -66,9 +70,13 @@ const TEXTS = {
     replay: 'Play it again',
     giveUp: 'Give up',
     guess: 'Guess',
+    wrong: 'Wrong: ',
+    right: 'Right: ',
+    know: 'You know: ',
+    hints: "Don't know it?",
     first: 'Guess 1 of 10',
-    second: "That's not it. Guess 2 of 10",
-    won: 'You got it! Points: 9',
+    second: 'Guess 2 of 10',
+    won: 'You got it! Points: 8',
     gone: 'Not this time. The answer was:',
     lost: 'Lost contact with the computer. Check that its page is open.',
     notFound: 'There is no game with this code.',
@@ -190,14 +198,14 @@ for (const [laptopLang, phoneLang] of [
     expect(covered).toEqual({ small: false, points: [] });
 
     // In both languages, whichever the phone has, and with the keyboard
-    const search = phone.getByRole('combobox');
+    const search = phone.locator('#obra');
     for (const typed of ['variacions goldberg', 'goldberg variations', 'bwv988']) {
       await search.fill(typed);
-      await expect(phone.getByRole('option').first()).toContainText(onPhone.found);
+      await expect(phone.locator('#obra-llista li').first()).toContainText(onPhone.found);
     }
     await search.press('ArrowDown');
     await search.press('Enter');
-    await expect(phone.locator('#triada')).toHaveText(onPhone.chosen);
+    await expect(phone.locator('#obra-triat')).toHaveText(onPhone.chosen);
 
     await press(onPhone.replay);
     await expect.poll(played).toEqual([first, first]);
@@ -239,19 +247,29 @@ for (const [laptopLang, phoneLang] of [
     }
 
     await expect(phone.locator('#intent')).toHaveText(onPhone.first);
-    const search = phone.getByRole('combobox');
+    const search = phone.locator('#obra');
     await search.fill(right.wrong);
-    await phone.locator('#resultat-0').click();
+    await phone.locator('#obra-0').click();
     await press(onPhone.guess);
     await expect(phone.locator('#intent')).toHaveText(onPhone.second);
-    await expect(phone.locator('#fallades li')).toHaveCount(1);
+    await expect(phone.locator('#anteriors li')).toHaveCount(1);
 
     await phone.reload();
-    await expect(phone.locator('#fallades li')).toHaveText(/\w/);
+    await expect(phone.locator('#anteriors li')).toContainText(onPhone.wrong);
     await expect(phone.locator('#intent')).toHaveText(onPhone.second);
 
+    // The right period narrows the choices
+    const before = await phone.locator('#possibles').textContent();
+    await phone.getByText(onPhone.hints).click();
+    await phone.locator('#epoca').selectOption(right.period);
+    await press(onPhone.guess);
+    await expect(phone.locator('#anteriors li').nth(1)).toContainText(onPhone.right);
+    await expect(phone.locator('#sabut')).toContainText(onPhone.know);
+    await expect(phone.locator('#epoca')).toBeHidden();
+    await expect(phone.locator('#possibles')).not.toHaveText(before);
+
     await search.fill(right.words);
-    await phone.locator(`#resultat-${right.position}`).click();
+    await phone.locator(`#obra-${right.position}`).click();
     await press(onPhone.guess);
     await says(onPhone.won);
     await expect(phone.locator('#resposta h2')).toHaveText(right.title);

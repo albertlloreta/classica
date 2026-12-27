@@ -13,8 +13,34 @@ export const pointsFor = (guess) => GUESSES + 1 - guess;
 export function looksSame(a, b) {
   const same = (one, other) => plain(one) === plain(other);
   return (
-    same(a.composer, b.composer) &&
+    a.composer === b.composer &&
     same(a.catalogue, b.catalogue) &&
     (same(a.title.ca, b.title.ca) || same(a.title.en, b.title.en))
   );
+}
+
+/**
+ * A guess is a list of clues, each with a field and a value: a work, by its id, or a composer,
+ * period, genre or instrument, by its Catalan name (a period, by its id).
+ */
+export const FACTS = ['composer', 'period', 'genre', 'instruments']; // every field but the work
+
+/** Whether a clue is true of a work. works has all of them, by id */
+export const isTrue = (work, { field, value }, works) =>
+  field === 'work' ? looksSame(work, works.get(value)) : [work[field]].flat().includes(value);
+
+/** The works that fit what is known. Each clue also says if it was right */
+export const stillPossible = (works, clues) =>
+  [...works.values()].filter((work) =>
+    clues.every((clue) => isTrue(work, clue, works) === clue.right),
+  );
+
+/** The values of a field in some works: those that all of them have, and those that only some do */
+export function valuesOf(works, field) {
+  const counts = new Map();
+  for (const work of works)
+    for (const value of [work[field]].flat()) counts.set(value, (counts.get(value) ?? 0) + 1);
+  const values = [...counts.keys()];
+  const inAll = (value) => counts.get(value) === works.length;
+  return { known: values.filter(inAll), open: values.filter((value) => !inAll(value)) };
 }

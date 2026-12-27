@@ -86,7 +86,7 @@ export function createApp({ root, sourceUrl, draw, works, titles, now = Date.now
   async function handle(req, res) {
     const url = new URL('http://localhost' + req.url);
     if (url.pathname.startsWith('/api/') && url.pathname !== TITLES) {
-      const { status, data } = api(req, url.pathname);
+      const { status, data } = api(req, url);
       return sendJson(res, status, data);
     }
 

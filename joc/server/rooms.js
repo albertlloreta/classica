@@ -1,7 +1,7 @@
 // The games in progress, in memory. A room has one laptop and some phones, called players.
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
-import { GUESSES, looksSame, pointsFor } from '../web/shared/rules.js';
+import { FACTS, GUESSES, isTrue, pointsFor } from '../web/shared/rules.js';
 import { SCREENS, SILENT } from '../web/shared/screens.js';
 
 export const LIMITS = {
@@ -15,6 +15,7 @@ export const LIMITS = {
 export class GameError extends Error {}
 
 const LAPTOP = 0; // players are 1, 2, 3…
+const MOST_CLUES = 20; // one of each field, and every instrument
 const NO_PIECE = { videos: [], answer: null };
 
 const randomCode = () =>
@@ -25,6 +26,12 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
 
   const isIdle = (room) => now() - room.used > limits.idle;
   const inContact = (device) => now() - device.seen <= limits.contact;
+
+  /** Whether a clue has a value that some work has */
+  const exists = (clue) =>
+    clue.field === 'work'
+      ? works.has(clue.value)
+      : FACTS.includes(clue.field) && [...works.values()].some((work) => isTrue(work, clue));
 
   function find(code) {
     const room = rooms.get(code);
@@ -93,11 +100,13 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
    * An order from a phone. It names the round that the phone was seeing, so that a repeated one,
    * or two players at once, do not skip a piece.
    */
-  const command = (act) => (code, key, round, work) => {
-    const { room, player } = identifyPlayer(code, key);
-    if (round === room.round) act(room, player, work);
-    return state(code, key);
-  };
+  const command =
+    (act) =>
+    (code, key, round, ...rest) => {
+      const { room, player } = identifyPlayer(code, key);
+      if (round === room.round) act(room, player, ...rest);
+      return state(code, key);
+    };
 
   return {
     create() {
@@ -158,14 +167,19 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       player.over = true;
     }),
 
-    /** A guess sent twice counts once */
-    guess: command((room, player, id) => {
-      const work = works.get(id);
-      if (!work || !room.round) throw new GameError('not_found');
-      if (player.over || player.guesses.includes(id)) return;
-      player.guesses.push(id);
+    /**
+     * A guess has some clues (web/shared/rules.js). It also says how many guesses there were
+     * before it, so that one sent twice counts once.
+     */
+    guess: command((room, player, before, clues) => {
+      if (!room.round || !clues.length || clues.length > MOST_CLUES || !clues.every(exists))
+        throw new GameError('not_found');
+      if (player.over || before !== player.guesses.length) return;
+      const { answer } = room.piece;
+      const guess = clues.map((clue) => ({ ...clue, right: isTrue(answer, clue, works) }));
+      player.guesses.push(guess);
       const used = player.guesses.length;
-      const right = looksSame(work, room.piece.answer);
+      const right = guess.some((clue) => clue.field === 'work' && clue.right);
       if (right) player.points = pointsFor(used);
       player.over = right || used === GUESSES;
     }),

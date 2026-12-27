@@ -1,7 +1,15 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { createApi, NEW_ROOMS_PER_MINUTE, WRONG_TRIES_PER_MINUTE } from '../../server/api.js';
 
-const WORK = { id: 'w', composer: 'X', catalogue: '', title: { ca: 'Obra', en: 'Work' } };
+const WORK = {
+  id: 'w',
+  composer: 'X',
+  period: 'p',
+  genre: 'g',
+  instruments: ['i', 'j'],
+  catalogue: '',
+  title: { ca: 'Obra', en: 'Work' },
+};
 let api, time;
 beforeEach(() => {
   time = 0;
@@ -22,7 +30,10 @@ function ask(method, path, { key, from = '1.1.1.1', headers } = {}) {
     ...(key && { authorization: `Bearer ${key}` }),
     ...headers,
   };
-  return api({ method, headers: all, socket: { remoteAddress: from } }, `/api${path}`);
+  return api(
+    { method, headers: all, socket: { remoteAddress: from } },
+    new URL(`http://x/api${path}`),
+  );
 }
 const error = (status, code) => ({ status, data: { error: code } });
 
@@ -50,11 +61,23 @@ test('orders and reports', () => {
   expect(ask('POST', `${room}/next/0`, phone).data).toMatchObject({ round: 1, screen: 'ready' });
   expect(ask('POST', `${room}/replay/1`, phone).data).toMatchObject({ round: 1, answer: null });
   expect(ask('GET', room, laptop).data).toMatchObject({ play: 2, videos: ['v'] });
-  expect(ask('POST', `${room}/guess/1/x`, phone).data).toMatchObject({ guesses: ['x'] });
-  expect(ask('POST', `${room}/guess/1/w`, phone).data).toMatchObject({ points: 9, answer: WORK });
+  const first = `${room}/guess/1/0?composer=Y&instruments=i&instruments=j`;
+  expect(ask('POST', first, phone).data).toMatchObject({
+    guesses: [
+      [
+        { field: 'composer', value: 'Y', right: false },
+        { field: 'instruments', value: 'i', right: true },
+        { field: 'instruments', value: 'j', right: true },
+      ],
+    ],
+  });
+  expect(ask('POST', `${room}/guess/1/1?work=w`, phone).data).toMatchObject({
+    points: 9,
+    answer: WORK,
+  });
   ask('POST', `${room}/next/1`, phone);
   expect(ask('POST', `${room}/give_up/2`, phone).data).toMatchObject({ answer: WORK });
-  expect(ask('POST', `${room}/guess/2/w/1`, phone)).toEqual(error(404, 'not_found'));
+  expect(ask('POST', `${room}/guess/2/0/1?work=w`, phone)).toEqual(error(404, 'not_found'));
   expect(ask('POST', `${room}/next/1/2`, phone)).toEqual(error(404, 'not_found'));
   expect(ask('POST', `${room}/screen/other`, laptop)).toEqual(error(404, 'not_found'));
 });

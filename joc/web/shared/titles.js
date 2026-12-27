@@ -1,4 +1,4 @@
-// Searching for a work by its title, composer or catalogue number, in either language
+// Searching for works and composers by name, in either language
 
 export const MOST = 8; // results shown at once
 
@@ -11,36 +11,56 @@ export const plain = (text) =>
 
 // Letters and digits are separate words, so that BWV988 is BWV 988
 const words = (text) => Array.from(plain(text).matchAll(/\p{L}+|\d+/gu), ([word]) => word);
+const joined = (...texts) => ` ${words(texts.join(' ')).join(' ')} `;
 
-/** From the server's list (server/titles.js) and the English names of the composers */
-export function createIndex({ composers, works }, english) {
-  return works.map(([id, c, ca, en, catalogue]) => {
-    const composer = composers[c];
-    const all = words([ca, en, catalogue, composer, english[composer]].join(' '));
-    return {
-      id,
-      composer,
-      title: { ca, en: en || ca },
-      catalogue,
-      words: ` ${all.join(' ')} `,
-    };
-  });
+/**
+ * The works by their id, ready to search, from the server's list (server/titles.js) and the
+ * English names of the composers
+ */
+export function createIndex({ composers, periods, genres, instruments, works }, english) {
+  return new Map(
+    works.map(([id, c, ca, en, catalogue, period, genre, played]) => {
+      const composer = composers[c];
+      return [
+        id,
+        {
+          id,
+          composer,
+          title: { ca, en: en || ca },
+          catalogue,
+          period: periods[period],
+          genre: genres[genre],
+          instruments: played.map((i) => instruments[i]),
+          words: joined(ca, en, catalogue, composer, english[composer]),
+        },
+      ];
+    }),
+  );
 }
 
 /**
- * The works that have every word typed. A word can be incomplete, but not a number, because 5 is
- * not 51. Works that look the same in that language appear only once.
+ * The entries that have every word typed. A word can be incomplete, but not a number, because 5
+ * is not 51. Those that look the same appear only once.
  */
-export function search(index, typed, lang) {
+function find(entries, typed, looks) {
   const wanted = words(typed).map((word) => (/\d/.test(word) ? ` ${word} ` : ` ${word}`));
   const found = new Map();
-  if (!wanted.length) return { works: [], more: false };
-  for (const work of index) {
-    if (!wanted.every((word) => work.words.includes(word))) continue;
-    const looks = plain([work.composer, work.title[lang], work.catalogue].join('|'));
-    if (found.has(looks)) continue;
-    if (found.size === MOST) return { works: [...found.values()], more: true };
-    found.set(looks, work);
+  if (!wanted.length) return { found: [], more: false };
+  for (const entry of entries) {
+    if (!wanted.every((word) => entry.words.includes(word))) continue;
+    if (found.has(looks(entry))) continue;
+    if (found.size === MOST) return { found: [...found.values()], more: true };
+    found.set(looks(entry), entry);
   }
-  return { works: [...found.values()], more: false };
+  return { found: [...found.values()], more: false };
+}
+
+export const findWorks = (works, typed, lang) =>
+  find(works, typed, (work) => plain([work.composer, work.title[lang], work.catalogue].join('|')));
+
+/** Composers are found by their Catalan or English name */
+export function findComposers(names, typed, english) {
+  const entries = names.map((name) => ({ name, words: joined(name, english[name]) }));
+  const { found, more } = find(entries, typed, ({ name }) => name);
+  return { found: found.map(({ name }) => name), more };
 }

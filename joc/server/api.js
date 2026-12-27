@@ -8,7 +8,7 @@ import { createRooms, GameError } from './rooms.js';
 export const NEW_ROOMS_PER_MINUTE = 10;
 export const WRONG_TRIES_PER_MINUTE = 60;
 const MAX_BODY = 1024;
-const NAMES = { 1: ':code', 3: ':value', 4: ':work' }; // the parts of an address that vary
+const NAMES = { 1: ':code', 3: ':value', 4: ':before' }; // the parts of an address that vary
 
 // Whoever tries codes or keys at random gets these
 const WRONG = new Set(['room_not_found', 'wrong_key']);
@@ -49,11 +49,17 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
       rooms.replay(code, keyOf(req), Number(value)),
     'POST rooms/:code/give_up/:value': (req, code, value) =>
       rooms.giveUp(code, keyOf(req), Number(value)),
-    'POST rooms/:code/guess/:value/:work': (req, code, value, work) =>
-      rooms.guess(code, keyOf(req), Number(value), work),
+    'POST rooms/:code/guess/:value/:before': (req, code, value, before, query) =>
+      rooms.guess(
+        code,
+        keyOf(req),
+        Number(value),
+        Number(before),
+        Array.from(query, ([field, value]) => ({ field, value })),
+      ),
   };
 
-  function run(req, pathname) {
+  function run(req, { pathname, searchParams }) {
     if (isTooLarge(req)) throw new GameError('too_large');
     const parts = pathname.split('/').slice(2); // without /api/
     const route = parts.map((part, i) => NAMES[i] ?? part).join('/');
@@ -63,7 +69,7 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
     const visitor = visitorOf(req);
     if (mistakes.spent(visitor)) throw new GameError('too_many_tries');
     try {
-      return action(req, parts[1], parts[3], parts[4]);
+      return action(req, parts[1], parts[3], parts[4], searchParams);
     } catch (error) {
       if (WRONG.has(error.message)) mistakes.spend(visitor);
       throw error;
@@ -71,9 +77,9 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
   }
 
   /** @returns {{status: number, data: object}} */
-  return function answer(req, pathname) {
+  return function answer(req, url) {
     try {
-      return { status: 200, data: run(req, pathname) };
+      return { status: 200, data: run(req, url) };
     } catch (error) {
       if (!(error instanceof GameError)) throw error;
       return { status: ERRORS[error.message], data: { error: error.message } };

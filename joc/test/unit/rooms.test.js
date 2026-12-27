@@ -8,6 +8,9 @@ const work = (n, title = n) => ({
   id: `work${n}`,
   composer: 'X',
   catalogue: '',
+  period: 'barroc',
+  genre: n % 2 ? 'Veu' : 'Coral',
+  instruments: n === 1 ? ['Veu', 'Cor'] : ['Orgue'],
   title: { ca: `Obra ${title}`, en: `Work ${title}` },
 });
 const PIECES = [1, 2, 3].map((n) => ({ videos: [`video${n}`], answer: work(n) }));
@@ -135,7 +138,17 @@ describe('the state', () => {
 
 describe('playing', () => {
   let code, laptop, phone;
-  const guess = (id, round = 1) => rooms.guess(code, phone, round, id);
+  const send = (before, clues, round = 1) =>
+    rooms.guess(
+      code,
+      phone,
+      round,
+      before,
+      clues.map(([field, value]) => ({ field, value })),
+    );
+  /** Guesses only a work, after all the guesses so far */
+  const guess = (id, round) => send(rooms.state(code, phone).guesses.length, [['work', id]], round);
+  const work = (id, right) => [{ field: 'work', value: id, right }];
   const start = () => rooms.next(code, phone, 0);
   beforeEach(() => {
     const room = rooms.create();
@@ -194,13 +207,18 @@ describe('playing', () => {
 
   test('the right work ends the round, with points for the guesses left', () => {
     start();
-    expect(guess('work2')).toMatchObject({ guesses: ['work2'], points: 0, answer: null });
+    expect(guess('work2')).toMatchObject({
+      guesses: [work('work2', false)],
+      points: 0,
+      answer: null,
+    });
     expect(guess('work1')).toMatchObject({
-      guesses: ['work2', 'work1'],
+      guesses: [work('work2', false), work('work1', true)],
       points: 9,
       answer: { id: 'work1' },
     });
-    expect(guess('work3')).toMatchObject({ guesses: ['work2', 'work1'], points: 9 });
+    expect(guess('work3')).toMatchObject({ points: 9 });
+    expect(rooms.state(code, phone).guesses).toHaveLength(2);
   });
 
   test('a work that looks the same is right too', () => {
@@ -210,8 +228,9 @@ describe('playing', () => {
 
   test('a guess that is sent twice counts once', () => {
     start();
-    guess('work2');
-    expect(guess('work2').guesses).toEqual(['work2']);
+    send(0, [['work', 'work2']]);
+    expect(send(0, [['work', 'work2']]).guesses).toEqual([work('work2', false)]);
+    expect(send(2, [['work', 'work2']]).guesses).toHaveLength(1);
   });
 
   test('the round ends after 10 wrong guesses, but the tenth can be right', () => {
@@ -223,10 +242,44 @@ describe('playing', () => {
     expect(guess('work2', 2)).toMatchObject({ points: 1, answer: { id: 'work2' } });
   });
 
-  test('only works that exist can be guessed', () => {
+  test('every clue is checked, but only the work gives points', () => {
+    start();
+    const clues = [
+      ['composer', 'X'],
+      ['period', 'barroc'],
+      ['genre', 'Coral'],
+      ['instruments', 'Cor'],
+      ['instruments', 'Orgue'],
+    ];
+    const { guesses, points, answer } = send(0, clues);
+    expect(guesses).toEqual([
+      [
+        { field: 'composer', value: 'X', right: true },
+        { field: 'period', value: 'barroc', right: true },
+        { field: 'genre', value: 'Coral', right: false },
+        { field: 'instruments', value: 'Cor', right: true },
+        { field: 'instruments', value: 'Orgue', right: false },
+      ],
+    ]);
+    expect([points, answer]).toEqual([0, null]);
+    expect(send(1, [...clues, ['work', 'work1']]).points).toBe(9);
+  });
+
+  test('only values that exist can be guessed, and not too many', () => {
     start();
     expect(() => guess('other')).toThrow('not_found');
+    expect(() => send(0, [])).toThrow('not_found');
+    expect(() => send(0, [['composer', 'other']])).toThrow('not_found');
+    expect(() => send(0, [['id', 'work1']])).toThrow('not_found');
+    expect(() =>
+      send(0, [
+        ['composer', 'X'],
+        ['genre', 'other'],
+      ]),
+    ).toThrow('not_found');
+    expect(() => send(0, Array(21).fill(['composer', 'X']))).toThrow('not_found');
     expect(rooms.state(code, phone).guesses).toEqual([]);
+    expect(send(0, Array(20).fill(['composer', 'X'])).guesses).toHaveLength(1);
   });
 
   test('each player has a round of their own, and the laptop waits for all', () => {
@@ -264,7 +317,7 @@ describe('playing', () => {
   test('playing again changes only what the laptop has to do', () => {
     start();
     guess('work2');
-    expect(rooms.replay(code, phone, 1)).toMatchObject({ round: 1, guesses: ['work2'] });
+    expect(rooms.replay(code, phone, 1)).toMatchObject({ round: 1, guesses: [[{}]] });
     expect(rooms.state(code, laptop)).toMatchObject({ round: 1, play: 2, videos: ['video1'] });
   });
 
@@ -273,7 +326,10 @@ describe('playing', () => {
     start();
     const before = rooms.state(code, laptop);
     for (const order of ORDERS)
-      expect(rooms[order](code, phone, 0, 'work1')).toMatchObject({ round: 1, answer: null });
+      expect(rooms[order](code, phone, 0, 0, [{ field: 'work', value: 'work1' }])).toMatchObject({
+        round: 1,
+        answer: null,
+      });
     expect(rooms.state(code, laptop)).toEqual(before);
   });
 

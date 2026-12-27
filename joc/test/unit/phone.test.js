@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { startPhone } from '../../web/phone.js';
+import { ENGLISH, LIST } from '../list.js';
 import { ANSWER } from '../youtube.js';
 import { fakeServer, openPage, t, text, visible } from '../pages.js';
 
@@ -27,7 +28,7 @@ beforeEach(() => {
     'POST rooms/CDFG/players': { code: 'CDFG', key: 'k1' },
     'GET rooms/CDFG': state({ number: 1, laptop: true }),
     'DELETE rooms/CDFG/players': {},
-    'GET titles': { composers: ['Bach'], works: [['m', 0, 'Missa', 'Mass', '']] },
+    'GET titles': LIST,
   };
   requests = fakeServer(answers);
   // Pages of earlier tests stay open in the same window: only the newest may listen
@@ -46,7 +47,7 @@ afterEach(() => {
 const settle = (ms = 1000) => vi.advanceTimersByTimeAsync(ms);
 const start = async (hash = '') => {
   history.replaceState(null, '', `/${hash}`);
-  startPhone({ t, lang: 'ca', english: { Bach: 'Baix' } });
+  startPhone({ t, lang: 'ca', english: ENGLISH });
   await settle();
 };
 const input = () => document.getElementById('codi');
@@ -289,82 +290,56 @@ describe('the orders', () => {
   });
 });
 
-describe('searching for the piece', () => {
+describe('guessing', () => {
   const shows = async (more) => {
     answers['GET rooms/CDFG'] = state(more);
+    await settle();
     await settle();
   };
   const choose = (typed) => {
     const box = document.getElementById('obra');
     box.value = typed;
     box.dispatchEvent(new Event('input'));
-    document.querySelector('#resultats li').click();
+    document.querySelector('#obra-llista li').click();
   };
   beforeEach(() => start('#CDFG'));
 
   test('is possible while a piece is to be guessed', async () => {
-    expect(visible('busca')).toBe(false);
+    expect(visible('intents')).toBe(false);
     expect(sent()).not.toContain('GET titles');
     await shows({ round: 1, screen: 'playing' });
-    expect(visible('busca')).toBe(true);
+    expect(visible('intents')).toBe(true);
     await shows({ round: 1, screen: 'silent' });
-    expect(visible('busca')).toBe(false);
+    expect(visible('intents')).toBe(false);
     await shows({ round: 1, laptop: false });
-    expect(visible('busca')).toBe(false);
+    expect(visible('intents')).toBe(false);
     await shows({ round: 1 });
-    expect(visible('busca')).toBe(true);
+    expect(visible('intents')).toBe(true);
     await shows({ round: 1, answer: ANSWER });
-    expect(visible('busca')).toBe(false);
+    expect(visible('intents')).toBe(false);
     expect(sent().filter((request) => request === 'GET titles')).toHaveLength(1);
   });
 
-  test('a choice is sent as a guess', async () => {
+  test('sends the guess, and shows the result at once', async () => {
     await shows({ round: 1 });
-    expect(visible('endevina')).toBe(false);
-    choose('baix');
-    expect(text('triada')).toBe('t(Has triat: {0}|Missa (t(Bach)))');
-    expect(visible('endevina')).toBe(true);
-    expect(document.activeElement.id).toBe('endevina');
-    await settle(3000);
-    expect(visible('endevina')).toBe(true);
-    answers['POST rooms/CDFG/guess/1/m'] = state({ round: 1, guesses: ['m'] });
+    choose('missa');
+    const wrong = { field: 'work', value: 'missa', right: false };
+    answers['POST rooms/CDFG/guess/1/0?work=missa'] = state({ round: 1, guesses: [[wrong]] });
     document.getElementById('endevina').click();
     await settle(0);
-    expect(requests).toContainEqual(['POST rooms/CDFG/guess/1/m', 'k1']);
-    expect(visible('endevina')).toBe(false);
-    expect(text('triada')).toBe('');
-    expect(text('intent')).toBe('t(No és aquesta.) t(Intent {0} de {1}|2|10)');
-    expect(text('fallades')).toBe('Missa (t(Bach))');
-  });
-
-  test('counts the guesses, and shows the wrong ones after a reload', async () => {
-    await shows({ round: 1 });
-    expect(text('intent')).toBe('t(Intent {0} de {1}|1|10)');
-    expect(document.querySelectorAll('#fallades li')).toHaveLength(0);
-    await shows({ round: 1, guesses: ['m', 'other'] });
-    await settle();
-    expect([...document.querySelectorAll('#fallades li')].map((li) => li.textContent)).toEqual([
-      'Missa (t(Bach))',
-      '',
-    ]);
+    expect(requests).toContainEqual(['POST rooms/CDFG/guess/1/0?work=missa', 'k1']);
+    expect(text('intent')).toBe('t(Intent {0} de {1}|2|10)');
+    expect(text('anteriors')).toBe('t(Equivocat: {0}|Missa (t(Bach) · BWV 232))');
   });
 
   test('a guess that does not arrive can be sent again', async () => {
     await shows({ round: 1 });
     choose('missa');
-    answers['POST rooms/CDFG/guess/1/m'] = 'no_connection';
+    answers['POST rooms/CDFG/guess/1/0?work=missa'] = 'no_connection';
     document.getElementById('endevina').click();
     await settle(0);
     expect(text('problema')).toMatch(/pogut connectar/);
-    expect(visible('endevina')).toBe(true);
-  });
-
-  test('the next round starts without a choice', async () => {
-    await shows({ round: 1 });
-    choose('missa');
-    await shows({ round: 2 });
-    expect(text('triada')).toBe('');
-    expect(visible('endevina')).toBe(false);
+    expect(document.getElementById('endevina').disabled).toBe(false);
   });
 
   test('older news do not replace fresher ones', async () => {
@@ -386,10 +361,10 @@ describe('searching for the piece', () => {
     await shows({ round: 1 });
     choose('missa');
     document.getElementById('surt').click();
-    expect(visible('busca')).toBe(false);
+    expect(visible('intents')).toBe(false);
     submit('CDFG');
     await settle();
-    expect(visible('busca')).toBe(true);
-    expect(text('triada')).toBe('');
+    expect(visible('intents')).toBe(true);
+    expect(text('obra-triat')).toBe('');
   });
 });

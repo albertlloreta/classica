@@ -1,10 +1,9 @@
 // The phone's page: joins the game whose code is after the # of the address
 import { showAnswer } from './answer.js';
 import { call, ENDED, every } from './call.js';
+import { createGuess } from './guess.js';
 import { message } from './messages.js';
-import { createSearch } from './search.js';
 import { tidy } from './shared/code.js';
-import { GUESSES } from './shared/rules.js';
 import { FAILED, PLAYING, SILENT } from './shared/screens.js';
 import { forget, load, save } from './store.js';
 
@@ -12,33 +11,21 @@ const STORED = 'joc.mobil';
 
 export function startPhone({ t, lang, english }) {
   const element = (id) => document.getElementById(id);
-  let chosen = null; // the work to send as a guess
-  const search = createSearch({
-    t,
-    lang,
-    english,
-    onChoose(work) {
-      chosen = work;
-      element('endevina').hidden = !work;
-      // It also puts the phone's keyboard away. While hidden, it can't have the focus
-      element('endevina').focus();
-    },
-  });
+  const guess = createGuess({ t, lang, english, onSend: (path) => ask('POST', path) });
   let room = null;
   let wanted = null; // the code of the game that this phone is in, or is joining
   let round; // the one that this phone is showing
-  let turn; // the round and the guess
   let latest; // the last request that was sent
 
   function show(error) {
-    turn = undefined;
+    guess.forget();
     element('entrada').hidden = room !== null;
     element('partida').hidden = room === null;
     element('problema').textContent = error ? message(t, error) : '';
     element('qui').textContent = '';
     element('ordinador').textContent = '';
     element('ordres').hidden = true;
-    element('busca').hidden = true;
+    element('intents').hidden = true;
     showAnswer(element('resposta'), null);
   }
 
@@ -55,26 +42,14 @@ export function startPhone({ t, lang, english }) {
   }
 
   function showGame(data) {
-    const used = data.guesses.length;
     round = data.round;
-    if (turn !== `${round} ${used}`) search.clear();
-    turn = `${round} ${used}`;
     const canPlay = data.laptop && data.screen !== SILENT;
     const guessing = canPlay && round > 0 && !data.answer;
     element('qui').textContent = t('Partida {0} · Mòbil {1}', room.code, data.number);
     element('ordinador').textContent = laptopText(data);
     element('ordres').hidden = !canPlay;
-    element('busca').hidden = !guessing;
-    if (guessing) search.prepare();
-    const counter = t('Intent {0} de {1}', used + 1, GUESSES);
-    element('intent').textContent = used ? `${t('No és aquesta.')} ${counter}` : counter;
-    element('fallades').replaceChildren(
-      ...data.guesses.map((id) => {
-        const item = document.createElement('li');
-        item.textContent = search.name(id);
-        return item;
-      }),
-    );
+    element('intents').hidden = !guessing;
+    if (guessing) guess.show(round, data.guesses);
     element('comenca').hidden = round > 0;
     element('rendicio').hidden = !round || data.answer !== null;
     element('torna').hidden = !round;
@@ -150,7 +125,6 @@ export function startPhone({ t, lang, english }) {
   order('seguent', 'next');
   order('torna', 'replay');
   order('rendicio', 'give_up');
-  element('endevina').addEventListener('click', () => ask('POST', `/guess/${round}/${chosen.id}`));
 
   every(async () => {
     if (room) await ask('GET', '');
