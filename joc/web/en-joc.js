@@ -90,8 +90,8 @@ Object.assign(EN, {
   'Treu-ho': 'Remove it',
   "No la saps? Prova el compositor, d'on era, l'època, el gènere o els instruments.":
     "Don't know it? Try the composer, where they were from, the period, genre or instruments.",
-  '1 punt cadascun: compositor, època, gènere i tots els instruments.':
-    '1 point each: composer, period, genre and the full set of instruments.',
+  "1 punt cadascun: compositor, d'on era, època, gènere i tots els instruments.":
+    '1 point each: composer, where they were from, period, genre and the full set of instruments.',
   "Compten encara que no endevinis l'obra.": 'They count even if you never name the piece.',
   Compositor: 'Composer',
   Compositors: 'Composers',

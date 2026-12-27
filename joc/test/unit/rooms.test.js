@@ -9,6 +9,7 @@ const work = (n, title = n) => ({
   id: `work${n}`,
   composer: 'X',
   catalogue: '',
+  region: ['França'],
   period: 'barroc',
   genre: n % 2 ? 'Veu' : 'Coral',
   instruments: n === 1 ? ['Veu', 'Cor'] : ['Orgue'],
@@ -23,6 +24,7 @@ works.set('unlike', {
   ...work(0),
   id: 'unlike',
   composer: 'Z',
+  region: ['Itàlia'],
   period: 'tarda',
   genre: 'Cambra',
   instruments: ['Viola'],
@@ -239,17 +241,17 @@ describe('playing', () => {
     });
     expect(guess('work1')).toMatchObject({
       guesses: [work('work2', false), work('work1', true)],
-      points: 13,
+      points: 14,
       named: true,
       answer: { id: 'work1' },
     });
-    expect(guess('work3')).toMatchObject({ points: 13 });
+    expect(guess('work3')).toMatchObject({ points: 14 });
     expect(rooms.state(code, phone).guesses).toHaveLength(2);
   });
 
   test('a work that looks the same is right too', () => {
     start();
-    expect(guess('twin')).toMatchObject({ points: 14, answer: { id: 'work1' } });
+    expect(guess('twin')).toMatchObject({ points: 15, answer: { id: 'work1' } });
   });
 
   test('a guess that is sent twice counts once', () => {
@@ -265,7 +267,7 @@ describe('playing', () => {
     expect(guess('work11')).toMatchObject({ points: 0, answer: { id: 'work1' } });
     rooms.next(code, phone, 1);
     for (let n = 3; n <= 11; n++) guess(`work${n}`, 2);
-    expect(guess('work2', 2)).toMatchObject({ points: 5, answer: { id: 'work2' } });
+    expect(guess('work2', 2)).toMatchObject({ points: 6, answer: { id: 'work2' } });
   });
 
   test('every clue is checked, and what becomes certain gives points', () => {
@@ -287,17 +289,17 @@ describe('playing', () => {
         { field: 'instruments', value: 'Orgue', right: false },
       ],
     ]);
-    expect([points, answer]).toEqual([4, null]);
-    expect(send(1, [...clues, ['work', 'work1']])).toMatchObject({ points: 13, total: 13 });
+    expect([points, answer]).toEqual([5, null]);
+    expect(send(1, [...clues, ['work', 'work1']])).toMatchObject({ points: 14, total: 14 });
   });
 
   test('points for what is certain are kept without naming the work, and counted once', () => {
     start();
-    expect(send(0, [['composer', 'X']])).toMatchObject({ points: 2, total: 2, named: false });
-    expect(send(1, [['work', 'work2']])).toMatchObject({ points: 2, total: 2 });
-    expect(send(2, [['genre', 'Veu']])).toMatchObject({ points: 3, total: 3 });
-    expect(rooms.giveUp(code, phone, 1)).toMatchObject({ points: 3, total: 3, named: false });
-    expect(rooms.next(code, phone, 1)).toMatchObject({ points: 0, total: 3 });
+    expect(send(0, [['composer', 'X']])).toMatchObject({ points: 3, total: 3, named: false });
+    expect(send(1, [['work', 'work2']])).toMatchObject({ points: 3, total: 3 });
+    expect(send(2, [['genre', 'Veu']])).toMatchObject({ points: 4, total: 4 });
+    expect(rooms.giveUp(code, phone, 1)).toMatchObject({ points: 4, total: 4, named: false });
+    expect(rooms.next(code, phone, 1)).toMatchObject({ points: 0, total: 4 });
   });
 
   test('only values that exist can be guessed, and not too many', () => {
@@ -445,10 +447,10 @@ describe('a session', () => {
 
   test('adds up the points of its pieces', () => {
     next(0);
-    expect(guess(1, 0, 'work1')).toMatchObject({ points: 14, total: 14 });
-    expect(next(1)).toMatchObject({ piece: 2, points: 0, total: 14 });
-    expect(guess(2, 0, 'work9')).toMatchObject({ points: 0, total: 14 });
-    expect(guess(2, 1, 'work2')).toMatchObject({ points: 13, total: 27 });
+    expect(guess(1, 0, 'work1')).toMatchObject({ points: 15, total: 15 });
+    expect(next(1)).toMatchObject({ piece: 2, points: 0, total: 15 });
+    expect(guess(2, 0, 'work9')).toMatchObject({ points: 0, total: 15 });
+    expect(guess(2, 1, 'work2')).toMatchObject({ points: 14, total: 29 });
   });
 
   test('has 10 pieces, and then another one starts from 0', () => {
@@ -456,7 +458,7 @@ describe('a session', () => {
     next(0);
     guess(1, 0, 'work1');
     for (let round = 1; round < SESSION; round++)
-      expect(next(round)).toMatchObject({ piece: round + 1, total: 14 });
+      expect(next(round)).toMatchObject({ piece: round + 1, total: 15 });
     expect(next(SESSION)).toMatchObject({ round: 11, piece: 1, total: 0 });
   });
 
@@ -499,7 +501,7 @@ describe('several players', () => {
     rooms.guess(code, pau, 1, 0, [{ field: 'work', value: 'work1' }]);
     expect(rooms.state(code, laptop)).toMatchObject({
       answer: { id: 'work1' },
-      players: [{ total: 0 }, { total: 14 }],
+      players: [{ total: 0 }, { total: 15 }],
     });
   });
 
