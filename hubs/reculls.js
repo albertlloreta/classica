@@ -48,6 +48,7 @@
   const ZONA_MA={sibilla:{o:[[39.62,2.95,.55],[40.56,8.32,.45]],et:[38.75,5.6]},
     gregoria:{o:[[41.9,12.5,.8],[49.12,6.18,.8]],et:[51.4,14.6],
       x:[[36.6,-9.5],[43.9,-9.6],[48.7,-5.4],[51.6,-10.6],[56.3,-7.5],[56.3,10.5],[56.3,20.6],[46,20.6],[44.6,15.2],[40.6,19.2],[37.5,16.6],[36.5,14.6],[37.6,11.6],[38.6,8.2],[36.6,2.5],[35.8,-5.6]]}};
+  const ZCOL=['#b23a24','#1f5f9a','#3d7a3a','#7a4f8a','#8a6a1f'],zcol=(r,i)=>({gregoria:'#b23a24',sibilla:'#1f5f9a'})[r.id]||ZCOL[i%ZCOL.length];
   const zona=r=>r.zona?.length?{o:r.zona.map(([a,b])=>[a,b,.6])}:ZONA_MA[r.id];
   /* Un sol mapa: zones de les tradicions a sota (retallades a la costa) i punts d'origen dels manuscrits a sobre.
      Punt ple: lloc d'origen; punt buit: regió aproximada o lloc on es conserva. */
@@ -59,12 +60,12 @@
     const pts=Object.values(G).map(rs=>{const r=rs.find(x=>x.id===cur)||rs[0],[x,y]=xy(r.coord[0],r.coord[1]);return {r,rs,x,y}}).filter(p=>p.x>=0&&p.x<=EUROPA.w&&p.y>=0&&p.y<=EUROPA.h);
     const cls=r=>cur?(r.id===cur?' act':' fluix'):'';
     const corba=Q=>{const p=Q.map(([a,b])=>xy(a,b)),n=p.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let d=`M${m(p[n-1],p[0])}`;for(let k=0;k<n;k++)d+=`Q${p[k]} ${m(p[k],p[(k+1)%n])}`;return d+'Z'};
-    const zones=Z.map(r=>{const z=zona(r),[ex,ey]=xy(...(z.et||z.o[0]));
-      return `<g class="tr${cls(r)}" data-ids="${r.id}"><a href="#/recull/${r.id}"><title>${esc(r.nom)}</title><g clip-path="url(#rc-cl)">${z.x?`<path class="ex" d="${corba(z.x)}"/>`:''}${z.o.map(([a,b,rr])=>{const[x,y]=xy(a,b);return `<circle class="or" cx="${x}" cy="${y}" r="${(rr*km).toFixed(0)}"/>`}).join('')}</g><text class="tz" x="${ex}" y="${ey}" text-anchor="middle">${esc(curt(r))}</text></a></g>`}).join('');
+    const zones=Z.map((r,i)=>{const z=zona(r),[ex,ey]=xy(...(z.et||z.o[0]));
+      return `<g class="tr${cls(r)}" data-ids="${r.id}" style="--z:${zcol(r,i)}"><a href="#/recull/${r.id}"><title>${esc(r.nom)}</title><g clip-path="url(#rc-cl)">${z.x?`<path class="ex" fill="url(#rc-ratlla-${r.id})" d="${corba(z.x)}"/>`:''}${z.o.map(([a,b,rr])=>{const[x,y]=xy(a,b);return `<circle class="or" cx="${x}" cy="${y}" r="${(rr*km).toFixed(0)}"/>`}).join('')}</g><text class="tz" x="${ex}" y="${ey}" text-anchor="middle">${esc(curt(r))}</text></a></g>`}).join('');
     const punts=pts.sort((a,b)=>(a.r.id===cur)-(b.r.id===cur)).map(({r,rs,x,y})=>{const dr=x+Math.max(...rs.map(q=>curt(q).length))*15+24>EUROPA.w,tx=(dr?x-13:x+13),y0=y+9-(rs.length-1)*16;
       return `<g data-ids="${rs.map(q=>q.id).join(' ')}" class="e-${r.e}${cls(r)}"><circle cx="${x}" cy="${y}" r="${r.id===cur?9:6.5}"${r.coord_reg||r.coord_on?' class="aprox"':''}/><text x="${tx}" y="${y0}"${dr?' text-anchor="end"':''}>${rs.map((q,i)=>`<a href="#/recull/${q.id}"><title>${esc(q.nom)}${q.coord_reg?' ('+t('regió aproximada')+')':q.coord_on?' ('+t('lloc on es conserva')+')':''}</title><tspan x="${tx}"${i?' dy="32"':''}${q.id===cur?' class="act"':''}>${esc(curt(q))}</tspan></a>`).join('')}</text></g>`}).join('');
-    const llegenda=`<p class="rc-ll">${P.length?`<span><i class="lp"></i>${t('Origen del manuscrit')}</span><span><i class="lp b"></i>${t('Regió aproximada o lloc on es conserva')}</span>`:''}${Z.length?`<span><i class="lz"></i>${t('Tradició: origen i expansió')}</span>`:''}</p>`;
-    return `<svg class="rc-mapa" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa dels reculls i les tradicions')}"><defs><clipPath id="rc-cl"><path d="${EUROPA.d}"/></clipPath></defs><path class="rc-terra" d="${EUROPA.d}"/>${zones}${punts}</svg>${llegenda}`;
+    const llegenda=`<div class="rc-ll">${P.length?`<div><b>${t('Manuscrits')}</b><span><i class="lp"></i>${t("lloc d'origen")}</span><span><i class="lp b"></i>${t('regió aproximada o lloc on es conserva')}</span></div>`:''}${Z.length?`<div><b>${t('Tradicions')}</b>${Z.map((r,i)=>{const z=zona(r),c=zcol(r,i);return `<span style="--z:${c}"><i class="lo"></i>${esc(curt(r))}${z.x?`: ${t('origen')} <i class="lz"></i> ${t('expansió')}`:''}</span>`}).join('')}</div>`:''}</div>`;
+    return `<svg class="rc-mapa" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa dels reculls i les tradicions')}"><defs><clipPath id="rc-cl"><path d="${EUROPA.d}"/></clipPath>${Z.map((r,i)=>`<pattern id="rc-ratlla-${r.id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" stroke="${zcol(r,i)}" stroke-width="2.2" opacity=".45"/></pattern>`).join('')}</defs><path class="rc-terra" d="${EUROPA.d}"/>${zones}${punts}</svg>${llegenda}`;
   }
 
   const segle=r=>{const p=periode(r);return p?Math.floor(p[0]/100)+1:0};
