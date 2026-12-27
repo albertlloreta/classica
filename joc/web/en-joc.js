@@ -3,7 +3,6 @@
 Object.assign(EN, {
   // Both pages
   "Endevina l'obra": 'Guess the piece',
-  "El joc encara s'està construint.": 'The game is still being built.',
   'Codi font': 'Source code',
   'Codi de la partida': 'Game code',
   'No hi ha cap partida amb aquest codi.': 'There is no game with this code.',
