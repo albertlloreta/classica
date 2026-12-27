@@ -5,6 +5,7 @@ import { LEVELS } from '../web/shared/levels.js';
 import {
   certainFacts,
   FACTS,
+  FEW,
   GUESSES,
   HINTS,
   isTrue,
@@ -12,6 +13,8 @@ import {
   pointsOf,
   stillPossible,
 } from '../web/shared/rules.js';
+import { MOST } from '../web/shared/titles.js';
+import { pickFew } from './few.js';
 import { FAILED, PLAYING, READY, SCREENS, SILENT } from '../web/shared/screens.js';
 
 export const LIMITS = {
@@ -36,7 +39,14 @@ const tidyName = (name) => [...name.trim()].slice(0, LONGEST_NAME).join('');
 const randomCode = () =>
   Array.from({ length: LENGTH }, () => LETTERS[randomInt(LETTERS.length)]).join('');
 
-export function createRooms({ now, draw, works, limits = LIMITS, newCode = randomCode }) {
+export function createRooms({
+  now,
+  draw,
+  works,
+  limits = LIMITS,
+  newCode = randomCode,
+  random = randomInt,
+}) {
   const rooms = new Map();
 
   const isIdle = (room) => now() - room.used > limits.idle;
@@ -280,12 +290,19 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       player.over = true;
     }),
 
-    /** Tells the player a fact in exchange for points, unless it is already certain */
+    /**
+     * Tells the player a fact in exchange for points, unless it is already certain, or leaves only
+     * a few works, unless there are no more.
+     */
     hint: command((room, player, field) => {
       if (!room.round || !Object.hasOwn(HINTS, field)) throw new GameError('not_found');
-      const known = certainFacts(possibleFor(room, player));
-      if (player.over || known.includes(field)) return;
-      const [value = null] = [room.playing.answer[field]].flat();
+      const { answer } = room.playing;
+      const possible = possibleFor(room, player);
+      const known = certainFacts(possible);
+      const needless = field === FEW ? possible.length <= MOST : known.includes(field);
+      if (player.over || needless) return;
+      const [fact = null] = [answer[field]].flat();
+      const value = field === FEW ? pickFew(possible, answer, random) : fact;
       player.hints.push({ field, value, right: true });
       for (const fact of certainFacts(possibleFor(room, player)))
         if (!known.includes(fact)) player.given.add(fact);

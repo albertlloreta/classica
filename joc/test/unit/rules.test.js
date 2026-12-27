@@ -77,6 +77,13 @@ describe('clues', () => {
     expect(possible(['region', null, true])).toEqual(['cant', 'cant2']);
   });
 
+  test('a hint can leave only some works', () => {
+    expect(possible(['few', ['t5', 'missa', 'cant'], true], ['genre', 'Veu', true])).toEqual([
+      'missa',
+      'cant',
+    ]);
+  });
+
   test('a wrong work takes with it those that look the same', () => {
     expect(possible(['work', 'cant', false], ['composer', 'Anònim', true])).toEqual([]);
   });
@@ -136,7 +143,7 @@ describe('the points of a round', () => {
   });
 
   test('hints cost points, and what they give has none until the work is named', () => {
-    expect(HINTS).toEqual({ region: 2, genre: 3, composer: 4 });
+    expect(HINTS).toEqual({ region: 2, genre: 3, composer: 4, few: 7 });
     const hints = [{ field: 'region' }, { field: 'composer' }];
     const given = new Set(['region', 'composer', 'period']);
     expect(certainFacts(some('missa', 'trio'))).toEqual(['composer', 'region', 'period']);

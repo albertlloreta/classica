@@ -71,10 +71,12 @@ When a player's round is over, their phone shows the answer: composer with dates
 | Where the composer was from | 2 points |
 | The genre | 3 points |
 | The composer | 4 points |
+| Leave only 12 pieces | 7 points |
 
 - A hint doesn't use up a guess, and only the player who asked for it sees it.
 - It costs exactly that. What it reveals gives no points of its own, until the work is named: then all the usual points count, less the cost of the hints.
 - The composer also settles the region and the period, so there is no region hint after it.
+- The 12 pieces are the right one and 11 others, chosen at random from those that fit everything the player knows. The hint is offered only while there are too many pieces for the phone to list.
 - A player can take a hint without having enough points. The score can go below 0.
 
 ### After a wrong guess

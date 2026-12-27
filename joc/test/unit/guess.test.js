@@ -276,6 +276,32 @@ describe('hints', () => {
     expect(offered()).toEqual(['region', 'composer']);
   });
 
+  test('one leaves only 12 works, when there are too many to show', async () => {
+    const works = Array.from({ length: 13 }, (_, i) => [
+      `${i}`,
+      1,
+      `Obra ${i}`,
+      '',
+      '',
+      0,
+      0,
+      [],
+      0,
+    ]);
+    answers['GET titles'] = { ...LIST, works };
+    await start();
+    expect(text('pista-few')).toBe('t(Pista: deixa només {1} obres (−{0} punts)|7|12)');
+    expect(visible('pista-few')).toBe(true);
+    byId('pista-few').click();
+    expect(onSend).toHaveBeenLastCalledWith('/hint/1/few');
+    form.show(state(1, [], { hints: [clue('few', ['3', '5'], true)] }));
+    expect(text('anteriors')).toBe('t(Pista: {0} (−{1} punts)|t(queden {0} obres|2)|7)');
+    expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
+    expect(visible('pista-few')).toBe(false);
+    byId('obra').click();
+    expect(results('obra')).toHaveLength(2);
+  });
+
   test('can say that the work has no region', async () => {
     await start();
     form.show(state(1, [], { hints: [clue('region', null, true)] }));

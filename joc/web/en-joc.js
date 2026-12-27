@@ -96,6 +96,8 @@ Object.assign(EN, {
   "Pista: d'on era el compositor (−{0} punts)": 'Hint: where the composer was from (−{0} points)',
   'Pista: el gènere (−{0} punts)': 'Hint: the genre (−{0} points)',
   'Pista: el compositor (−{0} punts)': 'Hint: the composer (−{0} points)',
+  'Pista: deixa només {1} obres (−{0} punts)': 'Hint: leave only {1} pieces (−{0} points)',
+  'queden {0} obres': '{0} pieces left',
   'Pista: {0} (−{1} punts)': 'Hint: {0} (−{1} points)',
   'Sense territori': 'No region',
   Compositor: 'Composer',

@@ -28,12 +28,16 @@ export function looksSame(a, b) {
  */
 export const FACTS = ['composer', 'region', 'period', 'genre']; // every field but the work
 
+/** The field of the hint that leaves only some works. Its value is the list of their ids */
+export const FEW = 'few';
+
 /**
- * Whether a clue is true of a work. works has all of them, by id. Only a hint can have null, which
- * means that the work has no value: chant, for example, has no region.
+ * Whether a clue is true of a work. works has all of them, by id. Only a hint can have FEW, or
+ * null, which means that the work has no value: chant, for example, has no region.
  */
 export function isTrue(work, { field, value }, works) {
   if (field === 'work') return looksSame(work, works.get(value));
+  if (field === FEW) return value.includes(work.id);
   const values = [work[field]].flat();
   return value === null ? !values.length : values.includes(value);
 }
@@ -59,8 +63,8 @@ export function valuesOf(works, field) {
 /** One for each fact, and those of the work on the first guess */
 export const MOST_POINTS = FACTS.length + pointsFor(1);
 
-/** What each hint costs */
-export const HINTS = { region: 2, genre: 3, composer: 4 };
+/** What each hint costs. Each gives a fact, and FEW leaves only some works */
+export const HINTS = { region: 2, genre: 3, composer: 4, [FEW]: 7 };
 
 /** The facts that all the works that are still possible share. The phone no longer asks for them */
 export const certainFacts = (possible) =>
