@@ -70,12 +70,16 @@
       main.querySelectorAll(`.rc-filtres button[data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));filtra(R)},{once:true});
   }
   /* Mapa de tradicions: una zona difuminada pels llocs de r.zona ([[lat,lon],…], Wikidata); etiqueta al centre. Sense zona, no hi surt. */
+  /* Zones posades a mà (Albert, 27/12), quan les dades no en porten: on es canta la Sibil·la (Mallorca, l'Alguer; UNESCO 2010)
+     i on es va formar el gregorià (Roma i el regne franc, Metz). Les coordenades són les de cada lloc. */
+  const ZONA_MA={sibilla:[[39.62,2.95],[40.56,8.32]],gregoria:[[41.9,12.5],[49.12,6.18]]};
+  const ZCOL=['#894e42','#2f668a','#466c3e','#74517f','#785b23'];
+  const zona=r=>r.zona?.length?r.zona:ZONA_MA[r.id];
   function mapaZones(R){
     if(typeof EUROPA==='undefined')return '';
-    const Z=R.map(x=>x.r||x).filter(r=>trad(r)&&r.zona?.length).map(r=>({r,P:r.zona.map(([a,b])=>EUROPA.xy(a,b))}));if(!Z.length)return '';
+    const Z=R.map(x=>x.r||x).filter(r=>trad(r)&&zona(r)).map(r=>({r,P:zona(r).map(([a,b])=>EUROPA.xy(a,b))}));if(!Z.length)return '';
     return `<svg class="rc-mapa rc-zones" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa de les tradicions')}"><defs><filter id="rc-difum" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter></defs><path class="rc-terra" d="${EUROPA.d}"/>
-      ${Z.map(({r,P})=>{const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length;
-        return `<g class="e-${r.e}" data-ids="${r.id}"><g filter="url(#rc-difum)">${P.map(([x,y])=>`<circle class="zona" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.zona_aprox?90:55}"/>`).join('')}</g><a href="#/recull/${r.id}"><title>${esc(r.nom)}${r.zona_aprox?' ('+t('zona aproximada')+')':''}</title><text x="${cx.toFixed(0)}" y="${(cy+8).toFixed(0)}" text-anchor="middle">${esc(curt(r))}</text></a></g>`}).join('')}
+      ${Z.map(({r,P},i)=>{const col=ZCOL[i%ZCOL.length];return `<g data-ids="${r.id}" style="--z:${col}"><g filter="url(#rc-difum)">${P.map(([x,y])=>`<circle class="zona" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.zona_aprox?90:55}"/>`).join('')}</g><a href="#/recull/${r.id}"><title>${esc(r.nom)}${r.zona_aprox?' ('+t('zona aproximada')+')':''}</title><text x="${P[0][0].toFixed(0)}" y="${(P[0][1]-62).toFixed(0)}" text-anchor="middle">${esc(curt(r))}</text></a></g>`}).join('')}
     </svg>`;
   }
   HUBS.reculls=()=>{
