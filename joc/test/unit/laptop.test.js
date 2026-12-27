@@ -12,6 +12,8 @@ const state = (more) => ({
   videos: [],
   screen: 'silent',
   answer: null,
+  piece: 0,
+  level: 'easy',
   page: 'p1',
   ...more,
 });
@@ -25,7 +27,7 @@ beforeEach(() => {
   openPage('index.html');
   answers = {
     'GET network': { address: null },
-    'POST rooms': ROOM,
+    'POST rooms?level=easy': ROOM,
     'GET rooms/CDFG?page=p1': state(),
   };
   requests = fakeServer(answers);
@@ -52,7 +54,7 @@ test('creates a game and shows how to join it', async () => {
   expect(JSON.parse(localStorage.getItem('joc.ordinador'))).toEqual(ROOM);
   expect(requests).toEqual([
     ['GET network', undefined],
-    ['POST rooms', undefined],
+    ['POST rooms?level=easy', undefined],
     ['GET rooms/CDFG?page=p1', 'k1'],
   ]);
 });
@@ -79,7 +81,7 @@ test('returns to the same game after a reload', async () => {
   answers['GET rooms/WXYT?page=p1'] = state({ players: [] });
   await start();
   expect(text('codi')).toBe('WXYT');
-  expect(requests.map(([request]) => request)).not.toContain('POST rooms');
+  expect(requests.map(([request]) => request)).not.toContain('POST rooms?level=easy');
 });
 
 test('shows how many phones there are, and which have lost contact', async () => {
@@ -117,12 +119,12 @@ test('says when there is no connection, and goes on when it is back', async () =
 });
 
 test('says why it cannot create a game, and tries again', async () => {
-  answers['POST rooms'] = 'too_many_rooms';
+  answers['POST rooms?level=easy'] = 'too_many_rooms';
   await start();
   expect(text('problema')).toMatch(/massa partides/);
   expect(visible('partida')).toBe(false);
   expect(requests).toHaveLength(2);
-  answers['POST rooms'] = ROOM;
+  answers['POST rooms?level=easy'] = ROOM;
   await nextTurn();
   expect(text('problema')).toBe('');
   expect(text('codi')).toBe('CDFG');
@@ -131,7 +133,7 @@ test('says why it cannot create a game, and tries again', async () => {
 test('creates another game when the server no longer has it', async () => {
   await start();
   answers['GET rooms/CDFG?page=p1'] = 'room_not_found';
-  answers['POST rooms'] = { code: 'WXYT', key: 'k2' };
+  answers['POST rooms?level=easy'] = { code: 'WXYT', key: 'k2' };
   answers['GET rooms/WXYT?page=p1'] = state({ players: [] });
   await nextTurn();
   expect(text('problema')).toBe('');
@@ -215,7 +217,7 @@ describe('the music', () => {
     says({ round: 1, play: 1, videos: ['a'] });
     await nextTurn();
     answers['GET rooms/CDFG?page=p1'] = 'room_not_found';
-    answers['POST rooms'] = { code: 'WXYT', key: 'k2' };
+    answers['POST rooms?level=easy'] = { code: 'WXYT', key: 'k2' };
     answers['GET rooms/WXYT?page=p1'] = state({
       round: 1,
       play: 1,
@@ -292,5 +294,64 @@ describe('the music', () => {
     says({ round: 2 });
     await nextTurn();
     expect(visible('resposta')).toBe(false);
+  });
+});
+
+describe('the level', () => {
+  const chosen = () => document.querySelector('[name=nivell]:checked').value;
+  const choose = async (level) => {
+    document.querySelector(`[name=nivell][value=${level}]`).click();
+    await vi.advanceTimersByTimeAsync(0);
+  };
+  const levelIs = (level, piece = 0) => {
+    answers['GET rooms/CDFG?page=p1'] = state({ level, piece });
+  };
+
+  test('is chosen before the first piece, and later for the next game', async () => {
+    await start();
+    expect(chosen()).toBe('easy');
+    expect(visible('nivell-avis')).toBe(false);
+    levelIs('easy', 1);
+    await nextTurn();
+    expect(visible('nivell-avis')).toBe(true);
+  });
+
+  test('is sent, and older news do not undo it', async () => {
+    await start();
+    answers['POST rooms/CDFG/level/hard'] = {};
+    await choose('hard');
+    expect(requests.at(-1)).toEqual(['POST rooms/CDFG/level/hard', 'k1']);
+    await nextTurn(); // still says easy
+    expect(chosen()).toBe('hard');
+    levelIs('hard');
+    await nextTurn();
+    expect(chosen()).toBe('hard');
+    expect(text('problema')).toBe('');
+    levelIs('medium'); // from another tab
+    await nextTurn();
+    expect(chosen()).toBe('medium');
+  });
+
+  test('is remembered for the next time', async () => {
+    await start();
+    answers['POST rooms/CDFG/level/medium'] = {};
+    await choose('medium');
+    expect(localStorage.getItem('joc.nivell')).toBe('"medium"');
+    localStorage.removeItem('joc.ordinador');
+    openPage('index.html');
+    answers['POST rooms?level=medium'] = ROOM;
+    levelIs('medium');
+    await start();
+    expect(chosen()).toBe('medium');
+  });
+
+  test('goes back if it does not reach the server', async () => {
+    await start();
+    answers['POST rooms/CDFG/level/hard'] = 'no_connection';
+    await choose('hard');
+    expect(text('problema')).toMatch(/pogut connectar/);
+    await nextTurn();
+    expect(chosen()).toBe('easy');
+    expect(text('problema')).toBe('');
   });
 });

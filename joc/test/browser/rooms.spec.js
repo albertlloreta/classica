@@ -7,7 +7,9 @@ import { siteRoot } from '../texts.js';
 import { expect, test } from './visitor.js';
 
 const pieces = loadPieces(siteRoot());
-const index = createIndex(listTitles(pieces), {});
+// Games are easy unless the laptop chooses otherwise
+const easy = pieces.filter(({ level }) => level === 'easy');
+const index = createIndex(listTitles(easy), {});
 
 /** What to type to find the work that has a video, or null if the search has too many like it */
 function howToFind(video, lang) {
@@ -399,4 +401,26 @@ test('typing on the phone, with the game open in two tabs of the laptop', async 
   await expect(turnOn(laptop)).toBeVisible();
   await expect(turnOn(second)).toBeHidden();
   await expect(phone.locator('#ordinador')).toHaveText(TEXTS.en.playing);
+});
+
+test('the laptop chooses the level, and remembers it', async ({ browser }) => {
+  const { page: laptop, code } = await openLaptop(browser, 'ca');
+  const phone = await openPhone(browser, 'en', `#${code}`);
+  await expect(laptop.getByRole('radio', { name: 'Fàcil' })).toBeChecked();
+  await expect(phone.locator('#nivell')).toHaveText('Difficulty: Easy');
+  await laptop.getByRole('radio', { name: 'Difícil' }).check();
+  await expect(phone.locator('#nivell')).toHaveText('Difficulty: Hard');
+
+  await laptop.getByRole('button', { name: TEXTS.ca.turnOn }).click();
+  await phone.getByRole('button', { name: TEXTS.en.start, exact: true }).click();
+  await expect(phone.locator('#possibles')).toHaveText(
+    `Possible pieces: ${pieces.length.toLocaleString('en')}`,
+  );
+
+  // A change now is for the next game
+  await laptop.getByRole('radio', { name: 'Mitjà' }).check();
+  await expect(laptop.locator('#nivell-avis')).toBeVisible();
+  await laptop.reload();
+  await expect(laptop.getByRole('radio', { name: 'Mitjà' })).toBeChecked();
+  await expect(phone.locator('#nivell')).toHaveText('Difficulty: Hard');
 });

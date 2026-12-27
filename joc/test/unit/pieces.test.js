@@ -31,6 +31,16 @@ const FILES = {
     etapes: ['medieval', 'barroc'],
     territoris: ['Polònia, Ucraïna i Rússia', 'França'],
   },
+  'dades/index.json': {
+    camps: ['id', 'c', 'auto', 'imp'],
+    compositors: [{ id: 'igor', imp: 3 }, { id: 'anonim' }],
+    obres: [
+      ['=petruixka', 0, 1, 3],
+      ['=cant', 1],
+      ['=eco', 1, 1, 1],
+      ['=gregoria', 1, 1],
+    ],
+  },
   'radio/p/00.json': {
     obres: {
       0: {
@@ -149,6 +159,10 @@ describe('the catalogue', () => {
     expect(regions).toEqual([['França'], []]);
   });
 
+  test('each work has a level', () => {
+    expect(pieces.map(({ level }) => level)).toEqual(['easy', 'easy', 'medium', 'hard']);
+  });
+
   test('works by their id', () => {
     const works = indexWorks(pieces);
     expect([...works.keys()]).toEqual(['petruixka', 'cant', 'eco', 'gregoria']);
@@ -186,10 +200,26 @@ test('the real catalogue can be played whole', () => {
   expect(new Set(without.map(({ recordings }) => recordings[0].answer.composer))).toEqual(
     new Set(['Anònim']),
   );
+
+  const count = (...levels) => pieces.filter(({ level }) => levels.includes(level)).length;
+  expect(count('easy', 'medium', 'hard')).toBe(pieces.length);
+  expect(count('easy')).toBeGreaterThan(150);
+  expect(count('easy')).toBeLessThan(400);
+  expect(count('medium')).toBeGreaterThan(500);
+  expect(count('medium')).toBeLessThan(1500);
+  const levelOf = (title) =>
+    pieces.find(({ recordings }) => recordings[0].answer.title.ca === title).level;
+  expect(levelOf('Les quatre estacions')).toBe('easy');
+  expect(levelOf('Rhapsody in Blue')).toBe('easy');
+  expect(levelOf('Carmina Burana')).toBe('medium');
 });
 
 describe('drawing', () => {
-  const pieces = ['a', 'b', 'c'].map((id) => ({ id, recordings: [`${id}1`, `${id}2`] }));
+  const pieces = ['a', 'b', 'c'].map((id) => ({
+    id,
+    level: id === 'c' ? 'medium' : 'easy',
+    recordings: [`${id}1`, `${id}2`],
+  }));
 
   test('chooses the work, and then one of its recordings', () => {
     const asked = [];
@@ -198,22 +228,31 @@ describe('drawing', () => {
       return n - 1;
     });
     const used = new Set(['c']);
-    expect(draw(used)).toBe('b2');
+    expect(draw(used, 'hard')).toBe('b2');
     expect(asked).toEqual([2, 2]);
     expect([...used]).toEqual(['c', 'b']);
   });
 
   test('is random unless told otherwise', () => {
-    expect(createDraw(pieces)(new Set())).toMatch(/^[abc][12]$/);
+    expect(createDraw(pieces)(new Set(), 'hard')).toMatch(/^[abc][12]$/);
   });
 
   test('repeats no work until all have been played', () => {
     // Always the first one left: by chance, random ones could look right when they are not
     const draw = createDraw(pieces, () => 0);
     const used = new Set();
-    const works = () => [1, 2, 3].map(() => draw(used)[0]).sort();
+    const works = () => [1, 2, 3].map(() => draw(used, 'medium')[0]).sort();
     expect(works()).toEqual(['a', 'b', 'c']);
     expect(works()).toEqual(['a', 'b', 'c']);
     expect(used.size).toBe(3);
+  });
+
+  test('chooses only works of the level, also when all have been played', () => {
+    const draw = createDraw(pieces, () => 0);
+    const used = new Set();
+    expect([1, 2, 3, 4].map(() => draw(used, 'easy')[0])).toEqual(['a', 'b', 'a', 'b']);
+    const last = createDraw(pieces, (n) => n - 1);
+    expect([1, 2, 3].map(() => last(new Set(['b']), 'easy'))).toEqual(['a2', 'a2', 'a2']);
+    expect(last(new Set(['a', 'b']), 'easy')).toBe('b2');
   });
 });

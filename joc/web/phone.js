@@ -6,6 +6,7 @@ import { addSession } from './history.js';
 import { message } from './messages.js';
 import { nameOf, showRanking } from './ranking.js';
 import { tidy } from './shared/code.js';
+import { LEVELS } from './shared/levels.js';
 import { PIECES } from './shared/rules.js';
 import { FAILED, HIDDEN, MUTED, PLAYING, SILENT } from './shared/screens.js';
 import { forget, load, save } from './store.js';
@@ -63,7 +64,7 @@ export function startPhone({ t, lang, english }) {
     element('ordinador').textContent = laptopText(data);
     element('ordres').hidden = !canPlay;
     element('intents').hidden = !guessing;
-    if (guessing) guess.show(round, data.guesses);
+    if (guessing) guess.show(round, data.guesses, data.level);
     element('comenca').hidden = round > 0;
     element('rendicio').hidden = !round || data.answer !== null;
     element('torna').hidden = !round;
@@ -74,7 +75,8 @@ export function startPhone({ t, lang, english }) {
 
   /** The score, and at the end of the session the best ones on this phone */
   function showSession(data) {
-    const { number, players, piece, total, answer } = data;
+    const { number, players, piece, total, answer, level } = data;
+    element('nivell').textContent = t('Dificultat: {0}', t(LEVELS[level]));
     element('marcador').textContent = piece
       ? t('Obra {0} de {1} · Punts: {2}', piece, PIECES, total)
       : '';
@@ -93,9 +95,11 @@ export function startPhone({ t, lang, english }) {
     const id = `${room.code}/${round}`;
     const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' });
     element('millors').replaceChildren(
-      ...addSession({ id, points: total, time: Date.now() }).map((session) => {
+      ...addSession({ id, points: total, time: Date.now(), level }).map((session) => {
         const item = document.createElement('li');
-        item.textContent = `${t('Punts: {0}', session.points)} · ${date.format(session.time)}`;
+        const level = LEVELS[session.level ?? 'hard']; // the first version had no levels
+        const texts = [t('Punts: {0}', session.points), t(level), date.format(session.time)];
+        item.textContent = texts.join(' · ');
         if (session.id === id) item.setAttribute('aria-current', 'true');
         return item;
       }),

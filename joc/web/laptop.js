@@ -11,6 +11,7 @@ import { load, save } from './store.js';
 import qrcode from './vendor/qrcode.js';
 
 const STORED = 'joc.ordinador';
+const LEVEL = 'joc.nivell';
 
 function drawQr(address) {
   const qr = qrcode(0, 'M'); // 0: as small as the address allows
@@ -72,9 +73,26 @@ export async function startLaptop({ t, lang, page, reload }) {
   }
 
   let failing; // whether the last request failed
+  let level; // the last one that the server has said
+
+  function showLevel(data) {
+    element('nivell-avis').hidden = data.piece === 0;
+    if (data.level === level) return; // it may be older than what has just been chosen here
+    level = data.level;
+    document.querySelector(`[name='nivell'][value='${level}']`).checked = true;
+  }
+  element('nivells').addEventListener('change', async ({ target }) => {
+    save(LEVEL, target.value);
+    const { error } = await call('POST', `rooms/${room.code}/level/${target.value}`, room.key);
+    if (!error) return;
+    element('problema').textContent = message(t, error);
+    failing = true;
+    level = undefined; // the next turn shows again the one that the server has
+  });
+
   every(async () => {
     if (!room) {
-      const created = await call('POST', 'rooms');
+      const created = await call('POST', `rooms?level=${load(LEVEL) ?? 'easy'}`);
       if (created.error) {
         element('problema').textContent = message(t, created.error);
         failing = true;
@@ -97,6 +115,7 @@ export async function startLaptop({ t, lang, page, reload }) {
     inCharge = known && player !== null;
     showRoom();
     showPlayers(data);
+    showLevel(data);
     showAnswer(element('resposta'), data.answer, { t, lang });
     follow(data);
     const screen = player ? player.status() : SILENT;

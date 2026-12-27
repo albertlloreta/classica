@@ -162,6 +162,8 @@ describe('playing', () => {
     expect(rooms.state(code, laptop)).toEqual({
       round: 0,
       play: 0,
+      piece: 0,
+      level: 'easy',
       page: '',
       screen: 'silent',
       videos: [],
@@ -178,6 +180,7 @@ describe('playing', () => {
       total: 0,
       number: 1,
       laptop: true,
+      level: 'easy',
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
     });
@@ -196,6 +199,7 @@ describe('playing', () => {
       total: 0,
       number: 1,
       laptop: true,
+      level: 'easy',
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
     });
@@ -556,5 +560,54 @@ describe('the same game in two tabs of the laptop', () => {
     rooms.report(code, laptop, 'silent', 'two');
     expect(screen()).toBe('silent');
     expect(rooms.state(code, laptop, 'two').page).toBe('two');
+  });
+});
+
+describe('the level', () => {
+  let code, laptop, phone, asked;
+  const levels = () => [rooms.state(code, laptop).level, rooms.state(code, phone).level];
+  const open = (level) => {
+    asked = [];
+    const drawLevel = (used, wanted) => {
+      asked.push(wanted);
+      return PIECES[0];
+    };
+    rooms = createRooms({ now, draw: drawLevel, works });
+    const room = rooms.create(level);
+    code = room.code;
+    laptop = room.key;
+    phone = rooms.join(code, '').key;
+  };
+
+  test('is easy unless the laptop asks for another', () => {
+    open();
+    expect(levels()).toEqual(['easy', 'easy']);
+    open('hard');
+    expect(levels()).toEqual(['hard', 'hard']);
+    rooms.next(code, phone, 0);
+    expect(asked).toEqual(['hard']);
+  });
+
+  test('can change before the first piece, and then only for the next game', () => {
+    open('hard');
+    expect(rooms.setLevel(code, laptop, 'medium')).toEqual({});
+    expect(levels()).toEqual(['medium', 'medium']);
+    for (let round = 0; round < SESSION; round++) {
+      rooms.next(code, phone, round);
+      rooms.setLevel(code, laptop, 'easy');
+      expect(levels()).toEqual(['easy', 'medium']);
+    }
+    expect(asked).toEqual(Array(SESSION).fill('medium'));
+    rooms.next(code, phone, SESSION);
+    expect(levels()).toEqual(['easy', 'easy']);
+    expect(asked.at(-1)).toBe('easy');
+  });
+
+  test('is only for the laptop, and has to exist', () => {
+    open();
+    expect(() => rooms.setLevel(code, phone, 'hard')).toThrow('wrong_key');
+    expect(() => rooms.setLevel(code, laptop, 'toString')).toThrow('not_found');
+    expect(() => rooms.create('other')).toThrow('not_found');
+    expect(levels()).toEqual(['easy', 'easy']);
   });
 });

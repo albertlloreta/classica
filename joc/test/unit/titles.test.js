@@ -8,7 +8,11 @@ const search = (typed, lang) => findWorks(index.values(), typed, lang);
 const ids = (typed, lang = 'ca') => search(typed, lang).found.map(({ id }) => id);
 
 test('the list has the best-known works first, and does not repeat what it can', () => {
-  const piece = (id, count, answer) => ({ id, recordings: Array(count).fill({ answer }) });
+  const piece = (id, count, answer) => ({
+    id,
+    level: id === 'b' ? 'hard' : 'easy',
+    recordings: Array(count).fill({ answer }),
+  });
   const answer = (composer, ca, en, catalogue, period, genre, instruments, region) => ({
     composer,
     title: { ca, en },
@@ -31,13 +35,14 @@ test('the list has the best-known works first, and does not repeat what it can',
   ).toEqual({
     composers: ['Y', 'X'],
     regions: ['França'],
+    levels: ['hard', 'easy'],
     periods: ['medieval', 'barroc'],
     genres: ['Veu', 'Coral'],
     instruments: ['Cor', 'Veu', 'Orgue'],
     works: [
-      ['b', 0, 'Kyrie', '', 'Op. 1', 0, 0, [0], []],
-      ['a', 1, 'Cant', 'Song', '', 1, 0, [1, 2], [0]],
-      ['c', 1, 'Missa', 'Mass', '', 1, 1, [2, 0], [0]],
+      ['b', 0, 'Kyrie', '', 'Op. 1', 0, 0, [0], [], 0],
+      ['a', 1, 'Cant', 'Song', '', 1, 0, [1, 2], [0], 1],
+      ['c', 1, 'Missa', 'Mass', '', 1, 1, [2, 0], [0], 1],
     ],
   });
 });
@@ -49,6 +54,7 @@ test('the index has all that is known of each work', () => {
     composer: 'Bach',
     title: { ca: 'Missa', en: 'Mass' },
     catalogue: 'BWV 232',
+    level: 'easy',
     region: ['Alemanya'],
     period: 'barroc',
     genre: 'Veu',
@@ -82,7 +88,7 @@ test.each([
 });
 
 test('accents, capitals and ß do not matter', () => {
-  const works = [['g', 0, 'Große Fuge', '', '', 0, 0, [], []]];
+  const works = [['g', 0, 'Große Fuge', '', '', 0, 0, [], [], 0]];
   const german = createIndex({ ...LIST, composers: ['Händel'], works }, {});
   for (const typed of ['grosse', 'große', 'GROSSE', 'handel', 'Händel'])
     expect(findWorks(german.values(), typed, 'ca').found).toHaveLength(1);
@@ -103,7 +109,7 @@ test('works that differ in the catalogue number, or in the composer, do not look
     ['d', 0, 'Missa 1', '2'],
     ['e', 0, 'Missa ', '1|2'],
     ['f', 0, 'Missa ', '12'],
-  ].map(([id, c, title, catalogue]) => [id, c, title, '', catalogue, 0, 0, [], []]);
+  ].map(([id, c, title, catalogue]) => [id, c, title, '', catalogue, 0, 0, [], [], 0]);
   const all = createIndex({ ...LIST, works }, {});
   const { found } = findWorks(all.values(), 'missa', 'ca');
   expect(found.map(({ id }) => id)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);

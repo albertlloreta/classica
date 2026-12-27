@@ -178,3 +178,12 @@ test('a tab of the laptop stays in charge while it asks', () => {
   ask('POST', `${room}/screen/silent?page=two`, laptop);
   expect(ask('GET', room, laptop).data).toMatchObject({ screen: 'playing', page: 'one' });
 });
+
+test('the laptop chooses the level', () => {
+  const laptop = ask('POST', '/rooms?level=hard').data;
+  const room = `/rooms/${laptop.code}`;
+  expect(ask('GET', room, laptop).data.level).toBe('hard');
+  expect(ask('POST', `${room}/level/medium`, laptop)).toEqual({ status: 200, data: {} });
+  expect(ask('GET', room, laptop).data.level).toBe('medium');
+  expect(ask('POST', '/rooms?level=other')).toEqual(error(404, 'not_found'));
+});

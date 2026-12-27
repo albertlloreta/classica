@@ -5,7 +5,7 @@ const STORED = 'joc.partides';
 export const KEPT = 20;
 
 /**
- * Adds a session, { id, points, time }, unless it is already there, as after a reload.
+ * Adds a session, { id, points, time, level }, unless it is already there, as after a reload.
  * @returns the best ones, first the one with most points, and among equals the newest
  */
 export function addSession(session) {

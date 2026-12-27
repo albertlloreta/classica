@@ -33,6 +33,7 @@ A catalogue row is `[composer, genre, instruments[], seconds, award, year, perio
 - The period and the region are the composer's, unless the row has its own (`row[6]` and `row[7]`, for anonymous works).
 - Every composer has a region. This fork added those of Dunstable and Sweelinck, in `scripts/compositors.json` and the files made from it. A test fails if an update from the original site loses them.
 - The archive calls some performers `NULL`, and some movements have no name. Both are left out.
+- The level comes from `auto` and `imp` in `dades/index.json` (`joc/server/levels.js`).
 - Row numbers change with every build. Use the stable key `k` or the work id for anything saved.
 
 The server picks a work not yet used in the room, then one of its recordings, and sends the laptop the list of video ids and lengths.
@@ -43,7 +44,8 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 
 | Request | From | Purpose |
 |---|---|---|
-| `POST /api/rooms` | Laptop | Create a room. Returns the code and a private key |
+| `POST /api/rooms?level=…` | Laptop | Create a room, with a level: `easy` (if none is given), `medium` or `hard`. Returns the code and a private key |
+| `POST /api/rooms/:code/level/:level` | Laptop | Change the level. A game in progress keeps its own until it ends |
 | `POST /api/rooms/:code/players?name=…` | Phone | Join, with a name or without. Returns a private key |
 | `POST /api/rooms/:code/name?name=…` | Phone | Change the player's name |
 | `DELETE /api/rooms/:code/players` | Phone | Leave the game |
@@ -133,7 +135,7 @@ This works best with small functions that do one thing, and page code that only 
 
 ## Appendix: the archive's data files
 
-The game uses the radio's files (section 3). This describes the full archive, for later ideas such as difficulty levels.
+The game uses the radio's files (section 3). This describes the full archive, for the difficulty levels and later ideas.
 
 ### A.1 `dades/index.json` (≈4.5 MB, one request at startup)
 
