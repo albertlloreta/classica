@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { createCombobox } from '../../web/combobox.js';
 import { openPage, t, text, visible } from '../pages.js';
 
-let box, onChange, result;
+let box, few, onChange, result;
 const input = () => document.getElementById('obra');
 const options = () => [...document.querySelectorAll('#obra-llista [role=option]')];
 const type = (value) => {
@@ -29,10 +29,11 @@ beforeEach(() => {
   for (const id of ['partida', 'intents', 'formulari']) document.getElementById(id).hidden = false;
   onChange = vi.fn();
   result = { found: ['a', 'b', 'c'], more: false };
+  few = []; // what there is before typing
   box = createCombobox({
     t,
     id: 'obra',
-    find: (typed) => (typed.trim() ? result : { found: [], more: false }),
+    find: (typed) => (typed.trim() ? result : { found: few, more: false }),
     describe: (item) => ({ title: item.toUpperCase(), details: ` <${item}>` }),
     onChange,
   });
@@ -45,6 +46,39 @@ test('does nothing before something is typed', () => {
   expect(press('Enter')).toBe(false);
   expect(visible('obra-llista')).toBe(false);
   expect(onChange).not.toHaveBeenCalled();
+});
+
+test('a click shows what there is before typing, if it is not too much', () => {
+  input().click();
+  expect(visible('obra-llista')).toBe(false);
+  expect(text('obra-recompte')).toBe('');
+  few = ['d', 'e'];
+  expect(visible('obra-llista')).toBe(false);
+  input().click();
+  expect(options().map((o) => o.textContent)).toEqual(['D <d>', 'E <e>']);
+  expect(text('obra-recompte')).toBe('t(Trobats: {0}|2)');
+  options()[1].click();
+  expect(box.chosen()).toBe('e');
+  expect(visible('obra-llista')).toBe(false);
+  expect(text('obra-recompte')).toBe('');
+  document.getElementById('obra-treu').click(); // to choose another
+  expect(options()).toHaveLength(2);
+  box.clear();
+  expect(visible('obra-llista')).toBe(false);
+});
+
+test('so does the arrow down, which goes to the first one', () => {
+  few = ['d', 'e'];
+  expect(press('ArrowUp')).toBe(false);
+  expect(press('Enter')).toBe(false);
+  expect(visible('obra-llista')).toBe(false);
+  expect(press('ArrowDown')).toBe(true);
+  expect(active()).toBe(0);
+  press('ArrowDown');
+  expect(active()).toBe(1);
+  press('Escape');
+  press('ArrowDown');
+  expect(active()).toBe(0);
 });
 
 test('shows the results', () => {
@@ -112,7 +146,8 @@ test('Escape closes the results, and other keys are left alone', () => {
   expect(press('Escape')).toBe(true);
   expect(visible('obra-llista')).toBe(false);
   expect(input().value).toBe('x');
-  expect(press('ArrowDown')).toBe(false);
+  expect(press('ArrowDown')).toBe(true);
+  expect(options()).toHaveLength(3);
 });
 
 test('a choice can be removed, or cleared', () => {

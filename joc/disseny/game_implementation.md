@@ -104,7 +104,7 @@ Rooms are kept in memory. A restart ends games in progress, and only one web pro
 ## 6. The phone
 
 - Gets every work's composer, region, period and genre from `/api/titles`, to work out which are still possible. Asking for them says nothing about the answer.
-- **Search:** ignores accents and case, every word must match, and looks in titles and composers in both languages and in catalogue numbers. Words can be incomplete, but not numbers. Up to 8 results are shown, in the phone's language, with the most recorded works first.
+- **Search:** ignores accents and case, every word must match, and looks in titles and composers in both languages and in catalogue numbers. Words can be incomplete, but not numbers. Up to 12 results are shown, in the phone's language, with the most recorded works first. If no more than that are possible, a click in the empty box shows them all.
 - **Narrowing:** a work stays possible if every clue so far is as right or wrong for it as it was for the answer (`stillPossible` in `web/shared/rules.js`). The server checks guesses with the same function, `isTrue`, so the right work can't be ruled out. What all the possible works share is shown as known, and what none has is no longer offered.
 - Keeps its key in `localStorage`, so a reload returns to the same round. The guesses and the score are on the server, so they aren't lost either.
 - Keeps its 20 best sessions, also in `localStorage`. Without storage, the game still works, but forgets them.
