@@ -17,10 +17,8 @@
   const llista=l=>(l||[]).filter(Boolean).map(x=>esc(t(x))).join(', ');
   /* Nom curt per a la cronologia i el mapa: el nom sense «Còdex de», «Codex», «Manuscript» ni el parèntesi */
   const curt=r=>r.nom.replace(/\s*\([^)]*\)/g,'').replace(/^(Còdex|Codex)\s+(de\s+|d')?/i,'').replace(/\s+(Codex|Manuscript)$/i,'').replace(/^Llibre Vermell de Montserrat$/,'Llibre Vermell').trim();
-  /* Què és un recull: primera frase dels articles de la Viquipèdia (a /en/, de la Wikipedia) */
-  const QUE=LANG==='en'?[['Music manuscripts are handwritten sources of music.','https://en.wikipedia.org/wiki/Music_manuscript','Music manuscript'],['A chansonnier is a manuscript or printed book which contains a collection of chansons, or polyphonic and monophonic settings of songs.','https://en.wikipedia.org/wiki/Chansonnier','Chansonnier']]
-    :[["Un còdex és un llibre antic escrit a mà durant l'edat mitjana.",'https://ca.wikipedia.org/wiki/C%C3%B2dex','Còdex'],["Un cançoner és una col·lecció de cançons o poesies d'un o de diversos autors, que pot incloure la partitura de cada cançó.",'https://ca.wikipedia.org/wiki/Can%C3%A7oner','Cançoner']];
-  const queH=()=>`<div class="rc-que"><p>${QUE.map(([x])=>esc(x)).join(' ')}</p><p class="font">${t('Text de la {0}{1}, {2}',t('Viquipèdia'),' ('+QUE.map(([,u,n])=>fora(u,esc(n))).join(', ')+')',fora('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA'))}</p></div>`;
+  /* Què hi ha en aquesta secció (text propi, aprovat per l'Albert el 27/12) */
+  const queH=()=>`<p class="rc-que">${t("Obres sense autor conegut, ordenades segons el manuscrit o la tradició en què s'han conservat. Hi ha cant litúrgic, polifonia vocal (organa, conductus, motets), cançons, danses i algunes de les primeres peces escrites per a teclat. Quan el manuscrit atribueix una peça a algú, s'indica a la fitxa de l'obra.")}</p>`;
   const article=r=>LANG==='en'?(r.wp&&['https://en.wikipedia.org/wiki/'+encodeURIComponent(r.wp.replace(/ /g,'_')),'Wikipedia']):(r.vq&&['https://ca.wikipedia.org/wiki/'+encodeURIComponent(r.vq.replace(/ /g,'_')),t('Viquipèdia')]);
   const formes=O=>{const n={};O.forEach(o=>{if(o.forma)n[o.forma]=(n[o.forma]||0)+1});return Object.entries(n).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1])};
 
