@@ -4,7 +4,7 @@ let D, G={}, GK=[], I={}, ara=null, yt=null, ytLlest=false, sona=false, arrosseg
 const net=s=>s.normalize('NFD').replace(/[\u0300-\u036f·]/g,'').toLowerCase();
 const mmss=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
 const comp=id=>D.compositors.find(c=>c.id===id), obra=id=>D.obres.find(o=>o.id===id)||(D.alias?.[id]?D.obres.find(o=>o.id===D.alias[id]):undefined);
-/* Carpeta de dades: ?dades=anonim prova el format nou (Anònim + reculls). El dia del canvi: DADES='dades/' i fora. */
+/* Carpeta de dades (format nou des del 27/12: una sola entrada Anònim i els reculls a D.reculls) */
 const DADES='dades/';
 const RADIO='radio/';
 /* Època d'una obra: la pròpia (obres d'Anònim) o la del compositor */
