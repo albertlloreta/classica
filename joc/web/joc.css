@@ -157,6 +157,25 @@
 .jc-triat {
   font-weight: 600;
 }
+.jc-ajuda {
+  max-width: 640px;
+  margin-bottom: 16px;
+}
+.jc-ajuda summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.jc-ajuda h2 {
+  margin: 16px 0 8px;
+  font: inherit;
+  font-weight: 600;
+}
+.jc-ajuda ul {
+  padding-left: 1.4em;
+}
+.jc-ajuda li {
+  margin-bottom: 6px;
+}
 .jc-intents details {
   margin-bottom: 16px;
 }

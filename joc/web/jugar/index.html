@@ -12,9 +12,11 @@
     <script src="../../i18n/en-vocab.js"></script>
     <script src="../en-joc.js"></script>
     <script type="module">
+      import { showHelp } from '../help.js';
       import { startPage } from '../page.js';
       import { startPhone } from '../phone.js';
       startPage({ t, lang: LANG, otherAddress: altreIdioma });
+      showHelp({ t });
       startPhone({ t, lang: LANG, english: EN });
     </script>
   </head>
@@ -32,6 +34,9 @@
     <main>
       <h1>Endevina l'obra</h1>
       <p class="jc-intro">Escolta l'obra que sona a l'ordinador i digues quina és.</p>
+      <details class="jc-ajuda" id="ajuda">
+        <summary>Com s'hi juga</summary>
+      </details>
       <form class="jc-entrada" id="entrada" hidden>
         <label for="codi">Codi de la partida</label>
         <input

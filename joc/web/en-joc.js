@@ -129,4 +129,58 @@ Object.assign(EN, {
   "S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.":
     'Lost contact with the computer. Check that its page is open.',
   "No miris la pantalla de l'ordinador!": "Don't look at the computer screen!",
+
+  // How to play
+  "Com s'hi juga": 'How to play',
+  'Com funciona': 'How it works',
+  "Sona una obra a l'ordinador, i tens {0} intents per dir quina és des del mòbil.":
+    'A piece plays on the computer, and you have {0} guesses to name it on your phone.',
+  "Una partida té {0} obres. La dificultat es tria a l'ordinador abans de començar.":
+    'A game has {0} pieces. The difficulty is chosen on the computer before it starts.',
+  "No miris la pantalla de l'ordinador: la portada del disc sol delatar l'obra.":
+    "Don't look at the computer screen: the album cover usually gives the piece away.",
+  "Si no saps l'obra, prova el compositor, d'on era, l'època o el gènere.":
+    "If you don't know the piece, try the composer, where they were from, the period or the genre.",
+  'Cada intent, encertat o no, descarta obres. El mòbil només ofereix les que queden.':
+    'Every guess, right or wrong, rules out pieces. Your phone offers only those that are left.',
+  'Quan en queden {0} o menys, toca el quadre de cerca per veure-les totes.':
+    'When {0} or fewer are left, tap the search box to see them all.',
+  Puntuació: 'Scoring',
+  "Dir l'obra: {0} punts al primer intent, i un menys a cada intent següent.":
+    'Naming the piece: {0} points on the first guess, and one fewer on each guess after that.',
+  "El compositor, d'on era, l'època i el gènere: 1 punt cadascun quan ja són segurs.":
+    'The composer, where they were from, the period and the genre: 1 point each, once certain.',
+  "Aquests punts compten encara que els hagis deduït, o que no arribis a dir l'obra.":
+    'These points count even if you worked them out, or never name the piece.',
+  "Si dius l'obra, també te'ls emportes tots {0}.":
+    'If you name the piece, you get all {0} of these too.',
+  'El màxim és de {0} punts per obra i {1} per partida.':
+    'The most you can score is {0} points for a piece and {1} for a game.',
+  'Si et rendeixes o acabes els intents, conserves els punts que tenies.':
+    'If you give up or run out of guesses, you keep the points you had.',
+  Pistes: 'Hints',
+  "D'on era el compositor: −{0} punts": 'Where the composer was from: −{0} points',
+  'El gènere: −{0} punts': 'The genre: −{0} points',
+  'El compositor: −{0} punts': 'The composer: −{0} points',
+  'Deixar només {1} obres, amb la bona entre elles: −{0} punts':
+    'Leave only {1} pieces, with the right one among them: −{0} points',
+  'Una pista no gasta cap intent, i només la veus tu.':
+    "A hint doesn't use up a guess, and only you see it.",
+  "El que revela no dona punts fins que dius l'obra. Pots quedar per sota de 0.":
+    'What it reveals earns no points until you name the piece. Your score can go below 0.',
+  Consells: 'Tips',
+  'Omple tot el que creguis saber: diverses respostes alhora gasten un sol intent.':
+    'Fill in everything you think you know: several answers at once use up only a single guess.',
+  "Afegeix-hi sempre una obra, encara que sigui a l'atzar: fallar-la no costa res més.":
+    'Always add a piece, even at random: getting it wrong costs nothing more.',
+  "Comença pel que se sent: l'època i el gènere descarten moltes obres.":
+    'Start with what you can hear: the period and the genre rule out many pieces.',
+  "El compositor sol donar també d'on era i l'època: fins a 3 punts de cop.":
+    'The composer usually gives you where they were from and the period too: up to 3 points at once.',
+  "Un intent fallat només costa 1 punt: una pista val la pena si t'estalvia més intents que els punts que costa.":
+    'A wrong guess costs only 1 point, so a hint is worth it if it saves you more guesses than the points it costs.',
+  "Deixar només {0} obres va bé si reconeixeries l'obra en una llista.":
+    "Leaving only {0} pieces works well if you'd recognize the piece in a list.",
+  "Si no creus que arribis a dir l'obra, no demanis pistes: gairebé sempre hi perdràs.":
+    "If you don't expect to name the piece, don't ask for hints: you'll almost always lose by it.",
 });

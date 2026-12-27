@@ -12,9 +12,11 @@
     <script src="../i18n/en-vocab.js"></script>
     <script src="en-joc.js"></script>
     <script type="module">
+      import { showHelp } from './help.js';
       import { startLaptop } from './laptop.js';
       import { startPage } from './page.js';
       startPage({ t, lang: LANG, otherAddress: altreIdioma });
+      showHelp({ t });
       const page = Math.random().toString(36).slice(2);
       startLaptop({ t, lang: LANG, page, reload: () => location.reload() });
     </script>
@@ -58,6 +60,9 @@
         </p>
         <button type="button" id="activa">Activa el so</button>
       </section>
+      <details class="jc-ajuda" id="ajuda">
+        <summary>Com s'hi juga</summary>
+      </details>
       <section class="jc-partida" id="partida" hidden>
         <div id="qr" role="img" aria-label="Codi QR per unir-se a la partida"></div>
         <div>
