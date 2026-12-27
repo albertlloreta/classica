@@ -168,8 +168,7 @@
 "wd": "Q215134",
 "imp": 0,
 "eco": "dunstable",
-"capa": 2,
-"t": 7
+"capa": 2
 },
 {
 "id": "llibre-vermell",
@@ -699,8 +698,7 @@
 "oo": "Jan Pieterszoon Sweelinck",
 "wd": "Q110294",
 "imp": 0,
-"eco": "sweelinck",
-"t": 6
+"eco": "sweelinck"
 },
 {
 "id": "dowland",
@@ -1303,6 +1301,21 @@
 "eco": "boccherini"
 },
 {
+"id": "martines",
+"nom": "Marianna Martines",
+"curt": "Martines",
+"neix": 1744,
+"mor": 1812,
+"lloc": "Viena",
+"e": "classicisme",
+"oo": "",
+"wd": "Q274175",
+"imp": 0,
+"eco": "martines",
+"capa": 2,
+"dona": 1
+},
+{
 "id": "stamitz",
 "nom": "Carl Stamitz",
 "curt": "Stamitz",
@@ -1367,6 +1380,21 @@
 "wd": "Q20721",
 "imp": 0,
 "eco": "cherubini"
+},
+{
+"id": "montgeroult",
+"nom": "Hélène de Montgeroult",
+"curt": "Montgeroult",
+"neix": 1764,
+"mor": 1836,
+"lloc": "Lió – Florència",
+"e": "classicisme",
+"oo": "",
+"wd": "Q3144889",
+"imp": 0,
+"eco": "montgeroult",
+"capa": 2,
+"dona": 1
 },
 {
 "id": "beethoven",
@@ -1474,6 +1502,21 @@
 "capa": 2
 },
 {
+"id": "szymanowska",
+"nom": "Maria Szymanowska",
+"curt": "Szymanowska",
+"neix": 1789,
+"mor": 1831,
+"lloc": "Varsòvia – Sant Petersburg",
+"e": "classicisme",
+"oo": "",
+"wd": "Q260610",
+"imp": 0,
+"eco": "szymanowska",
+"capa": 2,
+"dona": 1
+},
+{
 "id": "rossini",
 "nom": "Gioachino Rossini",
 "curt": "Rossini",
@@ -1563,6 +1606,21 @@
 "wd": "Q181885",
 "imp": 0,
 "eco": "glinka"
+},
+{
+"id": "farrenc",
+"nom": "Louise Farrenc",
+"curt": "Farrenc",
+"neix": 1804,
+"mor": 1875,
+"lloc": "París – 9è districte de París",
+"e": "romanticisme",
+"oo": "",
+"wd": "Q442198",
+"imp": 0,
+"eco": "farrenc",
+"capa": 2,
+"dona": 1
 },
 {
 "id": "fanny-mendelssohn",
@@ -2145,6 +2203,21 @@
 "eco": "leoncavallo"
 },
 {
+"id": "chaminade",
+"nom": "Cécile Chaminade",
+"curt": "Chaminade",
+"neix": 1857,
+"mor": 1944,
+"lloc": "Batignolles-Monceau – Montecarlo",
+"e": "tarda",
+"oo": "",
+"wd": "Q236438",
+"imp": 0,
+"eco": "chaminade",
+"capa": 2,
+"dona": 1
+},
+{
 "id": "puccini",
 "nom": "Giacomo Puccini",
 "curt": "Puccini",
@@ -2169,6 +2242,21 @@
 "wd": "Q312857",
 "imp": 0,
 "eco": "ysaye"
+},
+{
+"id": "smyth",
+"nom": "Ethel Smyth",
+"curt": "Smyth",
+"neix": 1858,
+"mor": 1944,
+"lloc": "Sidcup – Woking",
+"e": "tarda",
+"oo": "",
+"wd": "Q236599",
+"imp": 0,
+"eco": "smyth",
+"capa": 2,
+"dona": 1
 },
 {
 "id": "herbert",
@@ -2405,6 +2493,21 @@
 "imp": 0,
 "eco": "millet",
 "capa": 2
+},
+{
+"id": "beach",
+"nom": "Amy Beach",
+"curt": "Beach",
+"neix": 1867,
+"mor": 1944,
+"lloc": "Nova York",
+"e": "tarda",
+"oo": "",
+"wd": "Q235699",
+"imp": 0,
+"eco": "beach",
+"capa": 2,
+"dona": 1
 },
 {
 "id": "joplin",
@@ -2854,6 +2957,21 @@
 "capa": 2
 },
 {
+"id": "clarke",
+"nom": "Rebecca Clarke",
+"curt": "Clarke",
+"neix": 1886,
+"mor": 1979,
+"lloc": "Harrow – Nova York",
+"e": "segle-xx",
+"oo": "",
+"wd": "Q259670",
+"imp": 0,
+"eco": "rebecca clarke",
+"capa": 2,
+"dona": 1
+},
+{
 "id": "villa-lobos",
 "nom": "Heitor Villa-Lobos",
 "curt": "Villa-Lobos",
@@ -2865,6 +2983,21 @@
 "wd": "Q203514",
 "imp": 1,
 "eco": "lobos"
+},
+{
+"id": "nadia-boulanger",
+"nom": "Nadia Boulanger",
+"curt": "Nadia Boulanger",
+"neix": 1887,
+"mor": 1979,
+"lloc": "9è districte de París",
+"e": "segle-xx",
+"oo": "",
+"wd": "Q140619",
+"imp": 0,
+"eco": "nadia boulanger",
+"capa": 2,
+"dona": 1
 },
 {
 "id": "ibert",
@@ -2932,6 +3065,21 @@
 "eco": "milhaud"
 },
 {
+"id": "tailleferre",
+"nom": "Germaine Tailleferre",
+"curt": "Tailleferre",
+"neix": 1892,
+"mor": 1983,
+"lloc": "Saint-Maur-des-Fossés – 13è districte de París",
+"e": "segle-xx",
+"oo": "",
+"wd": "Q376383",
+"imp": 0,
+"eco": "tailleferre",
+"capa": 2,
+"dona": 1
+},
+{
 "id": "moeran",
 "nom": "Ernest John Moeran",
 "curt": "Moeran",
@@ -2955,7 +3103,7 @@
 "oo": "",
 "wd": "Q230412",
 "imp": 0,
-"eco": "boulanger",
+"eco": "lili boulanger",
 "capa": 2,
 "dona": 1
 },
@@ -3340,6 +3488,21 @@
 "wd": "Q918832",
 "imp": 0,
 "eco": "holmboe"
+},
+{
+"id": "bacewicz",
+"nom": "Grażyna Bacewicz",
+"curt": "Bacewicz",
+"neix": 1909,
+"mor": 1969,
+"lloc": "Łódź – Varsòvia",
+"e": "segle-xx",
+"oo": "",
+"wd": "Q230978",
+"imp": 0,
+"eco": "bacewicz",
+"capa": 2,
+"dona": 1
 },
 {
 "id": "barber",
@@ -3879,6 +4042,21 @@
 "wd": "Q77031",
 "imp": 0,
 "eco": "rihm"
+},
+{
+"id": "saariaho",
+"nom": "Kaija Saariaho",
+"curt": "Saariaho",
+"neix": 1952,
+"mor": 2023,
+"lloc": "Hèlsinki – 8è districte de París",
+"e": "segle-xx",
+"oo": "",
+"wd": "Q241432",
+"imp": 0,
+"eco": "saariaho",
+"capa": 2,
+"dona": 1
 },
 {
 "id": "daugherty",

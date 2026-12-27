@@ -744,8 +744,17 @@ schonberg-suite-septet-in-e-flat-major-op-29
 martinu-concertino-for-piano-trio-and-strings-h-232
 martinu-fleur-de-pecher-h-213bisb
 barber-the-lovers-for-baritone-chorus-and-orchestra-op-43'''.split())
+# Revisió 2026-12-27 (sospites noves de les compositores i Scarlatti)
+MALES|=set('''scarlatti-sonata-in-a-major-k-286-l-394
+scarlatti-sonata-in-a-major-k-323-l-95
+scarlatti-sonata-in-f-sharp-major-k-332-l-62
+farrenc-symphony-no-2-op-35
+chaminade-lolita-op-54
+beach-lento-espressivo-op-125
+beach-villanelle-op-20'''.split())
 # Revisió 2026-12-26 (sospites noves: to o títol d'una altra obra, fragments, arranjaments)
-MALES|=set('''marais-suite-for-2-treble-instruments-and-continuo-in-b-flat-majo
+MALES|=set('''ockeghem-missa
+marais-suite-for-2-treble-instruments-and-continuo-in-b-flat-majo
 marais-suite-for-2-treble-instruments-and-continuo-in-e-minor
 marais-suite-for-2-treble-instruments-and-continuo-in-g-minor
 marais-suite-for-viola-da-gamba-and-continuo-in-a-minor
@@ -813,3 +822,53 @@ moeran-trio-for-strings-in-g-major-r-59
 korngold-tomorrow-for-alto-chorus-and-orchestra-op-33'''.split())
 FORA|=MALES
 TITOL.update({"Choral Fantasy":"Fantasia coral","God is our Refuge":"God is our Refuge"})
+
+# Poliment final dels títols automàtics (2026-12-27): tonalitats i números en anglès que han quedat dins el títol, i caps genèrics
+_NOTA={"C":"do","D":"re","E":"mi","F":"fa","G":"sol","A":"la","B":"si"}
+def _to(m):
+    return "en "+_NOTA[m[1].upper()]+({"flat":" bemoll","sharp":" sostingut"}.get((m[2] or "").strip(" -").lower(),""))+({"major":" major","minor":" menor"}.get((m[3] or "").strip().lower(),""))
+CAP=[("Chamber Concerto","Concert de cambra"),("Chamber Symphony","Simfonia de cambra"),("Organ Symphony","Simfonia per a orgue"),("Solo Concerto","Concert"),
+     ("Pavan and Galliard","Pavana i gallarda"),("Pavan and Gaillard","Pavana i gallarda"),("Variations on an Original Theme","Variacions sobre un tema original"),
+     ("Little Suite","Petita suite"),("Lyric Pieces","Peces líriques"),("Piano Pieces","Peces per a piano"),("Piano Piece","Peça per a piano"),("Harp Concerto","Concert per a arpa"),
+     ("Tuba Concerto","Concert per a tuba"),("Cradle Song","Cançó de bressol"),("String Quartet Movement","Moviment de quartet de corda"),("Lute Suite","Suite per a llaüt"),
+     ("Solo Cello Suite","Suite per a violoncel sol"),("Requiem Mass","Missa de rèquiem"),("Prelude and Fughetta","Preludi i fugueta"),("Prelude and Fugue","Preludi i fuga"),
+     ("Preludes and Fugues","Preludis i fugues"),("Three String Quartets","Tres quartets de corda"),("Two String Quartets","Dos quartets de corda"),("String Quartet","Quartet de corda"),
+     ("Piano Sonata","Sonata per a piano"),("Violin Sonata","Sonata per a violí"),("Cello Sonata","Sonata per a violoncel"),("Cello Sonatina","Sonatina per a violoncel"),
+     ("Flute Sonata","Sonata per a flauta"),("Piano Concerto","Concert per a piano"),("Violin Concerto","Concert per a violí"),("Cello Concerto","Concert per a violoncel"),
+     ("Flute Concerto","Concert per a flauta"),("Oboe Concerto","Concert per a oboè"),("Trumpet Concerto","Concert per a trompeta"),("Horn Concerto","Concert per a trompa"),
+     ("Clarinet Concerto","Concert per a clarinet"),("Bassoon Concerto","Concert per a fagot"),("Keyboard Concerto","Concert per a teclat"),("Harpsichord Concerto","Concert per a clavecí"),
+     ("Organ Concerto","Concert per a orgue"),("Piano Trio","Trio amb piano"),("Piano Quartet","Quartet amb piano"),("Piano Quintet","Quintet amb piano"),("String Quintet","Quintet de corda"),
+     ("Symphony","Simfonia"),("Overture to","Obertura de"),("Overture","Obertura"),("Sonata","Sonata"),("Suite","Suite"),("Prelude","Preludi"),("Fugue","Fuga"),("March","Marxa"),("Variations on","Variacions sobre")]
+_INS={"solo":"sol","two":"2","three":"3","four":"4","and":"i","or":"o","small":"petita","violin":"violí","violins":"violins","viola":"viola","violas":"violes","cello":"violoncel","cellos":"violoncels","flute":"flauta","flutes":"flautes","oboe":"oboè","oboes":"oboès","piano":"piano","harpsichord":"clavecí","organ":"orgue","strings":"corda","string orchestra":"orquestra de corda","orchestra":"orquestra","continuo":"continu","voice":"veu","voices":"veus","chorus":"cor","keyboard":"teclat","guitar":"guitarra","guitars":"guitarres","lute":"llaüt","clarinet":"clarinet","clarinets":"clarinets","horn":"trompa","horns":"trompes","basset horn":"corn di bassetto","trumpet":"trompeta","trumpets":"trompetes","bassoon":"fagot","bassoons":"fagots","fortepiano":"fortepiano","harp":"arpa","viola da gamba":"viola da gamba","recorder":"flauta de bec","recorders":"flautes de bec","wind":"vent","winds":"vents","wind ensemble":"conjunt de vent","ensemble":"conjunt","soprano":"soprano","alto":"contralt","tenor":"tenor","bass":"baix","baritone":"baríton"}
+def _per(m):
+    g=m[1].rstrip(", "); cua=m[1][len(g):]
+    w=re.findall(r"string orchestra|basset horn|viola da gamba|wind ensemble|\d+|[a-z]+|,",g.lower())
+    if not w or any(x not in _INS and not x.isdigit() and x!="," for x in w): return m[0]
+    r=" ".join(_INS.get(x,x) for x in w if x!="solo").replace(" ,",",").replace(", i "," i ")
+    return " per a "+r+("," if "," in cua else "")+(" " if cua.endswith(" ") else "")
+def poleix(t):
+    if not t: return t
+    cos=re.split(r"(«[^»]*»)",t)   # el que és entre cometes no es toca
+    for i in range(0,len(cos),2):
+        s=cos[i]
+        s=re.sub(r"\b[Ii]n ([A-G])((?:[ -])(?:[Ff]lat|[Ss]harp))?((?:[ -])(?:[Mm]ajor|[Mm]inor))?\b(?=$|[,;:)\s])",_to,s)
+        s=re.sub(r"\b[Nn]o\. ?(\d)",r"núm. \1",s)
+        s=re.sub(r"(?i),? for ((?:(?:solo|\d+|two|three|four|and|or|small|violins?|violas?|cellos?|flutes?|oboes?|piano|harpsichord|organ|strings|string orchestra|orchestra|continuo|voices?|chorus|keyboard|guitars?|lute|clarinets?|horns?|basset horn|trumpets?|bassoons?|fortepiano|harp|viola da gamba|recorders?|winds?|wind ensemble|ensemble|soprano|alto|tenor|bass|baritone)[ ,]*)+?)(?=$| en (?:do|re|mi|fa|sol|la|si)\b| núm\.|,? [A-Z]{1,5}[ .]?\d)",_per,s)
+        if i==0:
+            q=lambda x:"«"+x.strip("'\"‘’“”")+"»"
+            m=re.match(r"^(\d+ )?Variations on (?:an? )?(?:theme|Theme) (?:from|of) ('[^']+'|\"[^\"]+\")(.*)$",s) or re.match(r"^(\d+ )?Variations on ('[^']+'|\"[^\"]+\")(.*)$",s)
+            if m: s=(m[1] or "")+"Variacions sobre "+("un tema de " if "heme" in m[0][:40] else "")+q(m[2])+m[3]
+            m=re.match(r"^(\d+ )?Variations on ([A-Z][\w.\- ]+?)'s ('[^']+'|\"[^\"]+\")(.*)$",s)
+            if m: s=(m[1] or "")+"Variacions sobre "+q(m[3])+" de "+m[2]+m[4]
+            m=re.match(r"^Overture to ('[^']+'|\"[^\"]+\")(.*)$",s)
+            if m: s="Obertura de "+q(m[1])+m[2]
+            for en,ca in CAP:
+                m=re.match(re.escape(en)+r"(?=$|[ ,:;])",s)
+                if m and re.match(r"^(?: núm\. ?\S+)?(?: en (?:do|re|mi|fa|sol|la|si)(?: bemoll| sostingut)?(?: major| menor)?)?(?: núm\. ?\S+)?(?:,.*)?$",s[m.end():]) and not re.search(r"\b(?:and|of|the|on|for|with)\b",s[m.end():]):
+                    s=ca+s[m.end():]; break
+        cos[i]=s
+    r="".join(cos).replace("  "," ").strip(" ,")
+    # Cap híbrid (2026-12-27): si fora de les cometes hi queda anglès, el títol es queda tal com era
+    fora=re.sub(r"«[^»]*»|'[^']*'|\"[^\"]*\"","",r)
+    if re.search(r"\b(?:and|of|the|on|for|with|from|by|to|in|Variations?|Fantastic|Theme|Pieces?|Music|Songs?|Movement|Exercises|Preludes|Suite for|Concerto for|Sonata for|Piano|Violin|Cello|Lute|Viola da Gamba|Harpsichord|Organ|Little|Second|First|Three|Two|Concert Piece|Essay|Fanfare|Introduction|Dance|Dances|March|Overture|Symphony|Prelude|Fugue|Trio|Quartet for)\b",fora): return t
+    return r[:1].upper()+r[1:]

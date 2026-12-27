@@ -9,7 +9,7 @@
 .rc-llista h2 a{color:var(--tinta)}
 .rc-d,.rc-n{margin:0;font-size:14px;color:var(--suau)}
 .rc-sencer{background:var(--full);padding:14px 16px;margin:16px 0 8px;border-left:3px solid var(--fort,var(--tinta))}
-.rc-et{margin:0 0 8px;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--suau)}
+.rc-et{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--suau)}
 .rc-sc{display:flex;align-items:center;gap:14px}
 .rc-sc a{font:500 22px/1.2 var(--tit);color:var(--tinta)}
 .rc-sc small{display:block;font-size:14px;color:var(--suau)}
