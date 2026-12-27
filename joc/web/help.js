@@ -1,0 +1,62 @@
+// How to play, the same on the laptop and the phone. The numbers come from the rules.
+import { FACTS, FEW, GUESSES, HINTS, MOST_POINTS, PIECES, pointsFor } from './shared/rules.js';
+import { MOST } from './shared/titles.js';
+
+/** @returns for each section, its title and its points */
+const sections = (t) => [
+  [
+    t('Com funciona'),
+    t("Sona una obra a l'ordinador, i tens {0} intents per dir quina és des del mòbil.", GUESSES),
+    t("Una partida té {0} obres. La dificultat es tria a l'ordinador abans de començar.", PIECES),
+    t("No miris la pantalla de l'ordinador: la portada del disc sol delatar l'obra."),
+    t("Si no saps l'obra, prova el compositor, d'on era, l'època o el gènere."),
+    t('Cada intent, encertat o no, descarta obres. El mòbil només ofereix les que queden.'),
+    t('Quan en queden {0} o menys, toca el quadre de cerca per veure-les totes.', MOST),
+  ],
+  [
+    t('Puntuació'),
+    t("Dir l'obra: {0} punts al primer intent, i un menys a cada intent següent.", pointsFor(1)),
+    t("El compositor, d'on era, l'època i el gènere: 1 punt cadascun quan ja són segurs."),
+    t("Aquests punts compten encara que els hagis deduït, o que no arribis a dir l'obra."),
+    t("Si dius l'obra, també te'ls emportes tots {0}.", FACTS.length),
+    t('El màxim és de {0} punts per obra i {1} per partida.', MOST_POINTS, MOST_POINTS * PIECES),
+    t('Si et rendeixes o acabes els intents, conserves els punts que tenies.'),
+  ],
+  [
+    t('Pistes'),
+    t("D'on era el compositor: −{0} punts", HINTS.region),
+    t('El gènere: −{0} punts', HINTS.genre),
+    t('El compositor: −{0} punts', HINTS.composer),
+    t('Deixar només {1} obres, amb la bona entre elles: −{0} punts', HINTS[FEW], MOST),
+    t('Una pista no gasta cap intent, i només la veus tu.'),
+    t("El que revela no dona punts fins que dius l'obra. Pots quedar per sota de 0."),
+  ],
+  [
+    t('Consells'),
+    t('Omple tot el que creguis saber: diverses respostes alhora gasten un sol intent.'),
+    t("Afegeix-hi sempre una obra, encara que sigui a l'atzar: fallar-la no costa res més."),
+    t("Comença pel que se sent: l'època i el gènere descarten moltes obres."),
+    t("El compositor sol donar també d'on era i l'època: fins a 3 punts de cop."),
+    t(
+      "Un intent fallat només costa 1 punt: una pista val la pena si t'estalvia més intents que els punts que costa.",
+    ),
+    t("Deixar només {0} obres va bé si reconeixeries l'obra en una llista.", MOST),
+    t("Si no creus que arribis a dir l'obra, no demanis pistes: gairebé sempre hi perdràs."),
+  ],
+];
+
+/** Fills in the page's section, which is closed until someone opens it */
+export function showHelp({ t }) {
+  const add = (parent, tag, text) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    parent.append(element);
+    return element;
+  };
+  const help = document.getElementById('ajuda');
+  for (const [title, ...points] of sections(t)) {
+    add(help, 'h2', title);
+    const list = add(help, 'ul', '');
+    for (const point of points) add(list, 'li', point);
+  }
+}

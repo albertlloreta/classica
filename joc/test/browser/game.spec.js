@@ -55,3 +55,17 @@ for (const { path, title } of PAGES) {
     });
   }
 }
+
+for (const { path } of PAGES) {
+  test(`${path} explains how to play, in both languages`, async ({ page }) => {
+    await page.goto('/en' + path);
+    const help = page.locator('#ajuda');
+    await expect(help.locator('li').first()).toBeHidden();
+    await help.getByText('How to play').click();
+    await expect(help.getByRole('heading', { name: 'Scoring' })).toBeVisible();
+    await expect(help).toContainText('The genre: −3 points');
+    await page.goto(path);
+    await help.getByText("Com s'hi juga").click();
+    await expect(help).toContainText('El gènere: −3 punts');
+  });
+}
