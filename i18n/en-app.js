@@ -43,6 +43,8 @@ __titol:'Cecília · Classical music sound archive',
 'Història en pòdcasts':'History in podcasts',
 'Avís legal i privacitat':'Legal notice and privacy',
 'Codi font':'Source code',
+'Música':'Music',
+'Vocal i instrumental':'Vocal and instrumental',
 '(lliure, a GitHub)':'(open source, on GitHub)',
 
 /* Reproductors */

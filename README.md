@@ -4,7 +4,18 @@ Un arxiu per escoltar, situar i comparar la música clàssica, de l'edat mitjana
 
 https://cecilia.allr.cat
 
-Web estàtica en HTML, CSS i JavaScript, sense dependències. Per provar-la en local: `python3 -m http.server 8797` i obrir http://localhost:8797.
+Web estàtica en HTML, CSS i JavaScript, sense dependències.
+
+## Provar-la en local
+
+Hi ha dues maneres:
+
+- **Només la versió catalana:** `python3 -m http.server 8797` i obrir http://localhost:8797. No cal instal·lar res.
+- **Català i anglès, com a producció:** `./desenvolupa.sh` (o `./desenvolupa.sh 8797` per triar el port) i obrir http://localhost:8797 o http://localhost:8797/en/. Cal tenir Node.js; la primera vegada `npx` baixa Wrangler.
+
+Per què calen dues? La versió anglesa viu a `/en/…`, però al repositori no hi ha cap carpeta `en/`: la fa [construeix.sh](construeix.sh) dins de `dist/`, copiant els fitxers i canviant el títol i les metadades de l'HTML ([scripts/angles.py](scripts/angles.py)); [i18n.js](i18n.js) tria l'idioma pel camí. `desenvolupa.sh` serveix `dist/` i el refà quan canvia algun fitxer: només cal recarregar. [desplega.sh](desplega.sh) publica la mateixa carpeta.
+
+Amb `http.server`, també es pot veure l'anglès afegint `?lang=en` a l'adreça, però els enllaços entre pàgines tornen al català.
 
 ## Llicència
 
@@ -20,7 +31,18 @@ An archive for listening to, contextualizing, and comparing classical music—fr
 
 https://cecilia.allr.cat
 
-A static website built with HTML, CSS, and JavaScript, with no external dependencies. To run it locally, use: `python3 -m http.server 8797` and open `http://localhost:8797`.
+A static website built with HTML, CSS, and JavaScript, with no external dependencies.
+
+## Running it locally
+
+There are two ways:
+
+- **Catalan version only:** `python3 -m http.server 8797` and open http://localhost:8797. Nothing to install.
+- **Catalan and English, as in production:** `./desenvolupa.sh` (or `./desenvolupa.sh 8797` to choose the port) and open http://localhost:8797 or http://localhost:8797/en/. Requires Node.js; the first run downloads Wrangler via `npx`.
+
+Why two? The English version lives at `/en/…`, but there is no `en/` folder in the repository: [construeix.sh](construeix.sh) builds it inside `dist/`, copying the files and changing the HTML title and metadata ([scripts/angles.py](scripts/angles.py)); [i18n.js](i18n.js) picks the language from the path. `desenvolupa.sh` serves `dist/` and rebuilds it when a file changes, so you only need to reload. [desplega.sh](desplega.sh) publishes that same folder.
+
+With `http.server`, English can also be viewed by adding `?lang=en` to the address, but links between pages fall back to Catalan.
 
 ## License
 

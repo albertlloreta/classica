@@ -15,6 +15,7 @@ const TYPES = {
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.webp': 'image/webp',
@@ -23,6 +24,7 @@ const TYPES = {
 
 const CACHE = {
   '.woff2': 'public, max-age=31536000, immutable',
+  '.ico': 'public, max-age=604800',
   '.jpg': 'public, max-age=604800',
   '.png': 'public, max-age=604800',
   '.webp': 'public, max-age=604800',

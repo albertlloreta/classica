@@ -1,4 +1,4 @@
-# Same exclusions as desplega.sh, plus what only development needs
+# Same exclusions as construeix.sh, plus what only development needs
 .*
 **/.DS_Store
 dist
