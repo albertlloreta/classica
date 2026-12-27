@@ -1,12 +1,17 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { createApi, NEW_ROOMS_PER_MINUTE, WRONG_TRIES_PER_MINUTE } from '../../server/api.js';
 
+const WORK = { id: 'w', composer: 'X', catalogue: '', title: { ca: 'Obra', en: 'Work' } };
 let api, time;
 beforeEach(() => {
   time = 0;
   api = createApi({
     now: () => time,
-    draw: () => ({ videos: ['v'], answer: { id: 'w' } }),
+    draw: () => ({ videos: ['v'], answer: WORK }),
+    works: new Map([
+      ['w', WORK],
+      ['x', { ...WORK, composer: 'Y' }],
+    ]),
     networkInterfaces: () => ({ en0: [{ family: 'IPv4', internal: false, address: '10.0.0.2' }] }),
   });
 });
@@ -45,7 +50,11 @@ test('orders and reports', () => {
   expect(ask('POST', `${room}/next/0`, phone).data).toMatchObject({ round: 1, screen: 'ready' });
   expect(ask('POST', `${room}/replay/1`, phone).data).toMatchObject({ round: 1, answer: null });
   expect(ask('GET', room, laptop).data).toMatchObject({ play: 2, videos: ['v'] });
-  expect(ask('POST', `${room}/reveal/1`, phone).data).toMatchObject({ answer: { id: 'w' } });
+  expect(ask('POST', `${room}/guess/1/x`, phone).data).toMatchObject({ guesses: ['x'] });
+  expect(ask('POST', `${room}/guess/1/w`, phone).data).toMatchObject({ points: 9, answer: WORK });
+  ask('POST', `${room}/next/1`, phone);
+  expect(ask('POST', `${room}/give_up/2`, phone).data).toMatchObject({ answer: WORK });
+  expect(ask('POST', `${room}/guess/2/w/1`, phone)).toEqual(error(404, 'not_found'));
   expect(ask('POST', `${room}/next/1/2`, phone)).toEqual(error(404, 'not_found'));
   expect(ask('POST', `${room}/screen/other`, laptop)).toEqual(error(404, 'not_found'));
 });

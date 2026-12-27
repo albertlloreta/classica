@@ -11,7 +11,7 @@ const LIST = {
     ['c', 0, 'Missa curta', '', ''],
   ],
 };
-let answers, requests, search;
+let answers, requests, search, onChoose;
 const input = () => document.getElementById('obra');
 const options = () => [...document.querySelectorAll('#resultats [role=option]')];
 const type = (value) => {
@@ -36,7 +36,8 @@ beforeEach(() => {
   openPage('jugar/index.html');
   answers = { 'GET titles': LIST };
   requests = fakeServer(answers);
-  search = createSearch({ t, lang: 'en', english: {} });
+  onChoose = vi.fn();
+  search = createSearch({ t, lang: 'en', english: {}, onChoose });
 });
 afterEach(() => {
   delete Element.prototype.scrollIntoView;
@@ -116,6 +117,7 @@ test('a tap chooses', async () => {
   type('missa');
   options()[1].click();
   expect(text('triada')).toMatch(/\|Missa breu \(/);
+  expect(onChoose.mock.calls).toEqual([[expect.objectContaining({ id: 'b' })]]);
 });
 
 test('Escape closes the results, and other keys are left alone', async () => {
@@ -135,9 +137,17 @@ test('clearing forgets what was typed and chosen', async () => {
   press('Enter');
   type('missa');
   search.clear();
+  expect(onChoose).toHaveBeenLastCalledWith(null);
   expect(text('triada')).toBe('');
   expect(input().value).toBe('');
   expect(options()).toEqual([]);
+});
+
+test('knows the names of the works, once it has the list', async () => {
+  expect(search.name('a')).toBe('');
+  await search.prepare();
+  expect(search.name('a')).toBe('Mass (t(Bach) · BWV 232)');
+  expect(search.name('other')).toBe('');
 });
 
 test('says that it is loading, and then shows the results', async () => {

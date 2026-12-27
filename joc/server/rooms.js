@@ -1,6 +1,7 @@
 // The games in progress, in memory. A room has one laptop and some phones, called players.
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
+import { GUESSES, looksSame, pointsFor } from '../web/shared/rules.js';
 import { SCREENS, SILENT } from '../web/shared/screens.js';
 
 export const LIMITS = {
@@ -19,7 +20,7 @@ const NO_PIECE = { videos: [], answer: null };
 const randomCode = () =>
   Array.from({ length: LENGTH }, () => LETTERS[randomInt(LETTERS.length)]).join('');
 
-export function createRooms({ now, draw, limits = LIMITS, newCode = randomCode }) {
+export function createRooms({ now, draw, works, limits = LIMITS, newCode = randomCode }) {
   const rooms = new Map();
 
   const isIdle = (room) => now() - room.used > limits.idle;
@@ -31,10 +32,12 @@ export function createRooms({ now, draw, limits = LIMITS, newCode = randomCode }
     return room;
   }
 
+  const newRound = () => ({ guesses: [], points: 0, over: false });
+
   function add(room, number) {
     const key = randomBytes(16).toString('base64url');
     room.used = now();
-    room.devices.set(key, { number, seen: now() });
+    room.devices.set(key, { number, seen: now(), ...newRound() });
     return key;
   }
 
@@ -51,20 +54,37 @@ export function createRooms({ now, draw, limits = LIMITS, newCode = randomCode }
   function identifyPlayer(code, key) {
     const { room, device } = identify(code, key);
     if (device.number === LAPTOP) throw new GameError('wrong_key');
-    return room;
+    return { room, player: device };
   }
 
-  /** The game as one device may see it. A phone never gets the videos, nor the answer too early */
+  /**
+   * The game as one device may see it. A phone never gets the videos, nor the answer until its own
+   * round is over. The laptop, which everyone may see, waits for all of the phones in contact.
+   */
   function state(code, key) {
     const { room, device } = identify(code, key);
     const [laptop, ...players] = [...room.devices.values()];
     const { round, screen } = room;
-    const common = { round, screen, answer: room.over ? room.piece.answer : null };
-    if (device !== laptop) return { ...common, number: device.number, laptop: inContact(laptop) };
+    const { videos, answer } = room.piece;
+    if (device !== laptop) {
+      const { number, guesses, points, over } = device;
+      return {
+        round,
+        screen,
+        number,
+        laptop: inContact(laptop),
+        guesses,
+        points,
+        answer: over ? answer : null,
+      };
+    }
+    const playing = players.filter(inContact);
     return {
-      ...common,
+      round,
+      screen,
+      answer: playing.length && playing.every(({ over }) => over) ? answer : null,
       play: room.play,
-      videos: room.piece.videos,
+      videos,
       players: players.map((player) => ({ number: player.number, contact: inContact(player) })),
     };
   }
@@ -73,9 +93,9 @@ export function createRooms({ now, draw, limits = LIMITS, newCode = randomCode }
    * An order from a phone. It names the round that the phone was seeing, so that a repeated one,
    * or two players at once, do not skip a piece.
    */
-  const command = (act) => (code, key, round) => {
-    const room = identifyPlayer(code, key);
-    if (round === room.round) act(room);
+  const command = (act) => (code, key, round, work) => {
+    const { room, player } = identifyPlayer(code, key);
+    if (round === room.round) act(room, player, work);
     return state(code, key);
   };
 
@@ -107,7 +127,7 @@ export function createRooms({ now, draw, limits = LIMITS, newCode = randomCode }
 
     /** A player leaves. The laptop cannot, because the game would have no music */
     leave(code, key) {
-      identifyPlayer(code, key).devices.delete(key);
+      identifyPlayer(code, key).room.devices.delete(key);
       return {};
     },
 
@@ -127,15 +147,27 @@ export function createRooms({ now, draw, limits = LIMITS, newCode = randomCode }
       room.round += 1;
       room.play += 1;
       room.piece = draw(room.drawn);
-      room.over = false; // whether the answer can be seen
+      for (const device of room.devices.values()) Object.assign(device, newRound());
     }),
 
     replay: command((room) => {
       room.play += 1;
     }),
 
-    reveal: command((room) => {
-      room.over = true;
+    giveUp: command((room, player) => {
+      player.over = true;
+    }),
+
+    /** A guess sent twice counts once */
+    guess: command((room, player, id) => {
+      const work = works.get(id);
+      if (!work || !room.round) throw new GameError('not_found');
+      if (player.over || player.guesses.includes(id)) return;
+      player.guesses.push(id);
+      const used = player.guesses.length;
+      const right = looksSame(work, room.piece.answer);
+      if (right) player.points = pointsFor(used);
+      player.over = right || used === GUESSES;
     }),
   };
 }

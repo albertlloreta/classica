@@ -8,6 +8,7 @@ import { createRooms, GameError } from './rooms.js';
 export const NEW_ROOMS_PER_MINUTE = 10;
 export const WRONG_TRIES_PER_MINUTE = 60;
 const MAX_BODY = 1024;
+const NAMES = { 1: ':code', 3: ':value', 4: ':work' }; // the parts of an address that vary
 
 // Whoever tries codes or keys at random gets these
 const WRONG = new Set(['room_not_found', 'wrong_key']);
@@ -24,8 +25,8 @@ const keyOf = (req) => req.headers.authorization?.replace('Bearer ', '');
 const isTooLarge = ({ headers }) =>
   'transfer-encoding' in headers || Number(headers['content-length'] ?? 0) > MAX_BODY;
 
-export function createApi({ now, draw, networkInterfaces = os.networkInterfaces }) {
-  const rooms = createRooms({ now, draw });
+export function createApi({ now, draw, works, networkInterfaces = os.networkInterfaces }) {
+  const rooms = createRooms({ now, draw, works });
   const creations = createLimiter({ now, perMinute: NEW_ROOMS_PER_MINUTE });
   const mistakes = createLimiter({ now, perMinute: WRONG_TRIES_PER_MINUTE });
 
@@ -46,21 +47,23 @@ export function createApi({ now, draw, networkInterfaces = os.networkInterfaces 
       rooms.next(code, keyOf(req), Number(value)),
     'POST rooms/:code/replay/:value': (req, code, value) =>
       rooms.replay(code, keyOf(req), Number(value)),
-    'POST rooms/:code/reveal/:value': (req, code, value) =>
-      rooms.reveal(code, keyOf(req), Number(value)),
+    'POST rooms/:code/give_up/:value': (req, code, value) =>
+      rooms.giveUp(code, keyOf(req), Number(value)),
+    'POST rooms/:code/guess/:value/:work': (req, code, value, work) =>
+      rooms.guess(code, keyOf(req), Number(value), work),
   };
 
   function run(req, pathname) {
     if (isTooLarge(req)) throw new GameError('too_large');
     const parts = pathname.split('/').slice(2); // without /api/
-    const route = parts.map((part, i) => ({ 1: ':code', 3: ':value' })[i] ?? part).join('/');
+    const route = parts.map((part, i) => NAMES[i] ?? part).join('/');
     const action = actions[`${req.method} ${route}`];
     if (!action) throw new GameError('not_found');
 
     const visitor = visitorOf(req);
     if (mistakes.spent(visitor)) throw new GameError('too_many_tries');
     try {
-      return action(req, parts[1], parts[3]);
+      return action(req, parts[1], parts[3], parts[4]);
     } catch (error) {
       if (WRONG.has(error.message)) mistakes.spend(visitor);
       throw error;

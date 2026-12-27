@@ -49,6 +49,8 @@
         <p class="jc-qui" id="qui"></p>
         <p id="ordinador" role="status"></p>
         <div class="jc-busca" id="busca" hidden>
+          <p id="intent" role="status"></p>
+          <ul class="jc-fallades" id="fallades" aria-label="Respostes equivocades"></ul>
           <label for="obra">Busca l'obra: títol, compositor o número de catàleg</label>
           <input
             id="obra"
@@ -66,11 +68,12 @@
           />
           <p id="recompte" role="status"></p>
           <ul id="resultats" role="listbox" aria-label="Obres" hidden></ul>
+          <p class="jc-triada" id="triada" role="status"></p>
+          <button type="button" id="endevina" hidden>Endevina</button>
         </div>
-        <p class="jc-triada" id="triada" role="status"></p>
         <div class="jc-ordres" id="ordres" hidden>
           <button type="button" id="comenca">Comença</button>
-          <button type="button" id="mostra">Mostra la resposta</button>
+          <button type="button" id="rendicio">Em rendeixo</button>
           <button type="button" id="torna">Torna-la a posar</button>
           <button type="button" id="seguent">Següent</button>
         </div>

@@ -1,5 +1,26 @@
 // A laptop and a phone in the same game, each in its own language
+import { loadPieces } from '../../server/pieces.js';
+import { listTitles } from '../../server/titles.js';
+import { looksSame } from '../../web/shared/rules.js';
+import { createIndex, search as find } from '../../web/shared/titles.js';
+import { siteRoot } from '../texts.js';
 import { expect, test } from './visitor.js';
+
+const pieces = loadPieces(siteRoot());
+const index = createIndex(listTitles(pieces), {});
+
+/** What to type to find the work that has a video, or null if the search has too many like it */
+function howToFind(video, lang) {
+  const { recordings } = pieces.find((piece) =>
+    piece.recordings.some(({ videos }) => videos[0] === video),
+  );
+  const { title, composer, catalogue } = recordings[0].answer;
+  const words = `${title[lang]} ${composer} ${catalogue}`;
+  const { works } = find(index, words, lang);
+  const position = works.findIndex((work) => looksSame(work, recordings[0].answer));
+  const wrong = composer === 'Johann Sebastian Bach' ? 'eroica' : 'bwv988';
+  return position < 0 ? null : { words, position, title: title[lang], wrong };
+}
 
 const TEXTS = {
   ca: {
@@ -18,7 +39,12 @@ const TEXTS = {
     start: 'Comença',
     next: 'Següent',
     replay: 'Torna-la a posar',
-    reveal: 'Mostra la resposta',
+    giveUp: 'Em rendeixo',
+    guess: 'Endevina',
+    first: 'Intent 1 de 10',
+    second: 'No és aquesta. Intent 2 de 10',
+    won: "L'has encertada! Punts: 9",
+    gone: 'Aquesta vegada no. La resposta era:',
     lost: "S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.",
     notFound: 'No hi ha cap partida amb aquest codi.',
   },
@@ -38,7 +64,12 @@ const TEXTS = {
     start: 'Start',
     next: 'Next',
     replay: 'Play it again',
-    reveal: 'Show the answer',
+    giveUp: 'Give up',
+    guess: 'Guess',
+    first: 'Guess 1 of 10',
+    second: "That's not it. Guess 2 of 10",
+    won: 'You got it! Points: 9',
+    gone: 'Not this time. The answer was:',
     lost: 'Lost contact with the computer. Check that its page is open.',
     notFound: 'There is no game with this code.',
   },
@@ -173,7 +204,9 @@ for (const [laptopLang, phoneLang] of [
     await expect(phone.locator('#resposta')).toBeHidden();
     await expect(laptop.locator('#resposta')).toBeHidden();
 
-    await press(onPhone.reveal);
+    await expect(phone.locator('#intent')).toHaveText(onPhone.first);
+    await press(onPhone.giveUp);
+    await says(onPhone.gone);
     await expect(phone.locator('#resposta h2')).not.toBeEmpty();
     await expect(laptop.locator('#resposta h2')).not.toBeEmpty();
 
@@ -184,6 +217,45 @@ for (const [laptopLang, phoneLang] of [
 
     await laptop.evaluate(() => window.youtube.onError());
     await says(onPhone.failed);
+  });
+
+  test(`a full round, with a laptop in ${laptopLang} and a phone in ${phoneLang}`, async ({
+    browser,
+  }) => {
+    const { page: laptop, code } = await openLaptop(browser, laptopLang);
+    const phone = await openPhone(browser, phoneLang, `#${code}`);
+    const press = (name) => phone.getByRole('button', { name, exact: true }).click();
+    const says = (text) => expect(phone.locator('#ordinador')).toHaveText(text);
+    await laptop.getByRole('button', { name: onLaptop.turnOn }).click();
+    await press(onPhone.start);
+
+    // The laptop knows the video, and with it the test finds out which work it is. A few works
+    // have such a common title that the search needs more words than they have: those are skipped.
+    let right;
+    for (let round = 1; !right; round++) {
+      await expect.poll(() => laptop.evaluate(() => window.played.length)).toBe(round);
+      right = howToFind(await laptop.evaluate(() => window.played.at(-1)), phoneLang);
+      if (!right) await press(onPhone.next);
+    }
+
+    await expect(phone.locator('#intent')).toHaveText(onPhone.first);
+    const search = phone.getByRole('combobox');
+    await search.fill(right.wrong);
+    await phone.locator('#resultat-0').click();
+    await press(onPhone.guess);
+    await expect(phone.locator('#intent')).toHaveText(onPhone.second);
+    await expect(phone.locator('#fallades li')).toHaveCount(1);
+
+    await phone.reload();
+    await expect(phone.locator('#fallades li')).toHaveText(/\w/);
+    await expect(phone.locator('#intent')).toHaveText(onPhone.second);
+
+    await search.fill(right.words);
+    await phone.locator(`#resultat-${right.position}`).click();
+    await press(onPhone.guess);
+    await says(onPhone.won);
+    await expect(phone.locator('#resposta h2')).toHaveText(right.title);
+    await expect(laptop.locator('#resposta h2')).not.toBeEmpty();
   });
 
   test(`a wrong code in ${phoneLang}`, async ({ browser }) => {

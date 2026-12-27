@@ -3,7 +3,8 @@
 import { call } from './call.js';
 import { createIndex, search } from './shared/titles.js';
 
-export function createSearch({ t, lang, english }) {
+/** onChoose gets the work that the player has chosen, or null when there is none */
+export function createSearch({ t, lang, english, onChoose }) {
   const input = document.getElementById('obra');
   const list = document.getElementById('resultats');
   const count = document.getElementById('recompte');
@@ -24,8 +25,11 @@ export function createSearch({ t, lang, english }) {
     option.scrollIntoView({ block: 'nearest' });
   }
 
+  const describe = (work) => `${work.title[lang]} (${details(work)})`;
+
   function choose(work) {
-    choice.textContent = t('Has triat: {0}', `${work.title[lang]} (${details(work)})`);
+    choice.textContent = t('Has triat: {0}', describe(work));
+    onChoose(work);
     input.value = '';
     update();
   }
@@ -92,8 +96,14 @@ export function createSearch({ t, lang, english }) {
       index = createIndex(data, english);
       update();
     },
+    /** The name of a work, if the list has arrived */
+    name(id) {
+      const work = index?.find((other) => other.id === id);
+      return work ? describe(work) : '';
+    },
     clear() {
       choice.textContent = '';
+      onChoose(null);
       input.value = '';
       update();
     },

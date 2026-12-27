@@ -30,7 +30,7 @@ ipconfig getifaddr en0
 
 Si surt `192.168.1.20`, per exemple, obriu `http://192.168.1.20:8080/joc/jugar/` al mòbil. Si no surt res, proveu `en1` en lloc d'`en0`. El mòbil ha de ser a la mateixa xarxa Wi-Fi. Les xarxes de campus o de convidats sovint no deixen que els aparells es connectin entre ells.
 
-De moment el mòbil es pot unir a la partida de l'ordinador, amb el codi QR o escrivint el codi, i fer-hi sonar obres a l'atzar i veure'n la resposta. També es pot buscar i triar una obra, però encara no es pot enviar com a resposta.
+La primera versió jugable és per a un ordinador i un mòbil: uniu-vos-hi amb el codi QR o escrivint el codi, escolteu l'obra i proveu d'endevinar-la en 10 intents.
 
 ### Comprovacions i desplegament
 
@@ -70,7 +70,7 @@ ipconfig getifaddr en0
 
 If that prints `192.168.1.20`, for example, open `http://192.168.1.20:8080/en/joc/jugar/` on your phone. If it prints nothing, try `en1` instead of `en0`. The phone has to be on the same Wi-Fi network, and campus or guest networks often block devices from reaching each other.
 
-For now a phone can join the laptop's game, by scanning the QR code or typing the code, and then play random pieces and show the answer. You can also search for a piece and choose it, but not send it as a guess yet.
+The first playable version is for one laptop and one phone: join by scanning the QR code or typing the code, listen, and try to name the piece in 10 guesses.
 
 ### Add or change text
 

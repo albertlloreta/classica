@@ -118,6 +118,25 @@
   display: block;
   color: var(--suau);
 }
+/* A mark, so that wrong guesses are not shown by colour alone */
+.jc .jc-fallades {
+  margin-bottom: 16px;
+  border: 0;
+  background: none;
+}
+.jc .jc-fallades li {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  cursor: auto;
+}
+.jc-fallades li::before {
+  content: '✗ ';
+  color: var(--vermell);
+}
+.jc main .jc-busca .jc-triada {
+  color: inherit;
+}
 .jc-triada {
   font-weight: 600;
 }
