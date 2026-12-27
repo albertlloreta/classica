@@ -32,6 +32,13 @@ const INFO={}, informa=c=>INFO[c]??=fetch(`${LANG==='en'?'info-en':'info'}/${c}.
 const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
 const fora=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 const LL={ca:'en català',es:'en castellà',en:'en anglès'};
+/* Entrada de fitxa: la primera frase de la Viquipèdia, sense els parèntesis (dates, llocs, grafies). Retorna [frase, w sense la frase] */
+const treuPar=s=>{let o='',d=0;for(const ch of s){if(ch==='('){d++;continue}if(ch===')'&&d){d--;continue}if(!d)o+=ch}return o.replace(/\s+([,.;:])/g,'$1').replace(/([,;])\1+/g,'$1').replace(/\s{2,}/g,' ').trim()};
+const ABR=/(?:^|\s)(?:c|St|Sant|núm|No|op|Op|vol|ca|aC|dC|s|Mr|Dr|Jr|Sr|ed|pp|p|cf|ex|etc|[A-Z])\.$/;
+function entrada(w){if(!w?.t)return ['',w];const t=treuPar(w.t).replace(/^([^,]{3,70}), (fou|va ser|és|era|was|is) /,'$1 $2 '),re=/[.!?](?=\s+[A-ZÀ-ÖØ-Ý«"“])/g;let m,a=t,b='';while((m=re.exec(t))){const x=t.slice(0,m.index+1);if(!ABR.test(x)){a=x;b=t.slice(m.index+1).trim();break}}
+  if(a.split(/\s+/).length<5)return ['',w];
+  const r=b?{...w,t:b}:w.mes?.length?{...w,t:w.mes[0],mes:w.mes.slice(1)}:{...w,t:''};return [a,r]}
+const entradaH=w=>{const [a]=entrada(w);return a?`<span lang="${w.tl||w.l}">${esc(a)}</span>`:''};
 const viqui=w=>!w?.u?'':!w.t?`<p class="font">${fora(w.u,t('Article a la Viquipèdia'))}${w.l===LANG?'':', '+t(LL[w.l])}</p>`:`<div lang="${w.tl||w.l}"><p>${esc(w.t)}</p>${w.mes?.length?`<details class="resta"><summary lang="${LANG}">${t('Llegeix-ne més')}</summary>${w.mes.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:''}</div><p class="font">${t(w.tl?'Traduït de la {0}{1}, {2}':'Text de la {0}{1}, {2}',fora(w.u,t('Viquipèdia')),w.l===LANG?'':' '+t(LL[w.l]),fora('https://creativecommons.org/licenses/by-sa/4.0/deed.'+(LANG==='en'?'en':'ca'),'CC BY-SA'))}</p>`;
 /* Omple el que falta si la pàgina encara és la mateixa */
 async function completa(c,f){const h=location.hash,d=await informa(c);if(location.hash===h)f(d)}
@@ -43,7 +50,7 @@ const destaca=(p,q)=>(p.auto||0)-(q.auto||0)||(q.imp||0)-(p.imp||0)||!p.wd-!q.wd
 function inici(){
   const anys=D.obres.filter(o=>o.grav.length).map(o=>o.any).filter(Boolean);
   const fitxa=c=>{const o=D.obres.filter(o=>o.c===c.id).sort(destaca),v=o.slice(0,5).sort((p,q)=>(p.any||9e3)-(q.any||9e3));
-    return `<section><a class="cara" href="#/compositor/${c.id}" tabindex="-1" aria-hidden="true"><img src="img/${c.id}.jpg" onerror="this.remove()" alt="" loading="lazy"></a><div><h3><a href="#/compositor/${c.id}">${c.nom}</a></h3><p class="anys">${vida(c)}</p><ul>${v.map(o=>`<li><a href="#/obra/${o.id}">${o.titol}</a></li>`).join('')}</ul>${o.length>5?`<a class="mes" href="#/compositor/${c.id}">${o.length===6?t('1 obra més'):t('{0} obres més',nf(o.length-5))}</a>`:''}</div></section>`};
+    return `<section><a class="cara" href="#/compositor/${c.id}" tabindex="-1" aria-hidden="true">${retrat(c.id,'alt="" loading="lazy"')}</a><div><h3><a href="#/compositor/${c.id}">${c.nom}</a></h3><p class="anys">${vida(c)}</p><ul>${v.map(o=>`<li><a href="#/obra/${o.id}">${o.titol}</a></li>`).join('')}</ul>${o.length>5?`<a class="mes" href="#/compositor/${c.id}">${o.length===6?t('1 obra més'):t('{0} obres més',nf(o.length-5))}</a>`:''}</div></section>`};
   const cat=ETAPES.map(e=>`<section class="etapa e-${e.id}" id="etapa-${e.id}" tabindex="-1"><header><h2><a href="#/etapa/${e.id}">${t(e.nom)}</a></h2><p><b>${t(e.anys)}</b> ${t(e.text)}</p></header><div class="cataleg">${D.compositors.filter(c=>ETAPA_DE[c.id]===e.id).sort((p,q)=>p.neix-q.neix).map(fitxa).join('')}</div></section>`).join('');
   main.innerHTML=`<div class="inici"><h1>${t('{0} obres per escoltar, del {1} al {2}',nf(D.obres.filter(o=>o.grav.length).length),Math.min(...anys),Math.max(...anys))}</h1>${Portada.html()}${cat}</div>`;
   Portada.munta();
@@ -68,9 +75,9 @@ function Cataleg(id,c,O){
   const html=`<section class="cataleg-c"><div class="cc-cap"><h2>${c.etapa?t('Tot el catàleg: '):''}${obresN(O.length)}</h2>${linia?`<p id="estat-l" class="estat-l"></p><div class="zooms"><button id="l-mes" aria-label="${t('Apropa la cronologia')}">+</button><button id="l-menys" aria-label="${t('Allunya la cronologia')}">−</button><button id="l-tot">${c.etapa?t('Tota l\'etapa'):t('Tota la vida')}</button></div>`:''}</div>
   ${linia?`<canvas id="linia" tabindex="0" role="img" aria-label="${t("Obres de {0} per tipus i any. Fletxes per moure's, més i menys per fer zoom. La mateixa informació és a la llista de sota.",c.curt)}"></canvas>`:''}
   <div class="filtres"><label class="filtra"><span>${t('Cerca')}</span><input id="filtra" type="search" autocomplete="off" placeholder="${t('Títol, catàleg o intèrpret')}"></label>
-  ${qui.length?`<div class="fg" role="group" aria-label="${t('Compositor/a')}"><span>${t('Compositor/a')}</span><div>${qui.map(x=>boto('c',x.id,x.curt)).join('')}</div></div>`:''}
-  ${tipus.length>1?`<div class="fg" role="group" aria-label="${t("Tipus d'obra")}"><span>${t('Tipus')}</span><div>${tipus.map(g=>boto('t',g.nom,t(g.nom))).join('')}</div></div>`:''}
-  ${ins.length>1?`<div class="fg" role="group" aria-label="${t('Instruments')}"><span>${t('Instruments')}</span><div>${ins.map(([i,n])=>boto('i',i,t(n))).join('')}</div></div>`:''}
+  ${qui.length?`<div class="fg" role="group" aria-label="${t('Compositor/a')}"><span>${t('Compositor/a')}</span><div><button data-tot="c" aria-pressed="true">${t('Tots')}</button>${qui.map(x=>boto('c',x.id,x.curt)).join('')}</div></div>`:''}
+  ${tipus.length>1?`<div class="fg" role="group" aria-label="${t("Tipus d'obra")}"><span>${t('Tipus')}</span><div><button data-tot="t" aria-pressed="true">${t('Tots')}</button>${tipus.map(g=>boto('t',g.nom,t(g.nom))).join('')}</div></div>`:''}
+  ${ins.length>1?`<div class="fg" role="group" aria-label="${t('Instruments')}"><span>${t('Instruments')}</span><div><button data-tot="i" aria-pressed="true">${t('Tots')}</button>${ins.map(([i,n])=>boto('i',i,t(n))).join('')}</div></div>`:''}
   <div class="fg" role="group" aria-label="${t('Ordre')}"><span>${t('Endreça per')}</span><div class="ordre">${[['tipus','Tipus'],['etapa','Etapa'],['any','Any']].map(([k,n])=>`<button data-o="${k}">${t(n)}</button>`).join('')}</div></div></div>
   <div class="resum"><p id="resum" role="status"></p><button id="neteja" hidden>${t('Treu els filtres')}</button></div><div id="llista"></div></section>`;
   function munta(){
@@ -82,6 +89,7 @@ function Cataleg(id,c,O){
   function refes(nomesAnys){
     const v=O.filter(o=>passa(o)), filtrat=S.c.size||S.t.size||S.i.size||S.anys||S.q.trim();
     if(L&&!nomesAnys)L.filtra(o=>passa(o,'a'));
+    main.querySelectorAll('[data-tot]').forEach(b=>b.setAttribute('aria-pressed',!S[b.dataset.tot].size));
     main.querySelectorAll('[data-f]').forEach(b=>{const t=b.dataset.f!=='i',k=t?b.dataset.k:+b.dataset.k,on=S[b.dataset.f].has(k),n=t?O.filter(o=>(b.dataset.f==='t'?o.g:o.c)===k&&passa(o,b.dataset.f)).length:v.filter(o=>o.ins.includes(k)).length;b.setAttribute('aria-pressed',on);b.disabled=!n&&!on;b.querySelector('small').textContent=n});
     main.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===S.ordre));
     const sd=S.anys?O.filter(o=>!o.any&&passa(o,'a')).length:0;
@@ -96,7 +104,7 @@ function Cataleg(id,c,O){
     $('#llista').innerHTML=[...G].map(([n,{e,l}])=>`<details class="grup" ${filtrat||S.ordre!=='tipus'&&n!=='Sense data'||l.length<=16||O.length<=40?'open':''}><summary><h3>${t(n)}</h3><span>${l.length}${e?`, ${e}`:''}</span></summary><ul class="llista obres">${l.map(o=>fila(o,qui.length)).join('')}</ul></details>`).join('');
   }
   f.oninput=()=>{S.q=f.value;refes()};
-  $('.filtres').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)S.ordre=b.dataset.o;else{const s=S[b.dataset.f],k=b.dataset.f!=='i'?b.dataset.k:+b.dataset.k;s.delete(k)||s.add(k)}refes()};
+  $('.filtres').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)S.ordre=b.dataset.o;else if(b.dataset.tot)S[b.dataset.tot].clear();else{const s=S[b.dataset.f],k=b.dataset.f!=='i'?b.dataset.k:+b.dataset.k;s.delete(k)||s.add(k)}refes()};
   $('#neteja').onclick=()=>{S.c.clear();S.t.clear();S.i.clear();S.q=f.value='';S.anys=S.rang=null;L&&L.tot();refes();f.focus({preventScroll:true})};
   if(L){$('#l-mes').onclick=()=>L.zoom(.6);$('#l-menys').onclick=()=>L.zoom(1.6);$('#l-tot').onclick=L.tot}
   refes();
@@ -108,10 +116,10 @@ function compositor(id){
   if(c.anonim) return anonimP(c);
   const con=D.compositors.filter(x=>x!==c&&x.neix<c.mor&&x.mor>c.neix).map(x=>`<a href="#/compositor/${x.id}">${x.curt}</a>`);
   const cat=Cataleg(id,c,D.obres.filter(o=>o.c===id));
-  main.innerHTML=`<article class="fitxa"><img src="img/${c.id}.jpg" onerror="this.remove()" alt="${t('Retrat de {0}',c.nom)}"><div><h1>${c.nom}</h1><p class="dades">${vida(c)}, ${c.lloc}${ETAPES.find(e=>e.id===ETAPA_DE[c.id])?` · <a class="sub" href="#/etapa/${ETAPA_DE[c.id]}">${t(ETAPES.find(e=>e.id===ETAPA_DE[c.id]).nom)}</a>`:''}</p>${radioC(c,true)}<p class="prosa">${c.text}</p><div class="wiki" id="wiki"></div>${con.length?`<p class="dades">${t('Van coincidir en vida: ')}${con.join(', ')}</p>`:''}</div><aside class="mes-info" id="mes-info"></aside></article>
+  main.innerHTML=`<article class="fitxa">${retrat(c.id,`alt="${t('Retrat de {0}',c.nom)}"`)}<div><h1>${c.nom}</h1><p class="dades">${vida(c)}, ${c.lloc}${ETAPES.find(e=>e.id===ETAPA_DE[c.id])?` · <a class="sub" href="#/etapa/${ETAPA_DE[c.id]}">${t(ETAPES.find(e=>e.id===ETAPA_DE[c.id]).nom)}</a>`:''}</p>${radioC(c,true)}<p class="prosa" id="entrada"></p><div class="wiki" id="wiki"></div>${con.length?`<p class="dades">${t('Van coincidir en vida: ')}${con.join(', ')}</p>`:''}</div><aside class="mes-info" id="mes-info"></aside></article>
   ${cat.html}`;
   cat.munta();
-  completa(id,d=>{$('#wiki').innerHTML=viqui(d.bio);
+  completa(id,d=>{const [a,r]=entrada(d.bio);$('#entrada').innerHTML=entradaH(d.bio);$('#wiki').innerHTML=viqui(r);
     $('#mes-info').innerHTML=plegats(t('Webs i arxius'),d.webs?.map(w=>`<li>${fora(w.u,esc(w.n))}</li>`))+plegats(t('Llibres i pel·lícules'),d.mes?.map(m=>`<li>${fora(m.u,esc(m.n))}<small>${[m.q,m.d].filter(Boolean).map(esc).join(', ')}</small></li>`))+plegats(t('Guies i crítiques'),d.guies?.map(g=>`<li>${fora(g.u,esc(g.e))}<small>${esc(g.m)}</small></li>`))});
   return c.nom;
 }
@@ -174,13 +182,13 @@ function compara(o){
 function paginaObra(id){
   const o=obra(id); if(!o) return noHiEs();
   const G2=Guia.obres[id], c=comp(o.c), a=1905, b=2025, x=y=>(y-a)/(b-a)*100;
-  main.innerHTML=`<div class="obra-cap">${autorH(o)}<h1>${o.titol}</h1><p class="dades">${[o.cat,anyO(o)].filter(Boolean).join(', ')}${o.wd?` <a class="alcrono" href="#/cronologia/compositors/${o.wd[0]}">${t('Mira-la a la cronologia')}</a>`:''}</p>${o.text&&!G2?`<p class="prosa">${o.text}</p>`:''}${G2?`${tria3()}<div class="prosa">${perNivells(G2)}</div>`:''}${G2?'':'<div class="wiki" id="wiki"></div>'}</div>
+  main.innerHTML=`<div class="obra-cap">${autorH(o)}<h1>${o.titol}</h1><p class="dades">${[o.cat,anyO(o)].filter(Boolean).join(', ')}${o.wd?` <a class="alcrono" href="#/cronologia/compositors/${o.wd[0]}">${t('Mira-la a la cronologia')}</a>`:''}</p>${!G2?'<p class="prosa" id="entrada"></p>':''}${G2?`${tria3()}<div class="prosa">${perNivells(G2)}</div>`:''}${G2?'':'<div class="wiki" id="wiki"></div>'}</div>
   ${G2?`<section class="parts"><h2>${t("Què has d'escoltar")}</h2><ol>${o.movs.map((n,i)=>`<li>${tocaP(G2.millor,i,t('Escolta {0}',n))}<div><h3>${n}</h3>${perNivells(G2.parts[i])}</div></li>`).join('')}</ol></section>`:''}
   <div class="eix" aria-label="${t('Versions per any')}">${[1925,1950,1975,2000].map(y=>`<span style="left:${x(y)}%">${y}</span>`).join('')}${o.grav.filter(g=>!g.reed).map(g=>`<button class="${g.font}" data-g="#${g.k}" style="left:${x(g.any)}%" aria-label="${t('Escolta {0}',principal(g)+', '+g.any)}"><em>${principal(g)}, ${g.any}</em></button>`).join('')}</div>
   <div class="full"><div><h2>${t('Versions')}</h2>${o.grav.map(g=>`<div class="ver" data-v="#${g.k}"><button class="toca" data-g="#${g.k}" aria-label="${t('Escolta {0}',principal(g)+', '+g.any)}">${icona(PLAY)}</button><div>${dorAvis(g)}<span class="any">${g.font==='ia'?t('{0}, àudio lliure',g.any):[anyG(g),g.segell,'YouTube'].filter(Boolean).join(', ')}</span><span class="qui">${enll(g.interp[0])}</span><span class="amb">${g.interp.slice(1).map(enll).join('; ')}</span>${G2?.versions[g.id]?`<span class="nota">${G2.versions[g.id]}</span>`:g.nota?`<span class="nota">${g.nota}</span>`:''}</div></div>`).join('')}</div>
   <div><h2>${t('Parts')}</h2><p class="ajuda" id="ajuda"></p><ol class="movs" id="movs"></ol></div></div>${compara(o)}${G2?`<p class="prosa prova"><b>${t('Prova això.')}</b> ${G2.prova}</p><section class="despres"><h2>${t('I després')}</h2><ul>${G2.despres.map(([k,t])=>`<li><a href="#/obra/${k}"><b>${obra(k).titol}</b></a>, ${comp(obra(k).c).curt}<br>${t}</li>`).join('')}</ul></section>`:''}<section class="critiques" id="critiques"></section>${G2?fonts(G2.fonts):''}`;
   if(!o.grav.length){main.querySelector('.eix')?.remove();main.querySelector('.full').outerHTML=`<p class="sense-v">${t('Encara no n\'hem trobat cap versió per escoltar.')}</p>`}
-  completa(c.id,d=>{const x=d.obres?.[id];if(!x)return;if(!G2)$('#wiki').innerHTML=viqui(x);$('#critiques').innerHTML=enllacos(t('Crítiques i guies de discos'),x.r?.map(g=>`<li>${fora(g.u,esc(g.m))}<small>${esc(g.e[0].toUpperCase()+g.e.slice(1))}</small></li>`))});
+  completa(c.id,d=>{const x=d.obres?.[id];if(!x)return;if(!G2){const [a,r]=entrada(x);$('#entrada').innerHTML=entradaH(x);$('#wiki').innerHTML=viqui(r)}$('#critiques').innerHTML=enllacos(t('Crítiques i guies de discos'),x.r?.map(g=>`<li>${fora(g.u,esc(g.m))}<small>${esc(g.e[0].toUpperCase()+g.e.slice(1))}</small></li>`))});
   return o.titol+', '+(o.recull?.nom||c.curt);
 }
 /* ---------- Intèrprets: cerca, rol i ordre a l'adreça (#/interprets/q=…&rol=…&o=…), llista pintada per trams ---------- */
@@ -365,7 +373,7 @@ function ruta(){
   if(cal){const h=location.hash;main.innerHTML=`<div class="espera" aria-busy="true"><p>${window.t('Carregant…')}</p></div>`;tanca();
     cal.then(()=>{if(location.hash===h)ruta()},()=>{if(location.hash===h)main.innerHTML=`<h1>${window.t('No s\'ha pogut carregar')}</h1><p class="dades">${window.t('Torna-ho a provar d\'aquí a una estona.')}</p>`});return}
   const tit=!t?HUBS.inici():t==='portada'?inici():t==='compositor'?compositor(id):t==='obra'?paginaObra(id):t==='cronologia'?(id==='obres'?Nuvol.pagina():Mapa.pagina(hh.split('/')[3])):t==='mapa-antic'?mapaAntic(id):t==='etapa'?etapa(id):t==='interprets'?interprets():t==='interpret'?interpret(id):t==='com-funciona'?comFunciona():t==='arxiu'||t==='explorador'?Arxiu.pagina(hh.slice(t.length+3)):window.HUBS?.[t]?HUBS[t](id):noHiEs();
-  document.title=tit; tanca(); marca();
+  document.title=tit; tanca(); marca(); document.body.classList.toggle('a-inici',!t);
   const sec={'':'inici',arxiu:'explorador',interpret:'interprets',compositor:'compositors',etapa:'epoques'}[t]??t;
   document.querySelectorAll('.cap nav a').forEach(a=>a.getAttribute('href').split(/[/?]/)[1]===sec?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('#mn-b').classList.toggle('actiu',!!$('#mn-sub a[aria-current]'));obreExp(false);
@@ -421,7 +429,7 @@ function toca(g,i=0){
     tocaYT(p.v);
   }
   if('mediaSession' in navigator&&g.font==='ia'){
-    navigator.mediaSession.metadata=new MediaMetadata({title:mov||o.titol,artist:principal(g),album:comp(o.c).curt+': '+o.titol,artwork:[{src:new URL('img/'+o.c+'.jpg',location).href}]});
+    navigator.mediaSession.metadata=new MediaMetadata({title:mov||o.titol,artist:principal(g),album:comp(o.c).curt+': '+o.titol,artwork:RETRATS.has(o.c)?[{src:new URL('img/'+o.c+'.jpg',location).href}]:[]});
   }
   estat(true); mida();
 }

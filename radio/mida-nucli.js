@@ -1,12 +1,12 @@
 /* Nucli comú de la ràdio a mida (pàgina /radio/ i barra de la web): catàleg, tria, sorteig i panell.
    Normes: obres senceres, mai dues seguides del mateix compositor, cap obra repetida a la sessió
    ni de les escoltades els últims 14 dies (localStorage radioMida, per clau estable k del catàleg).
-   La tria es desa amb ids estables, mai índexs: mida=1&epoca=barroc,…&c=bach,…&ins=Orgue,…&gen=Cantata,…&nomes=1&pc=1&dona=1&dor=1
+   La tria es desa amb ids estables, mai índexs: mida=1&epoca=barroc,…&c=bach,…&ins=Orgue,…&gen=Cantata,…&nomes=1&pc=1&dona=1&dor=1&veu=v|i
    (nomes: només obres sense cap instrument fora de la tria). A /radio/ va a l'adreça; a tots dos llocs, a localStorage radioMidaTria.
    Dades (format a scripts/radio-graella.py): cataleg.json i p/NN.json, NN = n % np. base = camí fins a radio/. Depèn d'ETAPES (linia.js). */
 function MidaNucli(base){
   let CAT=null,carregant=null;const PF=new Map;
-  const F={ep:new Set,c:new Set,ins:new Set,gen:new Set,tr:new Set,nomes:false,pc:false,dona:false,dor:false};
+  const F={ep:new Set,c:new Set,ins:new Set,gen:new Set,tr:new Set,vc:'',nomes:false,pc:false,dona:false,dor:false};
   const net=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const E=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
   const fmt=n=>n.toLocaleString(LOC);
@@ -19,19 +19,19 @@ function MidaNucli(base){
   /* Filtre: dins d'una categoria, O (Barroc o Classicisme); entre categories, I. Els compositors triats restringeixen (Barroc + Mozart = cap) */
   function tria(){
     const C=CAT.compositors,ep=F.ep,cs=new Set([...F.c].map(id=>CAT.ci.get(id)).filter(i=>i!=null)),
-      ins=new Set([...F.ins].map(n=>CAT.instruments.indexOf(n)).filter(i=>i>=0)),gen=new Set([...F.gen].map(n=>CAT.generes.indexOf(n)).filter(i=>i>=0)),trs=new Set([...F.tr].map(n=>CAT.territoris.indexOf(n)).filter(i=>i>=0)),l=[];
+      ins=new Set([...F.ins].map(n=>CAT.instruments.indexOf(n)).filter(i=>i>=0)),gen=new Set([...F.gen].map(n=>CAT.generes.indexOf(n)).filter(i=>i>=0)),trs=new Set([...F.tr].map(n=>CAT.territoris.indexOf(n)).filter(i=>i>=0)),vz=new Set(['Veu','Cor'].map(n=>CAT.instruments.indexOf(n)).filter(i=>i>=0)),l=[];
     CAT.obres.forEach((o,n)=>{const c=C[o[0]],e=o[6]!=null&&CAT.etapes?CAT.etapes[o[6]]:c[5],t=o[7]??c[6]; // etapa i territori propis (obres d'Anònim) o els del compositor
-      if((!ep.size||ep.has(e))&&(!cs.size||cs.has(o[0]))&&(!ins.size||(F.nomes?o[2].length&&o[2].every(i=>ins.has(i)):o[2].some(i=>ins.has(i))))&&(!gen.size||gen.has(o[1]))&&(!F.pc||t===CAT.pc)&&(!F.tr.size||trs.has(t))&&(!F.dona||c[7])&&(!F.dor||o[4]))l.push(n)});
+      if((!ep.size||ep.has(e))&&(!cs.size||cs.has(o[0]))&&(!ins.size||(F.nomes?o[2].length&&o[2].every(i=>ins.has(i)):o[2].some(i=>ins.has(i))))&&(!gen.size||gen.has(o[1]))&&(!F.pc||t===CAT.pc)&&(!F.tr.size||trs.has(t))&&(!F.dona||c[7])&&(!F.dor||o[4])&&(!F.vc||(F.vc==='v')===o[2].some(i=>vz.has(i))))l.push(n)});
     return l;
   }
 
   /* Tria <-> text (adreça o localStorage) */
   function llegeix(q){const l=k=>(q.get(k)||'').split(',').filter(Boolean);
-    F.ep=new Set(l('epoca'));F.c=new Set(l('c'));F.ins=new Set(l('ins'));F.gen=new Set(l('gen'));F.tr=new Set(l('tr'));F.nomes=q.get('nomes')==='1';F.pc=q.get('pc')==='1';F.dona=q.get('dona')==='1';F.dor=q.get('dor')==='1';
+    F.ep=new Set(l('epoca'));F.c=new Set(l('c'));F.ins=new Set(l('ins'));F.gen=new Set(l('gen'));F.tr=new Set(l('tr'));F.nomes=q.get('nomes')==='1';F.pc=q.get('pc')==='1';F.dona=q.get('dona')==='1';F.dor=q.get('dor')==='1';F.vc=['v','i'].includes(q.get('veu'))?q.get('veu'):'';
     return q.has('mida')&&q.get('mida')!=='0'}
   function cadena(){const q=new URLSearchParams();q.set('mida','1');
     for(const [k,s] of [['epoca',F.ep],['c',F.c],['ins',F.ins],['gen',F.gen],['tr',F.tr]])if(s.size)q.set(k,[...s].join(','));
-    if(F.nomes&&F.ins.size)q.set('nomes','1');for(const k of ['pc','dona','dor'])if(F[k])q.set(k,'1');
+    if(F.nomes&&F.ins.size)q.set('nomes','1');for(const k of ['pc','dona','dor'])if(F[k])q.set(k,'1');if(F.vc)q.set('veu',F.vc);
     return q.toString().replace(/%2C/g,',')}
   const desa=()=>{try{localStorage.radioMidaTria=cadena()}catch{}};
   const recupera=()=>{try{llegeix(new URLSearchParams(localStorage.radioMidaTria||''))}catch{}};
@@ -44,7 +44,7 @@ function MidaNucli(base){
       <div class="md-fila cmp"><span class="md-t">${t('Compositors/es')}</span><div class="cmp-xips">${cs.map(id=>xip('c',id,CAT.compositors[CAT.ci.get(id)][2])).join('')}</div><div class="cmp-q"><input id="md-q" type="search" placeholder="${t('Afegeix un compositor/a')}" autocomplete="off" aria-label="${t('Afegeix un compositor o compositora')}"><div class="cmp-res" id="md-res" role="listbox" hidden></div></div></div>
       <div class="md-fila cmp"><span class="md-t">${t('Instruments')}</span><div class="cmp-xips">${[...F.ins].map(n=>xip('ins',n,t(n))).join('')}</div><select id="md-ins" aria-label="${t('Afegeix un instrument')}"><option value="">${t('Afegeix…')}</option>${CAT.instruments.filter(n=>!F.ins.has(n)).map(n=>LANG==='en'?`<option value="${E(n)}">${E(t(n))}</option>`:`<option>${E(n)}</option>`).join('')}</select>${F.ins.size?`<button class="md-tog" data-b="nomes" aria-pressed="${F.nomes}">${F.ins.size>1?t('Només aquests'):t('Només aquest')}</button>`:''}</div>
       <div class="md-fila cmp"><span class="md-t">${t('Gènere')}</span><div class="cmp-xips">${[...F.gen].map(g=>xip('gen',g,t(g))).join('')}</div><select id="md-gen" aria-label="${t('Afegeix un gènere')}"><option value="">${t('Afegeix…')}</option>${CAT.gens.filter(([g])=>!F.gen.has(g)).map(([g])=>LANG==='en'?`<option value="${E(g)}">${E(t(g))}</option>`:`<option>${E(g)}</option>`).join('')}</select></div>
-      <div class="md-fila">${F.tr.size?`<div class="cmp-xips">${[...F.tr].map(x=>xip('tr',x,t(x))).join('')}</div>`:''}<button class="md-tog" data-b="pc" aria-pressed="${F.pc}">${t('Països Catalans')}</button><button class="md-tog" data-b="dona" aria-pressed="${F.dona}">${t('Compositores')}</button><button class="md-tog" data-b="dor" aria-pressed="${F.dor}">Diapason d'Or</button></div>
+      <div class="md-fila">${F.tr.size?`<div class="cmp-xips">${[...F.tr].map(x=>xip('tr',x,t(x))).join('')}</div>`:''}<button class="md-tog" data-vc="v" aria-pressed="${F.vc==='v'}">${t('Vocal')}</button><button class="md-tog" data-vc="i" aria-pressed="${F.vc==='i'}">${t('Instrumental')}</button><button class="md-tog" data-b="pc" aria-pressed="${F.pc}">${t('Països Catalans')}</button><button class="md-tog" data-b="dona" aria-pressed="${F.dona}">${t('Compositores')}</button><button class="md-tog" data-b="dor" aria-pressed="${F.dor}">Diapason d'Or</button></div>
       <div class="md-peu"><button class="rd-play" id="md-escolta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>${t('Escolta')}</button><span id="md-n" aria-live="polite"></span><button class="cmp-buida" id="md-net">${t('Neteja')}</button></div>`;
     const l=tria(),h=l.reduce((t,n)=>t+CAT.obres[n][3],0)/3600;
     el.querySelector('#md-n').textContent=l.length?`${fmt(l.length)} ${l.length===1?t('obra'):t('obres')}, ~${h<1?Math.max(1,Math.round(h*60))+' min':fmt(Math.round(h))+' h'}`:t('Cap obra amb aquesta tria');
@@ -56,10 +56,11 @@ function MidaNucli(base){
     const canvi=(foc)=>{h.canvi?.();pinta(el);if(foc)el.querySelector(foc)?.focus()};
     el.onclick=e=>{const b=e.target.closest('button');if(!b)return;
       if(b.dataset.ep){F.ep.has(b.dataset.ep)?F.ep.delete(b.dataset.ep):F.ep.add(b.dataset.ep);canvi(`[data-ep="${b.dataset.ep}"]`)}
+      else if(b.dataset.vc){F.vc=F.vc===b.dataset.vc?'':b.dataset.vc;canvi(`[data-vc="${b.dataset.vc}"]`)}
       else if(b.dataset.b){F[b.dataset.b]=!F[b.dataset.b];canvi(`[data-b="${b.dataset.b}"]`)}
       else if(b.dataset.treu){F[b.dataset.treu].delete(b.dataset.val);canvi()}
       else if(b.dataset.posa){F.c.add(b.dataset.posa);canvi('#md-q')}
-      else if(b.id==='md-net'){for(const k of ['ep','c','ins','gen','tr'])F[k].clear();F.nomes=F.pc=F.dona=F.dor=false;canvi()}
+      else if(b.id==='md-net'){for(const k of ['ep','c','ins','gen','tr'])F[k].clear();F.nomes=F.pc=F.dona=F.dor=false;F.vc='';canvi()}
       else if(b.id==='md-escolta')h.escolta()};
     el.onchange=e=>{if(e.target.id==='md-ins'&&e.target.value){F.ins.add(e.target.value);canvi('#md-ins')}else if(e.target.id==='md-gen'&&e.target.value){F.gen.add(e.target.value);canvi('#md-gen')}};
     el.oninput=e=>{if(e.target.id!=='md-q')return;const w=net(e.target.value).split(/\s+/).filter(Boolean),r=el.querySelector('#md-res');

@@ -1,9 +1,8 @@
 {
-  // classica.allr.cat: Worker amb fitxers estàtics (dist/ el fa desplega.sh).
-  // En proves: tancada amb contrasenya (secret CLAU). Sense CLAU, no entra ningú.
+  // cecilia.allr.cat: només fitxers estàtics (dist/ el fa construeix.sh), sense codi: les peticions no compten per al límit de Workers.
+  // classica.allr.cat hi redirigeix amb una regla de redirecció de Cloudflare (zona allr.cat > Rules); el domini es manté aquí perquè tingui DNS.
   "name": "classica",
   "compatibility_date": "2026-12-20",
-  "main": "src/worker.js",
-  "assets": { "directory": "./dist", "binding": "ASSETS", "html_handling": "auto-trailing-slash", "run_worker_first": true },
+  "assets": { "directory": "./dist", "html_handling": "auto-trailing-slash" },
   "routes": [{ "pattern": "classica.allr.cat", "custom_domain": true }, { "pattern": "cecilia.allr.cat", "custom_domain": true }]
 }

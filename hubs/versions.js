@@ -54,7 +54,7 @@ HUBS.versions=id=>{
   const S=llegeix(id);
   const opt=(l,v)=>l.map(([k,n])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(n)}</option>`).join('');
   main.innerHTML=`<div class="ep vs"><h1>${t('Versions')}</h1>
-  <p class="dades">${fl(C.n,'versió','versions')} · ${t("{0} amb Diapason d'Or",milP(C.dor))} · ${fl(C.segs.size,'segell','segells')} · ${t("de l'any {0} a l'any {1}",C.mn,C.mx)}</p>
+  <p class="dades">${fl(C.n,'versió','versions')} · ${t("{0} amb Diapason d'Or",milP(C.dor))} · ${fl(C.segs.size,'segell','segells')}</p>
   <div class="vs-ctl">
     <label class="vs-q"><span class="vh">${t('Cerca')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input type="search" autocomplete="off" placeholder="${t('Obra, compositor/a o intèrpret')}" value="${esc(S.q)}"></label>
     <div class="vs-f">

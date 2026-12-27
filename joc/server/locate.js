@@ -1,6 +1,7 @@
-// Which file answers a request. /en/... is the same file without the prefix, as in src/worker.js.
+// Which file answers a request. /en/... is the same file without the prefix. The
+// original site copies them to dist/en instead (scripts/angles.py).
 
-// Same exclusions as desplega.sh
+// Same exclusions as construeix.sh
 const PRIVATE_NAMES = new Set([
   'scripts',
   'dist',

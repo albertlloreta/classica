@@ -39,7 +39,7 @@ HUBS.compositors=()=>{
   const desa=()=>{const p=new URLSearchParams();if(S.q)p.set('q',S.q);if(S.e.size)p.set('e',[...S.e].join(','));if(S.t.size)p.set('t',[...S.t].join(','));
     if(S.s)p.set('s',S.s);if(S.esc)p.set('esc','1');if(S.o!=='cog')p.set('o',S.o);if(S.v==='g')p.set('v','g');
     history.replaceState(null,'','#/compositors'+(p.size?'/'+p.toString().replace(/%2C/g,','):''))};
-  const cara=x=>`<span class="cp-cara" aria-hidden="true">${esc(x.k.charAt(0).toUpperCase())}<img src="img/${x.id}.jpg" alt="" loading="lazy" onerror="this.remove()"></span>`;
+  const cara=x=>`<span class="cp-cara" aria-hidden="true">${esc(x.k.charAt(0).toUpperCase())}${retrat(x.id,'alt="" loading="lazy"')}</span>`;
   const fila=x=>{const c=x.c;return `<li>${cara(x)}<div class="cp-qui"><a href="#/compositor/${c.id}">${esc(c.nom)}</a><small>${vida(c)}${c.lloc?', '+esc(c.lloc):''}</small></div>`
     +`<span class="cp-dd">${x.e?`<a class="cp-ep" href="#/etapa/${x.e}">${esc(t(etN(x.e)))}</a>`:''}<span class="cp-n">${pl(x.no,t('obra'),t('obres'))} · ${f(x.ne)} ${x.ne===1?t('escoltable'):t('escoltables')}</span></span>${radioC(c)||'<span class="cp-r0"></span>'}</li>`};
   const graella=x=>{const c=x.c;return `<li><a href="#/compositor/${c.id}">${cara(x)}<b>${esc(c.curt||c.nom)}</b></a><small>${vida(c)}</small><small>${pl(x.no,t('obra'),t('obres'))} · ${f(x.ne)} ${t('escolt.')}</small></li>`};

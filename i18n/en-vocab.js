@@ -158,7 +158,8 @@ Object.assign(EN,{
 'Polonès exiliat a París des del 1831. Va escriure gairebé només per a piano, i li va donar una veu nova.':'A Pole in exile in Paris from 1831. He wrote almost exclusively for the piano, and gave it a new voice.',
 'Pianista frustrat, crític i compositor. Va escriure per al piano i la veu com qui escriu un diari.':'Frustrated pianist, critic and composer. He wrote for the piano and the voice as if keeping a diary.',
 'El gran virtuós del piano del segle XIX, inventor del recital i del poema simfònic.':'The great piano virtuoso of the nineteenth century, inventor of the recital and of the symphonic poem.',
-'Va voler fer de l\'òpera una obra d\'art total i es va construir un teatre a mida, a Bayreuth. També va escriure pamflets antisemites.':'He set out to make opera a total work of art and built himself a theatre to suit, in Bayreuth. He also wrote antisemitic pamphlets.',
+'Va voler fer de l\'òpera una obra d\'art total i es va construir un teatre a mida, a Bayreuth. També va escriure pamflets antisemites.':'He set out to make opera a total work of art and built a theatre for it in Bayreuth.',
+'Va voler fer de l\'òpera una obra d\'art total i es va construir un teatre a mida, a Bayreuth.':'He set out to make opera a total work of art and built a theatre for it in Bayreuth.',
 'El gran nom de l\'òpera italiana del segle XIX. Va estrenar Falstaff, l\'última, quan tenia gairebé vuitanta anys.':'The great name of nineteenth-century Italian opera. He premiered Falstaff, his last, when he was almost eighty.',
 'Organista i mestre que va arribar tard a la simfonia. Les va revisar tant que de moltes n\'hi ha diverses versions.':'An organist and teacher who came late to the symphony. He revised his symphonies so much that many of them exist in several versions.',
 'Va trigar més de vint anys a acabar la primera simfonia, amb l\'ombra de Beethoven al damunt.':'He took more than twenty years to finish his First Symphony, with Beethoven\'s shadow hanging over him.',
@@ -183,7 +184,7 @@ Object.assign(EN,{
 /* Llocs de naixement i mort (dades/index.json, compositors[].lloc, «Naixement – Mort»), via enComp(). Etiqueta anglesa de Wikidata (P19/P20) o a mà;
    només els que canvien. Mapa a part per no barrejar-los amb els textos d'interfície. */
 window.ENLLOC={
-'Alacant':'Alicante',
+
 'Alger':'Algiers',
 'Avinyó':'Avignon',
 'Berlín':'Berlin',
@@ -238,13 +239,13 @@ window.ENLLOC={
 'Regne de França':'Kingdom of France',
 'Reial Monestir de Santa Maria de Poblet':'Poblet Monastery',
 'Roma':'Rome',
-'Sagunt':'Sagunto',
+
 'Sant Petersburg':'Saint Petersburg',
 'Sevilla':'Seville',
 'Timòixivka':'Tymoshivka',
 'Txístopol':'Chistopol',
 'Tòquio':'Tokyo',
-'València':'Valencia',
+
 'Varsòvia':'Warsaw',
 'Venècia':'Venice',
 'Viena':'Vienna',

@@ -1,12 +1,12 @@
 /* Cronologia d'un compositor: una fila per tipus d'obra, una columna per any. Els anys visibles filtren la llista. */
 const ETAPES=[
-  {id:'medieval',nom:t('Edat mitjana'),a:800,b:1400,anys:t('fins al 1400'),text:t('Del cant gregorià a la polifonia de Notre-Dame i l\'ars nova de Machaut.')},
-  {id:'renaixement',nom:t('Renaixement'),a:1400,b:1600,anys:'1400–1600',text:t('La polifonia vocal arriba al punt més alt: misses, motets i madrigals.')},
-  {id:'barroc',nom:t('Barroc'),a:1600,b:1750,anys:'1600–1750',text:t('Del naixement de l\'òpera a les grans passions i els concerts per a solista.')},
-  {id:'classicisme',nom:t('Classicisme'),a:1750,b:1820,anys:'1750–1820',text:t('Es fixen la simfonia, la sonata i el quartet de corda.')},
-  {id:'romanticisme',nom:t('Romanticisme'),a:1820,b:1860,anys:'1820–1860',text:t('La cançó, les peces per a piano, el virtuosisme i l\'òpera romàntica.')},
+  {id:'medieval',nom:t('Edat mitjana'),a:800,b:1400,anys:t('fins al 1400'),text:t('Cant gregorià, cançó de trobadors, polifonia de Notre-Dame i ars nova.')},
+  {id:'renaixement',nom:t('Renaixement'),a:1400,b:1600,anys:'1400–1600',text:t('Polifonia vocal: misses, motets, madrigals i cançons. Comença la música impresa.')},
+  {id:'barroc',nom:t('Barroc'),a:1600,b:1750,anys:'1600–1750',text:t('Òpera, oratori, passions, concerts i suites, amb el baix continu com a base.')},
+  {id:'classicisme',nom:t('Classicisme'),a:1750,b:1820,anys:'1750–1820',text:t('Simfonia, sonata, quartet de corda i concert per a piano, amb Viena com a centre.')},
+  {id:'romanticisme',nom:t('Romanticisme'),a:1820,b:1860,anys:'1820–1860',text:t('Lied, peces breus per a piano, virtuosisme i òpera romàntica.')},
   {id:'tarda',nom:t('Romanticisme tardà'),a:1860,b:1900,anys:'1860–1900',text:t('Orquestres més grans i escoles nacionals a Rússia, Bohèmia, els països nòrdics i la península Ibèrica.')},
-  {id:'segle-xx',nom:t('Segles XX i XXI'),a:1900,b:2030,anys:t('des del 1900'),text:t('De Debussy i Stravinski a Xostakóvitx i Mompou: cadascú hi busca un llenguatge propi.')}];
+  {id:'segle-xx',nom:t('Segles XX i XXI'),a:1900,b:2030,anys:t('des del 1900'),text:t('Impressionisme, atonalitat, neoclassicisme, serialisme i minimalisme.')}];
 const ETAPA_DE={};for(const [e,l] of Object.entries({barroc:'monteverdi vivaldi bach handel',classicisme:'haydn mozart beethoven',romanticisme:'schubert mendelssohn chopin schumann liszt wagner verdi',tarda:'bruckner brahms mussorgski txaikovski dvorak mahler albeniz granados sibelius rakhmaninov','segle-xx':'debussy ravel falla bartok stravinski prokofiev mompou xostakovitx'}))for(const c of l.split(' '))ETAPA_DE[c]=e;
 /* Escala del temps comprimida al principi: [any, fracció] */
 const ESC_T=[[1100,0],[1400,.07],[1600,.2],[2030,1]];

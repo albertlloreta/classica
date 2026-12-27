@@ -25,7 +25,7 @@ body.amb-arxiu .peu{display:none}
 .ax-cols{display:grid;grid-template-columns:minmax(200px,.8fr) minmax(190px,.9fr) minmax(130px,.8fr) minmax(220px,1.6fr) minmax(200px,1.3fr) minmax(260px,1.6fr);gap:2px;height:calc(100vh - 170px - var(--rep));min-height:420px;overflow-x:auto;scroll-behavior:smooth}
 .ax-col{background:var(--full);overflow:auto;overscroll-behavior:contain;border-top:3px solid transparent}
 .ax-col.actiu{border-top-color:var(--vermell)}
-.ax-col h2{position:sticky;top:0;z-index:1;background:var(--full);font:600 13px/1 var(--txt);text-transform:uppercase;letter-spacing:.08em;color:var(--suau);padding:12px 12px 8px;border-bottom:1px solid var(--fons)}
+.ax-col h2{position:sticky;top:0;z-index:1;background:var(--full);font:600 13px/1 var(--txt);color:var(--suau);padding:12px 12px 8px;border-bottom:1px solid var(--fons)}
 .ax-col h2 span{font-weight:400}
 .ax-col ul{list-style:none;padding:0}
 .ax-it{display:grid;grid-template-columns:minmax(0,1fr) auto;overflow-wrap:break-word;column-gap:8px;width:100%;text-align:left;background:none;border:0;padding:7px 12px;line-height:1.3}
@@ -50,7 +50,7 @@ body.amb-arxiu .peu{display:none}
 .ax-g h3{font:600 14px/1.3 var(--txt);margin-bottom:6px}
 .ax-g ul{list-style:none;padding:0;font-size:14px}
 .ax-txt{font-size:14px;line-height:1.5;margin:10px 0}
-.ax-fitxa h4{font:600 13px/1 var(--txt);text-transform:uppercase;letter-spacing:.08em;color:var(--suau);margin:14px 0 6px}
+.ax-fitxa h4{font:600 13px/1 var(--txt);color:var(--suau);margin:14px 0 6px}
 .ax-crit{list-style:none;padding:0;font-size:14px}
 .ax-crit li{margin-bottom:6px}.ax-crit small{display:block;color:var(--suau);font-size:13px}
 .ax-mes{font-size:14px;text-decoration:underline;text-underline-offset:3px}
@@ -67,7 +67,7 @@ body.amb-arxiu .peu{display:none}
 .ax-ord button{background:none;border:1px solid var(--ratlla);padding:2px 7px;font-size:13px;font-weight:500;color:var(--suau)}
 .ax-ord button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:var(--full)}
 .ax-dreta{grid-column:2;grid-row:1/span 2;display:flex;flex-direction:column;align-items:flex-end;font-size:13px;color:var(--suau);white-space:nowrap;font-variant-numeric:tabular-nums}
-.ax-nv{margin-top:2px;padding:0 6px;border:1px solid var(--ratlla);border-radius:99px;font-size:13px;line-height:16px}
+.ax-nv{margin-top:2px;font-size:13px;line-height:16px}
 .ax-it.sel .ax-dreta{color:var(--fons)}.ax-it.sel .ax-nv{border-color:var(--fons)}
 /* Plegat */
 .ax-col h2{display:flex;align-items:center;flex-wrap:wrap;gap:0 6px}

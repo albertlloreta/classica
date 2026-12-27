@@ -4,7 +4,7 @@
 
 ## Català
 
-Un petit servidor de Node per al joc «Endevina l'obra». Serveix la web, també la versió anglesa a `/en/`, i també l'API del joc. No té dependències. La configuració de Cloudflare (`src/worker.js`, `wrangler.jsonc`) no canvia.
+Un petit servidor de Node per al joc «Endevina l'obra». Serveix la web, també la versió anglesa a `/en/`, i també l'API del joc. No té dependències. La configuració de Cloudflare (`construeix.sh`, `wrangler.jsonc`) només deixa fora el joc.
 
 ### Executar-lo en local
 
@@ -42,7 +42,7 @@ En servir les pàgines, aquesta còpia no envia visites a les estadístiques de 
 
 A small Node server for the "Guess the Piece" game. It serves the site, including the English version at `/en/`, and the game's API. It has no dependencies.
 
-The Cloudflare setup (`src/worker.js`, `wrangler.jsonc`) is unchanged.
+The Cloudflare setup (`construeix.sh`, `wrangler.jsonc`) only leaves the game out.
 
 ### Run it locally
 
