@@ -5,6 +5,7 @@ import { createBlocked } from './blocked.js';
 import { call, ENDED, every } from './call.js';
 import { message } from './messages.js';
 import { createPlayer } from './player.js';
+import { nameOf, showRanking } from './ranking.js';
 import { SILENT } from './shared/screens.js';
 import { load, save } from './store.js';
 import qrcode from './vendor/qrcode.js';
@@ -51,12 +52,14 @@ export async function startLaptop({ t, lang }) {
     element('so').hidden = false;
   }
 
-  function showPlayers(players) {
-    const lost = players.filter((player) => !player.contact).map((player) => player.number);
+  function showPlayers(data) {
+    const { players } = data;
+    const lost = players.filter((player) => !player.contact).map((player) => nameOf(t, player));
     element('mobils').textContent = t('Mòbils connectats: {0}', players.length - lost.length);
     element('perduts').textContent = lost.length
       ? t("S'ha perdut el contacte amb aquests mòbils: {0}", lost.join(', '))
       : '';
+    showRanking(element('classificacio'), data, { t });
   }
 
   function follow({ play, videos }) {
@@ -87,7 +90,7 @@ export async function startLaptop({ t, lang }) {
     failing = Boolean(error);
     if (error) return;
     showRoom();
-    showPlayers(data.players);
+    showPlayers(data);
     showAnswer(element('resposta'), data.answer, { t, lang });
     follow(data);
     const screen = player ? player.status() : SILENT;

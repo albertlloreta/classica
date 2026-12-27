@@ -4,12 +4,14 @@ import { call, ENDED, every } from './call.js';
 import { createGuess } from './guess.js';
 import { addSession } from './history.js';
 import { message } from './messages.js';
+import { nameOf, showRanking } from './ranking.js';
 import { tidy } from './shared/code.js';
 import { PIECES } from './shared/rules.js';
 import { FAILED, HIDDEN, MUTED, PLAYING, SILENT } from './shared/screens.js';
 import { forget, load, save } from './store.js';
 
 const STORED = 'joc.mobil';
+const NAME = 'joc.nom';
 
 export function startPhone({ t, lang, english }) {
   const element = (id) => document.getElementById(id);
@@ -54,7 +56,10 @@ export function startPhone({ t, lang, english }) {
     round = data.round;
     const canPlay = data.laptop && data.screen !== SILENT;
     const guessing = canPlay && round > 0 && !data.answer;
-    element('qui').textContent = t('Partida {0} · Mòbil {1}', room.code, data.number);
+    const own = data.players.find(({ number }) => number === data.number);
+    element('qui').textContent = t('Partida {0} · {1}', room.code, nameOf(t, own));
+    // Until the first piece, and later for whoever needs a name to be told apart
+    element('nom-entrada').hidden = round > 0 && (own.name !== '' || data.players.length === 1);
     element('ordinador').textContent = laptopText(data);
     element('ordres').hidden = !canPlay;
     element('intents').hidden = !guessing;
@@ -68,12 +73,20 @@ export function startPhone({ t, lang, english }) {
   }
 
   /** The score, and at the end of the session the best ones on this phone */
-  function showSession({ piece, total, answer }) {
+  function showSession(data) {
+    const { number, players, piece, total, answer } = data;
     element('marcador').textContent = piece
       ? t('Obra {0} de {1} · Punts: {2}', piece, PIECES, total)
       : '';
     const ended = piece === PIECES && answer !== null;
-    element('seguent').textContent = ended ? t('Una altra partida') : t('Següent');
+    const waiting = players.some(
+      (other) => other.number !== number && other.contact && !other.over,
+    );
+    if (waiting) element('seguent').textContent = t('Següent, sense esperar els altres');
+    else element('seguent').textContent = ended ? t('Una altra partida') : t('Següent');
+    const ranking = element('classificacio');
+    showRanking(ranking, data, { t, own: number });
+    if (!answer) ranking.hidden = true;
     element('final').hidden = !ended;
     if (!ended) return;
     element('total').textContent = t('Partida acabada. Punts: {0} de {1}', total, PIECES * 10);
@@ -89,6 +102,11 @@ export function startPhone({ t, lang, english }) {
     );
   }
 
+  function nameQuery() {
+    const name = load(NAME);
+    return name ? `?name=${encodeURIComponent(name)}` : '';
+  }
+
   async function enter() {
     const code = tidy(location.hash);
     if (code === wanted) return;
@@ -102,7 +120,7 @@ export function startPhone({ t, lang, english }) {
     if (saved?.code === code) {
       room = saved;
     } else {
-      const { data, error } = await call('POST', `rooms/${code}/players`);
+      const { data, error } = await call('POST', `rooms/${code}/players${nameQuery()}`);
       if (wanted !== code) return; // another code was entered meanwhile
       if (error) {
         wanted = null;
@@ -127,6 +145,13 @@ export function startPhone({ t, lang, english }) {
     event.preventDefault();
     location.replace(`#${tidy(element('codi').value)}`);
     enter();
+  });
+  element('nom').value = load(NAME);
+  element('nom-entrada').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = element('nom').value;
+    save(NAME, name);
+    ask('POST', `/name?name=${encodeURIComponent(name)}`);
   });
   element('surt').addEventListener('click', () => {
     call('DELETE', `rooms/${room.code}/players`, room.key);

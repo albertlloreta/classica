@@ -18,6 +18,13 @@ Object.assign(EN, {
   "No s'ha pogut connectar amb el servidor.": "Can't reach the server.",
   'Alguna cosa ha anat malament.': 'Something went wrong.',
 
+  // The players
+  'Mòbil {0}': 'Phone {0}',
+  Classificació: 'Scores',
+  'Punts: {0}': 'Points: {0}',
+  'sense contacte': 'no contact',
+  'encara juga': 'still playing',
+
   // The answer
   'Intèrprets: {0}': 'Performers: {0}',
 
@@ -45,7 +52,9 @@ Object.assign(EN, {
     'Listen to the piece playing on the computer, and name it.',
   "Uneix-m'hi": 'Join',
   'Surt de la partida': 'Leave the game',
-  'Partida {0} · Mòbil {1}': 'Game {0} · Phone {1}',
+  'Partida {0} · {1}': 'Game {0} · {1}',
+  'El teu nom, si hi jugueu uns quants': 'Your name, if several of you are playing',
+  'Desa el nom': 'Save the name',
   "Clica «Activa el so» a l'ordinador.": 'Click “Turn on the sound” on the computer.',
   "L'ordinador està a punt.": 'The computer is ready.',
   "L'obra encara no sona. Si no comença, clica el vídeo de l'ordinador.":
@@ -79,9 +88,9 @@ Object.assign(EN, {
   'Equivocat: {0}': 'Wrong: {0}',
   'Ja saps: {0}': 'You know: {0}',
   'Obres possibles: {0}': 'Possible pieces: {0}',
+  'Següent, sense esperar els altres': 'Next, without waiting for the others',
   'Obra {0} de {1} · Punts: {2}': 'Piece {0} of {1} · Points: {2}',
   'Partida acabada. Punts: {0} de {1}': 'Game over. Points: {0} of {1}',
-  'Punts: {0}': 'Points: {0}',
   'Les teves millors partides en aquest mòbil': 'Your best games on this phone',
   'Una altra partida': 'Another game',
   Comença: 'Start',

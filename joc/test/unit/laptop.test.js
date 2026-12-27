@@ -14,7 +14,7 @@ const state = (more) => ({
   answer: null,
   ...more,
 });
-const player = (number, contact) => ({ number, contact });
+const player = (number, contact) => ({ number, name: '', total: 0, over: false, contact });
 let answers, requests;
 
 beforeEach(() => {
@@ -84,10 +84,15 @@ test('shows how many phones there are, and which have lost contact', async () =>
   await start();
   expect(text('mobils')).toBe('t(Mòbils connectats: {0}|0)');
   expect(text('perduts')).toBe('');
+  expect(visible('classificacio')).toBe(false);
   answers['GET rooms/CDFG'] = state({ players: [1, 2, 3].map((n) => player(n, n === 2)) });
   await nextTurn();
   expect(text('mobils')).toBe('t(Mòbils connectats: {0}|1)');
-  expect(text('perduts')).toBe("t(S'ha perdut el contacte amb aquests mòbils: {0}|1, 3)");
+  expect(text('perduts')).toBe(
+    "t(S'ha perdut el contacte amb aquests mòbils: {0}|t(Mòbil {0}|1), t(Mòbil {0}|3))",
+  );
+  expect(visible('classificacio')).toBe(true);
+  expect(document.querySelectorAll('#classificacio li')).toHaveLength(3);
 });
 
 test('draws the QR code only once for each game', async () => {

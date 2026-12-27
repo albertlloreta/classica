@@ -29,6 +29,10 @@ const TEXTS = {
     leave: 'Surt de la partida',
     phones: (n) => `Mòbils connectats: ${n}`,
     who: (code, n) => `Partida ${code} · Mòbil ${n}`,
+    saveName: 'Desa el nom',
+    playerScore: (name) => `${name} · Punts: 0`,
+    stillPlaying: (name) => `${name} · Punts: 0 · encara juga`,
+    nextNow: 'Següent, sense esperar els altres',
     silent: "Clica «Activa el so» a l'ordinador.",
     found: 'Variacions Goldberg',
     chosen: 'Has triat: Variacions Goldberg (Johann Sebastian Bach · BWV 988)',
@@ -60,6 +64,10 @@ const TEXTS = {
     leave: 'Leave the game',
     phones: (n) => `Phones connected: ${n}`,
     who: (code, n) => `Game ${code} · Phone ${n}`,
+    saveName: 'Save the name',
+    playerScore: (name) => `${name} · Points: 0`,
+    stillPlaying: (name) => `${name} · Points: 0 · still playing`,
+    nextNow: 'Next, without waiting for the others',
     silent: 'Click “Turn on the sound” on the computer.',
     found: 'Goldberg Variations',
     chosen: 'You chose: Goldberg Variations (Johann Sebastian Bach · BWV 988)',
@@ -319,3 +327,47 @@ for (const [laptopLang, phoneLang] of [
     await expect(phone.locator('#codi')).toHaveValue('XXX');
   });
 }
+
+test('two players in one game, one in each language', async ({ browser }) => {
+  const { page: laptop, code } = await openLaptop(browser, 'ca');
+  const join = async (lang, name) => {
+    const page = await openPhone(browser, lang, `#${code}`);
+    const press = (button) => page.getByRole('button', { name: button, exact: true }).click();
+    await page.locator('#nom').fill(name);
+    await press(TEXTS[lang].saveName);
+    await expect(page.locator('#qui')).toContainText(name);
+    return { page, press, scores: page.locator('#classificacio li'), says: TEXTS[lang] };
+  };
+  const anna = await join('ca', 'Anna');
+  const paul = await join('en', 'Paul');
+  await expect(laptop.locator('#classificacio li')).toHaveText([
+    TEXTS.ca.playerScore('Anna'),
+    TEXTS.ca.playerScore('Paul'),
+  ]);
+
+  await laptop.getByRole('button', { name: TEXTS.ca.turnOn }).click();
+  await anna.press(anna.says.start);
+  await expect(paul.page.locator('#ordinador')).toHaveText(paul.says.playing);
+
+  // Paul sees the answer, and Anna, who is still guessing, does not
+  await paul.press(paul.says.giveUp);
+  await expect(paul.scores).toHaveText([
+    paul.says.stillPlaying('Anna'),
+    paul.says.playerScore('Paul'),
+  ]);
+  await expect(paul.page.locator('#resposta')).toBeVisible();
+  await expect(paul.page.getByRole('button', { name: paul.says.nextNow })).toBeVisible();
+  await expect(anna.page.locator('#resposta')).toBeHidden();
+  await expect(laptop.locator('#resposta')).toBeHidden();
+
+  await anna.press(anna.says.giveUp);
+  await expect(anna.scores).toHaveText([
+    anna.says.playerScore('Anna'),
+    anna.says.playerScore('Paul'),
+  ]);
+  await expect(laptop.locator('#resposta')).toBeVisible();
+
+  await paul.press(paul.says.next);
+  await expect(anna.page.locator('#ordinador')).toHaveText(anna.says.playing);
+  await expect(anna.page.locator('#resposta')).toBeHidden();
+});

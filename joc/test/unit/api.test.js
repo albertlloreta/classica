@@ -48,6 +48,15 @@ test('a laptop and a phone share a game', () => {
     data: { players: [{ number: 1, contact: true }] },
   });
   expect(ask('GET', room, phone)).toMatchObject({ status: 200, data: { number: 1, laptop: true } });
+  const named = ask('POST', `${room}/players?name=Anna%20B`).data;
+  expect(ask('GET', room, laptop).data).toMatchObject({
+    players: [{ name: '' }, { name: 'Anna B' }],
+  });
+  expect(ask('POST', `${room}/name?name=Pau`, named)).toMatchObject({
+    status: 200,
+    data: { number: 2, players: [{ name: '' }, { name: 'Pau' }] },
+  });
+  expect(ask('POST', `${room}/name`, named).data).toMatchObject({ players: [{}, { name: '' }] });
   expect(ask('DELETE', `${room}/players`, phone)).toEqual({ status: 200, data: {} });
   expect(ask('GET', room, phone)).toEqual(error(403, 'wrong_key'));
   expect(ask('GET', room)).toEqual(error(403, 'wrong_key'));

@@ -6,8 +6,17 @@ import { ANSWER } from '../youtube.js';
 import { fakeServer, openPage, t, text, visible } from '../pages.js';
 
 const CONNECTED = "t(L'ordinador està a punt.)";
+const player = (number, more) => ({
+  number,
+  name: '',
+  total: 0,
+  over: false,
+  contact: true,
+  ...more,
+});
 const state = (more) => ({
   number: 1,
+  players: [player(more?.number ?? 1)],
   laptop: true,
   round: 0,
   screen: 'ready',
@@ -92,7 +101,7 @@ describe('without a code', () => {
 describe('with the code of the QR', () => {
   test('joins by itself and says who and where it is', async () => {
     await start('#CDFG');
-    expect(text('qui')).toBe('t(Partida {0} · Mòbil {1}|CDFG|1)');
+    expect(text('qui')).toBe('t(Partida {0} · {1}|CDFG|t(Mòbil {0}|1))');
     expect(text('ordinador')).toBe(CONNECTED);
     expect(text('problema')).toBe('');
     expect(JSON.parse(localStorage.getItem('joc.mobil'))).toEqual({ code: 'CDFG', key: 'k1' });
@@ -122,7 +131,7 @@ describe('with the code of the QR', () => {
     location.hash = '#WXYT';
     await settle();
     await settle();
-    expect(text('qui')).toBe('t(Partida {0} · Mòbil {1}|WXYT|4)');
+    expect(text('qui')).toBe('t(Partida {0} · {1}|WXYT|t(Mòbil {0}|4))');
   });
 
   test('asks for a code again when the address loses it', async () => {
@@ -438,5 +447,75 @@ describe('the session', () => {
     await shows({ round: 10, piece: 10, total: 7, answer: ANSWER });
     await shows({ round: 20, piece: 10, total: 7, answer: ANSWER });
     expect(best()).toHaveLength(2);
+  });
+});
+
+describe('several players', () => {
+  const shows = async (more) => {
+    answers['GET rooms/CDFG'] = state(more);
+    await settle();
+  };
+  const saveName = async (name) => {
+    document.getElementById('nom').value = name;
+    document.getElementById('nom-entrada').dispatchEvent(new Event('submit', { cancelable: true }));
+    await settle(0);
+  };
+
+  test('a name is sent, seen at once, and remembered for the next game', async () => {
+    await start('#CDFG');
+    expect(document.getElementById('nom').value).toBe('');
+    answers['POST rooms/CDFG/name?name=Anna%20%26%20Pau'] = state({
+      players: [player(1, { name: 'Anna & Pau' })],
+    });
+    await saveName('Anna & Pau');
+    expect(text('qui')).toBe('t(Partida {0} · {1}|CDFG|Anna & Pau)');
+
+    document.getElementById('surt').click();
+    openPage('jugar/index.html');
+    answers['POST rooms/WXYT/players?name=Anna%20%26%20Pau'] = { code: 'WXYT', key: 'k2' };
+    answers['GET rooms/WXYT'] = state();
+    await start('#WXYT');
+    expect(document.getElementById('nom').value).toBe('Anna & Pau');
+    expect(joins()).toContain('POST rooms/WXYT/players?name=Anna%20%26%20Pau');
+  });
+
+  test.each([
+    ['before the first piece', { round: 0, players: [player(1, { name: 'Anna' })] }, true],
+    ['alone', { round: 1 }, false],
+    ['with others, without a name', { round: 1, players: [player(1), player(2)] }, true],
+    [
+      'with others, with a name',
+      { round: 1, players: [player(1, { name: 'Anna' }), player(2)] },
+      false,
+    ],
+  ])('the name can be chosen %s: %#', async (_, more, expected) => {
+    await start('#CDFG');
+    await shows(more);
+    expect(visible('nom-entrada')).toBe(expected);
+  });
+
+  test('the scores are seen when the round is over for this phone', async () => {
+    await start('#CDFG');
+    const players = [player(1, { over: true }), player(2, { total: 9 })];
+    await shows({ round: 1, piece: 1, players });
+    expect(visible('classificacio')).toBe(false);
+    await shows({ round: 1, piece: 1, players, answer: ANSWER });
+    expect(visible('classificacio')).toBe(true);
+    const items = [...document.querySelectorAll('#classificacio li')];
+    expect(items.map((item) => item.getAttribute('aria-current'))).toEqual([null, 'true']);
+    await shows({ round: 1, piece: 1, answer: ANSWER });
+    expect(visible('classificacio')).toBe(false);
+  });
+
+  test.each([
+    ['still playing', {}, 1, 't(Següent, sense esperar els altres)'],
+    ['still playing the last piece', {}, 10, 't(Següent, sense esperar els altres)'],
+    ['over', { over: true }, 1, 't(Següent)'],
+    ['over in the last piece', { over: true }, 10, 't(Una altra partida)'],
+    ['out of contact', { contact: false }, 1, 't(Següent)'],
+  ])('the button to go on, with the other player %s', async (_, other, piece, expected) => {
+    await start('#CDFG');
+    await shows({ round: 1, piece, players: [player(1), player(2, other)], answer: ANSWER });
+    expect(text('seguent')).toBe(expected);
   });
 });

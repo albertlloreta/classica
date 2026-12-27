@@ -63,8 +63,8 @@ describe('creating', () => {
 describe('joining', () => {
   test('numbers the players, each with their own key', () => {
     const { code } = rooms.create();
-    const a = rooms.join(code);
-    const b = rooms.join(code);
+    const a = rooms.join(code, '');
+    const b = rooms.join(code, '');
     expect(a.code).toBe(code);
     expect(a.key).not.toBe(b.key);
     expect(rooms.state(code, a.key)).toMatchObject({ number: 1, laptop: true });
@@ -72,25 +72,25 @@ describe('joining', () => {
   });
 
   test('needs an existing game', () => {
-    expect(() => rooms.join('XXXX')).toThrow('room_not_found');
+    expect(() => rooms.join('XXXX', '')).toThrow('room_not_found');
   });
 
   test('stops when the game is full', () => {
     rooms = createRooms({ now, draw, works, limits: { ...LIMITS, players: 2 } });
     const { code } = rooms.create();
-    rooms.join(code);
-    rooms.join(code);
-    expect(() => rooms.join(code)).toThrow('room_full');
+    rooms.join(code, '');
+    rooms.join(code, '');
+    expect(() => rooms.join(code, '')).toThrow('room_full');
   });
 });
 
 describe('leaving', () => {
   test('makes room, and the number is not used again', () => {
     const { code, key } = rooms.create();
-    const a = rooms.join(code);
+    const a = rooms.join(code, '');
     expect(rooms.leave(code, a.key)).toEqual({});
     expect(() => rooms.state(code, a.key)).toThrow('wrong_key');
-    rooms.join(code);
+    rooms.join(code, '');
     expect(rooms.state(code, key)).toMatchObject({ players: [{ number: 2, contact: true }] });
   });
 
@@ -112,7 +112,7 @@ describe('the state', () => {
 
   test('says which devices have lost contact, and when they are back', () => {
     const { code, key } = rooms.create();
-    const player = rooms.join(code);
+    const player = rooms.join(code, '');
     time += LIMITS.contact;
     expect(rooms.state(code, key)).toMatchObject({ players: [{ number: 1, contact: true }] });
     time += 1;
@@ -128,12 +128,12 @@ describe('the state', () => {
     time += LIMITS.idle;
     rooms.state(code, key);
     time += LIMITS.idle;
-    const player = rooms.join(code);
+    const player = rooms.join(code, '');
     time += LIMITS.idle;
     rooms.state(code, player.key);
     time += LIMITS.idle + 1;
     expect(() => rooms.state(code, key)).toThrow('room_not_found');
-    expect(() => rooms.join(code)).toThrow('room_not_found');
+    expect(() => rooms.join(code, '')).toThrow('room_not_found');
   });
 });
 
@@ -155,7 +155,7 @@ describe('playing', () => {
     const room = rooms.create();
     code = room.code;
     laptop = room.key;
-    phone = rooms.join(code).key;
+    phone = rooms.join(code, '').key;
   });
 
   test('before the first piece', () => {
@@ -165,7 +165,7 @@ describe('playing', () => {
       screen: 'silent',
       videos: [],
       answer: null,
-      players: [{ number: 1, contact: true }],
+      players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
     });
     expect(rooms.state(code, phone)).toEqual({
       round: 0,
@@ -177,6 +177,7 @@ describe('playing', () => {
       total: 0,
       number: 1,
       laptop: true,
+      players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
     });
     expect(rooms.giveUp(code, phone, 0).answer).toBeNull();
@@ -194,6 +195,7 @@ describe('playing', () => {
       total: 0,
       number: 1,
       laptop: true,
+      players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
     });
     expect(rooms.state(code, laptop)).toMatchObject({
@@ -290,7 +292,7 @@ describe('playing', () => {
   });
 
   test('each player has a round of their own, and the laptop waits for all', () => {
-    const second = rooms.join(code).key;
+    const second = rooms.join(code, '').key;
     start();
     guess('work1');
     expect(rooms.state(code, second)).toMatchObject({ guesses: [], points: 0, answer: null });
@@ -299,13 +301,12 @@ describe('playing', () => {
     expect(rooms.state(code, laptop).answer).toMatchObject({ id: 'work1' });
   });
 
-  test('the laptop does not wait for phones that have lost contact, but needs one', () => {
-    rooms.join(code);
+  test('the round stays over for the laptop when the phone that ended it loses contact', () => {
+    rooms.join(code, '');
     start();
     guess('work1');
-    time += LIMITS.contact + 1;
     expect(rooms.state(code, laptop).answer).toBeNull();
-    rooms.state(code, phone);
+    time += LIMITS.contact + 1;
     expect(rooms.state(code, laptop).answer).toMatchObject({ id: 'work1' });
   });
 
@@ -363,7 +364,7 @@ describe('pieces that the laptop cannot play', () => {
     const room = rooms.create();
     code = room.code;
     laptop = room.key;
-    phone = rooms.join(code).key;
+    phone = rooms.join(code, '').key;
     rooms.next(code, phone, 0);
   });
   const fail = () => {
@@ -394,7 +395,7 @@ describe('pieces that the laptop cannot play', () => {
   });
 
   test('do not take away an answer that everyone is looking at', () => {
-    const second = rooms.join(code).key;
+    const second = rooms.join(code, '').key;
     rooms.giveUp(code, phone, 1);
     rooms.giveUp(code, second, 1);
     expect(fail()).toMatchObject({ round: 1, screen: 'failed', answer: { id: 'work1' } });
@@ -410,7 +411,7 @@ describe('a session', () => {
     const room = rooms.create();
     code = room.code;
     laptop = room.key;
-    phone = rooms.join(code).key;
+    phone = rooms.join(code, '').key;
   });
   const next = (round) => rooms.next(code, phone, round);
   const guess = (round, before, value) =>
@@ -438,5 +439,77 @@ describe('a session', () => {
     rooms.report(code, laptop, 'failed');
     expect(rooms.state(code, phone)).toMatchObject({ round: 2, piece: 1 });
     expect(next(2)).toMatchObject({ round: 3, piece: 2 });
+  });
+});
+
+describe('several players', () => {
+  let code, laptop, anna, pau;
+  beforeEach(() => {
+    const room = rooms.create();
+    code = room.code;
+    laptop = room.key;
+    anna = rooms.join(code, 'Anna').key;
+    pau = rooms.join(code, 'Pau').key;
+    rooms.next(code, anna, 0);
+  });
+  const players = () => rooms.state(code, laptop).players;
+
+  test('names are tidied, and can change', () => {
+    expect(players().map(({ name }) => name)).toEqual(['Anna', 'Pau']);
+    expect(rooms.rename(code, pau, '  Pau  B ').players[1].name).toBe('Pau  B');
+    expect(rooms.rename(code, pau, '🎻'.repeat(21)).players[1].name).toBe('🎻'.repeat(20));
+    rooms.join(code, ' Mar ');
+    expect(players()[2].name).toBe('Mar');
+    expect(() => rooms.rename(code, laptop, 'X')).toThrow('wrong_key');
+  });
+
+  test('each one has their own round, and the laptop waits for both', () => {
+    expect(rooms.giveUp(code, anna, 1)).toMatchObject({
+      answer: { id: 'work1' },
+      players: [{ over: true }, { over: false }],
+    });
+    expect(rooms.state(code, pau).answer).toBeNull();
+    expect(rooms.state(code, laptop).answer).toBeNull();
+    rooms.guess(code, pau, 1, 0, [{ field: 'work', value: 'work1' }]);
+    expect(rooms.state(code, laptop)).toMatchObject({
+      answer: { id: 'work1' },
+      players: [{ total: 0 }, { total: 10 }],
+    });
+  });
+
+  test('nobody waits for a phone that has lost contact', () => {
+    time += LIMITS.contact + 1;
+    rooms.giveUp(code, anna, 1);
+    expect(rooms.state(code, laptop).answer).toMatchObject({ id: 'work1' });
+    rooms.report(code, laptop, 'failed');
+    expect(rooms.state(code, anna)).toMatchObject({ round: 1, answer: { id: 'work1' } });
+    expect(rooms.state(code, pau).answer).toBeNull();
+    expect(rooms.state(code, laptop).answer).toBeNull(); // it is back, and can still guess
+  });
+
+  test('a piece that fails is skipped while someone is guessing it', () => {
+    rooms.giveUp(code, anna, 1);
+    rooms.report(code, laptop, 'failed');
+    expect(rooms.state(code, pau).round).toBe(2);
+  });
+
+  test('a piece that fails is skipped even if no phone is in contact', () => {
+    time += LIMITS.contact + 1;
+    rooms.report(code, laptop, 'failed');
+    expect(rooms.state(code, laptop)).toMatchObject({ round: 2, answer: null });
+  });
+
+  test('nobody waits for a player who leaves', () => {
+    rooms.giveUp(code, anna, 1);
+    rooms.leave(code, pau);
+    expect(rooms.state(code, laptop).answer).toMatchObject({ id: 'work1' });
+  });
+
+  test('who joins late can guess the same piece, and starts without points', () => {
+    rooms.guess(code, anna, 1, 0, [{ field: 'work', value: 'work1' }]);
+    rooms.giveUp(code, pau, 1);
+    const late = rooms.join(code, 'Mar').key;
+    expect(rooms.state(code, late)).toMatchObject({ round: 1, total: 0, answer: null });
+    expect(rooms.state(code, laptop).answer).toBeNull();
   });
 });

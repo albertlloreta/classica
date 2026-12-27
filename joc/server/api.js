@@ -22,6 +22,8 @@ const visitorOf = (req) =>
 
 const keyOf = (req) => req.headers.authorization?.replace('Bearer ', '');
 
+const nameIn = (query) => query.get('name') ?? '';
+
 const isTooLarge = ({ headers }) =>
   'transfer-encoding' in headers || Number(headers['content-length'] ?? 0) > MAX_BODY;
 
@@ -40,7 +42,10 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
       return rooms.create();
     },
     'GET rooms/:code': (req, code) => rooms.state(code, keyOf(req)),
-    'POST rooms/:code/players': (req, code) => rooms.join(code),
+    'POST rooms/:code/players': (req, code, value, before, query) =>
+      rooms.join(code, nameIn(query)),
+    'POST rooms/:code/name': (req, code, value, before, query) =>
+      rooms.rename(code, keyOf(req), nameIn(query)),
     'DELETE rooms/:code/players': (req, code) => rooms.leave(code, keyOf(req)),
     'POST rooms/:code/screen/:value': (req, code, value) => rooms.report(code, keyOf(req), value),
     'POST rooms/:code/next/:value': (req, code, value) =>

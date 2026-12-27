@@ -129,6 +129,12 @@
 .jc-camp li strong {
   color: var(--tinta);
 }
+.jc-nom {
+  max-width: 360px;
+}
+.jc-nom button {
+  margin-top: 8px;
+}
 .jc-triat {
   font-weight: 600;
 }

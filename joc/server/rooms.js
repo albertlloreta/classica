@@ -15,9 +15,12 @@ export const LIMITS = {
 export class GameError extends Error {}
 
 const LAPTOP = 0; // players are 1, 2, 3…
+const LONGEST_NAME = 20;
 const MOST_CLUES = 20; // one of each field, and every instrument
 export const MOST_FAILURES = 5; // pieces in a row that the laptop can't play before it gives up
 const NO_PIECE = { videos: [], answer: null };
+
+const tidyName = (name) => [...name.trim()].slice(0, LONGEST_NAME).join('');
 
 const randomCode = () =>
   Array.from({ length: LENGTH }, () => LETTERS[randomInt(LETTERS.length)]).join('');
@@ -42,11 +45,20 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
 
   const newRound = () => ({ guesses: [], points: 0, over: false });
 
-  function add(room, number) {
+  function add(room, number, name) {
     const key = randomBytes(16).toString('base64url');
     room.used = now();
-    room.devices.set(key, { number, seen: now(), total: 0, ...newRound() });
+    room.devices.set(key, { number, name, seen: now(), total: 0, ...newRound() });
     return key;
+  }
+
+  /** Whether the answer can be seen by all. Nobody waits for a phone that has lost contact */
+  function isFinished(room) {
+    const [, ...players] = room.devices.values();
+    return (
+      players.some(({ over }) => over) &&
+      players.every((player) => player.over || !inContact(player))
+    );
   }
 
   /** The device with that private key, which is now in contact */
@@ -67,11 +79,19 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
 
   /**
    * The game as one device may see it. A phone never gets the videos, nor the answer until its own
-   * round is over. The laptop, which everyone may see, waits for all of the phones in contact.
+   * round is over. The laptop, which everyone may see, waits for all of the phones in contact. The
+   * names and scores are for everyone.
    */
   function state(code, key) {
     const { room, device } = identify(code, key);
-    const [laptop, ...players] = [...room.devices.values()];
+    const [laptop, ...others] = room.devices.values();
+    const players = others.map((player) => ({
+      number: player.number,
+      name: player.name, // empty if the player has not chosen one
+      total: player.total,
+      over: player.over,
+      contact: inContact(player),
+    }));
     const { round, screen, failures, piece } = room;
     const { videos, answer } = room.playing;
     if (device !== laptop) {
@@ -81,6 +101,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         screen,
         number,
         laptop: inContact(laptop),
+        players,
         failures,
         piece,
         guesses,
@@ -89,14 +110,13 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         answer: over ? answer : null,
       };
     }
-    const playing = players.filter(inContact);
     return {
       round,
       screen,
-      answer: playing.length && playing.every(({ over }) => over) ? answer : null,
+      answer: isFinished(room) ? answer : null,
       play: room.play,
       videos,
-      players: players.map((player) => ({ number: player.number, contact: inContact(player) })),
+      players,
     };
   }
 
@@ -122,8 +142,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
   /** The laptop can't play the piece: another one starts, unless it has already been guessed */
   function skip(room) {
     room.failures += 1;
-    const [, ...players] = room.devices.values();
-    if (room.failures === MOST_FAILURES || players.every(({ over }) => over)) return;
+    if (room.failures === MOST_FAILURES || isFinished(room)) return;
     startRound(room);
     room.screen = READY;
   }
@@ -146,14 +165,20 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         drawn: new Set(), // works that have already been played
       };
       rooms.set(code, room);
-      return { code, key: add(room, LAPTOP) };
+      return { code, key: add(room, LAPTOP, '') };
     },
 
-    join(code) {
+    /** A player can join at any moment, and starts without points */
+    join(code, name) {
       const room = find(code);
       if (room.devices.size > limits.players) throw new GameError('room_full');
       room.joined += 1;
-      return { code, key: add(room, room.joined) };
+      return { code, key: add(room, room.joined, tidyName(name)) };
+    },
+
+    rename(code, key, name) {
+      identifyPlayer(code, key).player.name = tidyName(name);
+      return state(code, key);
     },
 
     /** A player leaves. The laptop cannot, because the game would have no music */

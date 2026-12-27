@@ -43,7 +43,8 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 | Request | From | Purpose |
 |---|---|---|
 | `POST /api/rooms` | Laptop | Create a room. Returns the code and a private key |
-| `POST /api/rooms/:code/players` | Phone | Join. Returns a private key |
+| `POST /api/rooms/:code/players?name=…` | Phone | Join, with a name or without. Returns a private key |
+| `POST /api/rooms/:code/name?name=…` | Phone | Change the player's name |
 | `DELETE /api/rooms/:code/players` | Phone | Leave the game |
 | `GET /api/rooms/:code` | Both | Current state, limited to what that device may see |
 | `POST /api/rooms/:code/next/:round` | Phone | Start, or go on to the next piece |
@@ -56,6 +57,9 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 
 - **The answer is never sent to a phone** until that player's round is over.
 - The laptop gets the answer when every phone in contact has finished, because anyone may look at its screen.
+- Every device gets the names, the scores, who is still guessing and who has lost contact. A name is optional and has 20 characters at most. Without one, the player is "Phone 1", "Phone 2"…
+- The next piece starts when someone asks for it, never by itself, so that nobody misses the answer. While others are still guessing, the button says that it won't wait for them.
+- Players can join during a piece and guess it. They start without points.
 - The same guess sent twice counts once.
 - A phone sees which clues of its guesses were right and wrong.
 - Orders name the round that the phone was seeing. One for another round does nothing, so a double tap, or two players at once, can't skip a piece.
