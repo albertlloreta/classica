@@ -55,7 +55,7 @@
      Punt ple: lloc d'origen; punt buit: regió aproximada o lloc on es conserva. */
   function mapa(R,cur){
     if(typeof EUROPA==='undefined')return '';
-    const tot=R.map(x=>x.r||x),P=tot.filter(r=>!trad(r)&&r.coord?.length===2),Z=tot.filter(r=>trad(r)&&zona(r));if(!P.length&&!Z.length)return '';
+    const tot=R.map(x=>x.r||x),P=tot.filter(r=>!trad(r)&&r.coord?.length===2),Z=tot.filter(r=>trad(r)&&zona(r)&&(!cur||r.id===cur));if(!P.length&&!Z.length)return '';
     const xy=(a,b)=>EUROPA.xy(a,b).map(v=>+v.toFixed(1)),km=EUROPA.w/31; // ~1° de longitud en unitats del mapa
     const G={};for(const r of P){const k=r.coord.join();(G[k]??=[]).push(r)}
     const pts=Object.values(G).map(rs=>{const r=rs.find(x=>x.id===cur)||rs[0],[x,y]=xy(r.coord[0],r.coord[1]);return {r,rs,x,y}}).filter(p=>p.x>=0&&p.x<=EUROPA.w&&p.y>=0&&p.y<=EUROPA.h);
@@ -65,7 +65,7 @@
       return `<g class="tr${cls(r)}" data-ids="${r.id}" style="--z:${zcol(r,i)}"><a href="#/recull/${r.id}"><title>${esc(r.nom)}</title><g clip-path="url(#rc-cl)">${z.x?`<path class="ex" fill="url(#rc-ratlla-${r.id})" d="${corba(z.x)}"/>`:''}${(z.o||[]).map(([a,b,rr])=>{const[x,y]=xy(a,b);return `<circle class="ex" fill="url(#rc-ratlla-${r.id})" cx="${x}" cy="${y}" r="${(rr*km).toFixed(0)}"/>`}).join('')}</g><text class="tz" x="${ex}" y="${ey}" text-anchor="middle">${esc(curt(r))}</text></a></g>`}).join('');
     const punts=pts.sort((a,b)=>(a.r.id===cur)-(b.r.id===cur)).map(({r,rs,x,y})=>{const dr=x+Math.max(...rs.map(q=>curt(q).length))*15+24>EUROPA.w,tx=(dr?x-13:x+13),y0=y+9-(rs.length-1)*16;
       return `<g data-ids="${rs.map(q=>q.id).join(' ')}" class="pt e-${r.e}${cls(r)}"><circle cx="${x}" cy="${y}" r="${r.id===cur?9:6.5}"${r.coord_reg||r.coord_on?' class="aprox"':''}/><text x="${tx}" y="${y0}"${dr?' text-anchor="end"':''}>${rs.map((q,i)=>`<a href="#/recull/${q.id}"><title>${esc(q.nom)}${q.coord_reg?' ('+t('regió aproximada')+')':q.coord_on?' ('+t('lloc on es conserva')+')':''}</title><tspan x="${tx}"${i?' dy="32"':''}${q.id===cur?' class="act"':''}>${esc(curt(q))}</tspan></a>`).join('')}</text></g>`}).join('');
-    const llegenda=`<div class="rc-ll">${P.length?`<div><b>${t('Manuscrits')}</b><span><i class="lp"></i>${t("lloc d'origen")}</span><span><i class="lp b"></i>${t('regió aproximada o lloc on es conserva')}</span></div>`:''}${Z.length?`<div><b>${t('On es canta o es cantava')}</b>${Z.map((r,i)=>{const z=zona(r),c=zcol(r,i);return `<button type="button" class="rc-llt" data-tr="${r.id}" aria-pressed="false" style="--z:${c}"><i class="lz${i%2?' inv':''}"></i>${esc(curt(r))}</button>`}).join('')}</div>`:''}</div>`;
+    const llegenda=cur?'':`<div class="rc-ll">${P.length?`<div><b>${t('Manuscrits')}</b><span><i class="lp"></i>${t("lloc d'origen")}</span><span><i class="lp b"></i>${t('regió aproximada o lloc on es conserva')}</span></div>`:''}${Z.length?`<div><b>${t('On es canta o es cantava')}</b>${Z.map((r,i)=>{const z=zona(r),c=zcol(r,i);return `<button type="button" class="rc-llt" data-tr="${r.id}" aria-pressed="false" style="--z:${c}"><i class="lz${i%2?' inv':''}"></i>${esc(curt(r))}</button>`}).join('')}</div>`:''}</div>`;
     return `<svg class="rc-mapa" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa dels reculls i les tradicions')}"><defs><clipPath id="rc-cl"><path d="${EUROPA.d}"/></clipPath>${Z.map((r,i)=>`<pattern id="rc-ratlla-${r.id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(${i%2?-45:45})"><line x1="0" y1="0" x2="0" y2="9" stroke="${zcol(r,i)}" stroke-width="2.4" opacity=".55"/></pattern>`).join('')}</defs><path class="rc-terra" d="${EUROPA.d}"/>${zones}${punts}</svg>${llegenda}`;
   }
 
@@ -104,6 +104,10 @@
     main.addEventListener('click',e=>{const b=e.target.closest('.rc-llt');if(!b)return;fix=fix===b.dataset.tr?'':b.dataset.tr;
       main.querySelectorAll('.rc-llt').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tr===fix));posa(fix)});
   }
+  /* Discos: versions del recull agrupades pels mateixos intèrprets, any i segell; en l'ordre del manuscrit. Només els que tenen 2 peces o més. */
+  const clauD=g=>g.interp.map(x=>x.id).sort().join('+')+'|'+(g.any||'')+'|'+(g.segell||'');
+  function discos(O){const M=new Map();for(const o of O){const vist=new Set();for(const g of o.grav){const k=clauD(g);if(!g.interp.length||vist.has(k))continue;vist.add(k);if(!M.has(k))M.set(k,{k,g:[]});M.get(k).g.push(g)}}
+    return [...M.values()].filter(d=>d.g.length>1).sort((a,b)=>b.g.length-a.g.length||(a.g[0].any||0)-(b.g[0].any||0))}
   HUBS.reculls=()=>{
     const R=(D.reculls||[]).map(r=>({r,O:obresR(r.id)})).filter(x=>x.O.length);
     if(!R.length)return noHiEs();
@@ -125,7 +129,7 @@
     const fila=o=>`<li${o.forma?` data-f="${esc(o.forma)}"`:''}>${tocaO(o)}<div>${o.n?`<span class="rc-num">${esc(o.n)}</span> `:''}<a href="#/obra/${o.id}">${esc(o.titol)}</a>${[o.forma&&esc(t(o.forma)),o.foli&&esc('f. '+o.foli.replace(/\s*verso/g,'v').replace(/\s*recto/g,'r').replace(/\s*-\s*/g,'–')),o.atr&&t('Atribuïda a {0}',esc(o.atr)),o.conc?.length&&t('També a: {0}',o.conc.map(x=>recull(x)?`<a href="#/recull/${x}">${esc(curt(recull(x)))}</a>`:esc(x)).join(', '))].filter(Boolean).map(x=>`<small>${x}</small>`).join('')}</div><span>${vers(o)}</span></li>`;
     const f=[[t('Sigla'),r.sig&&esc(r.sig)],[t('Data'),anysR(r)],[t('Es conserva a'),llista(r.on)],[t('Signatura'),r.sig_arx&&esc(r.sig_arx)],[t('Origen'),llista(r.orig)],[t('Llengües'),llista(r.llengua)]].filter(x=>x[1]);
     const a=article(r),en=[r.dig&&fora(r.dig,t('Manuscrit digitalitzat')),r.diamm&&fora('https://www.diamm.ac.uk/sources/'+encodeURIComponent(r.diamm)+'/','DIAMM'),a&&fora(a[0],a[1]),r.wd&&fora('https://www.wikidata.org/wiki/'+r.wd,'Wikidata')].filter(Boolean);
-    const Rt=D.reculls||[], m=mapa(Rt,id);
+    const Rt=D.reculls||[], m=mapa(Rt,id), DS=discos(O);
     main.innerHTML=`<div class="ep rc-p${e?' e-'+e.id:''}"><p class="ep-sup"><a href="#/reculls">${t('Reculls i tradicions')}</a> · <a href="#/compositor/anonim">${t('Anònim')}</a></p><h1>${esc(r.nom)}</h1>
     <div class="rc-cap"><figure class="rc-img" id="rc-img" hidden></figure><div><div class="prosa" id="rc-wiki"></div>
     <dl class="rc-fitxa">${f.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}${en.length?`<dt>${t('Més informació')}</dt><dd>${en.join(' · ')}</dd>`:''}</dl>${m&&(r.coord||(trad(r)&&zona(r)))?`<div class="rc-mapa-c petit">${m}</div>`:''}</div></div>
@@ -133,7 +137,12 @@
     <p class="dades">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</p>
     <div class="ep-acc">${nRadio(O)>=2?`<button class="r-comp gran" data-rr="${r.id}" data-rn="${esc(r.nom)}">${play}<span>${t(trad(r)?'Ràdio de la tradició':'Ràdio del recull')}</span></button>`:''}<a href="#/explorador/c=anonim${r.e?'&e='+r.e:''}">${t("Obre'l a l'Explorador")}</a></div>
     ${S.map(o=>`<section class="rc-sencer"><p class="rc-et">${t(trad(r)?'Tota la tradició':'El recull sencer')}</p><div class="rc-sc">${tocaO(o)}<div><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${vers(o)}</small></div></div></section>`).join('')}
+    ${DS.length?`<section class="rc-discos"><h2>${t('Discos')} <span>${DS.length}</span></h2><ol class="rc-dl">${DS.map((d,i)=>`<li${i>=6?' hidden':''}><button class="rc-dp" data-disc="${i}" aria-label="${t('Escolta el disc')}">${play}</button><div><b>${esc(d.g[0].interp.map(x=>x.nom).join(', '))}</b><small>${[d.g[0].any,d.g[0].segell].filter(Boolean).map(esc).join(' · ')}</small><small>${t('{0} de {1} peces',d.g.length,O.length)}</small></div></li>`).join('')}</ol>${DS.length>6?`<button class="rc-mes xip" type="button">${t('Mostra tots els discos')}</button>`:''}</section>`:''}
     ${resta.length?`<section><h2>${t('Obres')} <span>${resta.length}</span></h2>${F.length>1?`<div class="rc-formes" role="group" aria-label="${t('Forma')}"><button class="xip" aria-pressed="true" data-f="">${t('Totes')}</button>${F.map(([f,n])=>`<button class="xip" aria-pressed="false" data-f="${esc(f)}">${esc(t(f))} <small>${n}</small></button>`).join('')}</div>`:''}<ol class="rc-obres">${resta.map(fila).join('')}</ol></section>`:''}</div>`;
+    main.querySelector('.rc-mes')?.addEventListener('click',e=>{main.querySelectorAll('.rc-dl li').forEach(li=>li.hidden=false);e.target.remove()});
+    main.querySelector('.rc-dl')?.addEventListener('click',async e=>{const b=e.target.closest('[data-disc]');if(!b)return;const d=DS[+b.dataset.disc];
+      const cs=[...new Set(d.g.map(g=>g.o.c))];if(cs.some(c=>!detallFet(c))){b.setAttribute('aria-busy','true');try{await Promise.all(cs.map(c=>detall(c)))}catch{b.removeAttribute('aria-busy');return}b.removeAttribute('aria-busy')}
+      const L=d.g.map(g0=>{const o=D.obres.find(x=>x.id===g0.o.id);return o?.grav.find(g=>clauD(g)===d.k)}).filter(g=>g?.pistes.length);window.tocaLlista(L)});
     main.querySelector('.rc-formes')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
       main.querySelectorAll('.rc-formes button').forEach(x=>x.setAttribute('aria-pressed',x===b));
       main.querySelectorAll('.rc-obres li').forEach(li=>li.hidden=!!b.dataset.f&&li.dataset.f!==b.dataset.f)});

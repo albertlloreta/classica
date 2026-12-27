@@ -462,7 +462,9 @@ function commuta(){
   if(ara.g.font==='ia') au.paused?au.play():au.pause();
   else if(ytLlest) sona?yt.pauseVideo():yt.playVideo();
 }
-function seguent(){ara.i<ara.g.pistes.length-1?toca(ara.g,ara.i+1):estat(false)}
+/* Cua d'un disc: les versions que sonaran després de l'actual (pàgina de recull, «Escolta el disc») */
+let CUA=[];window.tocaLlista=L=>{if(!L.length)return;CUA=L.slice(1);toca(L[0])};
+function seguent(){ara.i<ara.g.pistes.length-1?toca(ara.g,ara.i+1):CUA.length?toca(CUA.shift()):estat(false)}
 function canvia(g){
   if(ara?.g===g) return commuta();
   let i=0;
@@ -496,6 +498,8 @@ main.addEventListener('click',e=>{
   {const gg=GV(b.dataset.g||b.dataset.mg);if(gg?.o.lleu){b.setAttribute('aria-busy','true');detall(gg.o.c).then(()=>{b.removeAttribute('aria-busy');if(b.isConnected)b.click()},()=>{b.removeAttribute('aria-busy');$('#avis').textContent=t('No s\'ha pogut carregar aquesta obra.')});return}}
   if(b.dataset.etapa){const s=$('#etapa-'+b.dataset.etapa);s.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});s.focus({preventScroll:true})}
   else if(b.dataset.nivell){nivell=b.dataset.nivell;try{localStorage.nivell=nivell}catch{}main.querySelectorAll('[data-n]').forEach(d=>d.hidden=d.dataset.n!==nivell);main.querySelectorAll('[data-nivell]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+  if(b.dataset.p||b.dataset.g||b.dataset.m)CUA=[];
+  if(b.dataset.disc)return;
   else if(b.dataset.p){const g=GV(b.dataset.g),i=+b.dataset.p;ara?.g===g&&ara.i===i?commuta():toca(g,i)}
   else if(b.dataset.g) canvia(GV(b.dataset.g));
   else if(b.dataset.m){const g=GV(b.dataset.mg);toca(g,Math.max(0,g.pistes.findIndex(p=>p.m===+b.dataset.m)))}
