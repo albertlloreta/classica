@@ -194,6 +194,7 @@
 /* YouTube asks for 200×200 at least, with nothing in front */
 .jc-so iframe {
   display: block;
+  margin-bottom: 16px;
   max-width: 100%;
   border: 0;
 }

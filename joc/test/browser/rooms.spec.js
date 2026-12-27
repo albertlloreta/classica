@@ -407,6 +407,10 @@ test('the laptop chooses the level, and remembers it', async ({ browser }) => {
   const { page: laptop, code } = await openLaptop(browser, 'ca');
   const phone = await openPhone(browser, 'en', `#${code}`);
   await expect(laptop.getByRole('radio', { name: 'Fàcil' })).toBeChecked();
+  // Before the button, so that the host sees it first
+  const top = async (locator) => (await locator.boundingBox()).y;
+  const button = laptop.getByRole('button', { name: TEXTS.ca.turnOn });
+  expect(await top(laptop.locator('#nivells'))).toBeLessThan(await top(button));
   await expect(phone.locator('#nivell')).toHaveText('Difficulty: Easy');
   await laptop.getByRole('radio', { name: 'Difícil' }).check();
   await expect(phone.locator('#nivell')).toHaveText('Difficulty: Hard');
