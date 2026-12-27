@@ -15,7 +15,8 @@
       import { startLaptop } from './laptop.js';
       import { startPage } from './page.js';
       startPage({ t, lang: LANG, otherAddress: altreIdioma });
-      startLaptop({ t, lang: LANG });
+      const page = Math.random().toString(36).slice(2);
+      startLaptop({ t, lang: LANG, page, reload: () => location.reload() });
     </script>
   </head>
   <body class="jc">

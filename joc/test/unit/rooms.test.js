@@ -29,7 +29,7 @@ beforeEach(() => {
 });
 
 test('the limits', () => {
-  expect(LIMITS).toEqual({ rooms: 500, players: 20, idle: 3 * HOUR, contact: 10_000 });
+  expect(LIMITS).toEqual({ rooms: 500, players: 20, idle: 3 * HOUR, page: 4000, contact: 10_000 });
 });
 
 describe('creating', () => {
@@ -162,6 +162,7 @@ describe('playing', () => {
     expect(rooms.state(code, laptop)).toEqual({
       round: 0,
       play: 0,
+      page: '',
       screen: 'silent',
       videos: [],
       answer: null,
@@ -511,5 +512,49 @@ describe('several players', () => {
     const late = rooms.join(code, 'Mar').key;
     expect(rooms.state(code, late)).toMatchObject({ round: 1, total: 0, answer: null });
     expect(rooms.state(code, laptop).answer).toBeNull();
+  });
+});
+
+describe('the same game in two tabs of the laptop', () => {
+  let code, laptop, phone;
+  const screen = () => rooms.state(code, phone).screen;
+  beforeEach(() => {
+    const room = rooms.create();
+    code = room.code;
+    laptop = room.key;
+    phone = rooms.join(code, '').key;
+    rooms.report(code, laptop, 'playing', 'one');
+  });
+
+  test('one without sound does not hide what the other is doing', () => {
+    expect(rooms.report(code, laptop, 'silent', 'two')).toEqual({});
+    expect(screen()).toBe('playing');
+    expect(rooms.state(code, laptop, 'two').page).toBe('one');
+  });
+
+  test('the one in charge can say that it has no sound', () => {
+    rooms.report(code, laptop, 'silent', 'one');
+    expect(screen()).toBe('silent');
+  });
+
+  test('the last one with sound takes charge', () => {
+    rooms.report(code, laptop, 'ready', 'two');
+    expect(screen()).toBe('ready');
+    expect(rooms.state(code, laptop, 'one').page).toBe('two');
+    rooms.report(code, laptop, 'silent', 'one');
+    expect(screen()).toBe('ready');
+  });
+
+  test('takes the place of one that has been closed or reloaded', () => {
+    time += LIMITS.page;
+    rooms.state(code, laptop, 'one'); // still there
+    time += LIMITS.page;
+    rooms.state(code, laptop, 'two');
+    rooms.report(code, laptop, 'silent', 'two');
+    expect(screen()).toBe('playing');
+    time += 1;
+    rooms.report(code, laptop, 'silent', 'two');
+    expect(screen()).toBe('silent');
+    expect(rooms.state(code, laptop, 'two').page).toBe('two');
   });
 });

@@ -41,13 +41,15 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
       creations.spend(visitor);
       return rooms.create();
     },
-    'GET rooms/:code': (req, code) => rooms.state(code, keyOf(req)),
+    'GET rooms/:code': (req, code, value, before, query) =>
+      rooms.state(code, keyOf(req), query.get('page')),
     'POST rooms/:code/players': (req, code, value, before, query) =>
       rooms.join(code, nameIn(query)),
     'POST rooms/:code/name': (req, code, value, before, query) =>
       rooms.rename(code, keyOf(req), nameIn(query)),
     'DELETE rooms/:code/players': (req, code) => rooms.leave(code, keyOf(req)),
-    'POST rooms/:code/screen/:value': (req, code, value) => rooms.report(code, keyOf(req), value),
+    'POST rooms/:code/screen/:value': (req, code, value, before, query) =>
+      rooms.report(code, keyOf(req), value, query.get('page')),
     'POST rooms/:code/next/:value': (req, code, value) =>
       rooms.next(code, keyOf(req), Number(value)),
     'POST rooms/:code/replay/:value': (req, code, value) =>

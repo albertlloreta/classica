@@ -8,6 +8,7 @@ export const LIMITS = {
   rooms: 500,
   players: 20,
   idle: 3 * 60 * 60 * 1000, // a room that nobody has used for this long is deleted
+  page: 4000, // another tab of the laptop can take the place of one that has not asked for this long
   contact: 10_000, // a device that has not asked for this long has lost contact
 };
 
@@ -82,8 +83,9 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
    * round is over. The laptop, which everyone may see, waits for all of the phones in contact. The
    * names and scores are for everyone.
    */
-  function state(code, key) {
+  function state(code, key, page) {
     const { room, device } = identify(code, key);
+    if (page === room.page) room.pageSeen = now();
     const [laptop, ...others] = room.devices.values();
     const players = others.map((player) => ({
       number: player.number,
@@ -114,6 +116,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       round,
       screen,
       answer: isFinished(room) ? answer : null,
+      page: room.page,
       play: room.play,
       videos,
       players,
@@ -160,6 +163,8 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         round: 0, // 0 until the first piece
         piece: 0, // which one of the session it is. A piece that is skipped does not count
         failures: 0, // pieces in a row that the laptop could not play
+        page: '', // the laptop can have the game open in several tabs: the one in charge
+        pageSeen: 0,
         play: 0, // changes whenever the laptop has to play from the beginning
         playing: NO_PIECE,
         drawn: new Set(), // works that have already been played
@@ -189,11 +194,18 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
 
     state,
 
-    /** The laptop says what it is doing */
-    report(code, key, screen) {
+    /**
+     * A tab of the laptop says what it is doing, and takes charge. One without sound does not
+     * take it from another that is still there.
+     */
+    report(code, key, screen, page) {
       const { room, device } = identify(code, key);
       if (device.number !== LAPTOP) throw new GameError('wrong_key');
       if (!SCREENS.has(screen)) throw new GameError('not_found');
+      const taken = page !== room.page && now() - room.pageSeen <= limits.page;
+      if (taken && screen === SILENT) return {};
+      room.page = page;
+      room.pageSeen = now();
       room.screen = screen;
       if (screen === PLAYING) room.failures = 0;
       if (screen === FAILED) skip(room);

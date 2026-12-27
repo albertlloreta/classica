@@ -66,7 +66,8 @@ test('orders and reports', () => {
   const laptop = ask('POST', '/rooms').data;
   const room = `/rooms/${laptop.code}`;
   const phone = ask('POST', `${room}/players`).data;
-  expect(ask('POST', `${room}/screen/ready`, laptop)).toEqual({ status: 200, data: {} });
+  expect(ask('POST', `${room}/screen/ready?page=one`, laptop)).toEqual({ status: 200, data: {} });
+  expect(ask('GET', `${room}?page=one`, laptop).data.page).toBe('one');
   expect(ask('POST', `${room}/next/0`, phone).data).toMatchObject({ round: 1, screen: 'ready' });
   expect(ask('POST', `${room}/replay/1`, phone).data).toMatchObject({ round: 1, answer: null });
   expect(ask('GET', room, laptop).data).toMatchObject({ play: 2, videos: ['v'] });
@@ -165,4 +166,15 @@ test('unexpected errors are not hidden', () => {
     },
   });
   expect(() => ask('GET', '/network')).toThrow('unexpected');
+});
+
+test('a tab of the laptop stays in charge while it asks', () => {
+  const laptop = ask('POST', '/rooms').data;
+  const room = `/rooms/${laptop.code}`;
+  ask('POST', `${room}/screen/playing?page=one`, laptop);
+  time += 3000;
+  ask('GET', `${room}?page=one`, laptop);
+  time += 3000;
+  ask('POST', `${room}/screen/silent?page=two`, laptop);
+  expect(ask('GET', room, laptop).data).toMatchObject({ screen: 'playing', page: 'one' });
 });

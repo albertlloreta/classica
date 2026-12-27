@@ -19,11 +19,13 @@ function drawQr(address) {
   return qr.createSvgTag({ scalable: true });
 }
 
-export async function startLaptop({ t, lang }) {
+/** page tells apart the tabs that have the same game open. Only the last one with sound plays */
+export async function startLaptop({ t, lang, page, reload }) {
   const element = (id) => document.getElementById(id);
   let room = load(STORED);
   let shown;
   let player = null;
+  let inCharge; // whether this is the tab that plays, and the server knows it
   let played; // what the player was last told to play
 
   // Browsers allow sound only after a click
@@ -81,19 +83,24 @@ export async function startLaptop({ t, lang }) {
       room = created.data;
       save(STORED, room);
     }
-    const { data, error } = await call('GET', `rooms/${room.code}`, room.key);
+    const { data, error } = await call('GET', `rooms/${room.code}?page=${page}`, room.key);
     if (ENDED.has(error)) {
+      inCharge = false;
       room = null; // the server has restarted, or the game was too old: the next turn creates another
       return;
     }
     if (error || failing) element('problema').textContent = error ? message(t, error) : '';
     failing = Boolean(error);
     if (error) return;
+    const known = data.page === page;
+    if (inCharge && !known) return reload(); // the sound was turned on in another tab: this one stops
+    inCharge = known && player !== null;
     showRoom();
     showPlayers(data);
     showAnswer(element('resposta'), data.answer, { t, lang });
     follow(data);
     const screen = player ? player.status() : SILENT;
-    if (screen !== data.screen) await call('POST', `rooms/${room.code}/screen/${screen}`, room.key);
+    if (screen !== data.screen || (player && !known))
+      await call('POST', `rooms/${room.code}/screen/${screen}?page=${page}`, room.key);
   });
 }

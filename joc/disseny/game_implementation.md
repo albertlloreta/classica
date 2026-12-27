@@ -46,12 +46,12 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 | `POST /api/rooms/:code/players?name=…` | Phone | Join, with a name or without. Returns a private key |
 | `POST /api/rooms/:code/name?name=…` | Phone | Change the player's name |
 | `DELETE /api/rooms/:code/players` | Phone | Leave the game |
-| `GET /api/rooms/:code` | Both | Current state, limited to what that device may see |
+| `GET /api/rooms/:code` | Both | Current state, limited to what that device may see. The laptop adds `?page=…`, a random id for each tab |
 | `POST /api/rooms/:code/next/:round` | Phone | Start, or go on to the next piece |
 | `POST /api/rooms/:code/replay/:round` | Phone | Play the piece from the beginning |
 | `POST /api/rooms/:code/give_up/:round` | Phone | End this player's round without points |
 | `POST /api/rooms/:code/guess/:round/:before?…` | Phone | Guess, with the clues in the query, such as `composer=…&instruments=…&work=…`. `:before` is how many guesses there were already |
-| `POST /api/rooms/:code/screen/:status` | Laptop | Report `silent`, `ready`, `playing`, `muted`, `hidden` or `failed` |
+| `POST /api/rooms/:code/screen/:status?page=…` | Laptop | Report `silent`, `ready`, `playing`, `muted`, `hidden` or `failed` |
 | `GET /api/network` | Laptop | The computer's address in the local network, when its page was opened as `localhost`. The QR code needs one that a phone can reach |
 | `GET /api/titles` | Phone | Titles in both languages, for the search, with the most recorded works first. Browsers keep it |
 
@@ -94,6 +94,7 @@ Rooms are kept in memory. A restart ends games in progress, and only one web pro
 - When a part can't be played (`onError`), the player goes on with the others. If the piece has none left, the laptop reports `failed` and the server starts another one, without using up a guess. After 5 pieces in a row it stops, and the phone says so.
 - The laptop remembers for 30 days the videos that are gone or not allowed, and doesn't try them again. Other errors may be passing ones, so they aren't remembered.
 - The phone also says when the laptop's page is hidden or its video is muted. The page can't know the computer's own volume.
+- If the game is open in several tabs of the laptop, only one is in charge: the last one whose sound was turned on. The others stop, and a tab without sound can't overwrite what the one in charge reports, unless that one has been gone for 4 seconds.
 - If the laptop stops reporting, the phone says it has lost contact.
 
 ## 6. The phone

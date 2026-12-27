@@ -371,3 +371,29 @@ test('two players in one game, one in each language', async ({ browser }) => {
   await expect(anna.page.locator('#ordinador')).toHaveText(anna.says.playing);
   await expect(anna.page.locator('#resposta')).toBeHidden();
 });
+
+test('typing on the phone, with the game open in two tabs of the laptop', async ({ browser }) => {
+  const { page: laptop, code } = await openLaptop(browser, 'en');
+  const turnOn = (page) => page.getByRole('button', { name: TEXTS.en.turnOn });
+  await turnOn(laptop).click();
+  const second = await laptop.context().newPage();
+  await second.route('https://www.youtube.com/iframe_api', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: `(${standIn})()` }),
+  );
+  await second.goto('/en/joc/');
+  await expect(second.locator('#codi')).toHaveText(code);
+
+  const phone = await openPhone(browser, 'en', `#${code}`);
+  await phone.getByRole('button', { name: TEXTS.en.start, exact: true }).click();
+  await phone.getByText(TEXTS.en.hints).click();
+  // Slowly, so that the phone gets news from the server several times meanwhile
+  await phone.locator('#compositor').pressSequentially('beethoven', { delay: 500 });
+  await expect(phone.locator('#compositor')).toHaveValue('beethoven');
+  await expect(phone.locator('#compositor')).toBeFocused();
+
+  // The sound moves to the second tab, and the first one stops
+  await turnOn(second).click();
+  await expect(turnOn(laptop)).toBeVisible();
+  await expect(turnOn(second)).toBeHidden();
+  await expect(phone.locator('#ordinador')).toHaveText(TEXTS.en.playing);
+});
