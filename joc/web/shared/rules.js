@@ -5,8 +5,9 @@ import { plain } from './titles.js';
 export const GUESSES = 10;
 export const PIECES = 10; // in a session
 
-/** 10 points on the first guess, and 1 on the tenth */
-export const pointsFor = (guess) => GUESSES + 1 - guess;
+/** What naming the work is worth: 10 points, less one for each wrong answer so far, but never under 0 */
+export const pointsFor = (guesses) =>
+  Math.max(0, 10 - guesses.flat().filter(({ right }) => !right).length);
 
 /**
  * Whether two works can't be told apart in one of the languages: the same composer, catalogue
@@ -60,8 +61,8 @@ export function valuesOf(works, field) {
   return { known: values.filter(inAll), open: values.filter((value) => !inAll(value)) };
 }
 
-/** One for each fact, and those of the work on the first guess */
-export const MOST_POINTS = FACTS.length + pointsFor(1);
+/** One for each fact, and those of the work without any wrong answer */
+export const MOST_POINTS = FACTS.length + pointsFor([]);
 
 /** What each hint costs. Each gives a fact, and FEW leaves only some works */
 export const HINTS = { region: 2, genre: 3, composer: 4, [FEW]: 7 };
@@ -77,6 +78,6 @@ export const certainFacts = (possible) =>
  */
 export function pointsOf({ possible, guesses, named, hints, given }) {
   const cost = hints.reduce((sum, { field }) => sum + HINTS[field], 0);
-  if (named) return FACTS.length + pointsFor(guesses.length) - cost;
+  if (named) return FACTS.length + pointsFor(guesses) - cost;
   return certainFacts(possible).filter((field) => !given.has(field)).length - cost;
 }

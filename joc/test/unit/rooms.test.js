@@ -232,7 +232,7 @@ describe('playing', () => {
     expect(guess('work1')).toMatchObject({ guesses: [], points: 0 });
   });
 
-  test('the right work ends the round, with points for the guesses left', () => {
+  test('the right work ends the round, with a point less for each wrong answer', () => {
     start();
     expect(guess('work2')).toMatchObject({
       guesses: [work('work2', false)],
@@ -286,7 +286,16 @@ describe('playing', () => {
       ],
     ]);
     expect([points, answer]).toEqual([4, null]);
-    expect(send(1, [...clues, ['work', 'work1']])).toMatchObject({ points: 13, total: 13 });
+    expect(send(1, [...clues, ['work', 'work1']])).toMatchObject({ points: 12, total: 12 });
+  });
+
+  test('a wrong work costs a point, also when the rest of the guess is right', () => {
+    start();
+    send(0, [
+      ['composer', 'X'],
+      ['work', 'work2'],
+    ]);
+    expect(guess('work1')).toMatchObject({ points: 13 });
   });
 
   test('points for what is certain are kept without naming the work, and counted once', () => {
@@ -673,7 +682,7 @@ describe('hints', () => {
       total: -4,
     });
     expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: -3 });
-    expect(guess(1, 'work', 'work1')).toMatchObject({ points: 9, total: 9, named: true });
+    expect(guess(1, 'work', 'work1')).toMatchObject({ points: 10, total: 10, named: true });
   });
 
   test('leaving only 12 works costs 7 points', () => {

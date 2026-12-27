@@ -54,9 +54,11 @@ const TEXTS = {
     hints: 'No la saps?',
     region: 'Alemanya',
     first: 'Intent 1 de 10',
-    score: 'Obra 1 de 10 · Punts: 12',
+    score: 'Obra 1 de 10 · Punts: 13',
+    worth: "Punts per dir l'obra ara: 9",
     second: 'Intent 2 de 10',
-    won: "L'has encertada! Punts: 12",
+    won: "L'has encertada! Punts: 13",
+    worth: "Punts per dir l'obra ara: 9",
     gone: 'Aquesta vegada no. La resposta era:',
     lost: "S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.",
     notFound: 'No hi ha cap partida amb aquest codi.',
@@ -90,9 +92,11 @@ const TEXTS = {
     hints: "Don't know it?",
     region: 'Americas',
     first: 'Guess 1 of 10',
-    score: 'Piece 1 of 10 · Points: 12',
+    score: 'Piece 1 of 10 · Points: 13',
+    worth: 'Points for naming it now: 9',
     second: 'Guess 2 of 10',
-    won: 'You got it! Points: 12',
+    won: 'You got it! Points: 13',
+    worth: 'Points for naming it now: 9',
     gone: 'Not this time. The answer was:',
     lost: 'Lost contact with the computer. Check that its page is open.',
     notFound: 'There is no game with this code.',
@@ -303,6 +307,8 @@ for (const [laptopLang, phoneLang] of [
     await phone.locator('#idioma').click();
     await expect(phone.locator('#anteriors li')).toContainText(onPhone.wrong);
     await expect(phone.locator('#intent')).toHaveText(onPhone.second);
+
+    await expect(phone.locator('#valor')).toHaveText(onPhone.worth);
 
     // The right period narrows the choices
     const before = await phone.locator('#possibles').textContent();

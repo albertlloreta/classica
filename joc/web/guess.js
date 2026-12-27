@@ -2,7 +2,7 @@
 import { call } from './call.js';
 import { createCombobox } from './combobox.js';
 import { PERIODS } from './shared/periods.js';
-import { FACTS, FEW, GUESSES, HINTS, stillPossible, valuesOf } from './shared/rules.js';
+import { FACTS, FEW, GUESSES, HINTS, pointsFor, stillPossible, valuesOf } from './shared/rules.js';
 import { createIndex, findComposers, findWorks, MOST } from './shared/titles.js';
 
 const PERIOD_ORDER = Object.keys(PERIODS);
@@ -92,6 +92,7 @@ export function createGuess({ t, lang, english, onSend }) {
 
   function showGuesses(guesses, hints) {
     element('intent').textContent = t('Intent {0} de {1}', guesses.length + 1, GUESSES);
+    element('valor').textContent = t("Punts per dir l'obra ara: {0}", pointsFor(guesses));
     const listed = (guess, right) =>
       guess
         .filter((clue) => clue.right === right)

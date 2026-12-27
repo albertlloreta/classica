@@ -31,7 +31,7 @@ test.each(['index.html', 'jugar/index.html'])('%s explains how to play', (page) 
     'A piece plays on the computer, and you have 10 guesses to name it on your phone.',
     'A game has 10 pieces. The difficulty is chosen on the computer before it starts.',
     'When 12 or fewer are left, tap the search box to see them all.',
-    'Naming the piece: 10 points on the first guess, and one fewer on each guess after that.',
+    'Naming the piece: 10 points, minus 1 for each wrong answer, but never less than 0.',
     'The composer, where they were from, the period and the genre: 1 point each, once certain.',
     'If you name the piece, you get all 4 of these too.',
     'The most you can score is 14 points for a piece and 140 for a game.',
@@ -40,8 +40,8 @@ test.each(['index.html', 'jugar/index.html'])('%s explains how to play', (page) 
     'The composer: −4 points',
     'Leave only 12 pieces, with the right one among them: −7 points',
     'What it reveals earns no points until you name the piece. Your score can go below 0.',
+    "Don't answer at random: each wrong answer makes the piece worth 1 point less.",
     'The composer usually gives you where they were from and the period too: up to 3 points at once.',
-    'A wrong guess costs only 1 point, so a hint is worth it if it saves you more guesses than the points it costs.',
     "Leaving only 12 pieces works well if you'd recognize the piece in a list.",
   ]);
 });
