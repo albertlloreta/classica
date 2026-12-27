@@ -60,7 +60,7 @@ export function valuesOf(works, field) {
 export const MOST_POINTS = FACTS.length + pointsFor(1);
 
 /** What each hint costs */
-export const HINTS = { region: 2, composer: 4 };
+export const HINTS = { region: 2, genre: 3, composer: 4 };
 
 /** The facts that all the works that are still possible share. The phone no longer asks for them */
 export const certainFacts = (possible) =>

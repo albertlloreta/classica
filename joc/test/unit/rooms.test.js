@@ -658,6 +658,14 @@ describe('hints', () => {
     });
   });
 
+  test('the genre costs 3 points', () => {
+    expect(hint('genre')).toMatchObject({
+      hints: [{ field: 'genre', value: 'Veu', right: true }],
+      points: -3,
+      total: -3,
+    });
+  });
+
   test('the composer costs 4 points, with all that follows from it', () => {
     expect(hint('composer')).toMatchObject({
       hints: [{ field: 'composer', value: 'X', right: true }],
@@ -704,7 +712,7 @@ describe('hints', () => {
   });
 
   test('there are none when the round is over, or for other things', () => {
-    expect(() => hint('genre')).toThrow('not_found');
+    expect(() => hint('period')).toThrow('not_found');
     expect(() => hint('toString')).toThrow('not_found');
     expect(() => rooms.hint(code, laptop, 1, 'region')).toThrow('wrong_key');
     rooms.giveUp(code, phone, 1);

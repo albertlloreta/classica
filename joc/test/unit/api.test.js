@@ -194,5 +194,5 @@ test('hints', () => {
   const { status, data } = ask('POST', `${room}/hint/1/composer`, phone);
   expect(status).toBe(200);
   expect(data.hints).toEqual([{ field: 'composer', value: 'X', right: true }]);
-  expect(ask('POST', `${room}/hint/1/genre`, phone)).toEqual(error(404, 'not_found'));
+  expect(ask('POST', `${room}/hint/1/period`, phone)).toEqual(error(404, 'not_found'));
 });

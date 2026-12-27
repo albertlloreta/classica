@@ -94,6 +94,7 @@ Object.assign(EN, {
     '1 point each: composer, where they were from, period and genre.',
   "Compten encara que no endevinis l'obra.": 'They count even if you never name the piece.',
   "Pista: d'on era el compositor (−{0} punts)": 'Hint: where the composer was from (−{0} points)',
+  'Pista: el gènere (−{0} punts)': 'Hint: the genre (−{0} points)',
   'Pista: el compositor (−{0} punts)': 'Hint: the composer (−{0} points)',
   'Pista: {0} (−{1} punts)': 'Hint: {0} (−{1} points)',
   'Sense territori': 'No region',

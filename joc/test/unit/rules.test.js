@@ -136,7 +136,7 @@ describe('the points of a round', () => {
   });
 
   test('hints cost points, and what they give has none until the work is named', () => {
-    expect(HINTS).toEqual({ region: 2, composer: 4 });
+    expect(HINTS).toEqual({ region: 2, genre: 3, composer: 4 });
     const hints = [{ field: 'region' }, { field: 'composer' }];
     const given = new Set(['region', 'composer', 'period']);
     expect(certainFacts(some('missa', 'trio'))).toEqual(['composer', 'region', 'period']);

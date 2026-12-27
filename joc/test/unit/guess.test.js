@@ -240,10 +240,16 @@ describe('hints', () => {
     await start('ca', [[clue('genre', 'Cambra', false)]]);
     expect(text('pista-region')).toBe("t(Pista: d'on era el compositor (−{0} punts)|2)");
     expect(text('pista-composer')).toBe('t(Pista: el compositor (−{0} punts)|4)');
+    expect(text('pista-genre')).toBe('t(Pista: el gènere (−{0} punts)|3)');
     byId('pista-region').click();
     form.show(state(12, []));
     byId('pista-composer').click();
-    expect(onSend.mock.calls).toEqual([['/hint/1/region'], ['/hint/12/composer']]);
+    byId('pista-genre').click();
+    expect(onSend.mock.calls).toEqual([
+      ['/hint/1/region'],
+      ['/hint/12/composer'],
+      ['/hint/12/genre'],
+    ]);
   });
 
   test('narrow the choices without using a guess', async () => {
@@ -260,10 +266,14 @@ describe('hints', () => {
   });
 
   test('are offered only for what is not known yet', async () => {
+    const offered = () =>
+      ['region', 'genre', 'composer'].filter((field) => visible(`pista-${field}`));
     await start('ca', [[clue('period', 'medieval', false)]]);
-    expect([visible('pista-region'), visible('pista-composer')]).toEqual([true, true]);
+    expect(offered()).toEqual(['region', 'genre', 'composer']);
     form.show(state(2, [], { hints: [HINT.composer] }));
-    expect([visible('pista-region'), visible('pista-composer')]).toEqual([false, false]);
+    expect(offered()).toEqual(['genre']);
+    form.show(state(3, [], { hints: [clue('genre', 'Veu', true)] }));
+    expect(offered()).toEqual(['region', 'composer']);
   });
 
   test('can say that the work has no region', async () => {

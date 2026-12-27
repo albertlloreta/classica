@@ -72,6 +72,7 @@ export function createGuess({ t, lang, english, onSend }) {
 
   const hintTexts = {
     region: t("Pista: d'on era el compositor (−{0} punts)", HINTS.region),
+    genre: t('Pista: el gènere (−{0} punts)', HINTS.genre),
     composer: t('Pista: el compositor (−{0} punts)', HINTS.composer),
   };
   for (const field in HINTS) {
@@ -133,6 +134,7 @@ export function createGuess({ t, lang, english, onSend }) {
     composers = composerValues.open;
     element('pista-composer').hidden = !composers.length;
     element('pista-region').hidden = !region.open.length;
+    element('pista-genre').hidden = !genre.open.length;
     element('compositor-camp').hidden = !composers.length;
     fillSelect('regio', region.open.sort(byName), t);
     fillSelect(
