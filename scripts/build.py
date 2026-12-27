@@ -146,6 +146,16 @@ print("Reedicions del mateix enregistrament:",sum(1 for o in O for g in o["grav"
 buits={c["id"] for c in C if c.get("recull") and not any(o["grav"] for o in O if o["c"]==c["id"])}
 if buits: print("Reculls sense versions, fora:",sorted(buits)); C=[c for c in C if c["id"] not in buits]; O=[o for o in O if o["c"] not in buits]
 # Reculls → «Anònim»: es fa a particio.py (sortida per a la web); dades.json no canvia perquè el fa servir la cerca del NAS.
+# Poliment final dels títols automàtics (tonalitats, «for …», caps genèrics en anglès): traduccions.poleix, 2026-12-27
+from traduccions import poleix
+for o in O:
+    if o.get("auto") and o.get("titol"):
+        n=poleix(o["titol"])
+        if n!=o["titol"]:
+            if o.get("movs")==[o["titol"]]: o["movs"]=[n]
+            o["titol"]=n
 (A.parent/"dades.json").write_text(json.dumps(dict(compositors=C,obres=O,instruments=facetes.ORD,territoris=__import__("territoris").NOMS),ensure_ascii=False,separators=(",",":")))
 import particio; particio.main()
+# Títols anglesos de la versió /en/ (2026-12-27): sempre al dia amb aquesta compilació
+import subprocess,sys; subprocess.run([sys.executable,"-I",str(A/"titols-en.py"),"--brut",str(A/"brut")],check=True)
 print(len(C),"compositors,",len(O),"obres,",sum(len(o["grav"]) for o in O),"gravacions,",sum(len(g["pistes"]) for o in O for g in o["grav"]),"pistes")

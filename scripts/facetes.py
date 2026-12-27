@@ -76,6 +76,9 @@ def llistes(c):
     gen=re.compile(r"^(?:\d+ )?(?:sonata|symphony|piano sonata|string quartet|waltz|mazurka|polonaise|nocturne|prelude|fugue|song|songs|lied|lieder|minuet|allegro|andante|adagio|presto|duet|duets|trio|quartet|etude|study|march|rondo|scherzo|variations|variation|piece|pieces|allegretto|andantino|moderato|impromptu|dance|dances|overture|suite|fantasy|romance|canon|menuet|mass|kyrie|motet|concerto|divertimento|cantata|chorale|hymn|aria|ave maria|salve regina)(?: in [a-g].*| no \d+)?$")
     return K,{k:v for k,v in N.items() if k not in mal and not gen.match(k)}
 TECLAT="Piano i altres teclats"
+SENSE_COR={"birtwistle-refrains-and-choruses-for-wind-quintet","rautavaara-a-soldier-s-mass-for-wind-ensemble-op-40"}
+GEN={"bach-quodlibet-for-chorus-and-continuo-bwv-524":"Veu","schnittke-concerto-for-choir":"Coral",
+     "johann-strauss-fill-klug-gretelein-waltz-for-chorus-and-orchestra-op-462":"Veu i orquestra","korngold-tomorrow-for-alto-chorus-and-orchestra-op-33":"Veu i orquestra"}   # gènere vocal que la font donava instrumental
 def instruments(o,x):
     """Instruments principals: del títol original, del tipus d'obra i de qui toca"""
     g=o["genere"]; z=lambda s:re.sub(r'"[^"]*"|«[^»]*»',"",s); t=net(z(x["en"]+" "+x["sub"]) if x else "")+" "+net(z(o["titol"])); S=set()
@@ -94,7 +97,8 @@ def instruments(o,x):
     if g=="Teclat": S={TECLAT}
     if g=="Orgue": S={"Orgue"}
     if g in("Òpera","Cantata","Veu","Veu i piano","Veu i orquestra"): S.add("Veu")
-    if g in("Coral","Cantata") or W(r"chorus|choir|cor|choruses|motets?|mass|missa"): S.add("Cor")
+    # «cor» no és «nel cor più» ni «cor anglais»; una missa per a orgue o una transcripció per a teclat no porta cor (2026-12-27)
+    if g in("Coral","Cantata") or (g not in("Teclat","Orgue") and o["id"] not in SENSE_COR and W(r"chorus|choruses|choir|(?<!nel )cor(?! anglais| angles| ingles)|motets?|mass|missa")): S.add("Cor")
     if g in("Simfonia","Orquestra","Concert","Ballet","Òpera","Veu i orquestra") or W(r"orchestra|orquestra"): S.add("Orquestra")
     if g=="Veu i piano": S.add(TECLAT)
     if g in("Cambra","Veu","Instrument sol","Concert"):
@@ -130,7 +134,7 @@ def aplica(O,C,informe=False):
                 if v[1]: o["aprox"]=1
             else: st[c["id"]]["sense"]+=1
             if x and x["imp"]: o["imp"]=x["imp"]
-            o["ins"]=[ORD.index(i) for i in sorted(instruments(o,x),key=ORD.index)]
+            o["genere"]=GEN.get(o["id"],o["genere"]); o["ins"]=[ORD.index(i) for i in sorted(instruments(o,x),key=ORD.index)]
     if informe:
         for c in st: print(c,dict(st[c]))
         print("TOTAL amb any",sum(1 for o in O if o.get("any")),"de",len(O)); print("DISCREPÀNCIES",len(dif)); [print("  ",*d) for d in dif]

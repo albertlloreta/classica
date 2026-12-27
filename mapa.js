@@ -67,7 +67,7 @@ function posaFiles(h){FH=h;FY=[];let y=K[foc].cos;for(const v of h){FY.push(y);y
 const filaDe=y=>{for(let t=0;t<FY.length;t++)if(y>=FY[t]&&y<FY[t]+FH[t])return t;return -1};
 function triaZona(z){
   if(z===zona)z=-1;zona=z;Franja.llista();const de=FH.slice(),a=objectiu();cancelAnimationFrame(zA);
-  $('#estat').textContent=z<0?t("Fes scroll per apropar-te i arrossega per moure't"):t("{0}. Clica una zona per veure'n la llista; clica el nom o prem Esc per tornar",RN[z]);
+  $('#estat').textContent=z<0?'':t("{0}. Clica una zona per veure'n la llista; clica el nom o prem Esc per tornar",RN[z]);
   if(de.length!==a.length||matchMedia('(prefers-reduced-motion:reduce)').matches){posaFiles(a);return demana()}
   const t0=performance.now();(function f(t){const q=Math.min(1,Math.max(0,(t-t0)/220)),e=1-(1-q)**3;posaFiles(a.map((v,i)=>de[i]+(v-de[i])*e));pinta();if(q<1)zA=requestAnimationFrame(f)})(t0);
 }
@@ -241,7 +241,7 @@ const idiomes=n=>n?t(n===1?'Article a la Viquipèdia en 1 idioma':'Article a la 
 /* Barra de filtres */
 function aplica(){
   clauF0=clauF();
-  if(zona>=0)$('#estat').textContent=t("Fes scroll per apropar-te i arrossega per moure't"); zona=-1; reomple(); if(sel&&!passa(sel.k,sel.x)){sel=null;$('#fitxa').hidden=true;history.replaceState(null,'',Crono.amb('#/cronologia/compositors'))}
+  if(zona>=0)$('#estat').textContent=''; zona=-1; reomple(); if(sel&&!passa(sel.k,sel.x)){sel=null;$('#fitxa').hidden=true;history.replaceState(null,'',Crono.amb('#/cronologia/compositors'))}
   Crono.sincro();
   K.forEach((k,i)=>{$('#k'+i+' small').textContent=fmt(k.n)}); $('#buit').hidden=Compara.actiu()?filesCmp().length>0:K[foc].n>0;
   disposa(); demana(); Franja.refa();
@@ -299,7 +299,7 @@ function gestos(){
       if(p){if(e.pointerType!=='mouse'&&hc?.w!==p.w){hc=p;demana();return}hc=p;history.replaceState(null,'',Crono.amb('#/cronologia/compositors/'+p.w[4]));tria(1,p.w);return}
       if(c?.[5]===0){history.replaceState(null,'',Crono.amb('#/cronologia/compositors/'+c[4][5]));tria(0,c[4])}else if(hc){hc=null;demana()}return}
     if(mogut<=4&&!P.size){const nf=nomFila(...q);if(nf>=0)return triaZona(nf);const c=troba(...q),t=lloc(...q);if(t>=0&&t!==zona&&!c)return triaZona(t);if(c){const h='#/cronologia/compositors/'+(c[5]===2?'i':'')+qid(c[5],c[4]);history.replaceState(null,'',Crono.amb(h));tria(c[5],c[4])}else if(t>=0)cella(foc,t,Math.floor(Y(q[0])))}};
-  cv.onpointerleave=e=>{if(hf>=0||hb){hf=-1;hb=null;demana()}if(Compara.actiu()&&e.pointerType==='mouse'&&hc){hc=null;demana()}if(!P.size)$('#estat').textContent=t("Fes scroll per apropar-te i arrossega per moure't")};
+  cv.onpointerleave=e=>{if(hf>=0||hb){hf=-1;hb=null;demana()}if(Compara.actiu()&&e.pointerType==='mouse'&&hc){hc=null;demana()}if(!P.size)$('#estat').textContent=''};
   cv.onpointercancel=e=>P.delete(e.pointerId);
   cv.onkeydown=e=>{
     if(Compara.actiu()&&FC.length&&/^(Arrow(Left|Right|Up|Down)|Enter)$/.test(e.key)){e.preventDefault();
@@ -427,10 +427,10 @@ function pagina(id){
     /* L'adreça ha canviat amb la vista oberta: s'hi posa el període i els filtres que porti */
     const p=Crono.per,cf=clauF();if(p&&(Math.round(v0)!==p[0]||Math.round(v1)!==p[1]))vistaU(uA(p[0]),uA(p[1]));if(cf!==clauF0){clauF0=cf;aplica()}
     if(id)va(id);return t('Cronologia')}
-  main.innerHTML=`<div class="mapa">${Crono.cap('compositors',`<p id="estat">${t("Fes scroll per apropar-te i arrossega per moure't")}</p><div class="zooms"><button id="z-mes" aria-label="${t('Apropa')}">+</button><button id="z-menys" aria-label="${t('Allunya')}">−</button><button id="z-tot">${t('Tot')}</button></div>`)}
+  main.innerHTML=`<div class="mapa">${Crono.cap('compositors',`<p id="estat"></p><div class="zooms"><button id="z-mes" aria-label="${t('Apropa')}">+</button><button id="z-menys" aria-label="${t('Allunya')}">−</button><button id="z-tot">${t('Tot')}</button></div>`)}
   <div class="cr-fl" id="cr-fl"><div id="m-cmp"></div><div id="barra"></div></div>
-  <div class="fr-m"><div class="fr-cap"><div class="fr-e" id="fr-ep" role="group" aria-label="${t('Èpoques')}"></div><span class="fr-aj">${t("Obres de l'arxiu amb any. Arrossega-hi per triar un període.")}</span></div><div class="fr" id="fr" role="group" aria-label="${t('Franja del temps: arrossega per triar el període del gràfic')}"><canvas id="fr-cv" aria-hidden="true"></canvas><div class="fr-sel" id="fr-sel" hidden></div></div><div class="fr-eix" id="fr-eix"></div></div>
-  <div class="llenc"><p id="buit" hidden>${t('Ningú no compleix aquests filtres. Treu-ne algun o baixa la popularitat.')}</p><canvas id="cv" tabindex="0" role="img" aria-label="${t("Mapa de calor per territori i any. Fletxes per moure's, més i menys per fer zoom.")}"></canvas>${K.map((k,i)=>`<button class="tipus" id="k${i}" data-k="${i}"></button>`).join('')}<aside id="fitxa" hidden></aside></div>
+  <div class="fr-m"><div class="fr-cap"><div class="fr-e" id="fr-ep" role="group" aria-label="${t('Èpoques')}"></div></div><div class="fr" id="fr" role="group" title="${t("Obres de l'arxiu amb any. Arrossega-hi per triar un període.")}" aria-label="${t('Franja del temps: arrossega per triar el període del gràfic')}"><canvas id="fr-cv" aria-hidden="true"></canvas><div class="fr-sel" id="fr-sel" hidden></div></div><div class="fr-eix" id="fr-eix"></div></div>
+  <div class="llenc"><p id="buit" hidden>${t('Ningú no compleix aquests filtres. Treu-ne algun o baixa la popularitat.')}</p><canvas id="cv" tabindex="0" role="img" title="${t("Fes scroll per apropar-te i arrossega per moure't")}" aria-label="${t("Mapa de calor per territori i any. Fletxes per moure's, més i menys per fer zoom.")}"></canvas>${K.map((k,i)=>`<button class="tipus" id="k${i}" data-k="${i}"></button>`).join('')}<aside id="fitxa" hidden></aside></div>
   <p class="nota-mapa">${t("En vermell, el que ja pots escoltar aquí. Com més fosc, més gent viva o més obres aquell any (escala logarítmica). Territori de naixement, amb les fronteres d'avui. Popularitat: en quants idiomes tenen article a la Viquipèdia; les obres segueixen el seu compositor o compositora. Dades de Wikidata: hi falten coses, sobretot fora d'Europa.")}</p></div>
   <section class="fr-ll" id="fr-ll"><div class="fr-llcap"><h2 id="fr-tit"></h2><div class="tria fr-vt" role="group" aria-label="${t('Vista de la llista')}"><button data-vl="vida">${t('Línies de vida')}</button><button data-vl="cat">${t('Catàleg')}</button></div></div><p class="fr-sub" id="fr-n"></p><div class="pl-llista" id="fr-cat" hidden></div><div class="fr-taula" id="fr-taula"><div class="fr-cap2" aria-hidden="true"><span></span><div class="fr-esc" id="fr-esc"></div><span></span></div><ol class="fr-l" id="fr-l"></ol><div class="fr-cur" id="fr-cur" hidden><span></span></div></div><div id="fr-mes"></div></section>`;
   cv=$('#cv');cx=cv.getContext('2d');

@@ -101,19 +101,19 @@ The host chooses the level on the laptop. It starts at Easy, and the laptop reme
 | Level | Català | Works, in December 2026 | Which ones |
 |---|---|---|---|
 | Easy | Fàcil | 225 | Those that the archive's author chose by hand, and those with an importance of 2 or 3 by a composer with an importance of 2 or 3 |
-| Medium | Mitjà | 972 | Also every work with an importance of 1 or more |
-| Hard | Difícil | 14,207 | All of them |
+| Medium | Mitjà | 973 | Also every work with an importance of 1 or more |
+| Hard | Difícil | 14,875 | All of them |
 
 - The phones show the level, and offer only its works and composers. On Easy, a player starts from 225 possible works.
 - Points are the same at every level. The best scores on the phone show the level of each game.
 
 ### Works that can't be told apart
 
-101 of these works share their composer, title and catalogue number with another, such as 19 Tartini entries all called "Concert per a violí en la major". They appear once in the search, and choosing it is correct for any of them. Works that look the same in either language are treated this way.
+126 of these works share their composer, title and catalogue number with another, such as 19 Tartini entries all called "Concert per a violí en la major". They appear once in the search, and choosing it is correct for any of them. Works that look the same in either language are treated this way.
 
 ## 5. Which pieces are used
 
-The 14,847 works in the custom radio's catalogue, minus the 640 with no instruments listed: **14,207 works**. All of them have a genre. The 75 with genre number 0 in `radio/cataleg.json` are ballets.
+The 15,543 works in the custom radio's catalogue, minus the 668 with no instruments listed: **14,875 works**. All of them have a genre. The 75 with genre number 0 in `radio/cataleg.json` are ballets.
 
 Anonymous works are included. Their composer is "Anònim" / "Anonymous", and their period comes from the work itself.
 

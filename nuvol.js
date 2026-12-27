@@ -58,7 +58,7 @@ const Nuvol=(()=>{
   }
   const enllac=o=>{const q=new URLSearchParams({e:epO(o),c:o.c,t:o.genere,o:o.id});return '#/explorador/'+q};
   function llista(){
-    const el=$('#nv-llista'); if(!sel){el.innerHTML='<p class="ajuda">'+t('Fes scroll per apropar-te i arrossega per moure\'t. Per veure la llista d\'obres d\'una zona, arrossega-hi amb la tecla Maj premuda. Passa per sobre d\'un punt per veure què és; clica\'l per obrir-lo a l\'inici.')+'</p>';return}
+    const el=$('#nv-llista'); if(!sel){el.innerHTML='';return}
     const [x0,x1,y0,y1]=sel, a=actiu();
     const l=P.filter(p=>(!a||passa(p))&&X(p.o.any)>=x0&&X(p.o.any)<=x1&&py(p)>=y0&&py(p)<=y1).sort((p,q)=>p.o.any-q.o.any||p.d-q.d);
     el.innerHTML=`<h2>${t('{0} obres a la zona triada',l.length)} <button id="nv-treu">${t('Treu la zona')}</button></h2><ul class="nv-l">${l.slice(0,300).map(p=>`<li><span>${anyO(p.o)}</span><a href="${enllac(p.o)}"><b>${p.o.titol}</b> <small>${CO.get(p.o.c).curt}${p.o.cat?' · '+p.o.cat:''}</small></a><span>${p.sv?t('sense versió'):durT(p.d)}</span></li>`).join('')}</ul>${l.length>300?`<p class="ajuda">${t('I {0} més.',l.length-300)}</p>`:''}`;
@@ -67,8 +67,8 @@ const Nuvol=(()=>{
   function pagina(){
     prepara();
     main.innerHTML=`<div id="nv">${Crono.cap('obres','<p id="nv-n"></p><div class="zooms"><button id="z-mes" aria-label="'+t('Apropa')+'">+</button><button id="z-menys" aria-label="'+t('Allunya')+'">−</button><button id="z-tot">'+t('Tot')+'</button></div>')}<div class="cr-fl" id="cr-fl"><div id="nv-cmp"></div><div id="nv-int" class="cmp" role="group" aria-label="${t('Filtra per intèrpret')}"></div><div id="barra"></div></div>
-      <div class="fr-m"><div class="fr-cap"><div class="fr-e" id="fr-ep" role="group" aria-label="${t('Èpoques')}"></div><span class="fr-aj">${t("Obres de l'arxiu amb any. Arrossega-hi per triar un període.")}</span></div><div class="fr" id="fr" role="group" aria-label="${t('Franja del temps: arrossega per triar el període del gràfic')}"><canvas id="fr-cv" aria-hidden="true"></canvas><div class="fr-sel" id="fr-sel" hidden></div></div><div class="fr-eix" id="fr-eix"></div></div>
-      <div class="nv-graf"><svg id="nv-svg" viewBox="0 0 ${W} ${H}"><g id="nv-e"></g><g id="nv-p"></g><rect id="nv-zona" x="0" y="0" width="0" height="0"/><text x="${M}" y="14" class="nv-lleg" id="nv-lleg">${t('Durada (escala logarítmica) ↑ · any de composició →')}</text><circle id="nv-act" r="7" cx="-20" cy="-20"/></svg><div id="nv-tip" hidden></div></div>
+      <div class="fr-m"><div class="fr-cap"><div class="fr-e" id="fr-ep" role="group" aria-label="${t('Èpoques')}"></div></div><div class="fr" id="fr" role="group" title="${t("Obres de l'arxiu amb any. Arrossega-hi per triar un període.")}" aria-label="${t('Franja del temps: arrossega per triar el període del gràfic')}"><canvas id="fr-cv" aria-hidden="true"></canvas><div class="fr-sel" id="fr-sel" hidden></div></div><div class="fr-eix" id="fr-eix"></div></div>
+      <div class="nv-graf"><svg id="nv-svg" viewBox="0 0 ${W} ${H}" aria-describedby="nv-aj"><title id="nv-aj">${t("Fes scroll per apropar-te i arrossega per moure't. Per veure la llista d'obres d'una zona, arrossega-hi amb la tecla Maj premuda. Passa per sobre d'un punt per veure què és; clica'l per obrir-lo a l'inici.")}</title><g id="nv-e"></g><g id="nv-p"></g><rect id="nv-zona" x="0" y="0" width="0" height="0"/><text x="${M}" y="14" class="nv-lleg" id="nv-lleg">${t('Durada (escala logarítmica) ↑ · any de composició →')}</text><circle id="nv-act" r="7" cx="-20" cy="-20"/></svg><div id="nv-tip" hidden></div></div>
       <div id="nv-llista"></div></div>`;
     const svg=$('#nv-svg'), tip=$('#nv-tip'), zona=$('#nv-zona');
     let act=null;
