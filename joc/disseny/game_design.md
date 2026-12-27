@@ -58,8 +58,9 @@ The site is in Catalan first, with a full English version. The game follows the 
 - A guess can include a composer, the region the composer was from, a period, instruments, a genre and a work. All are optional, but an empty guess can't be sent.
 - Every guess counts, even if part of it is right.
 - Naming the work on guess *n* scores **11 − *n*** points: 10 on the first guess, 1 on the tenth.
-- Giving up, or using all 10 guesses, scores 0.
-- Only the work scores. The other fields earn information.
+- The composer, the region, the period, the genre and the full set of instruments score **1 point each** as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named.
+- Naming the work also gives those 5 points, so a piece is worth 15 at most, and a game 150.
+- Giving up, or using all 10 guesses, scores nothing for the work, and keeps the other points.
 
 When a player's round is over, their phone shows the answer: composer with dates, region and period, title and catalogue number, movement, genre, instruments, performers, label and year.
 
@@ -116,7 +117,7 @@ In a group, everyone hears the same piece and guesses separately. The answer sta
 
 - Random starting point within the piece
 - Themed games: one period, women composers, Catalan composers, Diapason d'Or recordings
-- Points for speed, or for the period and composer
+- Points for speed
 - Extra points for naming the movement
 - Daily challenge
 - Online leaderboard

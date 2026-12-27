@@ -4,7 +4,9 @@ import {
   GUESSES,
   isTrue,
   looksSame,
+  MOST_POINTS,
   pointsFor,
+  pointsOf,
   stillPossible,
   valuesOf,
 } from '../../web/shared/rules.js';
@@ -53,6 +55,7 @@ describe('clues', () => {
     stillPossible(
       works,
       clues.map(([field, value, right]) => ({ field, value, right })),
+      'easy',
     ).map(({ id }) => id);
 
   test('leave only the works that fit all of them', () => {
@@ -85,7 +88,7 @@ describe('clues', () => {
     );
     for (const answer of works.values()) {
       const clues = values.map((clue) => ({ ...clue, right: isTrue(answer, clue, works) }));
-      expect(stillPossible(works, clues)).toContain(answer);
+      expect(stillPossible(works, clues, 'easy')).toContain(answer);
     }
   });
 
@@ -100,5 +103,33 @@ describe('clues', () => {
       known: ['Veu'],
       open: ['Orquestra', 'Cor'],
     });
+  });
+});
+
+describe('the points of a round', () => {
+  const works = createIndex(LIST, {});
+  const some = (...ids) => ids.map((id) => works.get(id));
+
+  test('naming the work gives those of everything else too', () => {
+    expect(MOST_POINTS).toBe(15);
+    expect(pointsOf(some('t5', 'missa'), 1, true)).toBe(MOST_POINTS);
+    expect(pointsOf([], 10, true)).toBe(6);
+  });
+
+  test.each([
+    ['nothing in common', ['t5', 'missa'], 0],
+    ['the composer, the region and the period', ['missa', 'trio'], 3],
+    ['the genre', ['missa', 'cant'], 1],
+    ['everything', ['t5', 't51'], 5],
+    ['everything, without a region', ['cant', 'cant2'], 5],
+  ])('works that share %s', (_, ids, expected) => {
+    expect(pointsOf(some(...ids), 3, false)).toBe(expected);
+  });
+
+  test('only the works of the level count', () => {
+    const hard = new Map(works).set('missa', { ...works.get('missa'), level: 'hard' });
+    const ids = (level) => stillPossible(hard, [], level).map(({ id }) => id);
+    expect(ids('easy')).not.toContain('missa');
+    expect(ids('hard')).toContain('missa');
   });
 });

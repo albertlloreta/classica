@@ -61,9 +61,9 @@ export function loadPieces(root) {
   });
 }
 
-/** What each work is, by its id, to check guesses */
+/** What each work is and its level, by its id, to check guesses */
 export const indexWorks = (pieces) =>
-  new Map(pieces.map(({ id, recordings }) => [id, recordings[0].answer]));
+  new Map(pieces.map(({ id, level, recordings }) => [id, { ...recordings[0].answer, level }]));
 
 /** Chooses a recording of a work of a level, whose id is not in used, and adds it there */
 export function createDraw(pieces, random = randomInt) {

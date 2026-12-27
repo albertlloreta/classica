@@ -1,4 +1,5 @@
 // The rules of the game, for the server and the phone
+import { hasLevel } from './levels.js';
 import { plain } from './titles.js';
 
 export const GUESSES = 10;
@@ -31,10 +32,12 @@ export const FACTS = ['composer', 'region', 'period', 'genre', 'instruments']; /
 export const isTrue = (work, { field, value }, works) =>
   field === 'work' ? looksSame(work, works.get(value)) : [work[field]].flat().includes(value);
 
-/** The works that fit what is known. Each clue also says if it was right */
-export const stillPossible = (works, clues) =>
-  [...works.values()].filter((work) =>
-    clues.every((clue) => isTrue(work, clue, works) === clue.right),
+/** The works of a level that fit what is known. Each clue also says if it was right */
+export const stillPossible = (works, clues, level) =>
+  [...works.values()].filter(
+    (work) =>
+      hasLevel(level, work.level) &&
+      clues.every((clue) => isTrue(work, clue, works) === clue.right),
   );
 
 /** The values of a field in some works: those that all of them have, and those that only some do */
@@ -45,4 +48,17 @@ export function valuesOf(works, field) {
   const values = [...counts.keys()];
   const inAll = (value) => counts.get(value) === works.length;
   return { known: values.filter(inAll), open: values.filter((value) => !inAll(value)) };
+}
+
+/** One for each fact, and those of the work on the first guess */
+export const MOST_POINTS = FACTS.length + pointsFor(1);
+
+/**
+ * The points of a round: one for each fact that is certain, even if the work is never named, and
+ * those of the work. A fact is certain when all the works that are still possible share it,
+ * and the phone no longer asks for it then. Whoever names the work knows everything about it.
+ */
+export function pointsOf(possible, guesses, named) {
+  if (named) return FACTS.length + pointsFor(guesses);
+  return FACTS.filter((field) => !valuesOf(possible, field).open.length).length;
 }

@@ -7,7 +7,7 @@ import { message } from './messages.js';
 import { nameOf, showRanking } from './ranking.js';
 import { tidy } from './shared/code.js';
 import { LEVELS } from './shared/levels.js';
-import { PIECES } from './shared/rules.js';
+import { MOST_POINTS, PIECES } from './shared/rules.js';
 import { FAILED, HIDDEN, MUTED, PLAYING, SILENT } from './shared/screens.js';
 import { forget, load, save } from './store.js';
 
@@ -34,14 +34,16 @@ export function startPhone({ t, lang, english }) {
     showAnswer(element('resposta'), null);
   }
 
-  function laptopText({ laptop, screen, round, answer, points, failures }) {
+  function laptopText({ laptop, screen, round, answer, points, named, failures }) {
     if (!laptop)
       return t("S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.");
     if (screen === SILENT) return t("Clica «Activa el so» a l'ordinador.");
     if (screen === HIDDEN)
       return t("La pàgina del joc no es veu a l'ordinador. Posa-la davant de les altres.");
     if (!round) return t("L'ordinador està a punt.");
-    if (points) return t("L'has encertada! Punts: {0}", points);
+    if (named) return t("L'has encertada! Punts: {0}", points);
+    if (answer && points)
+      return t('Aquesta vegada no, però tens punts: {0}. La resposta era:', points);
     if (answer) return t('Aquesta vegada no. La resposta era:');
     if (screen === PLAYING) return t('Sona una obra. Quina és?');
     if (screen === MUTED) return t("El vídeo de l'ordinador no té el so activat.");
@@ -91,7 +93,11 @@ export function startPhone({ t, lang, english }) {
     if (!answer) ranking.hidden = true;
     element('final').hidden = !ended;
     if (!ended) return;
-    element('total').textContent = t('Partida acabada. Punts: {0} de {1}', total, PIECES * 10);
+    element('total').textContent = t(
+      'Partida acabada. Punts: {0} de {1}',
+      total,
+      PIECES * MOST_POINTS,
+    );
     const id = `${room.code}/${round}`;
     const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' });
     element('millors').replaceChildren(

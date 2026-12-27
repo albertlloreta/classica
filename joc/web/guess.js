@@ -1,7 +1,6 @@
 // The form to guess on the phone. It offers only what is still possible after the wrong guesses.
 import { call } from './call.js';
 import { createCombobox } from './combobox.js';
-import { hasLevel } from './shared/levels.js';
 import { PERIODS } from './shared/periods.js';
 import { FACTS, GUESSES, stillPossible, valuesOf } from './shared/rules.js';
 import { createIndex, findComposers, findWorks } from './shared/titles.js';
@@ -156,7 +155,7 @@ export function createGuess({ t, lang, english, onSend }) {
       const now = `${round}/${guesses.length}`;
       if (turn === now) return;
       turn = now;
-      possible = stillPossible(works, guesses.flat()).filter((work) => hasLevel(level, work.level));
+      possible = stillPossible(works, guesses.flat(), level);
       showGuesses(guesses);
       showChoices();
       work.clear();

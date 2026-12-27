@@ -166,7 +166,11 @@ describe('the catalogue', () => {
   test('works by their id', () => {
     const works = indexWorks(pieces);
     expect([...works.keys()]).toEqual(['petruixka', 'cant', 'eco', 'gregoria']);
-    expect(works.get('cant')).toMatchObject({ composer: 'Anònim', title: { ca: 'Cant' } });
+    expect(works.get('cant')).toMatchObject({
+      level: 'easy',
+      composer: 'Anònim',
+      title: { ca: 'Cant' },
+    });
   });
 
   test('movements without English names keep their own', async () => {
