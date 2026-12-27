@@ -88,10 +88,10 @@ Object.assign(EN, {
   "N'hi ha més. Escriu més paraules.": 'There are more. Type more words.',
   'No hi ha res amb aquestes paraules.': 'Nothing has these words.',
   'Treu-ho': 'Remove it',
-  "No la saps? Prova el compositor, d'on era, l'època, el gènere o els instruments.":
-    "Don't know it? Try the composer, where they were from, the period, genre or instruments.",
-  "1 punt cadascun: compositor, d'on era, època, gènere i tots els instruments.":
-    '1 point each: composer, where they were from, period, genre and the full set of instruments.',
+  "No la saps? Prova el compositor, d'on era, l'època o el gènere.":
+    "Don't know it? Try the composer, where they were from, the period or the genre.",
+  "1 punt cadascun: compositor, d'on era, època i gènere.":
+    '1 point each: composer, where they were from, period and genre.',
   "Compten encara que no endevinis l'obra.": 'They count even if you never name the piece.',
   "Pista: d'on era el compositor (−{0} punts)": 'Hint: where the composer was from (−{0} points)',
   'Pista: el compositor (−{0} punts)': 'Hint: the composer (−{0} points)',

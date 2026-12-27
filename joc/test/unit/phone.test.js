@@ -454,7 +454,7 @@ describe('the session', () => {
     await shows({ round: 12, piece: 10, total: 48, answer: ANSWER });
     await settle();
     expect(visible('final')).toBe(true);
-    expect(text('total')).toBe('t(Partida acabada. Punts: {0} de {1}|48|150)');
+    expect(text('total')).toBe('t(Partida acabada. Punts: {0} de {1}|48|140)');
     expect(text('seguent')).toBe('t(Una altra partida)');
     expect(best().map((li) => li.textContent)).toEqual([
       't(Punts: {0}|90) · t(Difícil) · 2 de gen. 2026',

@@ -34,14 +34,12 @@ export function createGuess({ t, lang, english, onSend }) {
 
   /** What the player has filled in, as clues (web/shared/rules.js) */
   function clues() {
-    const checked = [...element('instruments').querySelectorAll('input:checked')];
     return [
       { field: 'work', value: work.chosen()?.id },
       { field: 'composer', value: composer.chosen() },
       { field: 'region', value: element('regio').value },
       { field: 'period', value: element('epoca').value },
       { field: 'genre', value: element('genere').value },
-      ...checked.map(({ value }) => ({ field: 'instruments', value })),
     ].filter(({ value }) => value);
   }
   const refresh = () => {
@@ -121,11 +119,9 @@ export function createGuess({ t, lang, english, onSend }) {
   }
 
   function showChoices() {
-    const [composerValues, region, period, genre, instruments] = FACTS.map((field) =>
-      valuesOf(possible, field),
-    );
+    const [composerValues, region, period, genre] = FACTS.map((field) => valuesOf(possible, field));
     element('possibles').textContent = t('Obres possibles: {0}', number.format(possible.length));
-    const known = [composerValues, region, period, genre, instruments].flatMap((values, i) =>
+    const known = [composerValues, region, period, genre].flatMap((values, i) =>
       values.known.map((value) => nameOf({ field: FACTS[i], value })),
     );
     element('sabut').textContent = known.length ? t('Ja saps: {0}', known.join(', ')) : '';
@@ -141,17 +137,6 @@ export function createGuess({ t, lang, english, onSend }) {
       (value) => t(PERIODS[value]),
     );
     fillSelect('genere', genre.open.sort(byName), t);
-    element('instruments-camp').hidden = !instruments.open.length;
-    element('instruments').replaceChildren(
-      ...instruments.open.sort(byName).map((value) => {
-        const label = document.createElement('label');
-        const box = document.createElement('input');
-        box.type = 'checkbox';
-        box.value = value;
-        label.append(box, t(value));
-        return label;
-      }),
-    );
   }
 
   /** Gets the list of works. If that fails, the next call tries again */

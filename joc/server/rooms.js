@@ -27,7 +27,7 @@ export class GameError extends Error {}
 
 const LAPTOP = 0; // players are 1, 2, 3…
 const LONGEST_NAME = 20;
-const MOST_CLUES = 21; // one of each field, and every instrument
+const MOST_CLUES = 1 + FACTS.length; // the work, and one of each
 export const MOST_FAILURES = 5; // pieces in a row that the laptop can't play before it gives up
 const NO_PIECE = { videos: [], answer: null };
 
@@ -61,7 +61,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
   const newRound = () => ({
     guesses: [],
     hints: [],
-    given: [],
+    given: new Set(),
     points: 0,
     named: false,
     over: false,
@@ -287,8 +287,8 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       if (player.over || known.includes(field)) return;
       const [value = null] = [room.playing.answer[field]].flat();
       player.hints.push({ field, value, right: true });
-      const now = certainFacts(possibleFor(room, player));
-      player.given.push(...now.filter((fact) => !known.includes(fact)));
+      for (const fact of certainFacts(possibleFor(room, player)))
+        if (!known.includes(fact)) player.given.add(fact);
       updatePoints(room, player);
     }),
 

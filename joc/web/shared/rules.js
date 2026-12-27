@@ -23,10 +23,10 @@ export function looksSame(a, b) {
 
 /**
  * A guess is a list of clues, each with a field and a value: a work, by its id, or a composer,
- * region, period, genre or instrument, by its Catalan name (a period, by its id). The region is
+ * region, period or genre, by its Catalan name (a period, by its id). The region is
  * where the composer was from.
  */
-export const FACTS = ['composer', 'region', 'period', 'genre', 'instruments']; // every field but the work
+export const FACTS = ['composer', 'region', 'period', 'genre']; // every field but the work
 
 /**
  * Whether a clue is true of a work. works has all of them, by id. Only a hint can have null, which
@@ -74,5 +74,5 @@ export const certainFacts = (possible) =>
 export function pointsOf({ possible, guesses, named, hints, given }) {
   const cost = hints.reduce((sum, { field }) => sum + HINTS[field], 0);
   if (named) return FACTS.length + pointsFor(guesses.length) - cost;
-  return certainFacts(possible).filter((field) => !given.includes(field)).length - cost;
+  return certainFacts(possible).filter((field) => !given.has(field)).length - cost;
 }

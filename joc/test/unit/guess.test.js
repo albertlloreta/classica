@@ -21,11 +21,6 @@ const select = (id, value) => {
   byId(id).value = value;
   byId(id).dispatchEvent(new Event('change', { bubbles: true }));
 };
-const instruments = () => [...document.querySelectorAll('#instruments label')];
-const check = (name) =>
-  instruments()
-    .find((label) => label.textContent === `t(${name})`)
-    .click();
 const clue = (field, value, right) => ({ field, value, right });
 const state = (round, guesses, more) => ({ round, guesses, hints: [], level: 'easy', ...more });
 
@@ -86,29 +81,19 @@ test('starts with everything possible', async () => {
   expect(options('genere')).toEqual(['t(No ho sé)', 't(Cambra)', 't(Simfonia)', 't(Veu)']);
   expect(options('regio')).toEqual(['t(No ho sé)', 't(Alemanya)', 't(Polònia, Ucraïna i Rússia)']);
   expect(byId('epoca').value).toBe('');
-  expect(instruments().map((label) => label.textContent)).toEqual([
-    't(Cor)',
-    't(Orquestra)',
-    't(Veu)',
-    't(Violí)',
-  ]);
-  for (const field of ['compositor', 'regio', 'epoca', 'genere', 'instruments'])
+  for (const field of ['compositor', 'regio', 'epoca', 'genere'])
     expect(visible(`${field}-camp`)).toBe(true);
   expect(byId('endevina').disabled).toBe(true);
 });
 
 test('sorts the choices by their name in the language of the phone', async () => {
   const names = {
-    Cor: 'Zither',
-    Violí: 'Óboe',
-    Orquestra: 'oud',
     Cambra: 'Zarzuela',
     Alemanya: 'Zembla',
   };
   form = createGuess({ t: (text) => names[text] ?? text, lang: 'en', english: {}, onSend });
   await form.show(state(1, []));
   form.show(state(1, []));
-  expect(instruments().map((label) => label.textContent)).toEqual(['Óboe', 'oud', 'Veu', 'Zither']);
   expect(options('genere').slice(1)).toEqual(['Simfonia', 'Veu', 'Zarzuela']);
   expect(options('regio').slice(1)).toEqual(['Polònia, Ucraïna i Rússia', 'Zembla']);
 });
@@ -126,8 +111,6 @@ test('sends all that is filled in', async () => {
   select('regio', 'Alemanya');
   select('epoca', 'barroc');
   select('genere', 'Veu');
-  check('Violí');
-  check('Cor');
   byId('endevina').click();
   expect(onSend).toHaveBeenCalledTimes(1);
   const [path, query] = onSend.mock.calls[0][0].split('?');
@@ -138,16 +121,14 @@ test('sends all that is filled in', async () => {
     ['region', 'Alemanya'],
     ['period', 'barroc'],
     ['genre', 'Veu'],
-    ['instruments', 'Cor'],
-    ['instruments', 'Violí'],
   ]);
 });
 
 test('one clue is enough, but an empty guess cannot be sent', async () => {
   await start();
-  check('Cor');
+  select('genere', 'Veu');
   expect(byId('endevina').disabled).toBe(false);
-  check('Cor');
+  select('genere', '');
   expect(byId('endevina').disabled).toBe(true);
   select('epoca', 'barroc');
   expect(byId('endevina').disabled).toBe(false);
@@ -157,7 +138,7 @@ test('one clue is enough, but an empty guess cannot be sent', async () => {
 
 test('offers only what is still possible after a guess', async () => {
   await start('ca', [
-    [clue('composer', 'Txaikovski', false), clue('instruments', 'Veu', true)],
+    [clue('composer', 'Txaikovski', false), clue('genre', 'Veu', true)],
     [clue('work', 'missa', false)],
     [clue('period', 'medieval', true)],
   ]);
@@ -168,8 +149,8 @@ test('offers only what is still possible after a guess', async () => {
     't(Encertat: {0}|t(Edat mitjana))',
   ]);
   expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
-  expect(text('sabut')).toBe('t(Ja saps: {0}|t(Anònim), t(Edat mitjana), t(Veu), t(Veu))');
-  for (const field of ['compositor', 'regio', 'epoca', 'genere', 'instruments'])
+  expect(text('sabut')).toBe('t(Ja saps: {0}|t(Anònim), t(Edat mitjana), t(Veu))');
+  for (const field of ['compositor', 'regio', 'epoca', 'genere'])
     expect(visible(`${field}-camp`)).toBe(false);
   type('obra', 'missa');
   expect(results('obra')).toEqual([]);
@@ -187,17 +168,7 @@ test('several clues of a guess are listed together, and composers are narrowed',
 });
 
 test('names and numbers are in the language of the phone', async () => {
-  const works = Array.from({ length: 1234 }, (_, i) => [
-    `${i}`,
-    1,
-    'Obra',
-    'Work',
-    '',
-    0,
-    0,
-    [0],
-    [1],
-  ]);
+  const works = Array.from({ length: 1234 }, (_, i) => [`${i}`, 1, 'Obra', 'Work', '', 0, 0, [1]]);
   answers['GET titles'] = { ...LIST, works };
   await start('en');
   expect(text('possibles')).toBe('t(Obres possibles: {0}|1,234)');

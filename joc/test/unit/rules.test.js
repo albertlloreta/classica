@@ -47,8 +47,6 @@ describe('clues', () => {
     ['region', 'Alemanya', true],
     ['region', 'França', false],
     ['genre', 'Cambra', false],
-    ['instruments', 'Cor', true],
-    ['instruments', 'Violí', false],
   ])('%s %s: %j', (field, value, expected) => {
     expect(isTrue(mass, { field, value }, works)).toBe(expected);
   });
@@ -67,7 +65,6 @@ describe('clues', () => {
       'cant',
       'cant2',
     ]);
-    expect(possible(['instruments', 'Veu', true], ['instruments', 'Cor', true])).toEqual(['missa']);
     expect(possible(['work', 't5', false], ['genre', 'Simfonia', true])).toEqual(['t51']);
   });
 
@@ -105,10 +102,7 @@ describe('clues', () => {
       known: [],
       open: ['Veu', 'Cambra'],
     });
-    expect(valuesOf(some('missa', 'cant'), 'instruments')).toEqual({
-      known: ['Veu'],
-      open: ['Orquestra', 'Cor'],
-    });
+    expect(valuesOf(some('missa', 'cant'), 'region')).toEqual({ known: [], open: ['Alemanya'] });
   });
 });
 
@@ -121,22 +115,22 @@ describe('the points of a round', () => {
       guesses: Array(guesses).fill([]),
       named: false,
       hints: [],
-      given: [],
+      given: new Set(),
       ...more,
     });
 
   test('naming the work gives those of everything else too', () => {
-    expect(MOST_POINTS).toBe(15);
+    expect(MOST_POINTS).toBe(14);
     expect(points(['t5', 'missa'], 1, { named: true })).toBe(MOST_POINTS);
-    expect(points(['t5', 'missa'], 10, { named: true })).toBe(6);
+    expect(points(['t5', 'missa'], 10, { named: true })).toBe(5);
   });
 
   test.each([
     ['nothing in common', ['t5', 'missa'], 0],
     ['the composer, the region and the period', ['missa', 'trio'], 3],
     ['the genre', ['missa', 'cant'], 1],
-    ['everything', ['t5', 't51'], 5],
-    ['everything, without a region', ['cant', 'cant2'], 5],
+    ['everything', ['t5', 't51'], 4],
+    ['everything, without a region', ['cant', 'cant2'], 4],
   ])('works that share %s', (_, ids, expected) => {
     expect(points(ids, 3)).toBe(expected);
   });
@@ -144,10 +138,10 @@ describe('the points of a round', () => {
   test('hints cost points, and what they give has none until the work is named', () => {
     expect(HINTS).toEqual({ region: 2, composer: 4 });
     const hints = [{ field: 'region' }, { field: 'composer' }];
-    const given = ['region', 'composer', 'period'];
+    const given = new Set(['region', 'composer', 'period']);
     expect(certainFacts(some('missa', 'trio'))).toEqual(['composer', 'region', 'period']);
     expect(points(['missa', 'trio'], 1, { hints, given })).toBe(-6);
-    expect(points(['missa'], 1, { hints, given })).toBe(-4); // the genre and the instruments
+    expect(points(['missa'], 1, { hints, given })).toBe(-5); // the genre
     expect(points(['missa'], 1, { hints, given, named: true })).toBe(MOST_POINTS - 6);
   });
 
