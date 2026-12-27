@@ -25,6 +25,7 @@ const state = (more) => ({
   points: 0,
   failures: 0,
   piece: 0,
+  level: 'easy',
   total: 0,
   ...more,
 });
@@ -408,6 +409,12 @@ describe('the session', () => {
     return start('#CDFG');
   });
 
+  test('says the level', async () => {
+    expect(text('nivell')).toBe('t(Dificultat: {0}|t(Fàcil))');
+    await shows({ level: 'hard' });
+    expect(text('nivell')).toBe('t(Dificultat: {0}|t(Difícil))');
+  });
+
   test('has a running score', async () => {
     expect(text('marcador')).toBe('');
     await shows({ round: 4, piece: 3, total: 17 });
@@ -422,7 +429,7 @@ describe('the session', () => {
       'joc.partides',
       JSON.stringify([
         { id: 'a', points: 90, time: Date.UTC(2026, 0, 2, 12) },
-        { id: 'b', points: 5, time: Date.UTC(2026, 0, 3, 12) },
+        { id: 'b', points: 5, time: Date.UTC(2026, 0, 3, 12), level: 'medium' },
       ]),
     );
     await shows({ round: 12, piece: 10, total: 40 });
@@ -433,9 +440,9 @@ describe('the session', () => {
     expect(text('total')).toBe('t(Partida acabada. Punts: {0} de {1}|48|100)');
     expect(text('seguent')).toBe('t(Una altra partida)');
     expect(best().map((li) => li.textContent)).toEqual([
-      't(Punts: {0}|90) · 2 de gen. 2026',
-      't(Punts: {0}|48) · 26 de des. 2026',
-      't(Punts: {0}|5) · 3 de gen. 2026',
+      't(Punts: {0}|90) · t(Difícil) · 2 de gen. 2026',
+      't(Punts: {0}|48) · t(Fàcil) · 26 de des. 2026',
+      't(Punts: {0}|5) · t(Mitjà) · 3 de gen. 2026',
     ]);
     expect(best().map((li) => li.getAttribute('aria-current'))).toEqual([null, 'true', null]);
     await shows({ round: 13, piece: 1 });

@@ -1,6 +1,7 @@
 // The games in progress, in memory. A room has one laptop and some phones, called players.
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
+import { LEVELS } from '../web/shared/levels.js';
 import { FACTS, GUESSES, isTrue, PIECES, pointsFor } from '../web/shared/rules.js';
 import { FAILED, PLAYING, READY, SCREENS, SILENT } from '../web/shared/screens.js';
 
@@ -42,6 +43,10 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
     const room = rooms.get(code);
     if (!room || isIdle(room)) throw new GameError('room_not_found');
     return room;
+  }
+
+  function checkLevel(level) {
+    if (!Object.hasOwn(LEVELS, level)) throw new GameError('not_found');
   }
 
   const newRound = () => ({ guesses: [], points: 0, over: false });
@@ -94,7 +99,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       over: player.over,
       contact: inContact(player),
     }));
-    const { round, screen, failures, piece } = room;
+    const { round, screen, failures, piece, level } = room;
     const { videos, answer } = room.playing;
     if (device !== laptop) {
       const { number, guesses, points, total, over } = device;
@@ -105,6 +110,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         laptop: inContact(laptop),
         players,
         failures,
+        level,
         piece,
         guesses,
         points,
@@ -116,6 +122,8 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       round,
       screen,
       answer: isFinished(room) ? answer : null,
+      piece,
+      level: room.nextLevel,
       page: room.page,
       play: room.play,
       videos,
@@ -138,7 +146,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
   function startRound(room) {
     room.round += 1;
     room.play += 1;
-    room.playing = draw(room.drawn);
+    room.playing = draw(room.drawn, room.level);
     for (const device of room.devices.values()) Object.assign(device, newRound());
   }
 
@@ -151,7 +159,8 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
   }
 
   return {
-    create() {
+    create(level = 'easy') {
+      checkLevel(level);
       for (const [code, room] of rooms) if (isIdle(room)) rooms.delete(code);
       if (rooms.size >= limits.rooms) throw new GameError('too_many_rooms');
       let code = newCode();
@@ -161,6 +170,8 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         joined: 0,
         screen: SILENT,
         round: 0, // 0 until the first piece
+        level, // of the game in progress
+        nextLevel: level, // the one that the laptop has chosen
         piece: 0, // which one of the session it is. A piece that is skipped does not count
         failures: 0, // pieces in a row that the laptop could not play
         page: '', // the laptop can have the game open in several tabs: the one in charge
@@ -194,6 +205,16 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
 
     state,
 
+    /** The laptop chooses a level. A game in progress keeps its own until it ends */
+    setLevel(code, key, level) {
+      const { room, device } = identify(code, key);
+      if (device.number !== LAPTOP) throw new GameError('wrong_key');
+      checkLevel(level);
+      room.nextLevel = level;
+      if (!room.piece) room.level = level;
+      return {};
+    },
+
     /**
      * A tab of the laptop says what it is doing, and takes charge. One without sound does not
      * take it from another that is still there.
@@ -216,7 +237,10 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
     next: command((room) => {
       room.failures = 0;
       room.piece = (room.piece % PIECES) + 1;
-      if (room.piece === 1) for (const device of room.devices.values()) device.total = 0;
+      if (room.piece === 1) {
+        room.level = room.nextLevel;
+        for (const device of room.devices.values()) device.total = 0;
+      }
       startRound(room);
     }),
 

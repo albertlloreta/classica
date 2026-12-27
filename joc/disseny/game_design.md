@@ -76,6 +76,19 @@ The region is one of the archive's 13, such as "Alemanya" / "Germany" or "Illes 
 
 Right and wrong are never shown by colour alone.
 
+### Difficulty
+
+The host chooses the level on the laptop. It starts at Easy, and the laptop remembers the last choice. A change during a game applies to the next one.
+
+| Level | Català | Works, in December 2026 | Which ones |
+|---|---|---|---|
+| Easy | Fàcil | 225 | Those that the archive's author chose by hand, and those with an importance of 2 or 3 by a composer with an importance of 2 or 3 |
+| Medium | Mitjà | 972 | Also every work with an importance of 1 or more |
+| Hard | Difícil | 14,207 | All of them |
+
+- The phones show the level, and offer only its works and composers. On Easy, a player starts from 225 possible works.
+- Points are the same at every level. The best scores on the phone show the level of each game.
+
 ### Works that can't be told apart
 
 101 of these works share their composer, title and catalogue number with another, such as 19 Tartini entries all called "Concert per a violí en la major". They appear once in the search, and choosing it is correct for any of them. Works that look the same in either language are treated this way.
@@ -102,7 +115,6 @@ In a group, everyone hears the same piece and guesses separately. The answer sta
 ## 8. Later ideas
 
 - Random starting point within the piece
-- Difficulty levels, using each work's importance (0–3)
 - Themed games: one period, women composers, Catalan composers, Diapason d'Or recordings
 - Points for speed, or for the period and composer
 - Extra points for naming the movement

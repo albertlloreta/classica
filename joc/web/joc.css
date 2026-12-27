@@ -135,6 +135,17 @@
 .jc-nom button {
   margin-top: 8px;
 }
+#nivells legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+#nivells label {
+  display: block;
+  padding-block: 6px;
+}
+#nivells span {
+  color: var(--suau);
+}
 .jc-triat {
   font-weight: 600;
 }

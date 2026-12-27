@@ -2,6 +2,8 @@
 import { randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { hasLevel } from '../web/shared/levels.js';
+import { levelsOf } from './levels.js';
 
 /**
  * Every work that has instruments, with its recordings. An answer has the texts that exist in
@@ -14,6 +16,7 @@ export function loadPieces(root) {
   const files = Array.from({ length: catalogue.np }, (_, i) =>
     read(`radio/p/${String(i).padStart(2, '0')}.json`),
   );
+  const levels = levelsOf(read('dades/index.json'));
   const englishTitles = read('i18n/titols-en.json');
   const englishMovements = read('i18n/movs-en.json');
 
@@ -54,7 +57,7 @@ export function loadPieces(root) {
         },
       },
     }));
-    return [{ id: work.id, recordings }];
+    return [{ id: work.id, level: levels.get(work.id), recordings }];
   });
 }
 
@@ -62,14 +65,15 @@ export function loadPieces(root) {
 export const indexWorks = (pieces) =>
   new Map(pieces.map(({ id, recordings }) => [id, recordings[0].answer]));
 
-/** Chooses a recording of a work whose id is not in used, and adds it there */
+/** Chooses a recording of a work of a level, whose id is not in used, and adds it there */
 export function createDraw(pieces, random = randomInt) {
   const any = (list) => list[random(list.length)];
-  return (used) => {
-    let left = pieces.filter(({ id }) => !used.has(id));
+  return (used, level) => {
+    const all = pieces.filter((piece) => hasLevel(level, piece.level));
+    let left = all.filter(({ id }) => !used.has(id));
     if (!left.length) {
       used.clear();
-      left = pieces;
+      left = all;
     }
     const { id, recordings } = any(left);
     used.add(id);

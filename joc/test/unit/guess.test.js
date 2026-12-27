@@ -39,18 +39,18 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 async function start(lang = 'ca', guesses = []) {
   form = createGuess({ t, lang, english: ENGLISH, onSend });
-  await form.show(1, guesses);
-  form.show(1, guesses);
+  await form.show(1, guesses, 'easy');
+  form.show(1, guesses, 'easy');
 }
 
 test('gets the list of works once, and says that it is loading', async () => {
   form = createGuess({ t, lang: 'ca', english: ENGLISH, onSend });
-  const loaded = form.show(1, []);
-  form.show(1, []);
+  const loaded = form.show(1, [], 'easy');
+  form.show(1, [], 'easy');
   expect(visible('carregant')).toBe(true);
   expect(visible('formulari')).toBe(false);
   await loaded;
-  form.show(1, []);
+  form.show(1, [], 'easy');
   expect(visible('carregant')).toBe(false);
   expect(visible('formulari')).toBe(true);
   expect(requests).toHaveLength(1);
@@ -59,12 +59,12 @@ test('gets the list of works once, and says that it is loading', async () => {
 test('tries again if the list does not arrive', async () => {
   answers['GET titles'] = 'no_connection';
   form = createGuess({ t, lang: 'ca', english: ENGLISH, onSend });
-  await form.show(1, []);
-  form.show(1, []);
+  await form.show(1, [], 'easy');
+  form.show(1, [], 'easy');
   expect(visible('formulari')).toBe(false);
   answers['GET titles'] = LIST;
   await vi.waitFor(async () => {
-    await form.show(1, []);
+    await form.show(1, [], 'easy');
     expect(visible('formulari')).toBe(true);
   });
 });
@@ -105,8 +105,8 @@ test('sorts the choices by their name in the language of the phone', async () =>
     Alemanya: 'Zembla',
   };
   form = createGuess({ t: (text) => names[text] ?? text, lang: 'en', english: {}, onSend });
-  await form.show(1, []);
-  form.show(1, []);
+  await form.show(1, [], 'easy');
+  form.show(1, [], 'easy');
   expect(instruments().map((label) => label.textContent)).toEqual(['Óboe', 'oud', 'Veu', 'Zither']);
   expect(options('genere').slice(1)).toEqual(['Simfonia', 'Veu', 'Zarzuela']);
   expect(options('regio').slice(1)).toEqual(['Polònia, Ucraïna i Rússia', 'Zembla']);
@@ -209,18 +209,18 @@ test('keeps what is filled in until the guess has been counted', async () => {
   choose('obra', 'missa');
   choose('compositor', 'bach');
   select('epoca', 'barroc');
-  form.show(1, []);
+  form.show(1, [], 'easy');
   expect(byId('epoca').value).toBe('barroc');
   expect(text('obra-triat')).not.toBe('');
   byId('obra').focus();
-  form.show(1, [[clue('genre', 'Veu', true)]]);
+  form.show(1, [[clue('genre', 'Veu', true)]], 'easy');
   expect(byId('epoca').value).toBe('');
   expect(text('obra-triat')).toBe('');
   expect(text('compositor-triat')).toBe('');
   expect(byId('endevina').disabled).toBe(true);
   expect(document.activeElement).toBe(byId('obra'));
   select('epoca', 'barroc');
-  form.show(2, []);
+  form.show(2, [], 'easy');
   expect(byId('epoca').value).toBe('');
   byId('endevina').disabled = false;
   byId('endevina').click();
@@ -231,6 +231,17 @@ test('another game starts empty, even in the same round', async () => {
   await start();
   choose('obra', 'missa');
   form.forget();
-  form.show(1, []);
+  form.show(1, [], 'easy');
   expect(text('obra-triat')).toBe('');
+});
+
+test('offers only the pieces of the level', async () => {
+  const works = LIST.works.map((row) => (row[0] === 'missa' ? row.with(-1, 1) : row)); // hard
+  answers['GET titles'] = { ...LIST, works };
+  await start();
+  expect(text('possibles')).toBe('t(Obres possibles: {0}|5)');
+  type('obra', 'missa');
+  expect(results('obra')).toEqual([]);
+  form.show(2, [], 'hard');
+  expect(text('possibles')).toBe('t(Obres possibles: {0}|6)');
 });

@@ -30,7 +30,7 @@ ipconfig getifaddr en0
 
 Si surt `192.168.1.20`, per exemple, obriu `http://192.168.1.20:8080/joc/jugar/` al mòbil. Si no surt res, proveu `en1` en lloc d'`en0`. El mòbil ha de ser a la mateixa xarxa Wi-Fi. Les xarxes de campus o de convidats sovint no deixen que els aparells es connectin entre ells.
 
-Hi podeu jugar sols o en grup, amb un ordinador i un mòbil per persona, cadascú en el seu idioma. Uniu-vos-hi amb el codi QR o escrivint el codi, escolteu l'obra i proveu d'endevinar-la en 10 intents. Una partida té 10 obres.
+Hi podeu jugar sols o en grup, amb un ordinador i un mòbil per persona, cadascú en el seu idioma. Uniu-vos-hi amb el codi QR o escrivint el codi, escolteu l'obra i proveu d'endevinar-la en 10 intents. Una partida té 10 obres. A l'ordinador es tria la dificultat: fàcil (unes 225 obres molt conegudes), mitjà (unes 970) o difícil (més de 14.000).
 
 ### Comprovacions i desplegament
 
@@ -70,7 +70,7 @@ ipconfig getifaddr en0
 
 If that prints `192.168.1.20`, for example, open `http://192.168.1.20:8080/en/joc/jugar/` on your phone. If it prints nothing, try `en1` instead of `en0`. The phone has to be on the same Wi-Fi network, and campus or guest networks often block devices from reaching each other.
 
-Play alone or in a group, with one laptop and a phone for each person, each in their own language. Join by scanning the QR code or typing the code, listen, and try to name the piece in 10 guesses. A game has 10 pieces.
+Play alone or in a group, with one laptop and a phone for each person, each in their own language. Join by scanning the QR code or typing the code, listen, and try to name the piece in 10 guesses. A game has 10 pieces. Choose the difficulty on the laptop: easy (about 225 well-known pieces), medium (about 970) or hard (more than 14,000).
 
 ### Add or change text
 

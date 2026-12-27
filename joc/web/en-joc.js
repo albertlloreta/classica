@@ -18,6 +18,18 @@ Object.assign(EN, {
   "No s'ha pogut connectar amb el servidor.": "Can't reach the server.",
   'Alguna cosa ha anat malament.': 'Something went wrong.',
 
+  // The level
+  Dificultat: 'Difficulty',
+  'Dificultat: {0}': 'Difficulty: {0}',
+  Fàcil: 'Easy',
+  Mitjà: 'Medium',
+  Difícil: 'Hard',
+  'Les obres més conegudes': 'The best-known pieces',
+  'També altres obres destacades': 'Other notable pieces too',
+  "Tot l'arxiu": 'The whole archive',
+  'Si la canvies ara, valdrà per a la partida següent.':
+    'If you change it now, it will apply to the next game.',
+
   // The players
   'Mòbil {0}': 'Phone {0}',
   Classificació: 'Scores',

@@ -35,11 +35,11 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
   const actions = {
     'GET health': () => ({ ok: true }),
     'GET network': (req) => ({ address: lanAddress(req.headers.host, networkInterfaces()) }),
-    'POST rooms': (req) => {
+    'POST rooms': (req, code, value, before, query) => {
       const visitor = visitorOf(req);
       if (creations.spent(visitor)) throw new GameError('too_many_tries');
       creations.spend(visitor);
-      return rooms.create();
+      return rooms.create(query.get('level') ?? undefined);
     },
     'GET rooms/:code': (req, code, value, before, query) =>
       rooms.state(code, keyOf(req), query.get('page')),
@@ -50,6 +50,7 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
     'DELETE rooms/:code/players': (req, code) => rooms.leave(code, keyOf(req)),
     'POST rooms/:code/screen/:value': (req, code, value, before, query) =>
       rooms.report(code, keyOf(req), value, query.get('page')),
+    'POST rooms/:code/level/:value': (req, code, value) => rooms.setLevel(code, keyOf(req), value),
     'POST rooms/:code/next/:value': (req, code, value) =>
       rooms.next(code, keyOf(req), Number(value)),
     'POST rooms/:code/replay/:value': (req, code, value) =>
