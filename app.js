@@ -523,9 +523,9 @@ const idSencer=(x,pre)=>{x=String(x);return x[0]==='='?x.slice(1):pre+'-'+x};
 function desplega(ix){
   const C=ix.compositors,IP=ix.interprets,gn=ix.generes,af=ix.af,sg=ix.segells;
   const RC=ix.reculls||[];
-  const obres=ix.obres.map(([id,c,titol,cat,any,aprox,genere,ins,a,auto,wd,imp,ro,v,rc,sencer,atr,e])=>{
+  const obres=ix.obres.map(([id,c,titol,cat,any,aprox,genere,ins,a,auto,wd,imp,ro,v,rc,sencer,atr,e,n,forma,conc])=>{
     const cid=C[c].id,oid=idSencer(id,cid),o={id:oid,c:cid,titol,cat:cat||'',any:any||null,genere:gn[genere]||'',ins:ins||[],text:'',movs:[],lleu:true};
-    if(a)o.af=af[a];if(aprox)o.aprox=true;if(auto)o.auto=auto;if(wd)o.wd=wd;if(imp)o.imp=imp;if(ro)o.recull_ordre=ro;if(rc&&RC[rc])o.recull=RC[rc];if(sencer)o.sencer=1;if(atr)o.atr=atr;if(e)o.e=e;
+    if(a)o.af=af[a];if(aprox)o.aprox=true;if(auto)o.auto=auto;if(wd)o.wd=wd;if(imp)o.imp=imp;if(ro)o.recull_ordre=ro;if(rc&&RC[rc])o.recull=RC[rc];if(sencer)o.sencer=1;if(atr)o.atr=atr;if(e)o.e=e;if(n)o.n=n;if(forma)o.forma=forma;if(conc?.length)o.conc=conc.map(x=>typeof x==='number'?RC[x]?.id:x).filter(Boolean);
     o.grav=(v||[]).map(([s,d,ip,dor,an,se,r,af],ord)=>{const g={ord,id:idSencer(s,oid),dur:d||0,interp:(ip||[]).map(k=>({id:IP[k][0],nom:IP[k][1]})),any:an||null,segell:sg[se]||'',pistes:[]};if(dor)g.dor=dor;if(r)g.reed=1;if(af)g.afegit=af;return g});
     return o});
   return {compositors:C,obres,instruments:ix.instruments,territoris:ix.territoris,interprets:IP,reculls:RC.filter(Boolean),alias:ix.alias||{}};
