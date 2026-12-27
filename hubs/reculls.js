@@ -12,7 +12,7 @@
   const primera=o=>o.grav.find(g=>!g.reed)||o.grav[0];
   const nRadio=O=>O.reduce((n,o)=>n+o.grav.filter(g=>g.font!=='ia').length,0);
   const tocaO=o=>{const g=primera(o);return g?`<button class="toca" data-g="#${g.k}" aria-label="${t('Escolta')} ${esc(o.titol)}, ${esc(principal(g))}">${icona(PLAY)}</button>`:'<span class="rc-sv" aria-hidden="true"></span>'};
-  const nO=n=>n===1?t('1 obra'):milP(n)+' '+t('obres'), nS=n=>milP(n)+' '+(n===1?t('escoltable'):t('escoltables'));
+  const nO=n=>n===1?t('1 peça'):milP(n)+' '+t('peces'), nS=n=>milP(n)+' '+(n===1?t('escoltable'):t('escoltables'));
   const vers=o=>o.grav.length?versions(o.grav.length):'<i class="sv">'+t('sense versió')+'</i>';
   const llista=l=>(l||[]).filter(Boolean).map(x=>esc(t(x))).join(', ');
   /* Nom curt per a la cronologia i el mapa: el nom sense «Còdex de», «Codex», «Manuscript» ni el parèntesi */
@@ -113,7 +113,7 @@
     if(!R.length)return noHiEs();
     const m=mapa(R);
     main.innerHTML=`<div class="rc"><div class="rc-dalt${m?'':' sol'}"><div><h1>${t('Reculls i tradicions')} <span>${R.length}</span></h1>
-    <p class="dades">${milP(R.reduce((t,x)=>t+x.O.length,0))} ${t('obres anònimes')}</p>
+    <p class="dades">${milP(R.reduce((t,x)=>t+x.O.length,0))} ${t('peces anònimes')}</p>
     ${queH()}
     ${filtresH(R)}
     <div class="ep-acc rc-acc">${comp('anonim')?radioC(comp('anonim'),true):''}</div></div>${m?`<div class="rc-mapa-c">${m}</div>`:''}</div>
@@ -138,7 +138,7 @@
     <div class="ep-acc">${nRadio(O)>=2?`<button class="r-comp gran" data-rr="${r.id}" data-rn="${esc(r.nom)}">${play}<span>${t(trad(r)?'Ràdio de la tradició':'Ràdio del recull')}</span></button>`:''}<a href="#/explorador/c=anonim${r.e?'&e='+r.e:''}">${t("Obre'l a l'Explorador")}</a></div>
     ${S.map(o=>`<section class="rc-sencer"><p class="rc-et">${t(trad(r)?'Tota la tradició':'El recull sencer')}</p><div class="rc-sc">${tocaO(o)}<div><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${vers(o)}</small></div></div></section>`).join('')}
     ${DS.length?`<section class="rc-discos"><h2>${t('Discos')} <span>${DS.length}</span></h2><ol class="rc-dl">${DS.map((d,i)=>`<li${i>=6?' hidden':''}><button class="rc-dp" data-disc="${i}" aria-label="${t('Escolta el disc')}">${play}</button><div><b>${esc(d.g[0].interp.map(x=>x.nom).join(', '))}</b><small>${[d.g[0].any,d.g[0].segell].filter(Boolean).map(esc).join(' · ')}</small><small>${t('{0} de {1} peces',d.g.length,O.length)}</small></div></li>`).join('')}</ol>${DS.length>6?`<button class="rc-mes xip" type="button">${t('Mostra tots els discos')}</button>`:''}</section>`:''}
-    ${resta.length?`<section><h2>${t('Obres')} <span>${resta.length}</span></h2>${F.length>1?`<div class="rc-formes" role="group" aria-label="${t('Forma')}"><button class="xip" aria-pressed="true" data-f="">${t('Totes')}</button>${F.map(([f,n])=>`<button class="xip" aria-pressed="false" data-f="${esc(f)}">${esc(t(f))} <small>${n}</small></button>`).join('')}</div>`:''}<ol class="rc-obres">${resta.map(fila).join('')}</ol></section>`:''}</div>`;
+    ${resta.length?`<section><h2>${t('Peces')} <span>${resta.length}</span></h2>${F.length>1?`<div class="rc-formes" role="group" aria-label="${t('Forma')}"><button class="xip" aria-pressed="true" data-f="">${t('Totes')}</button>${F.map(([f,n])=>`<button class="xip" aria-pressed="false" data-f="${esc(f)}">${esc(t(f))} <small>${n}</small></button>`).join('')}</div>`:''}<ol class="rc-obres">${resta.map(fila).join('')}</ol></section>`:''}</div>`;
     main.querySelector('.rc-mes')?.addEventListener('click',e=>{main.querySelectorAll('.rc-dl li').forEach(li=>li.hidden=false);e.target.remove()});
     main.querySelector('.rc-dl')?.addEventListener('click',async e=>{const b=e.target.closest('[data-disc]');if(!b)return;const d=DS[+b.dataset.disc];
       const cs=[...new Set(d.g.map(g=>g.o.c))];if(cs.some(c=>!detallFet(c))){b.setAttribute('aria-busy','true');try{await Promise.all(cs.map(c=>detall(c)))}catch{b.removeAttribute('aria-busy');return}b.removeAttribute('aria-busy')}
