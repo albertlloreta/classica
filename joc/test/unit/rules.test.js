@@ -15,10 +15,15 @@ import {
 import { createIndex } from '../../web/shared/titles.js';
 import { LIST } from '../list.js';
 
-test('10 guesses, worth from 10 points to 1', () => {
+test('naming the work is worth 10 points, less one for each wrong answer', () => {
+  const guess = (...answers) => answers.map((right) => ({ right }));
   expect(GUESSES).toBe(10);
-  expect(pointsFor(1)).toBe(10);
-  expect(pointsFor(GUESSES)).toBe(1);
+  expect(pointsFor([])).toBe(10);
+  expect(pointsFor([guess(true)])).toBe(10);
+  expect(pointsFor([guess(false)])).toBe(9);
+  expect(pointsFor([guess(true, false), guess(false, false), guess(true)])).toBe(7);
+  expect(pointsFor(Array(5).fill(guess(false, false)))).toBe(0);
+  expect(pointsFor(Array(6).fill(guess(false, false)))).toBe(0);
 });
 
 const WORK = { composer: 'Bach', catalogue: 'BWV 1', title: { ca: 'Missa', en: 'Mass' } };
@@ -119,7 +124,7 @@ describe('the points of a round', () => {
   const points = (ids, guesses, more) =>
     pointsOf({
       possible: some(...ids),
-      guesses: Array(guesses).fill([]),
+      guesses: Array(guesses).fill([{ right: false }]),
       named: false,
       hints: [],
       given: new Set(),
@@ -128,8 +133,8 @@ describe('the points of a round', () => {
 
   test('naming the work gives those of everything else too', () => {
     expect(MOST_POINTS).toBe(14);
-    expect(points(['t5', 'missa'], 1, { named: true })).toBe(MOST_POINTS);
-    expect(points(['t5', 'missa'], 10, { named: true })).toBe(5);
+    expect(points(['t5', 'missa'], 0, { named: true })).toBe(MOST_POINTS);
+    expect(points(['t5', 'missa'], 9, { named: true })).toBe(5);
   });
 
   test.each([
@@ -149,7 +154,7 @@ describe('the points of a round', () => {
     expect(certainFacts(some('missa', 'trio'))).toEqual(['composer', 'region', 'period']);
     expect(points(['missa', 'trio'], 1, { hints, given })).toBe(-6);
     expect(points(['missa'], 1, { hints, given })).toBe(-5); // the genre
-    expect(points(['missa'], 1, { hints, given, named: true })).toBe(MOST_POINTS - 6);
+    expect(points(['missa'], 0, { hints, given, named: true })).toBe(MOST_POINTS - 6);
   });
 
   test('only the works of the level count', () => {

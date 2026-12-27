@@ -144,6 +144,7 @@ test('offers only what is still possible after a guess', async () => {
     [clue('period', 'medieval', true)],
   ]);
   expect(text('intent')).toBe('t(Intent {0} de {1}|4|10)');
+  expect(text('valor')).toBe("t(Punts per dir l'obra ara: {0}|8)");
   expect([...byId('anteriors').children].map((li) => li.textContent)).toEqual([
     't(Encertat: {0}|t(Veu)). t(Equivocat: {0}|t(Txaikovski))',
     't(Equivocat: {0}|Missa (t(Bach) · BWV 232))',

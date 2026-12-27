@@ -57,7 +57,8 @@ The site is in Catalan first, with a full English version. The game follows the 
 - Each player has **10 guesses**.
 - A guess can include a composer, the region the composer was from, a period, a genre and a work. All are optional, but an empty guess can't be sent.
 - Every guess counts, even if part of it is right.
-- Naming the work on guess *n* scores **11 − *n*** points: 10 on the first guess, 1 on the tenth.
+- Naming the work scores **10 points, less 1 for each wrong answer** given in the round, and never less than 0. Every wrong work, composer, region, period or genre counts, so one guess can cost several points. Right answers cost nothing.
+- The phone shows how much naming the work is worth at that moment.
 - The composer, the region, the period and the genre score **1 point each** as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named.
 - Naming the work also gives those 4 points, so a piece is worth 14 at most, and a game 140.
 - Giving up, or using all 10 guesses, scores nothing for the work, and keeps the other points.

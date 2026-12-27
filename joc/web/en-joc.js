@@ -119,6 +119,7 @@ Object.assign(EN, {
   Comença: 'Start',
   Endevina: 'Guess',
   'Em rendeixo': 'Give up',
+  "Punts per dir l'obra ara: {0}": 'Points for naming it now: {0}',
   'Intent {0} de {1}': 'Guess {0} of {1}',
   "L'has encertada! Punts: {0}": 'You got it! Points: {0}',
   'Aquesta vegada no. Punts: {0}. La resposta era:': 'Not this time. Points: {0}. The answer was:',
@@ -145,8 +146,8 @@ Object.assign(EN, {
   'Quan en queden {0} o menys, toca el quadre de cerca per veure-les totes.':
     'When {0} or fewer are left, tap the search box to see them all.',
   Puntuació: 'Scoring',
-  "Dir l'obra: {0} punts al primer intent, i un menys a cada intent següent.":
-    'Naming the piece: {0} points on the first guess, and one fewer on each guess after that.',
+  "Dir l'obra: {0} punts, menys 1 per cada resposta equivocada, però mai menys de 0.":
+    'Naming the piece: {0} points, minus 1 for each wrong answer, but never less than 0.',
   "El compositor, d'on era, l'època i el gènere: 1 punt cadascun quan ja són segurs.":
     'The composer, where they were from, the period and the genre: 1 point each, once certain.',
   "Aquests punts compten encara que els hagis deduït, o que no arribis a dir l'obra.":
@@ -168,16 +169,16 @@ Object.assign(EN, {
   "El que revela no dona punts fins que dius l'obra. Pots quedar per sota de 0.":
     'What it reveals earns no points until you name the piece. Your score can go below 0.',
   Consells: 'Tips',
-  'Omple tot el que creguis saber: diverses respostes alhora gasten un sol intent.':
-    'Fill in everything you think you know: several answers at once use up only a single guess.',
-  "Afegeix-hi sempre una obra, encara que sigui a l'atzar: fallar-la no costa res més.":
-    'Always add a piece, even at random: getting it wrong costs nothing more.',
+  'Omple tot el que tinguis força clar: diverses respostes alhora gasten un sol intent.':
+    "Fill in everything you're fairly sure of: several answers at once use up only a single guess.",
+  "No responguis a l'atzar: cada resposta equivocada fa que l'obra valgui 1 punt menys.":
+    "Don't answer at random: each wrong answer makes the piece worth 1 point less.",
   "Comença pel que se sent: l'època i el gènere descarten moltes obres.":
     'Start with what you can hear: the period and the genre rule out many pieces.',
   "El compositor sol donar també d'on era i l'època: fins a 3 punts de cop.":
     'The composer usually gives you where they were from and the period too: up to 3 points at once.',
-  "Un intent fallat només costa 1 punt: una pista val la pena si t'estalvia més intents que els punts que costa.":
-    'A wrong guess costs only 1 point, so a hint is worth it if it saves you more guesses than the points it costs.',
+  "Una pista val la pena si t'estalvia més respostes equivocades que els punts que costa.":
+    'A hint is worth it if it saves you more wrong answers than the points it costs.',
   "Deixar només {0} obres va bé si reconeixeries l'obra en una llista.":
     "Leaving only {0} pieces works well if you'd recognize the piece in a list.",
   "Si no creus que arribis a dir l'obra, no demanis pistes: gairebé sempre hi perdràs.":

@@ -15,7 +15,10 @@ const sections = (t) => [
   ],
   [
     t('Puntuació'),
-    t("Dir l'obra: {0} punts al primer intent, i un menys a cada intent següent.", pointsFor(1)),
+    t(
+      "Dir l'obra: {0} punts, menys 1 per cada resposta equivocada, però mai menys de 0.",
+      pointsFor([]),
+    ),
     t("El compositor, d'on era, l'època i el gènere: 1 punt cadascun quan ja són segurs."),
     t("Aquests punts compten encara que els hagis deduït, o que no arribis a dir l'obra."),
     t("Si dius l'obra, també te'ls emportes tots {0}.", FACTS.length),
@@ -33,13 +36,11 @@ const sections = (t) => [
   ],
   [
     t('Consells'),
-    t('Omple tot el que creguis saber: diverses respostes alhora gasten un sol intent.'),
-    t("Afegeix-hi sempre una obra, encara que sigui a l'atzar: fallar-la no costa res més."),
+    t('Omple tot el que tinguis força clar: diverses respostes alhora gasten un sol intent.'),
+    t("No responguis a l'atzar: cada resposta equivocada fa que l'obra valgui 1 punt menys."),
     t("Comença pel que se sent: l'època i el gènere descarten moltes obres."),
     t("El compositor sol donar també d'on era i l'època: fins a 3 punts de cop."),
-    t(
-      "Un intent fallat només costa 1 punt: una pista val la pena si t'estalvia més intents que els punts que costa.",
-    ),
+    t("Una pista val la pena si t'estalvia més respostes equivocades que els punts que costa."),
     t("Deixar només {0} obres va bé si reconeixeries l'obra en una llista.", MOST),
     t("Si no creus que arribis a dir l'obra, no demanis pistes: gairebé sempre hi perdràs."),
   ],
