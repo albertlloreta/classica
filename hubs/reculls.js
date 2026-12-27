@@ -14,7 +14,12 @@
   const nO=n=>n===1?t('1 obra'):milP(n)+' '+t('obres'), nS=n=>milP(n)+' '+(n===1?t('escoltable'):t('escoltables'));
   const vers=o=>o.grav.length?versions(o.grav.length):'<i class="sv">'+t('sense versió')+'</i>';
   const llista=l=>(l||[]).filter(Boolean).map(x=>esc(t(x))).join(', ');
-  const curt=r=>r.sig||r.nom;
+  /* Nom curt per a la cronologia i el mapa: el nom sense «Còdex de», «Codex», «Manuscript» ni el parèntesi */
+  const curt=r=>r.nom.replace(/\s*\([^)]*\)/g,'').replace(/^(Còdex|Codex)\s+(de\s+|d')?/i,'').replace(/\s+(Codex|Manuscript)$/i,'').replace(/^Llibre Vermell de Montserrat$/,'Llibre Vermell').trim();
+  /* Què és un recull: primera frase dels articles de la Viquipèdia (a /en/, de la Wikipedia) */
+  const QUE=LANG==='en'?[['Music manuscripts are handwritten sources of music.','https://en.wikipedia.org/wiki/Music_manuscript','Music manuscript'],['A chansonnier is a manuscript or printed book which contains a collection of chansons, or polyphonic and monophonic settings of songs.','https://en.wikipedia.org/wiki/Chansonnier','Chansonnier']]
+    :[["Un còdex és un llibre antic escrit a mà durant l'edat mitjana.",'https://ca.wikipedia.org/wiki/C%C3%B2dex','Còdex'],["Un cançoner és una col·lecció de cançons o poesies d'un o de diversos autors, que pot incloure la partitura de cada cançó.",'https://ca.wikipedia.org/wiki/Can%C3%A7oner','Cançoner']];
+  const queH=()=>`<div class="rc-que"><p>${QUE.map(([x])=>esc(x)).join(' ')}</p><p class="font">${t('Text de la {0}{1}, {2}',t('Viquipèdia'),' ('+QUE.map(([,u,n])=>fora(u,esc(n))).join(', ')+')',fora('https://creativecommons.org/licenses/by-sa/4.0/','CC BY-SA'))}</p></div>`;
   const article=r=>LANG==='en'?(r.wp&&['https://en.wikipedia.org/wiki/'+encodeURIComponent(r.wp.replace(/ /g,'_')),'Wikipedia']):(r.vq&&['https://ca.wikipedia.org/wiki/'+encodeURIComponent(r.vq.replace(/ /g,'_')),t('Viquipèdia')]);
   const formes=O=>{const n={};O.forEach(o=>{if(o.forma)n[o.forma]=(n[o.forma]||0)+1});return Object.entries(n).filter(x=>x[1]>1).sort((a,b)=>b[1]-a[1])};
 
@@ -25,7 +30,7 @@
   /* Cronologia: una barra per recull sobre l'eix 800–1600, en carrils perquè no es trepitgin les etiquetes */
   function crono(R,cur){
     /* Franges de segle alternes, eix a dalt; punt per a les dates d'any, traç suau quan només se sap el segle */
-    const W=1000,LH=34,TOP=34,x=a=>(Math.min(A1,Math.max(A0,a))-A0)/(A1-A0)*W,fi=[],L=[],amp=r=>curt(r).length*7.8+18;
+    const W=1000,LH=34,TOP=34,x=a=>(Math.min(A1,Math.max(A0,a))-A0)/(A1-A0)*W,fi=[],L=[],amp=r=>curt(r).length*7.4+16;
     for(const r of R.map(x=>x.r||x).filter(periode).sort((a,b)=>periode(a)[0]-periode(b)[0]||periode(a)[1]-periode(b)[1])){
       const [a,b]=periode(r),x0=x(a)+3,x1=Math.max(x(b)-3,x0+2),dreta=x0+amp(r)>W,ini=dreta?x1-amp(r):x0,fin=Math.max(x1,ini+amp(r));
       let k=fi.findIndex(f=>f<=ini);if(k<0){k=fi.length;fi.push(0)}fi[k]=fin+6;L.push({r,x0,x1,k,dreta});
@@ -45,7 +50,7 @@
     const G={};for(const r of P){const k=r.coord.join();(G[k]??=[]).push(r)}
     const pts=Object.values(G).map(rs=>{const r=rs.find(x=>x.id===cur)||rs[0],[x,y]=EUROPA.xy(r.coord[0],r.coord[1]);return {r,rs,x,y}}).filter(p=>p.x>=0&&p.x<=EUROPA.w&&p.y>=0&&p.y<=EUROPA.h);
     return `<svg class="rc-mapa" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa dels reculls')}"><path class="rc-terra" d="${EUROPA.d}"/>
-      ${pts.sort((a,b)=>(a.r.id===cur)-(b.r.id===cur)).map(({r,rs,x,y})=>`<g class="e-${r.e}${cur?(r.id===cur?' act':' fluix'):''}"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.id===cur?11:8}"${r.coord_reg||r.coord_on?' class="aprox"':''}/>${x>EUROPA.w*.62?`<text x="${(x-14).toFixed(0)}" y="${(y+7).toFixed(0)}" text-anchor="end">`:`<text x="${(x+14).toFixed(0)}" y="${(y+7).toFixed(0)}">`}${rs.map(q=>`<a href="#/recull/${q.id}"><title>${esc(q.nom)}${q.coord_reg?' ('+t('regió aproximada')+')':q.coord_on?' ('+t('lloc on es conserva')+')':''}</title><tspan${q.id===cur?' class="act"':''}>${esc(curt(q))}</tspan></a>`).join(', ')}</text></g>`).join('')}
+      ${pts.sort((a,b)=>(a.r.id===cur)-(b.r.id===cur)).map(({r,rs,x,y})=>`<g class="e-${r.e}${cur?(r.id===cur?' act':' fluix'):''}"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.id===cur?11:8}"${r.coord_reg||r.coord_on?' class="aprox"':''}/>${(()=>{const dr=x+Math.max(...rs.map(q=>curt(q).length))*18+20>EUROPA.w,tx=(dr?x-14:x+14).toFixed(0),y0=y+7-(rs.length-1)*19;return `<text x="${tx}" y="${y0.toFixed(0)}"${dr?' text-anchor="end"':''}>${rs.map((q,i)=>`<a href="#/recull/${q.id}"><title>${esc(q.nom)}${q.coord_reg?' ('+t('regió aproximada')+')':q.coord_on?' ('+t('lloc on es conserva')+')':''}</title><tspan x="${tx}"${i?' dy="38"':''}${q.id===cur?' class="act"':''}>${esc(curt(q))}</tspan></a>`).join('')}</text>`})()}</g>`).join('')}
     </svg>`;
   }
 
@@ -57,6 +62,7 @@
     const m=mapa(R);
     main.innerHTML=`<div class="rc"><h1>${t('Reculls')} <span>${R.length}</span></h1>
     <p class="dades">${milP(R.reduce((t,x)=>t+x.O.length,0))} ${t('obres anònimes')}</p>
+    ${queH()}
     <section class="rc-vis">${crono(R)}</section>
     <div class="rc-cos${m?'':' sol'}">${m?`<div class="rc-mapa-c">${m}</div>`:''}<ol class="rc-llista">${grups(R).flatMap(g=>g[1]).map(({r,O})=>`<li class="${ep(r)?'e-'+r.e:''}"><a href="#/recull/${r.id}">${r.img?`<img src="img/r/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="rc-t">${esc(r.nom)}</span><span class="rc-n">${[r.sig,anysR(r)].filter(Boolean).map(esc).join(' · ')}</span><span class="rc-n">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</span></a></li>`).join('')}</ol></div></div>`;
     return t('Reculls');

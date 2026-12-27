@@ -74,3 +74,4 @@
 @media(max-width:760px){.rc-cap,.rc-cos{grid-template-columns:minmax(0,1fr)}.rc-cos .rc-mapa-c{position:static}.rc-img{max-width:320px}}
 .rc-seg{margin:0 0 28px}.rc-seg h2{font:500 22px/1.2 var(--tit);margin:0 0 10px}
 .rc-cos .rc-seg:first-child{margin-top:0}
+.rc-que{max-width:68ch;margin:16px 0 0}.rc-que p{margin:0;font-size:17px;line-height:1.5}.rc-que p.font{margin-top:6px}
