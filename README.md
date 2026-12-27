@@ -6,6 +6,8 @@ https://cecilia.allr.cat
 
 Web estàtica en HTML, CSS i JavaScript, sense dependències.
 
+Feta amb molta ajuda d'IA: vegeu [docs/ai-disclosure.md](docs/ai-disclosure.md).
+
 ## Provar-la en local
 
 Hi ha dues maneres:
