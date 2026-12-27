@@ -87,12 +87,12 @@ const Arxiu=(()=>{
   const fitxaE=e=>`<p class="ax-autor">${t(e.anys)}</p><h3 class="ax-tit">${t(e.nom)}</h3><p class="ax-txt">${t(e.text)}</p>`;
   function fitxaC(c,sol){
     const con=D.compositors.filter(x=>x!==c&&x.neix<c.mor&&x.mor>c.neix).map(x=>`<button class="ax-chip" data-k="c" data-x="${x.id}">${x.curt}</button>`).join('');
-    return `<section class="ax-comp${sol?' sol':''}">${retrat(c.id,'alt="" loading="lazy"')}<p class="ax-autor">${[vida(c),c.lloc].filter(Boolean).join(' · ')}</p><h3 class="ax-tit">${c.nom}</h3><p class="ax-txt">${c.text}</p><div id="ax-cinfo"></div>${con?`<h4>${t('Van coincidir en vida')}</h4><p>${con}</p>`:''}</section>`;
+    return `<section class="ax-comp${sol?' sol':''}">${retrat(c.id,'alt="" loading="lazy"')}<p class="ax-autor">${[vida(c),c.lloc].filter(Boolean).join(' · ')}</p><h3 class="ax-tit">${c.nom}</h3><p class="ax-txt" id="ax-ent"></p><div id="ax-cinfo"></div>${con?`<h4>${t('Van coincidir en vida')}</h4><p>${con}</p>`:''}</section>`;
   }
   const llista=(h,l)=>l?.length?`<h4>${h}</h4><ul class="ax-crit">${l.join('')}</ul>`:'';
   function info(){
     const cid=S.o?obra(S.o)?.c:S.c;
-    if(cid)informa(cid).then(d=>{const e=$('#ax-cinfo');if(!e)return;
+    if(cid)informa(cid).then(d=>{const e=$('#ax-cinfo');if(!e)return;{const n=$('#ax-ent');if(n)n.innerHTML=entradaH(d.bio)}
       e.innerHTML=(d.bio?.t?`<details class="ax-bio"><summary>${t('Biografia')}</summary><p class="ax-txt" lang="${d.bio.l}">${esc(d.bio.t)}</p>${(d.bio.mes||[]).map(p=>`<p class="ax-txt" lang="${d.bio.l}">${esc(p)}</p>`).join('')}<p class="font">${fora(d.bio.u,t('Viquipèdia'))}, CC BY-SA</p></details>`:'')
         +llista(t('Webs i arxius'),d.webs?.map(w=>`<li>${fora(w.u,esc(w.n))}</li>`))
         +llista(t('Llibres i pel·lícules'),d.mes?.map(m=>`<li>${fora(m.u,esc(m.n))}<small>${[m.q,m.d].filter(Boolean).map(esc).join(', ')}</small></li>`))
