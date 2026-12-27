@@ -42,26 +42,48 @@
     </svg>`;
   }
 
-  /* Mapa: lloc d'origen (coord); si és una regió o la institució, el punt va buit */
+  /* Zones de les tradicions, posades a mà (Albert, 27/12) quan les dades no en porten. Es dibuixen retallades a la línia de costa.
+     o: llocs d'origen o on es practica (to intens); x: contorn de l'expansió (to tènue). Sibil·la: Mallorca i l'Alguer (UNESCO 2010).
+     Gregorià: origen a Roma i al regne franc (Metz); expansió per l'Europa llatina. */
+  const ZONA_MA={sibilla:{o:[[39.62,2.95,.55],[40.56,8.32,.45]],et:[38.75,5.6]},
+    gregoria:{o:[[41.9,12.5,.8],[49.12,6.18,.8]],et:[51.4,14.6],
+      x:[[36.6,-9.5],[43.9,-9.6],[48.7,-5.4],[51.6,-10.6],[56.3,-7.5],[56.3,10.5],[56.3,20.6],[46,20.6],[44.6,15.2],[40.6,19.2],[37.5,16.6],[36.5,14.6],[37.6,11.6],[38.6,8.2],[36.6,2.5],[35.8,-5.6]]}};
+  const zona=r=>r.zona?.length?{o:r.zona.map(([a,b])=>[a,b,.6])}:ZONA_MA[r.id];
+  /* Un sol mapa: zones de les tradicions a sota (retallades a la costa) i punts d'origen dels manuscrits a sobre.
+     Punt ple: lloc d'origen; punt buit: regió aproximada o lloc on es conserva. */
   function mapa(R,cur){
     if(typeof EUROPA==='undefined')return '';
-    const P=R.map(x=>x.r||x).filter(r=>!trad(r)&&r.coord?.length===2);if(!P.length)return '';
+    const tot=R.map(x=>x.r||x),P=tot.filter(r=>!trad(r)&&r.coord?.length===2),Z=tot.filter(r=>trad(r)&&zona(r));if(!P.length&&!Z.length)return '';
+    const xy=(a,b)=>EUROPA.xy(a,b).map(v=>+v.toFixed(1)),km=EUROPA.w/31; // ~1° de longitud en unitats del mapa
     const G={};for(const r of P){const k=r.coord.join();(G[k]??=[]).push(r)}
-    const pts=Object.values(G).map(rs=>{const r=rs.find(x=>x.id===cur)||rs[0],[x,y]=EUROPA.xy(r.coord[0],r.coord[1]);return {r,rs,x,y}}).filter(p=>p.x>=0&&p.x<=EUROPA.w&&p.y>=0&&p.y<=EUROPA.h);
-    return `<svg class="rc-mapa" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa dels reculls')}"><path class="rc-terra" d="${EUROPA.d}"/>
-      ${pts.sort((a,b)=>(a.r.id===cur)-(b.r.id===cur)).map(({r,rs,x,y})=>`<g data-ids="${rs.map(q=>q.id).join(' ')}" class="e-${r.e}${cur?(r.id===cur?' act':' fluix'):''}"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.id===cur?11:8}"${r.coord_reg||r.coord_on?' class="aprox"':''}/>${(()=>{const dr=x+Math.max(...rs.map(q=>curt(q).length))*18+20>EUROPA.w,tx=(dr?x-14:x+14).toFixed(0),y0=y+7-(rs.length-1)*19;return `<text x="${tx}" y="${y0.toFixed(0)}"${dr?' text-anchor="end"':''}>${rs.map((q,i)=>`<a href="#/recull/${q.id}"><title>${esc(q.nom)}${q.coord_reg?' ('+t('regió aproximada')+')':q.coord_on?' ('+t('lloc on es conserva')+')':''}</title><tspan x="${tx}"${i?' dy="38"':''}${q.id===cur?' class="act"':''}>${esc(curt(q))}</tspan></a>`).join('')}</text>`})()}</g>`).join('')}
-    </svg>`;
+    const pts=Object.values(G).map(rs=>{const r=rs.find(x=>x.id===cur)||rs[0],[x,y]=xy(r.coord[0],r.coord[1]);return {r,rs,x,y}}).filter(p=>p.x>=0&&p.x<=EUROPA.w&&p.y>=0&&p.y<=EUROPA.h);
+    const cls=r=>cur?(r.id===cur?' act':' fluix'):'';
+    const corba=Q=>{const p=Q.map(([a,b])=>xy(a,b)),n=p.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];let d=`M${m(p[n-1],p[0])}`;for(let k=0;k<n;k++)d+=`Q${p[k]} ${m(p[k],p[(k+1)%n])}`;return d+'Z'};
+    const zones=Z.map(r=>{const z=zona(r),[ex,ey]=xy(...(z.et||z.o[0]));
+      return `<g class="tr${cls(r)}" data-ids="${r.id}"><a href="#/recull/${r.id}"><title>${esc(r.nom)}</title><g clip-path="url(#rc-cl)">${z.x?`<path class="ex" d="${corba(z.x)}"/>`:''}${z.o.map(([a,b,rr])=>{const[x,y]=xy(a,b);return `<circle class="or" cx="${x}" cy="${y}" r="${(rr*km).toFixed(0)}"/>`}).join('')}</g><text class="tz" x="${ex}" y="${ey}" text-anchor="middle">${esc(curt(r))}</text></a></g>`}).join('');
+    const punts=pts.sort((a,b)=>(a.r.id===cur)-(b.r.id===cur)).map(({r,rs,x,y})=>{const dr=x+Math.max(...rs.map(q=>curt(q).length))*15+24>EUROPA.w,tx=(dr?x-13:x+13),y0=y+9-(rs.length-1)*16;
+      return `<g data-ids="${rs.map(q=>q.id).join(' ')}" class="e-${r.e}${cls(r)}"><circle cx="${x}" cy="${y}" r="${r.id===cur?9:6.5}"${r.coord_reg||r.coord_on?' class="aprox"':''}/><text x="${tx}" y="${y0}"${dr?' text-anchor="end"':''}>${rs.map((q,i)=>`<a href="#/recull/${q.id}"><title>${esc(q.nom)}${q.coord_reg?' ('+t('regió aproximada')+')':q.coord_on?' ('+t('lloc on es conserva')+')':''}</title><tspan x="${tx}"${i?' dy="32"':''}${q.id===cur?' class="act"':''}>${esc(curt(q))}</tspan></a>`).join('')}</text></g>`}).join('');
+    const llegenda=`<p class="rc-ll">${P.length?`<span><i class="lp"></i>${t('Origen del manuscrit')}</span><span><i class="lp b"></i>${t('Regió aproximada o lloc on es conserva')}</span>`:''}${Z.length?`<span><i class="lz"></i>${t('Tradició: origen i expansió')}</span>`:''}</p>`;
+    return `<svg class="rc-mapa" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa dels reculls i les tradicions')}"><defs><clipPath id="rc-cl"><path d="${EUROPA.d}"/></clipPath></defs><path class="rc-terra" d="${EUROPA.d}"/>${zones}${punts}</svg>${llegenda}`;
   }
 
   const segle=r=>{const p=periode(r);return p?Math.floor(p[0]/100)+1:0};
   const grups=R=>{const g={};for(const x of R.slice().sort((a,b)=>(periode(a.r)?.[0]??9e3)-(periode(b.r)?.[0]??9e3))){(g[segle(x.r)]??=[]).push(x)}return Object.entries(g).map(([s,G])=>[+s,G]).sort((a,b)=>(a[0]||99)-(b[0]||99))};
   /* Filtres per segle i territori: exclusius dins cada grup, acumulables entre grups. Amaguen targetes i atenuen la cronologia i el mapa. */
-  const FR={s:'',t:''};
+  /* Què hi ha a cada recull, per al filtre de contingut (assignat a mà, 27/12, a partir del que diu la Viquipèdia de cada manuscrit) */
+  const TIPUS=[['liturgic','Cant litúrgic'],['polifonia','Polifonia vocal'],['cancons','Cançons'],['danses','Danses'],['teclat','Teclat']];
+  const CONT={gregoria:['liturgic'],sibilla:['liturgic'],calixtinus:['liturgic','polifonia'],'carmina-burana':['cancons'],cortona:['cancons'],
+    montpeller:['polifonia'],bamberg:['polifonia'],'las-huelgas':['liturgic','polifonia'],fauvel:['polifonia','cancons'],robertsbridge:['teclat','danses'],
+    chantilly:['polifonia','cancons'],'llibre-vermell':['cancons','danses'],faenza:['teclat'],'old-hall':['polifonia','liturgic'],
+    'cancionero-palacio':['cancons','polifonia'],specialnik:['polifonia','liturgic'],'cancionero-medinaceli':['cancons','polifonia']};
+  const cont=r=>r.cont||CONT[r.id]||[];
+  const FR={s:'',t:'',c:''};
   const filtresH=R=>{const S=[...new Set(R.map(x=>segle(x.r)).filter(Boolean))].sort((a,b)=>a-b),T=[...new Set(R.map(x=>x.r.t).filter(x=>x!=null&&D.territoris?.[x]))].sort((a,b)=>t(D.territoris[a]).localeCompare(t(D.territoris[b]),'ca'));
     const g=(k,nom,vs,et)=>`<div class="rc-f" role="group" aria-label="${nom}"><span>${nom}</span><button class="xip" data-k="${k}" data-v="" aria-pressed="${FR[k]===''}">${t('Tots')}</button>${vs.map(v=>`<button class="xip" data-k="${k}" data-v="${v}" aria-pressed="${String(FR[k])===String(v)}">${esc(et(v))}</button>`).join('')}</div>`;
-    return `<div class="rc-filtres">${g('s',t('Segle'),S,v=>romà(v))}${g('t',t('Territori'),T,v=>t(D.territoris[v]))}</div>`};
+    const C=TIPUS.filter(([k])=>R.some(x=>cont(x.r).includes(k))).map(([k])=>k),NC=Object.fromEntries(TIPUS);
+    return `<div class="rc-filtres">${g('c',t('Contingut'),C,v=>t(NC[v]))}${g('s',t('Segle'),S,v=>romà(v))}${g('t',t('Territori'),T,v=>t(D.territoris[v]))}</div>`};
   function filtra(R){
-    const ok=new Set(R.filter(({r})=>(!FR.s||segle(r)===+FR.s)&&(FR.t===''||r.t===+FR.t)).map(x=>x.r.id)),tot=!FR.s&&FR.t==='';
+    const ok=new Set(R.filter(({r})=>(!FR.s||segle(r)===+FR.s)&&(FR.t===''||r.t===+FR.t)&&(!FR.c||cont(r).includes(FR.c))).map(x=>x.r.id)),tot=!FR.s&&FR.t===''&&!FR.c;
     main.querySelectorAll('.rc-llista li[data-id]').forEach(li=>li.hidden=!ok.has(li.dataset.id));
     main.querySelectorAll('.rc-llista').forEach(ol=>{const h=ol.previousElementSibling;if(h?.classList.contains('rc-h'))h.hidden=ol.hidden=![...ol.children].some(li=>!li.hidden)});
     main.querySelectorAll('.rc-crono a[data-id]').forEach(a=>a.classList.toggle('fluix',!tot&&!ok.has(a.dataset.id)));
@@ -69,33 +91,17 @@
     main.querySelector('.rc-filtres')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FR[b.dataset.k]=b.dataset.v;
       main.querySelectorAll(`.rc-filtres button[data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));filtra(R)},{once:true});
   }
-  /* Mapa de tradicions: una zona difuminada pels llocs de r.zona ([[lat,lon],…], Wikidata); etiqueta al centre. Sense zona, no hi surt. */
-  /* Zones posades a mà (Albert, 27/12), quan les dades no en porten. Cada lloc és [lat, lon, nivell]: nivell 1 (o sense) és l'origen
-     o on es practica, intens; nivell 2, l'expansió, tènue i ampla. Sibil·la: Mallorca i l'Alguer (UNESCO 2010).
-     Gregorià: origen a Roma i al regne franc (Metz); expansió per l'Europa llatina (França, Illes Britàniques, Península Ibèrica,
-     el Sacre Imperi, Europa central, Itàlia). */
-  const ZONA_MA={sibilla:[[39.62,2.95],[40.56,8.32]],
-    gregoria:[[41.9,12.5],[49.12,6.18],[47.5,2.5,2],[52,-1.5,2],[40.5,-4,2],[50.5,9.5,2],[49.8,15.5,2],[44.5,11,2],[52,18.5,2],[38.5,-8,2]]};
-  const ZCOL=['#894e42','#2f668a','#466c3e','#74517f','#785b23'];
-  const zona=r=>r.zona?.length?r.zona:ZONA_MA[r.id];
-  function mapaZones(R){
-    if(typeof EUROPA==='undefined')return '';
-    const Z=R.map(x=>x.r||x).filter(r=>trad(r)&&zona(r)).map(r=>({r,P:zona(r).map(([a,b])=>EUROPA.xy(a,b))}));if(!Z.length)return '';
-    return `<svg class="rc-mapa rc-zones" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa de les tradicions')}"><defs><filter id="rc-difum" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter></defs><path class="rc-terra" d="${EUROPA.d}"/>
-      ${Z.map(({r,P},i)=>{const col=ZCOL[i%ZCOL.length];return `<g data-ids="${r.id}" style="--z:${col}"><g filter="url(#rc-difum)">${P.map(([x,y],k)=>{const n=zona(r)[k][2]||1;return `<circle class="zona${n>1?' z2':''}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${n>1?150:r.zona_aprox?90:55}"/>`}).sort((a,b)=>b.includes('z2')-a.includes('z2')).join('')}</g><a href="#/recull/${r.id}"><title>${esc(r.nom)}${r.zona_aprox?' ('+t('zona aproximada')+')':''}</title><text x="${P[0][0].toFixed(0)}" y="${(P[0][1]-62).toFixed(0)}" text-anchor="middle">${esc(curt(r))}</text></a></g>`}).join('')}
-    </svg>`;
-  }
   HUBS.reculls=()=>{
     const R=(D.reculls||[]).map(r=>({r,O:obresR(r.id)})).filter(x=>x.O.length);
     if(!R.length)return noHiEs();
-    const m=mapa(R),mz=mapaZones(R);
+    const m=mapa(R);
     main.innerHTML=`<div class="rc"><h1>${t('Reculls i tradicions')} <span>${R.length}</span></h1>
     <p class="dades">${milP(R.reduce((t,x)=>t+x.O.length,0))} ${t('obres anònimes')}</p>
     ${queH()}
     ${filtresH(R)}
     <div class="ep-acc rc-acc">${comp('anonim')?radioC(comp('anonim'),true):''}</div>
     <section class="rc-vis">${crono(R)}</section>
-    <div class="rc-cos${m?'':' sol'}">${m?`<div class="rc-mapa-c">${m}</div>`:''}<div>${[[t('Reculls'),grups(R.filter(x=>!trad(x.r)))],[t('Tradicions'),grups(R.filter(x=>trad(x.r)))]].filter(([,g])=>g.length).map(([h,g],i)=>`<h2 class="rc-h">${h}</h2>${i&&mz?`<div class="rc-mapa-c rc-mz">${mz}</div>`:''}<ol class="rc-llista">${g.flatMap(x=>x[1]).map(({r,O})=>`<li data-id="${r.id}" class="${ep(r)?'e-'+r.e:''}"><a href="#/recull/${r.id}">${r.img?`<img src="img/r/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="rc-t">${esc(r.nom)}</span><span class="rc-n">${[r.sig,anysR(r)].filter(Boolean).map(esc).join(' · ')}</span><span class="rc-n">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</span></a></li>`).join('')}</ol>`).join('')}</div></div></div>`;
+    <div class="rc-cos${m?'':' sol'}">${m?`<div class="rc-mapa-c">${m}</div>`:''}<div>${[[t('Reculls'),grups(R.filter(x=>!trad(x.r)))],[t('Tradicions'),grups(R.filter(x=>trad(x.r)))]].filter(([,g])=>g.length).map(([h,g],i)=>`<h2 class="rc-h">${h}</h2><ol class="rc-llista">${g.flatMap(x=>x[1]).map(({r,O})=>`<li data-id="${r.id}" class="${ep(r)?'e-'+r.e:''}"><a href="#/recull/${r.id}">${r.img?`<img src="img/r/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="rc-t">${esc(r.nom)}</span><span class="rc-n">${[r.sig,anysR(r)].filter(Boolean).map(esc).join(' · ')}</span><span class="rc-n">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</span></a></li>`).join('')}</ol>`).join('')}</div></div></div>`;
     filtra(R);
     return t('Reculls i tradicions');
   };
@@ -109,7 +115,7 @@
     const Rt=D.reculls||[], m=mapa(Rt,id);
     main.innerHTML=`<div class="ep rc-p${e?' e-'+e.id:''}"><p class="ep-sup"><a href="#/reculls">${t('Reculls i tradicions')}</a> · <a href="#/compositor/anonim">${t('Anònim')}</a></p><h1>${esc(r.nom)}</h1>
     <div class="rc-cap"><figure class="rc-img" id="rc-img" hidden></figure><div><div class="prosa" id="rc-wiki"></div>
-    <dl class="rc-fitxa">${f.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}${en.length?`<dt>${t('Més informació')}</dt><dd>${en.join(' · ')}</dd>`:''}</dl>${m&&r.coord?`<div class="rc-mapa-c petit">${m}</div>`:''}</div></div>
+    <dl class="rc-fitxa">${f.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}${en.length?`<dt>${t('Més informació')}</dt><dd>${en.join(' · ')}</dd>`:''}</dl>${m&&(r.coord||(trad(r)&&zona(r)))?`<div class="rc-mapa-c petit">${m}</div>`:''}</div></div>
     <section class="rc-vis">${crono(Rt,id)}</section>
     <p class="dades">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</p>
     <div class="ep-acc">${nRadio(O)>=2?`<button class="r-comp gran" data-rr="${r.id}" data-rn="${esc(r.nom)}">${play}<span>${t(trad(r)?'Ràdio de la tradició':'Ràdio del recull')}</span></button>`:''}<a href="#/explorador/c=anonim${r.e?'&e='+r.e:''}">${t("Obre'l a l'Explorador")}</a></div>
