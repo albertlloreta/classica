@@ -187,3 +187,13 @@ test('the laptop chooses the level', () => {
   expect(ask('GET', room, laptop).data.level).toBe('medium');
   expect(ask('POST', '/rooms?level=other')).toEqual(error(404, 'not_found'));
 });
+
+test('hints', () => {
+  const room = `/rooms/${ask('POST', '/rooms').data.code}`;
+  const phone = ask('POST', `${room}/players`).data;
+  ask('POST', `${room}/next/0`, phone);
+  const { status, data } = ask('POST', `${room}/hint/1/composer`, phone);
+  expect(status).toBe(200);
+  expect(data.hints).toEqual([{ field: 'composer', value: 'X', right: true }]);
+  expect(ask('POST', `${room}/hint/1/genre`, phone)).toEqual(error(404, 'not_found'));
+});

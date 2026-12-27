@@ -64,6 +64,18 @@ The site is in Catalan first, with a full English version. The game follows the 
 
 When a player's round is over, their phone shows the answer: composer with dates, region and period, title and catalogue number, movement, genre, instruments, performers, label and year.
 
+### Hints
+
+| Hint | Cost |
+|---|---|
+| Where the composer was from | 2 points |
+| The composer | 4 points |
+
+- A hint doesn't use up a guess, and only the player who asked for it sees it.
+- It costs exactly that. What it reveals gives no points of its own, until the work is named: then all the usual points count, less the cost of the hints.
+- The composer also settles the region and the period, so there is no region hint after it.
+- A player can take a hint without having enough points. The score can go below 0.
+
 ### After a wrong guess
 
 - **Right values** are confirmed and locked.

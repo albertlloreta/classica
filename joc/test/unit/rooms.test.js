@@ -186,6 +186,7 @@ describe('playing', () => {
       screen: 'silent',
       answer: null,
       guesses: [],
+      hints: [],
       points: 0,
       named: false,
       piece: 0,
@@ -206,6 +207,7 @@ describe('playing', () => {
       screen: 'silent',
       answer: null,
       guesses: [],
+      hints: [],
       points: 0,
       named: false,
       piece: 1,
@@ -632,5 +634,86 @@ describe('the level', () => {
     expect(() => rooms.setLevel(code, laptop, 'toString')).toThrow('not_found');
     expect(() => rooms.create('other')).toThrow('not_found');
     expect(levels()).toEqual(['easy', 'easy']);
+  });
+});
+
+describe('hints', () => {
+  let code, laptop, phone;
+  const hint = (field, round = 1) => rooms.hint(code, phone, round, field);
+  const guess = (before, field, value) =>
+    rooms.guess(code, phone, rooms.state(code, phone).round, before, [{ field, value }]);
+  const open = (drawPiece = draw) => {
+    rooms = createRooms({ now, draw: drawPiece, works });
+    const room = rooms.create();
+    code = room.code;
+    laptop = room.key;
+    phone = rooms.join(code, '').key;
+  };
+  beforeEach(() => {
+    open();
+    rooms.next(code, phone, 0);
+  });
+
+  test('the region costs 2 points, and no guess', () => {
+    expect(hint('region')).toMatchObject({
+      hints: [{ field: 'region', value: 'França', right: true }],
+      guesses: [],
+      points: -2,
+      total: -2,
+      answer: null,
+    });
+  });
+
+  test('the composer costs 4 points, with all that follows from it', () => {
+    expect(hint('composer')).toMatchObject({
+      hints: [{ field: 'composer', value: 'X', right: true }],
+      points: -4,
+      total: -4,
+    });
+    expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: -3 });
+    expect(guess(1, 'work', 'work1')).toMatchObject({ points: 10, total: 10, named: true });
+  });
+
+  test('what was certain before keeps its points', () => {
+    expect(guess(0, 'genre', 'Veu').points).toBeGreaterThan(0);
+    const { points } = rooms.state(code, phone);
+    guess(1, 'composer', 'X');
+    const known = rooms.state(code, phone);
+    expect(known.points).toBeGreaterThanOrEqual(points);
+    expect(hint('composer')).toEqual(known); // nothing to tell
+    expect(hint('region')).toEqual(known);
+  });
+
+  test('each one is given and paid for once', () => {
+    hint('region');
+    expect(hint('region')).toMatchObject({ hints: [{ field: 'region' }], points: -2 });
+  });
+
+  test('are only for this player and this round', () => {
+    const other = rooms.join(code, '').key;
+    hint('region');
+    expect(rooms.state(code, other)).toMatchObject({ hints: [], points: 0 });
+    expect(rooms.next(code, phone, 1)).toMatchObject({ hints: [], points: 0, total: -2 });
+    expect(hint('region', 1)).toMatchObject({ round: 2, hints: [] });
+    expect(hint('region', 2)).toMatchObject({ points: -2, total: -4 });
+  });
+
+  test('there are none when the round is over, or for other things', () => {
+    expect(() => hint('genre')).toThrow('not_found');
+    expect(() => hint('toString')).toThrow('not_found');
+    expect(() => rooms.hint(code, laptop, 1, 'region')).toThrow('wrong_key');
+    rooms.giveUp(code, phone, 1);
+    expect(hint('region')).toMatchObject({ hints: [], points: 0 });
+    open();
+    expect(() => hint('region', 0)).toThrow('not_found');
+  });
+
+  test('a work can have no region', () => {
+    const chant = { ...works.get('unlike'), id: 'chant', composer: 'Anònim', region: [] };
+    works.set('chant', chant);
+    open(() => ({ videos: ['v'], answer: chant }));
+    rooms.next(code, phone, 0);
+    expect(hint('region').hints).toEqual([{ field: 'region', value: null, right: true }]);
+    works.delete('chant');
   });
 });

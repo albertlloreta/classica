@@ -146,6 +146,14 @@
 #nivells span {
   color: var(--suau);
 }
+.jc-ajudes {
+  display: grid;
+  justify-items: start;
+  margin-top: 8px;
+}
+.jc-ajudes button {
+  text-align: left;
+}
 .jc-triat {
   font-weight: 600;
 }

@@ -2,7 +2,16 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
 import { LEVELS } from '../web/shared/levels.js';
-import { FACTS, GUESSES, isTrue, PIECES, pointsOf, stillPossible } from '../web/shared/rules.js';
+import {
+  certainFacts,
+  FACTS,
+  GUESSES,
+  HINTS,
+  isTrue,
+  PIECES,
+  pointsOf,
+  stillPossible,
+} from '../web/shared/rules.js';
 import { FAILED, PLAYING, READY, SCREENS, SILENT } from '../web/shared/screens.js';
 
 export const LIMITS = {
@@ -49,7 +58,14 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
     if (!Object.hasOwn(LEVELS, level)) throw new GameError('not_found');
   }
 
-  const newRound = () => ({ guesses: [], points: 0, named: false, over: false });
+  const newRound = () => ({
+    guesses: [],
+    hints: [],
+    given: [],
+    points: 0,
+    named: false,
+    over: false,
+  });
 
   function add(room, number, name) {
     const key = randomBytes(16).toString('base64url');
@@ -102,7 +118,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
     const { round, screen, failures, piece, level } = room;
     const { videos, answer } = room.playing;
     if (device !== laptop) {
-      const { number, guesses, points, named, total, over } = device;
+      const { number, guesses, hints, points, named, total, over } = device;
       return {
         round,
         screen,
@@ -113,6 +129,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         level,
         piece,
         guesses,
+        hints,
         points,
         named,
         total,
@@ -130,6 +147,16 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       videos,
       players,
     };
+  }
+
+  /** The works that fit what a player knows */
+  const possibleFor = (room, { guesses, hints }) =>
+    stillPossible(works, [...guesses.flat(), ...hints], room.level);
+
+  function updatePoints(room, player) {
+    const points = pointsOf({ ...player, possible: possibleFor(room, player) });
+    player.total += points - player.points;
+    player.points = points;
   }
 
   /**
@@ -253,6 +280,18 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       player.over = true;
     }),
 
+    /** Tells the player a fact in exchange for points, unless it is already certain */
+    hint: command((room, player, field) => {
+      if (!room.round || !Object.hasOwn(HINTS, field)) throw new GameError('not_found');
+      const known = certainFacts(possibleFor(room, player));
+      if (player.over || known.includes(field)) return;
+      const [value = null] = [room.playing.answer[field]].flat();
+      player.hints.push({ field, value, right: true });
+      const now = certainFacts(possibleFor(room, player));
+      player.given.push(...now.filter((fact) => !known.includes(fact)));
+      updatePoints(room, player);
+    }),
+
     /**
      * A guess has some clues (web/shared/rules.js). It also says how many guesses there were
      * before it, so that one sent twice counts once.
@@ -264,13 +303,9 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       const { answer } = room.playing;
       const guess = clues.map((clue) => ({ ...clue, right: isTrue(answer, clue, works) }));
       player.guesses.push(guess);
-      const used = player.guesses.length;
       player.named = guess.some((clue) => clue.field === 'work' && clue.right);
-      const possible = stillPossible(works, player.guesses.flat(), room.level);
-      const points = pointsOf(possible, used, player.named);
-      player.total += points - player.points;
-      player.points = points;
-      player.over = player.named || used === GUESSES;
+      updatePoints(room, player);
+      player.over = player.named || player.guesses.length === GUESSES;
     }),
   };
 }

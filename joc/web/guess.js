@@ -2,7 +2,7 @@
 import { call } from './call.js';
 import { createCombobox } from './combobox.js';
 import { PERIODS } from './shared/periods.js';
-import { FACTS, GUESSES, stillPossible, valuesOf } from './shared/rules.js';
+import { FACTS, GUESSES, HINTS, stillPossible, valuesOf } from './shared/rules.js';
 import { createIndex, findComposers, findWorks } from './shared/titles.js';
 
 const PERIOD_ORDER = Object.keys(PERIODS);
@@ -16,8 +16,12 @@ export function createGuess({ t, lang, english, onSend }) {
   let possible; // the works, and among them the composers, that fit the guesses so far
   let composers;
   let turn; // the round and the number of the guess that the form is for
+  let shown; // the same, and the number of hints
 
-  const nameOf = ({ field, value }) => t(field === 'period' ? PERIODS[value] : value);
+  function nameOf({ field, value }) {
+    if (value === null) return t('Sense territori');
+    return t(field === 'period' ? PERIODS[value] : value);
+  }
   function describeWork({ title, composer, catalogue }) {
     const details = [t(composer), catalogue].filter(Boolean).join(' · ');
     return { title: title[lang], details: ` (${details})` };
@@ -68,6 +72,16 @@ export function createGuess({ t, lang, english, onSend }) {
     onSend(`/guess/${turn}?${query}`);
   });
 
+  const hintTexts = {
+    region: t("Pista: d'on era el compositor (−{0} punts)", HINTS.region),
+    composer: t('Pista: el compositor (−{0} punts)', HINTS.composer),
+  };
+  for (const field in HINTS) {
+    const button = element(`pista-${field}`);
+    button.textContent = hintTexts[field];
+    button.addEventListener('click', () => onSend(`/hint/${turn.split('/')[0]}/${field}`));
+  }
+
   const items = (texts) =>
     texts.map((text) => {
       const item = document.createElement('li');
@@ -75,7 +89,7 @@ export function createGuess({ t, lang, english, onSend }) {
       return item;
     });
 
-  function showGuesses(guesses) {
+  function showGuesses(guesses, hints) {
     element('intent').textContent = t('Intent {0} de {1}', guesses.length + 1, GUESSES);
     const listed = (guess, right) =>
       guess
@@ -92,6 +106,7 @@ export function createGuess({ t, lang, english, onSend }) {
             .join('. ');
         }),
       ),
+      ...items(hints.map((hint) => t('Pista: {0} (−{1} punts)', nameOf(hint), HINTS[hint.field]))),
     );
   }
 
@@ -116,6 +131,8 @@ export function createGuess({ t, lang, english, onSend }) {
     element('sabut').textContent = known.length ? t('Ja saps: {0}', known.join(', ')) : '';
 
     composers = composerValues.open;
+    element('pista-composer').hidden = !composers.length;
+    element('pista-region').hidden = !region.open.length;
     element('compositor-camp').hidden = !composers.length;
     fillSelect('regio', region.open.sort(byName), t);
     fillSelect(
@@ -147,23 +164,27 @@ export function createGuess({ t, lang, english, onSend }) {
   }
 
   return {
-    /** Shows the form for a round, given the guesses so far and the level of the game. It keeps what is filled in */
-    show(round, guesses, level) {
+    /**
+     * Shows the form for a round, given the player's state: the guesses and hints so far, and
+     * the level of the game. It keeps what is filled in until one of them changes.
+     */
+    show({ round, guesses, hints, level }) {
       element('carregant').hidden = works !== null;
       element('formulari').hidden = works === null;
       if (!works) return load();
       const now = `${round}/${guesses.length}`;
-      if (turn === now) return;
+      if (shown === `${now}/${hints.length}`) return;
       turn = now;
-      possible = stillPossible(works, guesses.flat(), level);
-      showGuesses(guesses);
+      shown = `${now}/${hints.length}`;
+      possible = stillPossible(works, [...guesses.flat(), ...hints], level);
+      showGuesses(guesses, hints);
       showChoices();
       work.clear();
       composer.clear();
     },
     /** Another game can have the same round number */
     forget() {
-      turn = undefined;
+      shown = undefined;
     },
   };
 }

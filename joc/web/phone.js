@@ -42,8 +42,7 @@ export function startPhone({ t, lang, english }) {
       return t("La pàgina del joc no es veu a l'ordinador. Posa-la davant de les altres.");
     if (!round) return t("L'ordinador està a punt.");
     if (named) return t("L'has encertada! Punts: {0}", points);
-    if (answer && points)
-      return t('Aquesta vegada no, però tens punts: {0}. La resposta era:', points);
+    if (answer && points) return t('Aquesta vegada no. Punts: {0}. La resposta era:', points);
     if (answer) return t('Aquesta vegada no. La resposta era:');
     if (screen === PLAYING) return t('Sona una obra. Quina és?');
     if (screen === MUTED) return t("El vídeo de l'ordinador no té el so activat.");
@@ -66,7 +65,7 @@ export function startPhone({ t, lang, english }) {
     element('ordinador').textContent = laptopText(data);
     element('ordres').hidden = !canPlay;
     element('intents').hidden = !guessing;
-    if (guessing) guess.show(round, data.guesses, data.level);
+    if (guessing) guess.show(data);
     element('comenca').hidden = round > 0;
     element('rendicio').hidden = !round || data.answer !== null;
     element('torna').hidden = !round;

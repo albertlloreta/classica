@@ -424,3 +424,17 @@ test('the laptop chooses the level, and remembers it', async ({ browser }) => {
   await expect(laptop.getByRole('radio', { name: 'Mitjà' })).toBeChecked();
   await expect(phone.locator('#nivell')).toHaveText('Difficulty: Hard');
 });
+
+test('a hint costs points and narrows the choices', async ({ browser }) => {
+  const { page: laptop, code } = await openLaptop(browser, 'ca');
+  const phone = await openPhone(browser, 'en', `#${code}`);
+  await laptop.getByRole('button', { name: TEXTS.ca.turnOn }).click();
+  await phone.getByRole('button', { name: TEXTS.en.start, exact: true }).click();
+  await expect(phone.locator('#possibles')).toHaveText(`Possible pieces: ${easy.length}`);
+  await phone.getByRole('button', { name: 'Hint: the composer (−4 points)' }).click();
+  await expect(phone.locator('#marcador')).toHaveText('Piece 1 of 10 · Points: -4');
+  await expect(phone.locator('#anteriors li')).toHaveText(/^Hint: .+ \(−4 points\)$/);
+  await expect(phone.locator('#possibles')).not.toHaveText(`Possible pieces: ${easy.length}`);
+  await expect(phone.locator('#intent')).toHaveText(TEXTS.en.first);
+  await expect(phone.getByRole('button', { name: /^Hint/ })).toHaveCount(0);
+});

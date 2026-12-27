@@ -1,7 +1,9 @@
 import { describe, expect, test } from 'vitest';
 import {
+  certainFacts,
   FACTS,
   GUESSES,
+  HINTS,
   isTrue,
   looksSame,
   MOST_POINTS,
@@ -74,6 +76,10 @@ describe('clues', () => {
     expect(possible(['region', 'Alemanya', false])).toEqual(['t5', 't51', 'cant', 'cant2']);
   });
 
+  test('a hint can say that the work has no region', () => {
+    expect(possible(['region', null, true])).toEqual(['cant', 'cant2']);
+  });
+
   test('a wrong work takes with it those that look the same', () => {
     expect(possible(['work', 'cant', false], ['composer', 'Anònim', true])).toEqual([]);
   });
@@ -109,11 +115,20 @@ describe('clues', () => {
 describe('the points of a round', () => {
   const works = createIndex(LIST, {});
   const some = (...ids) => ids.map((id) => works.get(id));
+  const points = (ids, guesses, more) =>
+    pointsOf({
+      possible: some(...ids),
+      guesses: Array(guesses).fill([]),
+      named: false,
+      hints: [],
+      given: [],
+      ...more,
+    });
 
   test('naming the work gives those of everything else too', () => {
     expect(MOST_POINTS).toBe(15);
-    expect(pointsOf(some('t5', 'missa'), 1, true)).toBe(MOST_POINTS);
-    expect(pointsOf([], 10, true)).toBe(6);
+    expect(points(['t5', 'missa'], 1, { named: true })).toBe(MOST_POINTS);
+    expect(points(['t5', 'missa'], 10, { named: true })).toBe(6);
   });
 
   test.each([
@@ -123,7 +138,17 @@ describe('the points of a round', () => {
     ['everything', ['t5', 't51'], 5],
     ['everything, without a region', ['cant', 'cant2'], 5],
   ])('works that share %s', (_, ids, expected) => {
-    expect(pointsOf(some(...ids), 3, false)).toBe(expected);
+    expect(points(ids, 3)).toBe(expected);
+  });
+
+  test('hints cost points, and what they give has none until the work is named', () => {
+    expect(HINTS).toEqual({ region: 2, composer: 4 });
+    const hints = [{ field: 'region' }, { field: 'composer' }];
+    const given = ['region', 'composer', 'period'];
+    expect(certainFacts(some('missa', 'trio'))).toEqual(['composer', 'region', 'period']);
+    expect(points(['missa', 'trio'], 1, { hints, given })).toBe(-6);
+    expect(points(['missa'], 1, { hints, given })).toBe(-4); // the genre and the instruments
+    expect(points(['missa'], 1, { hints, given, named: true })).toBe(MOST_POINTS - 6);
   });
 
   test('only the works of the level count', () => {
