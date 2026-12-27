@@ -36,20 +36,24 @@
 .rc-llista img{width:100%;height:120px;object-fit:cover;margin:0 0 8px;background:var(--fons2)}
 .rc-t{font:500 20px/1.2 var(--tit)}
 .rc-n{font-size:14px;color:var(--suau)}
-/* Cronologia i mapa */
-.rc-vis{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin:28px 0;align-items:start}
-.rc-vis.sol{grid-template-columns:minmax(0,1fr)}
-.rc-vis svg{display:block;width:100%;height:auto;background:var(--full)}
+/* Cronologia (sencera) i mapa (al costat de les targetes, o a la columna de la fitxa) */
+.rc-vis{margin:28px 0}
+.rc-vis svg,.rc-mapa-c svg{display:block;width:100%;height:auto;background:var(--full)}
 .rc-crono line{stroke:var(--fons2);stroke-width:1}
 .rc-crono .rc-ax{font:12px var(--txt);fill:var(--suau);text-anchor:middle}
-.rc-crono a text,.rc-mapa a text{font:12px var(--txt);fill:var(--tinta)}
+.rc-crono a text{font:13px var(--txt);fill:var(--tinta)}
 .rc-crono rect,.rc-crono circle{fill:var(--fort,var(--tinta))}.rc-crono rect.seg{opacity:.5}
-.rc-vis a.fluix{opacity:.35}.rc-vis a.act text{font-weight:600}
-.rc-vis a:hover text{text-decoration:underline}
+.rc-vis a.fluix,.rc-mapa g.fluix{opacity:.4}.rc-vis a.act text,.rc-mapa tspan.act{font-weight:600}
+.rc-vis a:hover text,.rc-mapa a:hover tspan{text-decoration:underline}
+.rc-cos{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:16px;align-items:start;margin-top:8px}
+.rc-cos.sol{grid-template-columns:minmax(0,1fr)}
+.rc-cos .rc-mapa-c{position:sticky;top:16px}
+.rc-cos .rc-llista{margin:0}
+.rc-mapa-c.petit{max-width:360px;margin-top:20px}
 .rc-mapa .rc-terra{fill:var(--fons2);stroke:none}
-.rc-mapa circle{fill:var(--fort,var(--tinta));stroke:var(--full);stroke-width:2}
-.rc-mapa circle.aprox{fill:var(--full);stroke:var(--fort,var(--tinta));stroke-width:3}
-.rc-mapa a text{font-size:22px;paint-order:stroke;stroke:var(--fons2);stroke-width:4px}
+.rc-mapa circle{fill:var(--fort,var(--tinta));stroke:var(--full);stroke-width:3}
+.rc-mapa circle.aprox{fill:var(--full);stroke:var(--fort,var(--tinta));stroke-width:5}
+.rc-mapa text{font:34px var(--txt);fill:var(--tinta);paint-order:stroke;stroke:var(--fons2);stroke-width:6px}
 /* Fitxa: imatge, text de la Viquipèdia i dades */
 .rc-cap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:28px;align-items:start;margin:20px 0}
 .rc-cap:has(.rc-img[hidden]){grid-template-columns:minmax(0,1fr)}
@@ -65,4 +69,4 @@
 .rc-formes .xip small{color:var(--suau);margin-left:2px}
 .rc-formes .xip:hover{border-color:var(--tinta)}
 .rc-formes .xip[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:var(--full)}.rc-formes .xip[aria-pressed=true] small{color:inherit}
-@media(max-width:760px){.rc-cap,.rc-vis{grid-template-columns:minmax(0,1fr)}.rc-img{max-width:320px}}
+@media(max-width:760px){.rc-cap,.rc-cos{grid-template-columns:minmax(0,1fr)}.rc-cos .rc-mapa-c{position:static}.rc-img{max-width:320px}}

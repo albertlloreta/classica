@@ -40,9 +40,10 @@
   function mapa(R,cur){
     if(typeof EUROPA==='undefined')return '';
     const P=R.map(x=>x.r||x).filter(r=>r.coord?.length===2);if(!P.length)return '';
-    const pts=P.map(r=>{const [x,y]=EUROPA.xy(r.coord[0],r.coord[1]);return {r,x,y}}).filter(p=>p.x>=0&&p.x<=EUROPA.w&&p.y>=0&&p.y<=EUROPA.h);
+    const G={};for(const r of P){const k=r.coord.join();(G[k]??=[]).push(r)}
+    const pts=Object.values(G).map(rs=>{const r=rs.find(x=>x.id===cur)||rs[0],[x,y]=EUROPA.xy(r.coord[0],r.coord[1]);return {r,rs,x,y}}).filter(p=>p.x>=0&&p.x<=EUROPA.w&&p.y>=0&&p.y<=EUROPA.h);
     return `<svg class="rc-mapa" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa dels reculls')}"><path class="rc-terra" d="${EUROPA.d}"/>
-      ${pts.sort((a,b)=>(a.r.id===cur)-(b.r.id===cur)).map(({r,x,y})=>`<a href="#/recull/${r.id}" class="e-${r.e}${cur?(r.id===cur?' act':' fluix'):''}"><title>${esc(r.nom)}</title><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.id===cur?11:8}"${r.coord_reg||r.coord_on?' class="aprox"':''}/><text x="${(x+14).toFixed(0)}" y="${(y+6).toFixed(0)}">${esc(curt(r))}</text></a>`).join('')}
+      ${pts.sort((a,b)=>(a.r.id===cur)-(b.r.id===cur)).map(({r,rs,x,y})=>`<g class="e-${r.e}${cur?(r.id===cur?' act':' fluix'):''}"><circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.id===cur?11:8}"${r.coord_reg||r.coord_on?' class="aprox"':''}/>${x>EUROPA.w*.62?`<text x="${(x-14).toFixed(0)}" y="${(y+7).toFixed(0)}" text-anchor="end">`:`<text x="${(x+14).toFixed(0)}" y="${(y+7).toFixed(0)}">`}${rs.map(q=>`<a href="#/recull/${q.id}"><title>${esc(q.nom)}${q.coord_reg?' ('+t('regió aproximada')+')':q.coord_on?' ('+t('lloc on es conserva')+')':''}</title><tspan${q.id===cur?' class="act"':''}>${esc(curt(q))}</tspan></a>`).join(', ')}</text></g>`).join('')}
     </svg>`;
   }
 
@@ -52,22 +53,22 @@
     const m=mapa(R);
     main.innerHTML=`<div class="rc"><h1>${t('Reculls')} <span>${R.length}</span></h1>
     <p class="dades">${milP(R.reduce((t,x)=>t+x.O.length,0))} ${t('obres anònimes')}</p>
-    <section class="rc-vis${m?'':' sol'}">${crono(R)}${m}</section>
-    <ol class="rc-llista">${R.map(({r,O})=>`<li class="${ep(r)?'e-'+r.e:''}"><a href="#/recull/${r.id}"><img src="img/r/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="rc-t">${esc(r.nom)}</span><span class="rc-n">${[r.sig,anysR(r)].filter(Boolean).map(esc).join(' · ')}</span><span class="rc-n">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</span></a></li>`).join('')}</ol></div>`;
+    <section class="rc-vis">${crono(R)}</section>
+    <div class="rc-cos${m?'':' sol'}">${m?`<div class="rc-mapa-c">${m}</div>`:''}<ol class="rc-llista">${R.map(({r,O})=>`<li class="${ep(r)?'e-'+r.e:''}"><a href="#/recull/${r.id}"><img src="img/r/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="rc-t">${esc(r.nom)}</span><span class="rc-n">${[r.sig,anysR(r)].filter(Boolean).map(esc).join(' · ')}</span><span class="rc-n">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</span></a></li>`).join('')}</ol></div></div>`;
     return t('Reculls');
   };
 
   HUBS.recull=id=>{
     const r=recull(id); if(!r)return noHiEs();
     const O=ordre(obresR(id)), S=O.filter(o=>o.sencer&&o.grav.length), resta=O.filter(o=>!o.sencer), e=ep(r), F=formes(resta), h=location.hash;
-    const fila=o=>`<li${o.forma?` data-f="${esc(o.forma)}"`:''}>${tocaO(o)}<div>${o.n?`<span class="rc-num">${esc(o.n)}</span> `:''}<a href="#/obra/${o.id}">${esc(o.titol)}</a>${[o.forma&&esc(t(o.forma)),o.atr&&t('Atribuïda a {0}',esc(o.atr)),o.conc?.length&&t('També a: {0}',o.conc.map(x=>recull(x)?`<a href="#/recull/${x}">${esc(curt(recull(x)))}</a>`:esc(x)).join(', '))].filter(Boolean).map(x=>`<small>${x}</small>`).join('')}</div><span>${vers(o)}</span></li>`;
+    const fila=o=>`<li${o.forma?` data-f="${esc(o.forma)}"`:''}>${tocaO(o)}<div>${o.n?`<span class="rc-num">${esc(o.n)}</span> `:''}<a href="#/obra/${o.id}">${esc(o.titol)}</a>${[o.forma&&esc(t(o.forma)),o.foli&&esc('f. '+o.foli.replace(/\s*verso/g,'v').replace(/\s*recto/g,'r').replace(/\s*-\s*/g,'–')),o.atr&&t('Atribuïda a {0}',esc(o.atr)),o.conc?.length&&t('També a: {0}',o.conc.map(x=>recull(x)?`<a href="#/recull/${x}">${esc(curt(recull(x)))}</a>`:esc(x)).join(', '))].filter(Boolean).map(x=>`<small>${x}</small>`).join('')}</div><span>${vers(o)}</span></li>`;
     const f=[[t('Sigla'),r.sig&&esc(r.sig)],[t('Data'),anysR(r)],[t('Es conserva a'),llista(r.on)],[t('Signatura'),r.sig_arx&&esc(r.sig_arx)],[t('Origen'),llista(r.orig)],[t('Llengües'),llista(r.llengua)]].filter(x=>x[1]);
     const a=article(r),en=[r.dig&&fora(r.dig,t('Manuscrit digitalitzat')),r.diamm&&fora('https://www.diamm.ac.uk/sources/'+encodeURIComponent(r.diamm)+'/','DIAMM'),a&&fora(a[0],a[1]),r.wd&&fora('https://www.wikidata.org/wiki/'+r.wd,'Wikidata')].filter(Boolean);
     const Rt=D.reculls||[], m=mapa(Rt,id);
     main.innerHTML=`<div class="ep rc-p${e?' e-'+e.id:''}"><p class="ep-sup"><a href="#/reculls">${t('Reculls')}</a> · <a href="#/compositor/anonim">${t('Anònim')}</a></p><h1>${esc(r.nom)}</h1>
     <div class="rc-cap"><figure class="rc-img" id="rc-img" hidden></figure><div><div class="prosa" id="rc-wiki"></div>
-    <dl class="rc-fitxa">${f.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}${en.length?`<dt>${t('Més informació')}</dt><dd>${en.join(' · ')}</dd>`:''}</dl></div></div>
-    <section class="rc-vis${m?'':' sol'}">${crono(Rt,id)}${m}</section>
+    <dl class="rc-fitxa">${f.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}${en.length?`<dt>${t('Més informació')}</dt><dd>${en.join(' · ')}</dd>`:''}</dl>${m&&r.coord?`<div class="rc-mapa-c petit">${m}</div>`:''}</div></div>
+    <section class="rc-vis">${crono(Rt,id)}</section>
     <p class="dades">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</p>
     <div class="ep-acc">${nRadio(O)>=2?`<button class="r-comp gran" data-rr="${r.id}" data-rn="${esc(r.nom)}">${play}<span>${t('Ràdio del recull')}</span></button>`:''}<a href="#/explorador/c=anonim${r.e?'&e='+r.e:''}">${t("Obre'l a l'Explorador")}</a></div>
     ${S.map(o=>`<section class="rc-sencer"><p class="rc-et">${t('El recull sencer')}</p><div class="rc-sc">${tocaO(o)}<div><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${vers(o)}</small></div></div></section>`).join('')}

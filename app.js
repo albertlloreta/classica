@@ -43,7 +43,7 @@ const entradaH=w=>{const [a]=entrada(w);return a?`<span lang="${w.tl||w.l}">${es
 const viqui=w=>!w?.u?'':!w.t?`<p class="font">${fora(w.u,t('Article a la Viquipèdia'))}${w.l===LANG?'':', '+t(LL[w.l])}</p>`:`<div lang="${w.tl||w.l}"><p>${esc(w.t)}</p>${w.mes?.length?`<details class="resta"><summary lang="${LANG}">${t('Llegeix-ne més')}</summary>${w.mes.map(p=>`<p>${esc(p)}</p>`).join('')}</details>`:''}</div><p class="font">${t(w.tl?'Traduït de la {0}{1}, {2}':'Text de la {0}{1}, {2}',fora(w.u,t('Viquipèdia')),w.l===LANG?'':' '+t(LL[w.l]),fora('https://creativecommons.org/licenses/by-sa/4.0/deed.'+(LANG==='en'?'en':'ca'),'CC BY-SA'))}</p>`;
 /* Imatges de Wikimedia Commons: crèdit (autor, llicència, fitxer) d'img/credits.json (compositors) i d'info-i/<intèrpret>.json (intèrprets, amb el text: ca, en) */
 let CREDITS;const credits=()=>CREDITS??=fetch('img/credits.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{CREDITS=null;return {}});
-const creditH=f=>!f?.u?'':t('Imatge: {0}',[f.a&&esc(f.a),f.lu?fora(f.lu,esc(f.l)):f.l==='Public domain'?t('Domini públic'):esc(f.l||''),fora(f.u,'Wikimedia Commons')].filter(Boolean).join(', '));
+const creditH=f=>!f?.u?'':t('Imatge: {0}',[f.a&&!/^(unknown|anonymous|anònim|desconegut)/i.test(f.a)&&esc(f.a),f.lu?fora(f.lu,esc(f.l)):f.l==='Public domain'?t('Domini públic'):esc(f.l||''),fora(f.u,'Wikimedia Commons')].filter(Boolean).join(', '));
 const retratF=(c,id)=>{const i=retrat(c.id,`alt="${t('Retrat de {0}',c.nom)}"`);return i?`<figure class="retrat">${i}<figcaption class="font" id="${id}"></figcaption></figure>`:''};
 const INFOX={}, informaX=u=>INFOX[u]??=fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{delete INFOX[u];return {}});
 const llengua=x=>LANG==='en'?x?.en||x?.ca:x?.ca||x?.en;
@@ -524,9 +524,9 @@ const idSencer=(x,pre)=>{x=String(x);return x[0]==='='?x.slice(1):pre+'-'+x};
 function desplega(ix){
   const C=ix.compositors,IP=ix.interprets,gn=ix.generes,af=ix.af,sg=ix.segells;
   const RC=ix.reculls||[];
-  const obres=ix.obres.map(([id,c,titol,cat,any,aprox,genere,ins,a,auto,wd,imp,ro,v,rc,sencer,atr,e,n,forma,conc])=>{
+  const obres=ix.obres.map(([id,c,titol,cat,any,aprox,genere,ins,a,auto,wd,imp,ro,v,rc,sencer,atr,e,n,forma,conc,foli])=>{
     const cid=C[c].id,oid=idSencer(id,cid),o={id:oid,c:cid,titol,cat:cat||'',any:any||null,genere:gn[genere]||'',ins:ins||[],text:'',movs:[],lleu:true};
-    if(a)o.af=af[a];if(aprox)o.aprox=true;if(auto)o.auto=auto;if(wd)o.wd=wd;if(imp)o.imp=imp;if(ro)o.recull_ordre=ro;if(rc&&RC[rc])o.recull=RC[rc];if(sencer)o.sencer=1;if(atr)o.atr=atr;if(e)o.e=e;if(n)o.n=n;if(forma)o.forma=forma;if(conc?.length)o.conc=conc.map(x=>typeof x==='number'?RC[x]?.id:x).filter(Boolean);
+    if(a)o.af=af[a];if(aprox)o.aprox=true;if(auto)o.auto=auto;if(wd)o.wd=wd;if(imp)o.imp=imp;if(ro)o.recull_ordre=ro;if(rc&&RC[rc])o.recull=RC[rc];if(sencer)o.sencer=1;if(atr)o.atr=atr;if(e)o.e=e;if(n)o.n=n;if(foli)o.foli=foli;if(forma)o.forma=forma;if(conc?.length)o.conc=conc.map(x=>typeof x==='number'?RC[x]?.id:x).filter(Boolean);
     o.grav=(v||[]).map(([s,d,ip,dor,an,se,r,af],ord)=>{const g={ord,id:idSencer(s,oid),dur:d||0,interp:(ip||[]).map(k=>({id:IP[k][0],nom:IP[k][1]})),any:an||null,segell:sg[se]||'',pistes:[]};if(dor)g.dor=dor;if(r)g.reed=1;if(af)g.afegit=af;return g});
     return o});
   return {compositors:C,obres,instruments:ix.instruments,territoris:ix.territoris,interprets:IP,reculls:RC.filter(Boolean),alias:ix.alias||{}};
