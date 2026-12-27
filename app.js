@@ -70,7 +70,7 @@ const anyG=g=>g.font==='ia'?String(g.any):g.reed?t('reedició del {0}',g.any):t(
 const VISTA={}; // filtres de cada compositor, per tornar-hi com estava
 /* Ràdio d'un compositor (radio/mini.js, data-rc): només si té 2 obres escoltables o més */
 let NESC=null;const nEsc=id=>(NESC??=D.obres.reduce((m,o)=>{if(o.grav.length)m[o.c]=(m[o.c]||0)+1;return m},{}))[id]||0;
-const radioC=(c,gran)=>nEsc(c.id)<2?'':`<button class="r-comp${gran?' gran':''}" data-rc="${c.id}" data-rn="${esc(c.curt)}" aria-label="${t("Ràdio: obres de {0} a l'atzar",esc(c.curt))}"${gran?'':` title="${t("Ràdio: obres de {0} a l'atzar",esc(c.curt))}"`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>${gran?`<span>${c.anonim?t("Ràdio d'Anònim"):t("Escolta'n obres a l'atzar")}</span>`:''}</button>`;
+const radioC=(c,gran)=>nEsc(c.id)<2?'':`<button class="r-comp${gran?' gran':''}" data-rc="${c.id}" data-rn="${esc(c.curt)}" aria-label="${t("Ràdio: obres de {0} a l'atzar",esc(c.curt))}"${gran?'':` title="${t("Ràdio: obres de {0} a l'atzar",esc(c.curt))}"`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>${gran?`<span>${c.anonim?t('Ràdio de reculls i tradicions'):t("Escolta'n obres a l'atzar")}</span>`:''}</button>`;
 const vida=c=>c.anonim?'':c.recull?`c. ${c.neix}`:c.viu?t('n. {0}',c.neix):`${c.neix}–${c.mor}`;
 const fila=(o,qui)=>`<li><span>${anyO(o)}</span><a href="#/obra/${o.id}"><b>${o.titol}</b>${qui?` <small>${comp(o.c).curt}</small>`:''}${o.cat?` <small>${o.cat}</small>`:''}</a><span>${o.grav.length>1?versions(o.grav.length):o.grav.length?principal(o.grav[0]):`<i class="sv">${t('sense versió')}</i>`}</span></li>`;
 /* Catàleg amb filtres i cronologia: el d'un compositor o el d'una etapa */
