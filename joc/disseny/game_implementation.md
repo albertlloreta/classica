@@ -48,13 +48,15 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 | `GET /api/rooms/:code` | Both | Current state, limited to what that device may see |
 | `POST /api/rooms/:code/next/:round` | Phone | Start, or go on to the next piece |
 | `POST /api/rooms/:code/replay/:round` | Phone | Play the piece from the beginning |
-| `POST /api/rooms/:code/reveal/:round` | Phone | Show the answer, on every device |
-| `POST /api/rooms/:code/guesses` | Phone | Send a guess (not built yet) |
+| `POST /api/rooms/:code/give_up/:round` | Phone | End this player's round without points |
+| `POST /api/rooms/:code/guess/:round/:work` | Phone | Guess a work, by its id |
 | `POST /api/rooms/:code/screen/:status` | Laptop | Report `silent`, `ready`, `playing` or `failed` |
 | `GET /api/network` | Laptop | The computer's address in the local network, when its page was opened as `localhost`. The QR code needs one that a phone can reach |
 | `GET /api/titles` | Phone | Titles in both languages, for the search, with the most recorded works first. Browsers keep it |
 
 - **The answer is never sent to a phone** until that player's round is over.
+- The laptop gets the answer when every phone in contact has finished, because anyone may look at its screen.
+- The same guess sent twice counts once.
 - Orders name the round that the phone was seeing. One for another round does nothing, so a double tap, or two players at once, can't skip a piece.
 - Each device sends its private key as `Authorization: Bearer <key>`.
 - Errors are codes with a suitable HTTP status, never sentences.

@@ -29,6 +29,8 @@ export function loadPieces(root) {
       title: { ca: work.titol, en: englishTitles[work.id] ?? work.titol },
       catalogue: work.cat,
       composer: composer[1],
+      born: composer[3],
+      died: composer[4],
       // Anonymous works have a period of their own
       period: catalogue.etapes[ownPeriod] ?? composer[5],
       genre: catalogue.generes[genre],
@@ -41,6 +43,8 @@ export function loadPieces(root) {
       videos: parts.map(([video]) => video),
       answer: {
         ...answer,
+        label: work.v[version].segell,
+        year: work.v[version].any,
         performers: work.v[version].interp.map(([name]) => name).filter((name) => name !== 'NULL'),
         movements: {
           ca: movements(parts, work.movs),
@@ -51,6 +55,10 @@ export function loadPieces(root) {
     return [{ id: work.id, recordings }];
   });
 }
+
+/** What each work is, by its id, to check guesses */
+export const indexWorks = (pieces) =>
+  new Map(pieces.map(({ id, recordings }) => [id, recordings[0].answer]));
 
 /** Chooses a recording of a work whose id is not in used, and adds it there */
 export function createDraw(pieces, random = randomInt) {

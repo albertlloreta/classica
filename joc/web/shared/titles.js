@@ -3,7 +3,7 @@
 export const MOST = 8; // results shown at once
 
 /** Without accents, and in capitals, where ß is SS: «Sibil·la» is SIBILLA */
-const plain = (text) =>
+export const plain = (text) =>
   text
     .normalize('NFD')
     .replace(/[\u0300-\u036f·]/g, '')

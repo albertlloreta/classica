@@ -63,8 +63,8 @@ function sendBody(req, res, { body, type, cache }) {
   res.end(body); // Node leaves the body out for HEAD
 }
 
-export function createApp({ root, sourceUrl, draw, titles, now = Date.now }) {
-  const api = createApi({ now, draw });
+export function createApp({ root, sourceUrl, draw, works, titles, now = Date.now }) {
+  const api = createApi({ now, draw, works });
 
   async function sendFile(req, res, { file, english }) {
     const extension = path.extname(file);

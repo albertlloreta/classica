@@ -2,11 +2,15 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { createDraw, loadPieces } from '../../server/pieces.js';
+import { createDraw, indexWorks, loadPieces } from '../../server/pieces.js';
 import { PERIODS } from '../../web/shared/periods.js';
 import { siteRoot } from '../texts.js';
 
-const recording = (...names) => ({ interp: names.map((name) => [name, 'role']) });
+const recording = (...names) => ({
+  interp: names.map((name) => [name, 'role']),
+  segell: `Label ${names[0]}`,
+  any: 1990,
+});
 const FILES = {
   'radio/cataleg.json': {
     np: 2,
@@ -76,6 +80,8 @@ describe('the catalogue', () => {
       title: { ca: 'Petruixka', en: 'Petrushka' },
       catalogue: 'K 12',
       composer: 'Igor Stravinski',
+      born: 1882,
+      died: 1971,
       period: 'segle-xx',
       genre: 'Ballet',
       instruments: ['Orquestra'],
@@ -85,6 +91,8 @@ describe('the catalogue', () => {
         videos: ['v1', 'v2', 'v3'],
         answer: {
           ...common,
+          label: 'Label A',
+          year: 1990,
           performers: ['A', 'B'],
           movements: { ca: ['Final', 'part 2'], en: ['End', 'part 2'] },
         },
@@ -93,6 +101,8 @@ describe('the catalogue', () => {
         videos: ['v4', 'v5'],
         answer: {
           ...common,
+          label: 'Label C',
+          year: 1990,
           performers: ['C'],
           movements: { ca: ['Fira', 'part 5'], en: ['Fair', 'part 5'] },
         },
@@ -109,6 +119,10 @@ describe('the catalogue', () => {
           title: { ca: 'Cant', en: 'Cant' },
           catalogue: '',
           composer: 'Anònim',
+          born: '',
+          died: '',
+          label: 'Label D',
+          year: 1990,
           period: 'medieval',
           genre: 'Veu',
           instruments: ['Veu', 'Orquestra'],
@@ -117,6 +131,12 @@ describe('the catalogue', () => {
         },
       },
     ]);
+  });
+
+  test('works by their id', () => {
+    const works = indexWorks(pieces);
+    expect([...works.keys()]).toEqual(['petruixka', 'cant']);
+    expect(works.get('cant')).toMatchObject({ composer: 'Anònim', title: { ca: 'Cant' } });
   });
 
   test('movements without English names keep their own', async () => {

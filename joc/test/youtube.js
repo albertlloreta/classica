@@ -6,10 +6,14 @@ export const ANSWER = {
   title: { ca: 'Alosa', en: 'Lark' },
   catalogue: 'Op. 64/5',
   composer: 'Joseph Haydn',
+  born: 1732,
+  died: 1809,
   period: 'tarda',
   genre: 'Cambra',
   instruments: ['Violí', 'Viola'],
   performers: ['A Quartet', 'B'],
+  label: 'Discs',
+  year: 1990,
   movements: { ca: ['Alegre', '<b>Lent</b>'], en: ['Fast', 'Slow', 'Fast'] },
 };
 

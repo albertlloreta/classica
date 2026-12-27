@@ -15,15 +15,18 @@ export function showAnswer(section, answer, { t, lang } = {}) {
   };
   const line = (...texts) => add('p', texts.filter(Boolean).join(' · '));
 
+  const years = answer.born && ` (${answer.born}–${answer.died})`; // not for anonymous works
+
   const movements = document.createElement('ol');
   movements.append(...answer.movements[lang].map((name) => add('li', name)));
 
   section.replaceChildren(
     add('h2', answer.title[lang]),
-    line(t(answer.composer), answer.catalogue),
+    line(`${t(answer.composer)}${years}`, answer.catalogue),
     line(t(PERIODS[answer.period]), t(answer.genre)),
     line(...answer.instruments.map((name) => t(name))),
     movements,
     line(t('Intèrprets: {0}', answer.performers.join(', '))),
+    line(answer.label, answer.year),
   );
 }

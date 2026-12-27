@@ -12,11 +12,12 @@ const parts = (section) => [...section.children].map((e) => `${e.tagName} ${e.te
 
 test('has the language of the device', () => {
   const rest = (movements) => [
-    'P t(Joseph Haydn) · Op. 64/5',
+    'P t(Joseph Haydn) (1732–1809) · Op. 64/5',
     'P t(Romanticisme tardà) · t(Cambra)',
     'P t(Violí) · t(Viola)',
     `OL ${movements}`,
     'P t(Intèrprets: {0}|A Quartet, B)',
+    'P Discs · 1990',
   ];
   expect(parts(show(ANSWER, 'ca'))).toEqual(['H2 Alosa', ...rest('Alegre<b>Lent</b>')]);
   const english = show(ANSWER, 'en');
@@ -25,7 +26,13 @@ test('has the language of the device', () => {
 });
 
 test('leaves out a missing catalogue number', () => {
-  expect(parts(show({ ...ANSWER, catalogue: '' }, 'ca'))[1]).toBe('P t(Joseph Haydn)');
+  expect(parts(show({ ...ANSWER, catalogue: '' }, 'ca'))[1]).toBe('P t(Joseph Haydn) (1732–1809)');
+});
+
+test('living and anonymous composers', () => {
+  const composer = (change) => parts(show({ ...ANSWER, catalogue: '', ...change }, 'ca'))[1];
+  expect(composer({ died: '' })).toBe('P t(Joseph Haydn) (1732–)');
+  expect(composer({ born: '', died: '' })).toBe('P t(Joseph Haydn)');
 });
 
 test('is hidden and empty when there is none', () => {

@@ -11,6 +11,8 @@ const state = (more) => ({
   round: 0,
   screen: 'ready',
   answer: null,
+  guesses: [],
+  points: 0,
   ...more,
 });
 const NOT_FOUND = 't(No hi ha cap partida amb aquest codi.)';
@@ -226,7 +228,7 @@ describe('during the game', () => {
 });
 
 describe('the orders', () => {
-  const BUTTONS = ['comenca', 'mostra', 'torna', 'seguent'];
+  const BUTTONS = ['comenca', 'rendicio', 'torna', 'seguent'];
   const buttons = () => (visible('ordres') ? BUTTONS.filter(visible) : []);
   const shows = async (more) => {
     answers['GET rooms/CDFG'] = state(more);
@@ -244,10 +246,12 @@ describe('the orders', () => {
     [{ laptop: false, round: 1 }, /perdut el contacte/, []],
     [{}, /està a punt/, ['comenca']],
     [{ screen: 'failed' }, /està a punt/, ['comenca']],
-    [{ round: 1 }, /encara no sona/, ['mostra', 'torna', 'seguent']],
-    [{ round: 1, screen: 'playing' }, /Sona una obra/, ['mostra', 'torna', 'seguent']],
-    [{ round: 1, screen: 'failed' }, /no es pot reproduir/, ['mostra', 'torna', 'seguent']],
-    [{ round: 1, screen: 'playing', answer: ANSWER }, /^$/, ['torna', 'seguent']],
+    [{ round: 1 }, /encara no sona/, ['rendicio', 'torna', 'seguent']],
+    [{ round: 1, screen: 'playing' }, /Sona una obra/, ['rendicio', 'torna', 'seguent']],
+    [{ round: 1, screen: 'failed' }, /no es pot reproduir/, ['rendicio', 'torna', 'seguent']],
+    [{ round: 1, screen: 'playing', answer: ANSWER }, /Aquesta vegada no/, ['torna', 'seguent']],
+    [{ round: 1, answer: ANSWER, points: 9 }, /encertada! Punts: \{0\}\|9/, ['torna', 'seguent']],
+    [{ round: 1, screen: 'failed', answer: ANSWER }, /no es pot reproduir/, ['torna', 'seguent']],
   ])('with %j', async (more, says, expected) => {
     await shows(more);
     expect(text('ordinador')).toMatch(says);
@@ -258,7 +262,7 @@ describe('the orders', () => {
     ['comenca', 0, 'next'],
     ['seguent', 3, 'next'],
     ['torna', 3, 'replay'],
-    ['mostra', 3, 'reveal'],
+    ['rendicio', 3, 'give_up'],
   ])('%s in round %d sends %s, and the result is seen at once', async (button, round, order) => {
     await shows({ round });
     answers[`POST rooms/CDFG/${order}/${round}`] = state({ round: 8, screen: 'playing' });
@@ -314,14 +318,68 @@ describe('searching for the piece', () => {
     expect(sent().filter((request) => request === 'GET titles')).toHaveLength(1);
   });
 
-  test('the choice stays until the next round', async () => {
+  test('a choice is sent as a guess', async () => {
     await shows({ round: 1 });
+    expect(visible('endevina')).toBe(false);
     choose('baix');
     expect(text('triada')).toBe('t(Has triat: {0}|Missa (t(Bach)))');
-    await shows({ round: 1, answer: ANSWER });
-    expect(text('triada')).not.toBe('');
+    expect(visible('endevina')).toBe(true);
+    expect(document.activeElement.id).toBe('endevina');
+    await settle(3000);
+    expect(visible('endevina')).toBe(true);
+    answers['POST rooms/CDFG/guess/1/m'] = state({ round: 1, guesses: ['m'] });
+    document.getElementById('endevina').click();
+    await settle(0);
+    expect(requests).toContainEqual(['POST rooms/CDFG/guess/1/m', 'k1']);
+    expect(visible('endevina')).toBe(false);
+    expect(text('triada')).toBe('');
+    expect(text('intent')).toBe('t(No és aquesta.) t(Intent {0} de {1}|2|10)');
+    expect(text('fallades')).toBe('Missa (t(Bach))');
+  });
+
+  test('counts the guesses, and shows the wrong ones after a reload', async () => {
+    await shows({ round: 1 });
+    expect(text('intent')).toBe('t(Intent {0} de {1}|1|10)');
+    expect(document.querySelectorAll('#fallades li')).toHaveLength(0);
+    await shows({ round: 1, guesses: ['m', 'other'] });
+    await settle();
+    expect([...document.querySelectorAll('#fallades li')].map((li) => li.textContent)).toEqual([
+      'Missa (t(Bach))',
+      '',
+    ]);
+  });
+
+  test('a guess that does not arrive can be sent again', async () => {
+    await shows({ round: 1 });
+    choose('missa');
+    answers['POST rooms/CDFG/guess/1/m'] = 'no_connection';
+    document.getElementById('endevina').click();
+    await settle(0);
+    expect(text('problema')).toMatch(/pogut connectar/);
+    expect(visible('endevina')).toBe(true);
+  });
+
+  test('the next round starts without a choice', async () => {
+    await shows({ round: 1 });
+    choose('missa');
     await shows({ round: 2 });
     expect(text('triada')).toBe('');
+    expect(visible('endevina')).toBe(false);
+  });
+
+  test('older news do not replace fresher ones', async () => {
+    answers['GET rooms/CDFG'] = () =>
+      new Promise((done) => setTimeout(done, 500, state({ round: 1 })));
+    await settle(1700);
+    answers['GET rooms/CDFG'] = () =>
+      new Promise((done) => setTimeout(done, 500, state({ round: 1, number: 5 })));
+    await settle(1000); // a request is on its way
+    answers['POST rooms/CDFG/next/1'] = state({ round: 2, number: 7 });
+    document.getElementById('seguent').click();
+    await settle(0);
+    expect(text('qui')).toMatch(/\|7\)/);
+    await settle(500);
+    expect(text('qui')).toMatch(/\|7\)/);
   });
 
   test('another game does not have the choice of the last one', async () => {
