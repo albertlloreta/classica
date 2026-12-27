@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "coverageAnalysis": "perTest",
+  "mutate": ["server/**/*.js", "web/**/*.js", "!server/index.js", "!web/vendor/**"],
+  "ignorePatterns": ["coverage", "reports", "test-results", "playwright-report"],
+  "reporters": ["clear-text", "progress", "html"],
+  "thresholds": { "high": 100, "low": 100, "break": 100 }
+}

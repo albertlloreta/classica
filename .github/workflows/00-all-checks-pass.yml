@@ -1,0 +1,18 @@
+name: 00 - All Checks Pass
+
+# Waits for the other checks of a pull request, and fails if any of them failed.
+# To require it before merging, add "enforce / enforce" to the required checks of the main branch.
+on:
+  pull_request:
+
+permissions:
+  actions: read
+  checks: read
+  contents: read
+  pull-requests: write
+
+jobs:
+  enforce: # the shared workflow expects this name; do not change it
+    uses: ucsb-cs156/workflows/.github/workflows/00-all-checks-pass.yml@main
+    secrets:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

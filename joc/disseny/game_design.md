@@ -1,0 +1,141 @@
+# "Endevina l'obra" / "Guess the Piece": game design
+
+A laptop plays a piece of classical music. Players try to name it on their phones, in Catalan or English.
+
+[game_implementation.md](game_implementation.md) explains how to build it.
+
+## 1. How it works
+
+- **The laptop** plays the music through YouTube's own player, which stays fully visible.
+- **Each phone** is a player's controller. It never shows the answer before the round ends, and never loads YouTube.
+- **A small server** connects them, checks guesses and keeps score.
+
+Players must not see the laptop: its picture is usually the album cover, which nearly always names the composer. Turn the screen away.
+
+| Way to play | Setup |
+|---|---|
+| **Solo** (built first) | One laptop, one phone. The player doesn't look at the laptop |
+| **Group** | One laptop, several phones. Nobody looks at the laptop |
+| **With a host** | Someone who isn't playing sits at the laptop |
+
+All three are the same game. A phone can control everything, so a host is never needed.
+
+### Why two devices
+
+YouTube doesn't allow anything to be placed in front of its player, and requires it to be at least 200×200 pixels. A one-screen game would have to break those rules or give the answer away. In a random sample of 40 pieces, the composer could be read from the cover in 39, even at the smallest size allowed. See issue #3.
+
+## 2. Two languages from the start
+
+The site is in Catalan first, with a full English version. The game follows the same rule **at every step**, not as a translation pass at the end.
+
+- Every text is added in Catalan and English in the same change.
+- Each device has its own language. A laptop in Catalan and phones in English can share a game.
+- Work titles can be searched in either language, whichever language the phone is using.
+- Nothing is finished until it works in both languages.
+- Catalan text needs review by a Catalan speaker before the game is published.
+
+| | Catalan | English |
+|---|---|---|
+| Name | Endevina l'obra | Guess the piece |
+| Guess button | Endevina | Guess |
+| Next piece | Següent | Next |
+| Give up | Em rendeixo | Give up |
+| Guess counter | Intent 3 de 10 | Guess 3 of 10 |
+| Score | Punts: 23 | Points: 23 |
+
+## 3. A game, step by step
+
+1. Open the game on the laptop. It shows a short code and a QR code.
+2. Scan the QR code or type the code on a phone.
+3. Click once on the laptop to turn the sound on. Browsers require this.
+4. Turn the laptop away and press "Comença" / "Start" on the phone.
+5. Listen, guess, see the answer on the phone, and press "Següent" / "Next".
+
+## 4. The round
+
+- The piece plays from the beginning, and starts again if it ends. There is no time limit.
+- Each player has **10 guesses**.
+- A guess can include a composer, the region the composer was from, a period, a genre and a work. All are optional, but an empty guess can't be sent.
+- Every guess counts, even if part of it is right.
+- Naming the work scores **10 points, less 1 for each wrong answer** given in the round, and never less than 0. Every wrong work, composer, region, period or genre counts, so one guess can cost several points. Right answers cost nothing.
+- The phone shows how much naming the work is worth at that moment.
+- The composer, the region, the period and the genre score **1 point each** as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named.
+- Naming the work also gives those 4 points, so a piece is worth 14 at most, and a game 140.
+- Giving up, or using all 10 guesses, scores nothing for the work, and keeps the other points.
+
+When a player's round is over, their phone shows the answer: composer with dates, region and period, title and catalogue number, movement, genre, instruments, performers, label and year.
+
+### Hints
+
+| Hint | Cost |
+|---|---|
+| Where the composer was from | 2 points |
+| The genre | 3 points |
+| The composer | 4 points |
+| Leave only 12 pieces | 7 points |
+
+- A hint doesn't use up a guess, and only the player who asked for it sees it.
+- It costs exactly that. What it reveals gives no points of its own, until the work is named: then all the usual points count, less the cost of the hints.
+- The composer also settles the region and the period, so there is no region hint after it.
+- The 12 pieces are the right one and 11 others, chosen at random from those that fit everything the player knows. The hint is offered only while there are too many pieces for the phone to list.
+- A player can take a hint without having enough points. The score can go below 0.
+
+### After a wrong guess
+
+- **Right values** are confirmed and locked.
+- **Wrong values** are removed from the choices for that round.
+- **Every field** then offers only values that fit what has been confirmed. Confirming *Barroc* leaves only Baroque composers, for example.
+- **A counter** shows how many works are still possible.
+
+Players don't guess the instruments: the panel took up too much space on a phone. The answer still shows them.
+
+Confirming the composer also confirms the region and the period.
+
+The region is one of the archive's 13, such as "Alemanya" / "Germany" or "Illes Britàniques" / "British Isles". It is where the composer was from, not where they worked: Handel is from Germany and Lully from Italy. Gregorian chant and two other anonymous works have none.
+
+Right and wrong are never shown by colour alone.
+
+### Difficulty
+
+The host chooses the level on the laptop. It starts at Easy, and the laptop remembers the last choice. A change during a game applies to the next one.
+
+| Level | Català | Works, in December 2026 | Which ones |
+|---|---|---|---|
+| Easy | Fàcil | 225 | Those that the archive's author chose by hand, and those with an importance of 2 or 3 by a composer with an importance of 2 or 3 |
+| Medium | Mitjà | 973 | Also every work with an importance of 1 or more |
+| Hard | Difícil | 14,875 | All of them |
+
+- The phones show the level, and offer only its works and composers. On Easy, a player starts from 225 possible works.
+- Points are the same at every level. The best scores on the phone show the level of each game.
+
+### Works that can't be told apart
+
+126 of these works share their composer, title and catalogue number with another, such as 19 Tartini entries all called "Concert per a violí en la major". They appear once in the search, and choosing it is correct for any of them. Works that look the same in either language are treated this way.
+
+## 5. Which pieces are used
+
+The 15,543 works in the custom radio's catalogue, minus the 668 with no instruments listed: **14,875 works**. All of them have a genre. The 75 with genre number 0 in `radio/cataleg.json` are ballets.
+
+Anonymous works are included. Their composer is "Anònim" / "Anonymous", and their period comes from the work itself.
+
+Some videos can't be played in some countries. The laptop skips them by itself, without using up a guess, and the phone says what is happening.
+
+## 6. Sessions
+
+A session is 10 pieces. The final score appears at the end, with the option to start again. Reloading the laptop or phone doesn't lose the game.
+
+In a group, everyone hears the same piece and guesses separately. The answer stays hidden from each player until their own round is over, and the next piece starts when everyone has finished or someone chooses to move on.
+
+## 7. Before publishing
+
+- Check that YouTube's terms allow the intended use. The design assumes private, non-commercial play at home. Classrooms and public events need checking first.
+- Have a Catalan speaker review the Catalan text.
+
+## 8. Later ideas
+
+- Random starting point within the piece
+- Themed games: one period, women composers, Catalan composers, Diapason d'Or recordings
+- Points for speed
+- Extra points for naming the movement
+- Daily challenge
+- Online leaderboard

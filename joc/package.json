@@ -1,0 +1,36 @@
+{
+  "name": "classica-joc",
+  "private": true,
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "mutation": "stryker run",
+    "test:browser": "playwright test",
+    "check-format": "prettier --check --no-error-on-unmatched-pattern server web test '*.{js,json}'",
+    "format": "prettier --write --no-error-on-unmatched-pattern server web test '*.{js,json}'",
+    "lint": "eslint --max-warnings 0 ."
+  },
+  "prettier": {
+    "singleQuote": true,
+    "printWidth": 100
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3",
+    "vitest": "^5.1.2"
+  }
+}

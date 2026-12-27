@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Juga des del mòbil · Endevina l'obra</title>
+    <link rel="icon" type="image/svg+xml" href="../../logo/icona.svg" />
+    <link rel="stylesheet" href="../../estil.css" />
+    <link rel="stylesheet" href="../joc.css" />
+    <script src="../../i18n.js"></script>
+    <script src="../../i18n/en-vistes.js"></script>
+    <script src="../../i18n/en-vocab.js"></script>
+    <script src="../en-joc.js"></script>
+    <script type="module">
+      import { showHelp } from '../help.js';
+      import { startPage } from '../page.js';
+      import { startPhone } from '../phone.js';
+      startPage({ t, lang: LANG, otherAddress: altreIdioma });
+      showHelp({ t });
+      startPhone({ t, lang: LANG, english: EN });
+    </script>
+  </head>
+  <body class="jc">
+    <div class="util">
+      <a class="idioma" id="idioma" href="/en/joc/jugar/" hreflang="en" lang="en" translate="no"
+        >English</a
+      >
+    </div>
+    <header class="cap">
+      <a class="jc-marca" href="../../" translate="no"
+        ><img src="../../logo/cecilia.svg" alt="Cecília"
+      /></a>
+    </header>
+    <main>
+      <h1>Endevina l'obra</h1>
+      <p class="jc-intro">Escolta l'obra que sona a l'ordinador i digues quina és.</p>
+      <details class="jc-ajuda" id="ajuda">
+        <summary>Com s'hi juga</summary>
+      </details>
+      <form class="jc-entrada" id="entrada" hidden>
+        <label for="codi">Codi de la partida</label>
+        <input
+          id="codi"
+          required
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          enterkeyhint="go"
+        />
+        <button>Uneix-m'hi</button>
+      </form>
+      <p class="jc-avis" id="problema" role="alert"></p>
+      <section id="partida" hidden>
+        <p class="jc-qui" id="qui"></p>
+        <form class="jc-camp jc-nom" id="nom-entrada">
+          <label for="nom">El teu nom, si hi jugueu uns quants</label>
+          <input
+            id="nom"
+            type="text"
+            maxlength="20"
+            autocomplete="nickname"
+            spellcheck="false"
+            enterkeyhint="done"
+          />
+          <button>Desa el nom</button>
+        </form>
+        <p id="nivell"></p>
+        <p id="marcador"></p>
+        <p id="ordinador" role="status"></p>
+        <section class="jc-resposta" id="final" hidden>
+          <h2 id="total" role="status"></h2>
+          <h3>Les teves millors partides en aquest mòbil</h3>
+          <ol id="millors"></ol>
+        </section>
+        <div class="jc-intents" id="intents" hidden>
+          <p id="carregant" role="status">S'està carregant la llista d'obres…</p>
+          <div id="formulari" hidden>
+            <div role="status">
+              <p class="jc-qui" id="intent"></p>
+              <p id="valor"></p>
+              <ul id="anteriors" aria-label="Intents anteriors"></ul>
+              <p id="sabut"></p>
+              <p id="possibles"></p>
+              <p id="compositors-possibles"></p>
+            </div>
+            <div class="jc-camp">
+              <label for="obra">Busca l'obra: títol, compositor o número de catàleg</label>
+              <input
+                id="obra"
+                type="text"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-controls="obra-llista"
+                aria-expanded="false"
+                aria-describedby="obra-recompte"
+                autocomplete="off"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                enterkeyhint="done"
+              />
+              <p id="obra-recompte" role="status"></p>
+              <ul id="obra-llista" role="listbox" aria-label="Obres" hidden></ul>
+              <p class="jc-triat" id="obra-triat" role="status"></p>
+              <button type="button" class="jc-discret" id="obra-treu" hidden>Treu-ho</button>
+            </div>
+            <details id="pistes">
+              <summary>No la saps? Prova el compositor, d'on era, l'època o el gènere.</summary>
+              <p>1 punt cadascun: compositor, d'on era, època i gènere.</p>
+              <p>Compten encara que no endevinis l'obra.</p>
+              <div class="jc-camp" id="compositor-camp">
+                <label for="compositor">Compositor</label>
+                <input
+                  id="compositor"
+                  type="text"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-controls="compositor-llista"
+                  aria-expanded="false"
+                  aria-describedby="compositor-recompte"
+                  autocomplete="off"
+                  autocapitalize="off"
+                  autocorrect="off"
+                  spellcheck="false"
+                  enterkeyhint="done"
+                />
+                <p id="compositor-recompte" role="status"></p>
+                <ul id="compositor-llista" role="listbox" aria-label="Compositors" hidden></ul>
+                <p class="jc-triat" id="compositor-triat" role="status"></p>
+                <button type="button" class="jc-discret" id="compositor-treu" hidden>
+                  Treu-ho
+                </button>
+              </div>
+              <div class="jc-camp" id="regio-camp">
+                <label for="regio">D'on era el compositor</label
+                ><select id="regio"></select>
+              </div>
+              <div class="jc-camp" id="epoca-camp">
+                <label for="epoca">Època</label
+                ><select id="epoca"></select>
+              </div>
+              <div class="jc-camp" id="genere-camp">
+                <label for="genere">Gènere</label
+                ><select id="genere"></select>
+              </div>
+            </details>
+            <button type="button" id="endevina" disabled>Endevina</button>
+            <div class="jc-ajudes">
+              <button type="button" class="jc-discret" id="pista-region"></button>
+              <button type="button" class="jc-discret" id="pista-genre"></button>
+              <button type="button" class="jc-discret" id="pista-composer"></button>
+              <button type="button" class="jc-discret" id="pista-few"></button>
+            </div>
+          </div>
+        </div>
+        <div class="jc-ordres" id="ordres" hidden>
+          <button type="button" id="comenca">Comença</button>
+          <button type="button" id="rendicio">Em rendeixo</button>
+          <button type="button" id="torna">Torna-la a posar</button>
+          <button type="button" id="seguent">Següent</button>
+        </div>
+        <section class="jc-resposta" id="classificacio" hidden>
+          <h2>Classificació</h2>
+          <ol></ol>
+        </section>
+        <section class="jc-resposta" id="resposta" hidden></section>
+        <button type="button" class="jc-discret" id="surt">Surt de la partida</button>
+      </section>
+      <p>No miris la pantalla de l'ordinador!</p>
+    </main>
+    <footer class="peu">
+      <a href="https://github.com/albertlloreta/classica">Codi font</a>
+    </footer>
+  </body>
+</html>

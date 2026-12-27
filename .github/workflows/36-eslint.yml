@@ -1,0 +1,28 @@
+name: "36-eslint: Style checking (ESLint)"
+
+# To see the same result: npm run lint
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: joc
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: joc/package-lock.json
+      - run: npm ci
+      - run: npm run lint

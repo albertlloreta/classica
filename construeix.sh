@@ -10,7 +10,7 @@ cmp -s .retrats.tmp retrats.js && rm .retrats.tmp || mv .retrats.tmp retrats.js
 mkdir -p dist
 rsync -a --delete --exclude=/en --exclude=/_headers --exclude=/robots.txt \
   --exclude=scripts --exclude='propostes*' --exclude='maqueta*' --exclude=dist --exclude=src --exclude=dades-anonim --exclude=radio-anonim \
-  --exclude=wrangler.jsonc --exclude='*.sh' --exclude=README.md --exclude='.*' --exclude=radio/graella.json --exclude=radio/pistes.json --exclude=/dades.json ./ dist/
+  --exclude=wrangler.jsonc --exclude='*.sh' --exclude=README.md --exclude='.*' --exclude=radio/graella.json --exclude=radio/pistes.json --exclude=/joc --exclude=/app.json --exclude=/Dockerfile --exclude=/dades.json ./ dist/
 V=$(cksum < retrats.js | cut -d' ' -f1)
 sed "s|retrats\.js?v=0|retrats.js?v=$V|" index.html > dist/index.html
 printf 'User-agent: *\nAllow: /\n' > dist/robots.txt
