@@ -47,9 +47,19 @@
      Gregorià: l'Europa llatina. Sibil·la: els Països Catalans (es canta a Mallorca i a l'Alguer, UNESCO 2010). */
   const ZONA_MA={sibilla:{et:[38.55,6.4],o:[[40.56,8.32,.45]],
       x:[[42.9,2.9],[42.4,3.6],[40.4,4.9],[38.3,1.1],[37.9,-0.8],[38.6,-1.1],[40.2,-0.7],[41.0,0.1],[42.85,0.6],[42.7,1.8]]},
+    /* Tradicions noves (27/12): Elx (Wikidata); la resta, on es canta o es cantava: hispànic, la península Ibèrica; ambrosià, Milà;
+       beneventà, Benevent i Montecassino; romà antic, Roma; cant a tenore, el centre de Sardenya; paghjella, Còrsega; goigs, els Països Catalans. */
+    'misteri-elx':{et:[37.7,-0.4],o:[[38.27,-0.7,.35]]},
+    'cant-hispanic':{et:[40.0,-4.4],x:[[43.6,-9.4],[43.7,-1.6],[42.6,3.3],[40.6,0.8],[37.4,-1.2],[36.0,-5.8],[37.0,-9.2]]},
+    'cant-ambrosia':{et:[46.4,9.2],o:[[45.46,9.19,.9]]},
+    'cant-beneventa':{et:[40.4,15.9],o:[[41.13,14.78,.8],[41.49,13.81,.5]]},
+    'cant-roma-antic':{et:[42.7,11.6],o:[[41.9,12.5,.55]]},
+    'cant-a-tenore':{et:[39.0,9.3],o:[[40.2,9.15,.6]]},
+    paghjella:{et:[43.2,9.3],o:[[42.2,9.1,.45]]},
+    goigs:{et:[41.5,1.6],x:[[42.9,2.9],[42.4,3.6],[40.4,4.9],[38.3,1.1],[37.9,-0.8],[38.6,-1.1],[40.2,-0.7],[41.0,0.1],[42.85,0.6],[42.7,1.8]]},
     gregoria:{et:[51.4,14.6],
       x:[[36.6,-9.5],[43.9,-9.6],[48.7,-5.4],[51.6,-10.6],[56.3,-7.5],[56.3,10.5],[56.3,20.6],[46,20.6],[44.6,15.2],[40.6,19.2],[37.5,16.6],[36.5,14.6],[37.6,11.6],[38.6,8.2],[36.6,2.5],[35.8,-5.6]]}};
-  const ZCOL=['#b23a24','#1f5f9a','#3d7a3a','#7a4f8a','#8a6a1f'],zcol=(r,i)=>({gregoria:'#b23a24',sibilla:'#1f5f9a'})[r.id]||ZCOL[i%ZCOL.length];
+  const ZCOL=['#b23a24','#1f5f9a','#3d7a3a','#7a4f8a','#8a6a1f'],zcol=(r,i)=>({gregoria:'#b23a24',sibilla:'#1f5f9a','misteri-elx':'#0f7a7a','cant-hispanic':'#a0701a','cant-ambrosia':'#2f7a3a','cant-beneventa':'#7a4f8a','cant-roma-antic':'#8a4a2a','cant-a-tenore':'#5f7020',paghjella:'#b0457a',goigs:'#2a3f8a'})[r.id]||ZCOL[i%ZCOL.length];
   const zona=r=>r.zona?.length?{o:r.zona.map(([a,b])=>[a,b,.6])}:ZONA_MA[r.id];
   /* Un sol mapa: zones de les tradicions a sota (retallades a la costa) i punts d'origen dels manuscrits a sobre.
      Punt ple: lloc d'origen; punt buit: regió aproximada o lloc on es conserva. */
