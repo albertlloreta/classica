@@ -438,3 +438,26 @@ test('a hint costs points and narrows the choices', async ({ browser }) => {
   await expect(phone.locator('#intent')).toHaveText(TEXTS.en.first);
   await expect(phone.getByRole('button', { name: /^Hint/ })).toHaveCount(0);
 });
+
+test('a click in the search box shows the pieces that are left, if they are few', async ({
+  browser,
+}) => {
+  const { page: laptop, code } = await openLaptop(browser, 'en');
+  const phone = await openPhone(browser, 'ca', `#${code}`);
+  await laptop.getByRole('button', { name: TEXTS.en.turnOn }).click();
+  await phone.getByRole('button', { name: TEXTS.ca.start, exact: true }).click();
+  const composers = new Set(easy.map(({ recordings }) => recordings[0].answer.composer));
+  const possible = phone.locator('#compositors-possibles');
+  await expect(possible).toHaveText(`Compositors possibles: ${composers.size}`);
+  await phone.locator('#obra').click();
+  await expect(phone.locator('#obra-llista li')).toHaveCount(0);
+
+  await phone.getByRole('button', { name: 'Pista: el compositor (−4 punts)' }).click();
+  await expect(possible).toHaveText('Compositors possibles: 1');
+  const hint = await phone.locator('#anteriors li').textContent();
+  const composer = hint.match(/^Pista: (.+) \(/)[1];
+  const left = [...index.values()].filter((work) => work.composer === composer);
+  const { found } = findWorks(left, '', 'ca');
+  await phone.locator('#obra').click();
+  await expect(phone.locator('#obra-llista li')).toHaveCount(found.length); // none if too many
+});

@@ -72,8 +72,6 @@ test.each([
   ['op64', ['t5']],
   ['23', []],
   ['undefined', []],
-  ['', []],
-  [' .,', []],
 ])('%j finds %j', (typed, expected) => {
   expect(ids(typed)).toEqual(expected);
   expect(ids(typed, 'en')).toEqual(expected);
@@ -109,10 +107,18 @@ test('works that differ in the catalogue number, or in the composer, do not look
 });
 
 test('says when there are more than it shows', () => {
-  expect(MOST).toBe(8);
+  expect(MOST).toBe(12);
   const names = (n) => Array.from({ length: n }, (_, i) => `Bach ${i}`);
   expect(findComposers(names(MOST), 'bach', {})).toEqual({ found: names(MOST), more: false });
   expect(findComposers(names(MOST + 1), 'bach', {})).toEqual({ found: names(MOST), more: true });
+});
+
+test.each(['', ' .,'])('%j finds all of them, unless they are too many to show', (typed) => {
+  expect(ids(typed)).toEqual(['t5', 't51', 'missa', 'trio', 'cant']);
+  expect(ids(typed, 'en')).toEqual(['t5', 't51', 'missa', 'trio', 'cant', 'cant2']);
+  const names = (n) => Array.from({ length: n }, (_, i) => `Bach ${i}`);
+  expect(findComposers(names(12), typed, {})).toEqual({ found: names(12), more: false });
+  expect(findComposers(names(13), typed, {})).toEqual({ found: [], more: false });
 });
 
 test('composers are found in both languages, among those given', () => {

@@ -1,5 +1,6 @@
 // A search box with results. It follows the ARIA pattern for a combobox with a list: the focus
-// stays in the box, and the arrows move through the results.
+// stays in the box, and the arrows move through the results. A click in the box, or the arrow down,
+// shows what there is before anything is typed, if find() gives it.
 
 /**
  * The page has the elements: id, and id-llista, id-recompte, id-triat and id-treu.
@@ -29,7 +30,8 @@ export function createCombobox({ t, id, find, describe, onChange }) {
     choice.textContent = item === null ? '' : t('Has triat: {0}', title + details);
     remove.hidden = item === null;
     input.value = '';
-    update();
+    count.textContent = '';
+    draw([]);
     onChange(item);
   }
 
@@ -56,12 +58,12 @@ export function createCombobox({ t, id, find, describe, onChange }) {
   function countText({ found, more }) {
     if (more) return t("N'hi ha més. Escriu més paraules.");
     if (found.length) return t('Trobats: {0}', found.length);
-    return t('No hi ha res amb aquestes paraules.');
+    return input.value.trim() ? t('No hi ha res amb aquestes paraules.') : '';
   }
 
   function update() {
     const result = find(input.value);
-    count.textContent = input.value.trim() ? countText(result) : '';
+    count.textContent = countText(result);
     draw(result.found);
   }
 
@@ -72,7 +74,9 @@ export function createCombobox({ t, id, find, describe, onChange }) {
     Escape: () => draw([]),
   };
   input.addEventListener('input', update);
+  input.addEventListener('click', update);
   input.addEventListener('keydown', (event) => {
+    if (!items.length && event.key === 'ArrowDown') update();
     if (!items.length || !(event.key in KEYS)) return;
     event.preventDefault();
     KEYS[event.key]();
@@ -80,6 +84,7 @@ export function createCombobox({ t, id, find, describe, onChange }) {
   remove.addEventListener('click', () => {
     set(null);
     input.focus();
+    update();
   });
 
   return { clear: () => set(null), chosen: () => chosen };

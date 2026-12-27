@@ -108,6 +108,7 @@ Object.assign(EN, {
   'Equivocat: {0}': 'Wrong: {0}',
   'Ja saps: {0}': 'You know: {0}',
   'Obres possibles: {0}': 'Possible pieces: {0}',
+  'Compositors possibles: {0}': 'Possible composers: {0}',
   'Següent, sense esperar els altres': 'Next, without waiting for the others',
   'Obra {0} de {1} · Punts: {2}': 'Piece {0} of {1} · Points: {2}',
   'Partida acabada. Punts: {0} de {1}': 'Game over. Points: {0} of {1}',

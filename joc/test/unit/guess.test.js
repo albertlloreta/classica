@@ -69,6 +69,7 @@ test('starts with everything possible', async () => {
   await start();
   expect(text('intent')).toBe('t(Intent {0} de {1}|1|10)');
   expect(text('possibles')).toBe('t(Obres possibles: {0}|6)');
+  expect(text('compositors-possibles')).toBe('t(Compositors possibles: {0}|3)');
   expect(text('sabut')).toBe('');
   expect(text('anteriors')).toBe('');
   // The periods in order of time, and the rest by name
@@ -149,6 +150,7 @@ test('offers only what is still possible after a guess', async () => {
     't(Encertat: {0}|t(Edat mitjana))',
   ]);
   expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
+  expect(text('compositors-possibles')).toBe('t(Compositors possibles: {0}|1)');
   expect(text('sabut')).toBe('t(Ja saps: {0}|t(Anònim), t(Edat mitjana), t(Veu))');
   for (const field of ['compositor', 'regio', 'epoca', 'genere'])
     expect(visible(`${field}-camp`)).toBe(false);
@@ -167,13 +169,23 @@ test('several clues of a guess are listed together, and composers are narrowed',
   expect(results('compositor')).toEqual(['t(Txaikovski)']);
 });
 
+test('a click in a box shows all that is possible, when it is little', async () => {
+  await start('ca', [[clue('composer', 'Bach', false)]]);
+  byId('obra').click();
+  expect(results('obra')).toHaveLength(3);
+  byId('compositor').click();
+  expect(results('compositor')).toEqual(['t(Txaikovski)', 't(Anònim)']);
+});
+
 test('names and numbers are in the language of the phone', async () => {
   const works = Array.from({ length: 1234 }, (_, i) => [`${i}`, 1, 'Obra', 'Work', '', 0, 0, [1]]);
-  answers['GET titles'] = { ...LIST, works };
+  const composers = works.map(([id]) => `Bach ${id}`);
+  answers['GET titles'] = { ...LIST, composers, works: works.map((row, i) => row.with(1, i)) };
   await start('en');
+  expect(text('compositors-possibles')).toBe('t(Compositors possibles: {0}|1,234)');
   expect(text('possibles')).toBe('t(Obres possibles: {0}|1,234)');
-  type('obra', 'obra');
-  expect(results('obra')).toEqual(['Work (t(Bach))']);
+  type('obra', 'obra 7');
+  expect(results('obra')).toEqual(['Work (t(Bach 7))']);
 });
 
 test('keeps what is filled in until the guess has been counted', async () => {

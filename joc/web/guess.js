@@ -121,6 +121,10 @@ export function createGuess({ t, lang, english, onSend }) {
   function showChoices() {
     const [composerValues, region, period, genre] = FACTS.map((field) => valuesOf(possible, field));
     element('possibles').textContent = t('Obres possibles: {0}', number.format(possible.length));
+    element('compositors-possibles').textContent = t(
+      'Compositors possibles: {0}',
+      number.format(composerValues.known.length + composerValues.open.length),
+    );
     const known = [composerValues, region, period, genre].flatMap((values, i) =>
       values.known.map((value) => nameOf({ field: FACTS[i], value })),
     );
