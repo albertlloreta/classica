@@ -16,7 +16,7 @@ const work = (n, title = n) => ({
 });
 const PIECES = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ videos: [`video${n}`], answer: work(n) }));
 // twin looks like the first piece
-const works = new Map([['twin', work('twin', 1)]]);
+const works = new Map([['worktwin', work('twin', 1)]]);
 for (let n = 1; n <= 20; n++) works.set(`work${n}`, work(n));
 // Has nothing in common with the rest, so that nothing is known before guessing
 works.set('unlike', {
@@ -251,7 +251,7 @@ describe('playing', () => {
 
   test('a work that looks the same is right too', () => {
     start();
-    expect(guess('twin')).toMatchObject({ points: 14, answer: { id: 'work1' } });
+    expect(guess('worktwin')).toMatchObject({ points: 14, answer: { id: 'work1' } });
   });
 
   test('a guess that is sent twice counts once', () => {
@@ -674,6 +674,43 @@ describe('hints', () => {
     });
     expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: -3 });
     expect(guess(1, 'work', 'work1')).toMatchObject({ points: 9, total: 9, named: true });
+  });
+
+  test('leaving only 12 works costs 7 points', () => {
+    const { hints, ...rest } = hint('few');
+    expect(rest).toMatchObject({ points: -7, total: -7, guesses: [], answer: null });
+    expect(hints).toEqual([{ field: 'few', value: expect.any(Array), right: true }]);
+    const [{ value }] = hints;
+    expect(value).toHaveLength(12);
+    expect(value).toContain('work1');
+    expect(value).not.toContain('worktwin');
+    expect(hint('few')).toMatchObject({ hints, points: -7 }); // there are no more to leave out
+    expect(guess(0, 'work', 'work1')).toMatchObject({ points: 14 - 7, named: true });
+  });
+
+  test('the 12 works fit what is already known, and are chosen at random', () => {
+    const chosen = (random) => {
+      rooms = createRooms({ now, draw, works, random });
+      code = rooms.create().code;
+      phone = rooms.join(code, '').key;
+      rooms.next(code, phone, 0);
+      guess(0, 'composer', 'X');
+      return hint('few').hints[0].value;
+    };
+    const first = chosen(() => 0);
+    const last = chosen((n) => n - 1);
+    expect([...first, ...last]).not.toContain('unlike');
+    expect(first).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `work${n}`));
+    expect(last).toEqual([1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => `work${n}`));
+  });
+
+  test('with 12 works or fewer, there is nothing to leave out', () => {
+    const removed = [...works].slice(12);
+    for (const [id] of removed) works.delete(id);
+    expect(hint('few')).toMatchObject({ hints: [], points: 0 });
+    works.set(...removed[0]);
+    expect(hint('few').hints).toHaveLength(1);
+    for (const [id, one] of removed) works.set(id, one);
   });
 
   test('a point from before the hint is kept', () => {

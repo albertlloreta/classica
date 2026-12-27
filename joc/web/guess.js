@@ -2,8 +2,8 @@
 import { call } from './call.js';
 import { createCombobox } from './combobox.js';
 import { PERIODS } from './shared/periods.js';
-import { FACTS, GUESSES, HINTS, stillPossible, valuesOf } from './shared/rules.js';
-import { createIndex, findComposers, findWorks } from './shared/titles.js';
+import { FACTS, FEW, GUESSES, HINTS, stillPossible, valuesOf } from './shared/rules.js';
+import { createIndex, findComposers, findWorks, MOST } from './shared/titles.js';
 
 const PERIOD_ORDER = Object.keys(PERIODS);
 
@@ -20,6 +20,7 @@ export function createGuess({ t, lang, english, onSend }) {
 
   function nameOf({ field, value }) {
     if (value === null) return t('Sense territori');
+    if (field === FEW) return t('queden {0} obres', value.length);
     return t(field === 'period' ? PERIODS[value] : value);
   }
   function describeWork({ title, composer, catalogue }) {
@@ -74,6 +75,7 @@ export function createGuess({ t, lang, english, onSend }) {
     region: t("Pista: d'on era el compositor (−{0} punts)", HINTS.region),
     genre: t('Pista: el gènere (−{0} punts)', HINTS.genre),
     composer: t('Pista: el compositor (−{0} punts)', HINTS.composer),
+    [FEW]: t('Pista: deixa només {1} obres (−{0} punts)', HINTS[FEW], MOST),
   };
   for (const field in HINTS) {
     const button = element(`pista-${field}`);
@@ -134,6 +136,8 @@ export function createGuess({ t, lang, english, onSend }) {
     composers = composerValues.open;
     element('pista-composer').hidden = !composers.length;
     element('pista-region').hidden = !region.open.length;
+    // Only when there are too many to show without typing
+    element('pista-few').hidden = findWorks(possible, '', lang).found.length > 0;
     element('pista-genre').hidden = !genre.open.length;
     element('compositor-camp').hidden = !composers.length;
     fillSelect('regio', region.open.sort(byName), t);

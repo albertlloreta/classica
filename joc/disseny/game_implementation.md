@@ -53,7 +53,7 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 | `POST /api/rooms/:code/next/:round` | Phone | Start, or go on to the next piece |
 | `POST /api/rooms/:code/replay/:round` | Phone | Play the piece from the beginning |
 | `POST /api/rooms/:code/give_up/:round` | Phone | End this player's round. The points so far are kept |
-| `POST /api/rooms/:code/hint/:round/:field` | Phone | Ask for a hint: `region`, `genre` or `composer` |
+| `POST /api/rooms/:code/hint/:round/:field` | Phone | Ask for a hint: `region`, `genre`, `composer`, or `few` to leave only 12 works |
 | `POST /api/rooms/:code/guess/:round/:before?…` | Phone | Guess, with the clues in the query, such as `composer=…&genre=…&work=…`. `:before` is how many guesses there were already |
 | `POST /api/rooms/:code/screen/:status?page=…` | Laptop | Report `silent`, `ready`, `playing`, `muted`, `hidden` or `failed` |
 | `GET /api/network` | Laptop | The computer's address in the local network, when its page was opened as `localhost`. The QR code needs one that a phone can reach |

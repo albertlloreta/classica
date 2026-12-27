@@ -467,3 +467,17 @@ test('a click in the search box shows the pieces that are left, if they are few'
   await phone.locator('#obra').click();
   await expect(phone.locator('#obra-llista li')).toHaveCount(found.length); // none if too many
 });
+
+test('a hint leaves only 12 pieces, and the search box lists them', async ({ browser }) => {
+  const { page: laptop, code } = await openLaptop(browser, 'ca');
+  const phone = await openPhone(browser, 'en', `#${code}`);
+  await laptop.getByRole('button', { name: TEXTS.ca.turnOn }).click();
+  await phone.getByRole('button', { name: TEXTS.en.start, exact: true }).click();
+  await phone.getByRole('button', { name: 'Hint: leave only 12 pieces (−7 points)' }).click();
+  await expect(phone.locator('#anteriors li')).toHaveText('Hint: 12 pieces left (−7 points)');
+  await expect(phone.locator('#marcador')).toHaveText('Piece 1 of 10 · Points: -7');
+  await expect(phone.locator('#possibles')).toHaveText('Possible pieces: 12');
+  await expect(phone.getByRole('button', { name: /leave only/ })).toHaveCount(0);
+  await phone.locator('#obra').click();
+  await expect(phone.locator('#obra-llista li')).toHaveCount(12);
+});
