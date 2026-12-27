@@ -101,3 +101,9 @@
 .rc-dalt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px;align-items:start}
 .rc-dalt.sol{grid-template-columns:minmax(0,1fr)}.rc-dalt .rc-mapa-c{margin-top:28px}
 @media(max-width:900px){.rc-dalt{grid-template-columns:minmax(0,1fr);gap:16px}.rc-dalt .rc-mapa-c{margin-top:0;max-width:520px}}
+.rc-mapa .tr{transition:opacity .2s}.rc-mapa .tr .ex{transition:filter .2s,opacity .2s}
+.rc-mapa:not(.enfoc) .tr:not(.act) .ex{filter:grayscale(1);opacity:.45}.rc-mapa:not(.enfoc) .tr:not(.act) .tz{display:none}
+.rc-mapa.enfoc .tr:not(.on){opacity:.12}.rc-mapa.enfoc .tr:not(.on) .tz{display:none}
+.rc-mapa .tr.on .tz,.rc-mapa .tr.act .tz{display:block}
+.rc-llt{font:inherit;color:inherit;background:none;border:1px solid transparent;border-radius:var(--r);padding:2px 6px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.rc-llt:hover{border-color:var(--ratlla)}.rc-llt[aria-pressed=true]{border-color:var(--tinta);color:var(--tinta)}

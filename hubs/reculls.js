@@ -65,7 +65,7 @@
       return `<g class="tr${cls(r)}" data-ids="${r.id}" style="--z:${zcol(r,i)}"><a href="#/recull/${r.id}"><title>${esc(r.nom)}</title><g clip-path="url(#rc-cl)">${z.x?`<path class="ex" fill="url(#rc-ratlla-${r.id})" d="${corba(z.x)}"/>`:''}${(z.o||[]).map(([a,b,rr])=>{const[x,y]=xy(a,b);return `<circle class="ex" fill="url(#rc-ratlla-${r.id})" cx="${x}" cy="${y}" r="${(rr*km).toFixed(0)}"/>`}).join('')}</g><text class="tz" x="${ex}" y="${ey}" text-anchor="middle">${esc(curt(r))}</text></a></g>`}).join('');
     const punts=pts.sort((a,b)=>(a.r.id===cur)-(b.r.id===cur)).map(({r,rs,x,y})=>{const dr=x+Math.max(...rs.map(q=>curt(q).length))*15+24>EUROPA.w,tx=(dr?x-13:x+13),y0=y+9-(rs.length-1)*16;
       return `<g data-ids="${rs.map(q=>q.id).join(' ')}" class="pt e-${r.e}${cls(r)}"><circle cx="${x}" cy="${y}" r="${r.id===cur?9:6.5}"${r.coord_reg||r.coord_on?' class="aprox"':''}/><text x="${tx}" y="${y0}"${dr?' text-anchor="end"':''}>${rs.map((q,i)=>`<a href="#/recull/${q.id}"><title>${esc(q.nom)}${q.coord_reg?' ('+t('regió aproximada')+')':q.coord_on?' ('+t('lloc on es conserva')+')':''}</title><tspan x="${tx}"${i?' dy="32"':''}${q.id===cur?' class="act"':''}>${esc(curt(q))}</tspan></a>`).join('')}</text></g>`}).join('');
-    const llegenda=`<div class="rc-ll">${P.length?`<div><b>${t('Manuscrits')}</b><span><i class="lp"></i>${t("lloc d'origen")}</span><span><i class="lp b"></i>${t('regió aproximada o lloc on es conserva')}</span></div>`:''}${Z.length?`<div><b>${t('On es canta o es cantava')}</b>${Z.map((r,i)=>{const z=zona(r),c=zcol(r,i);return `<span style="--z:${c}"><i class="lz${i%2?' inv':''}"></i>${esc(curt(r))}</span>`}).join('')}</div>`:''}</div>`;
+    const llegenda=`<div class="rc-ll">${P.length?`<div><b>${t('Manuscrits')}</b><span><i class="lp"></i>${t("lloc d'origen")}</span><span><i class="lp b"></i>${t('regió aproximada o lloc on es conserva')}</span></div>`:''}${Z.length?`<div><b>${t('On es canta o es cantava')}</b>${Z.map((r,i)=>{const z=zona(r),c=zcol(r,i);return `<button type="button" class="rc-llt" data-tr="${r.id}" aria-pressed="false" style="--z:${c}"><i class="lz${i%2?' inv':''}"></i>${esc(curt(r))}</button>`}).join('')}</div>`:''}</div>`;
     return `<svg class="rc-mapa" viewBox="0 0 ${EUROPA.w} ${EUROPA.h}" role="img" aria-label="${t('Mapa dels reculls i les tradicions')}"><defs><clipPath id="rc-cl"><path d="${EUROPA.d}"/></clipPath>${Z.map((r,i)=>`<pattern id="rc-ratlla-${r.id}" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(${i%2?-45:45})"><line x1="0" y1="0" x2="0" y2="9" stroke="${zcol(r,i)}" stroke-width="2.4" opacity=".55"/></pattern>`).join('')}</defs><path class="rc-terra" d="${EUROPA.d}"/>${zones}${punts}</svg>${llegenda}`;
   }
 
@@ -93,6 +93,17 @@
     main.querySelector('.rc-filtres')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;FR[b.dataset.k]=b.dataset.v;
       main.querySelectorAll(`.rc-filtres button[data-k="${b.dataset.k}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));filtra(R)},{once:true});
   }
+  /* Mapa interactiu: en repòs les zones de tradició són grises i sense nom; en passar per una tradició (targeta, cronologia,
+     llegenda o la mateixa zona) se'n destaca la zona. Un clic a la llegenda la deixa fixada. */
+  function enfoc(){
+    const M=main.querySelector('.rc-mapa');if(!M||!M.querySelector('.tr'))return;let fix='';
+    const posa=id=>{M.classList.toggle('enfoc',!!id);M.querySelectorAll('.tr').forEach(g=>g.classList.toggle('on',g.dataset.ids===id))};
+    const id=e=>{const el=e.target.closest('[data-tr],.rc-llista li[data-id],.rc-crono a[data-id],.rc-mapa .tr');if(!el)return null;const v=el.dataset.tr||el.dataset.id||el.dataset.ids;return M.querySelector(`.tr[data-ids="${v}"]`)?v:null};
+    main.addEventListener('mouseover',e=>{const v=id(e);posa(v||fix)});
+    main.addEventListener('focusin',e=>{const v=id(e);if(v)posa(v)});
+    main.addEventListener('click',e=>{const b=e.target.closest('.rc-llt');if(!b)return;fix=fix===b.dataset.tr?'':b.dataset.tr;
+      main.querySelectorAll('.rc-llt').forEach(x=>x.setAttribute('aria-pressed',x.dataset.tr===fix));posa(fix)});
+  }
   HUBS.reculls=()=>{
     const R=(D.reculls||[]).map(r=>({r,O:obresR(r.id)})).filter(x=>x.O.length);
     if(!R.length)return noHiEs();
@@ -104,7 +115,7 @@
     <div class="ep-acc rc-acc">${comp('anonim')?radioC(comp('anonim'),true):''}</div></div>${m?`<div class="rc-mapa-c">${m}</div>`:''}</div>
     <section class="rc-vis">${crono(R)}</section>
     <div class="rc-cos sol"><div>${[[t('Reculls'),grups(R.filter(x=>!trad(x.r)))],[t('Tradicions'),grups(R.filter(x=>trad(x.r)))]].filter(([,g])=>g.length).map(([h,g],i)=>`<h2 class="rc-h">${h}</h2><ol class="rc-llista">${g.flatMap(x=>x[1]).map(({r,O})=>`<li data-id="${r.id}" class="${ep(r)?'e-'+r.e:''}"><a href="#/recull/${r.id}">${r.img?`<img src="img/r/${r.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`:''}<span class="rc-t">${esc(r.nom)}</span><span class="rc-n">${[r.sig,anysR(r)].filter(Boolean).map(esc).join(' · ')}</span><span class="rc-n">${nO(O.length)} · ${nS(O.filter(o=>o.grav.length).length)}</span></a></li>`).join('')}</ol>`).join('')}</div></div></div>`;
-    filtra(R);
+    filtra(R);enfoc();
     return t('Reculls i tradicions');
   };
 
