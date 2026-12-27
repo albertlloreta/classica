@@ -40,6 +40,8 @@ describe('clues', () => {
     ['composer', 'Bach', true],
     ['composer', 'Anònim', false],
     ['period', 'barroc', true],
+    ['region', 'Alemanya', true],
+    ['region', 'França', false],
     ['genre', 'Cambra', false],
     ['instruments', 'Cor', true],
     ['instruments', 'Violí', false],
@@ -62,6 +64,11 @@ describe('clues', () => {
     ]);
     expect(possible(['instruments', 'Veu', true], ['instruments', 'Cor', true])).toEqual(['missa']);
     expect(possible(['work', 't5', false], ['genre', 'Simfonia', true])).toEqual(['t51']);
+  });
+
+  test('works without a region fit only wrong ones', () => {
+    expect(possible(['region', 'Alemanya', true])).toEqual(['missa', 'trio']);
+    expect(possible(['region', 'Alemanya', false])).toEqual(['t5', 't51', 'cant', 'cant2']);
   });
 
   test('a wrong work takes with it those that look the same', () => {

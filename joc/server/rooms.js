@@ -17,7 +17,7 @@ export class GameError extends Error {}
 
 const LAPTOP = 0; // players are 1, 2, 3…
 const LONGEST_NAME = 20;
-const MOST_CLUES = 20; // one of each field, and every instrument
+const MOST_CLUES = 21; // one of each field, and every instrument
 export const MOST_FAILURES = 5; // pieces in a row that the laptop can't play before it gives up
 const NO_PIECE = { videos: [], answer: null };
 

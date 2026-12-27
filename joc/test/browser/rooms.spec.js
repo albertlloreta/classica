@@ -50,6 +50,7 @@ const TEXTS = {
     right: 'Encertat: ',
     know: 'Ja saps: ',
     hints: 'No la saps?',
+    region: 'Alemanya',
     first: 'Intent 1 de 10',
     score: 'Obra 1 de 10 · Punts: 8',
     second: 'Intent 2 de 10',
@@ -85,6 +86,7 @@ const TEXTS = {
     right: 'Right: ',
     know: 'You know: ',
     hints: "Don't know it?",
+    region: 'Americas',
     first: 'Guess 1 of 10',
     score: 'Piece 1 of 10 · Points: 8',
     second: 'Guess 2 of 10',
@@ -304,6 +306,7 @@ for (const [laptopLang, phoneLang] of [
     const before = await phone.locator('#possibles').textContent();
     await phone.getByText(onPhone.hints).click();
     await phone.locator('#epoca').selectOption(right.period);
+    await expect(phone.locator('#regio option').nth(1)).toHaveText(onPhone.region);
     await press(onPhone.guess);
     await expect(phone.locator('#anteriors li').nth(1)).toContainText(onPhone.right);
     await expect(phone.locator('#sabut')).toContainText(onPhone.know);

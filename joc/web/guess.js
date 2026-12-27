@@ -34,6 +34,7 @@ export function createGuess({ t, lang, english, onSend }) {
     return [
       { field: 'work', value: work.chosen()?.id },
       { field: 'composer', value: composer.chosen() },
+      { field: 'region', value: element('regio').value },
       { field: 'period', value: element('epoca').value },
       { field: 'genre', value: element('genere').value },
       ...checked.map(({ value }) => ({ field: 'instruments', value })),
@@ -105,17 +106,18 @@ export function createGuess({ t, lang, english, onSend }) {
   }
 
   function showChoices() {
-    const [composerValues, period, genre, instruments] = FACTS.map((field) =>
+    const [composerValues, region, period, genre, instruments] = FACTS.map((field) =>
       valuesOf(possible, field),
     );
     element('possibles').textContent = t('Obres possibles: {0}', number.format(possible.length));
-    const known = [composerValues, period, genre, instruments].flatMap((values, i) =>
+    const known = [composerValues, region, period, genre, instruments].flatMap((values, i) =>
       values.known.map((value) => nameOf({ field: FACTS[i], value })),
     );
     element('sabut').textContent = known.length ? t('Ja saps: {0}', known.join(', ')) : '';
 
     composers = composerValues.open;
     element('compositor-camp').hidden = !composers.length;
+    fillSelect('regio', region.open.sort(byName), t);
     fillSelect(
       'epoca',
       PERIOD_ORDER.filter((value) => period.open.includes(value)),

@@ -13,7 +13,7 @@ const parts = (section) => [...section.children].map((e) => `${e.tagName} ${e.te
 test('has the language of the device', () => {
   const rest = (movements) => [
     'P t(Joseph Haydn) (1732–1809) · Op. 64/5',
-    'P t(Romanticisme tardà) · t(Cambra)',
+    'P t(Àustria i Suïssa) · t(Romanticisme tardà) · t(Cambra)',
     'P t(Violí) · t(Viola)',
     `OL ${movements}`,
     'P t(Intèrprets: {0}|A Quartet, B)',
@@ -27,6 +27,12 @@ test('has the language of the device', () => {
 
 test('leaves out a missing catalogue number', () => {
   expect(parts(show({ ...ANSWER, catalogue: '' }, 'ca'))[1]).toBe('P t(Joseph Haydn) (1732–1809)');
+});
+
+test('an answer without a region', () => {
+  expect(parts(show({ ...ANSWER, region: [] }, 'ca'))[2]).toBe(
+    'P t(Romanticisme tardà) · t(Cambra)',
+  );
 });
 
 test('living and anonymous composers', () => {

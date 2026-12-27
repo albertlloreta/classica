@@ -30,7 +30,8 @@ A catalogue row is `[composer, genre, instruments[], seconds, award, year, perio
 
 - **Genre 0 is `Ballet`**, not "none". That is different from `dades/index.json`, where 0 means none.
 - Leave out rows with an empty instruments list.
-- The period is the composer's, unless the row has its own (`row[6]`, for anonymous works).
+- The period and the region are the composer's, unless the row has its own (`row[6]` and `row[7]`, for anonymous works).
+- Every composer has a region. This fork added those of Dunstable and Sweelinck, in `scripts/compositors.json` and the files made from it. A test fails if an update from the original site loses them.
 - The archive calls some performers `NULL`, and some movements have no name. Both are left out.
 - Row numbers change with every build. Use the stable key `k` or the work id for anything saved.
 

@@ -3,7 +3,7 @@
  * most recordings go first, because they are the best known, and the search keeps this order.
  */
 export function listTitles(pieces) {
-  const lists = { composers: [], periods: [], genres: [], instruments: [] };
+  const lists = { composers: [], regions: [], periods: [], genres: [], instruments: [] };
   /** The position of a name in its list, where it is added if it is new */
   const place = (list) => (name) => {
     if (!list.includes(name)) list.push(name);
@@ -20,6 +20,7 @@ export function listTitles(pieces) {
       place(lists.periods)(answer.period),
       place(lists.genres)(answer.genre),
       answer.instruments.map(place(lists.instruments)),
+      answer.region.map(place(lists.regions)),
     ]);
   return { ...lists, works };
 }
