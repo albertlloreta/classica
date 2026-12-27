@@ -69,6 +69,7 @@ When a player's round is over, their phone shows the answer: composer with dates
 | Hint | Cost |
 |---|---|
 | Where the composer was from | 2 points |
+| The genre | 3 points |
 | The composer | 4 points |
 
 - A hint doesn't use up a guess, and only the player who asked for it sees it.

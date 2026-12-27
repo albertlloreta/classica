@@ -440,7 +440,9 @@ test('a hint costs points and narrows the choices', async ({ browser }) => {
   await expect(phone.locator('#anteriors li')).toHaveText(/^Hint: .+ \(−4 points\)$/);
   await expect(phone.locator('#possibles')).not.toHaveText(`Possible pieces: ${easy.length}`);
   await expect(phone.locator('#intent')).toHaveText(TEXTS.en.first);
-  await expect(phone.getByRole('button', { name: /^Hint/ })).toHaveCount(0);
+  await expect(phone.getByRole('button', { name: /^Hint: (the|where the) composer/ })).toHaveCount(
+    0,
+  );
 });
 
 test('a click in the search box shows the pieces that are left, if they are few', async ({
