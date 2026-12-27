@@ -7,7 +7,10 @@ const prepara=()=>{
   if(X)return X;
   const nO={},nE={};for(const o of D.obres){nO[o.c]=(nO[o.c]||0)+1;if(o.grav.length)nE[o.c]=(nE[o.c]||0)+1}
   const col=new Intl.Collator('ca',{sensitivity:'base'});
-  const clau=c=>(c.curt||c.nom).replace(/^(d'|de |del |da |di |van |von |le |la )+/i,'');
+  /* Clau de cognom: «curt» porta el nom de pila quan cal distingir (Alessandro Scarlatti, C. P. E. Bach); es treu, llevat de reculls i reis (Alfons X) */
+  const cognom=c=>{const k=c.curt||c.nom;if(c.recull||c.anonim)return k;
+    const p=c.nom.split(' ')[0]+' ',r=k.replace(/^([A-ZÀ-Ý]\.\s*)+/,''),s=r.startsWith(p)&&r.length>p.length?r.slice(p.length):r;return /^[IVXL]+$/.test(s)?k:s};
+  const clau=c=>cognom(c).replace(/^(d'|de |del |da |di |van |von |le |la )+/i,'')+' '+c.nom;
   X=D.compositors.map(c=>({c,id:c.id,e:ETAPA_DE[c.id]||c.e||(c.anonim?epO(D.obres.find(o=>o.c===c.id)):''),t:c.t??null,dona:!!c.dona,rec:!!c.recull||!!c.anonim,
     no:nO[c.id]||0,ne:nE[c.id]||0,k:clau(c),tx:net(c.nom+' '+(c.curt||'')+' '+(c.lloc||''))}));
   X.col=col;return X;

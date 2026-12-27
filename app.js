@@ -73,7 +73,7 @@ function Cataleg(id,c,O){
   const ins=D.instruments.map((n,i)=>[i,n]).filter(([i])=>O.some(o=>o.ins.includes(i))), amb=O.filter(o=>o.any).length, linia=amb>4;
   const obresN=n=>n===1?t('1 obra'):t('{0} obres',nf(n)), boto=(k,v,n)=>`<button data-f="${k}" data-k="${v}" aria-pressed="false">${n} <small></small></button>`;
   const html=`<section class="cataleg-c"><div class="cc-cap"><h2>${c.etapa?t('Tot el catàleg: '):''}${obresN(O.length)}</h2>${linia?`<p id="estat-l" class="estat-l"></p><div class="zooms"><button id="l-mes" aria-label="${t('Apropa la cronologia')}">+</button><button id="l-menys" aria-label="${t('Allunya la cronologia')}">−</button><button id="l-tot">${c.etapa?t('Tota l\'etapa'):t('Tota la vida')}</button></div>`:''}</div>
-  ${linia?`<canvas id="linia" tabindex="0" role="img" aria-label="${t("Obres de {0} per tipus i any. Fletxes per moure's, més i menys per fer zoom. La mateixa informació és a la llista de sota.",c.curt)}"></canvas>`:''}
+  ${linia?`<canvas id="linia" tabindex="0" role="img" title="${t('Clica una etapa o un any per apropar-t\'hi')}" aria-label="${t("Obres de {0} per tipus i any. Fletxes per moure's, més i menys per fer zoom. La mateixa informació és a la llista de sota.",c.curt)}"></canvas>`:''}
   <div class="filtres"><label class="filtra"><span>${t('Cerca')}</span><input id="filtra" type="search" autocomplete="off" placeholder="${t('Títol, catàleg o intèrpret')}"></label>
   ${qui.length?`<div class="fg" role="group" aria-label="${t('Compositor/a')}"><span>${t('Compositor/a')}</span><div><button data-tot="c" aria-pressed="true">${t('Tots')}</button>${qui.map(x=>boto('c',x.id,x.curt)).join('')}</div></div>`:''}
   ${tipus.length>1?`<div class="fg" role="group" aria-label="${t("Tipus d'obra")}"><span>${t('Tipus')}</span><div><button data-tot="t" aria-pressed="true">${t('Tots')}</button>${tipus.map(g=>boto('t',g.nom,t(g.nom))).join('')}</div></div>`:''}
@@ -84,8 +84,7 @@ function Cataleg(id,c,O){
   const f=$('#filtra'); f.value=S.q;
   for(const o of O) o.net??=net([comp(o.c).nom,o.titol.replace(/[«»"]/g,''),o.cat,o.cat.replace(/[ .]/g,''),...o.grav.map(principal)].join(' '));
   const passa=(o,menys)=>(menys==='c'||!S.c.size||S.c.has(o.c))&&(menys==='t'||!S.t.size||S.t.has(o.g))&&[...S.i].every(i=>o.ins.includes(i))&&(menys==='a'||!S.anys||o.any>=S.anys[0]&&o.any<=S.anys[1])&&net(S.q).split(/\s+/).every(w=>o.net.includes(w));
-  const L=linia&&Linia($('#linia'),{c,files:tipus,rang:S.rang,canvi(a,r){S.rang=a&&r;if(String(a)!==String(S.anys)){S.anys=a;refes(true)}},tria(g){S.t=new Set([g.nom]);refes()},estat(x){$('#estat-l').textContent=x||t('Clica una etapa o un any per apropar-t\'hi')}});
-  if(L)$('#estat-l').textContent=t('Clica una etapa o un any per apropar-t\'hi');
+  const L=linia&&Linia($('#linia'),{c,files:tipus,rang:S.rang,canvi(a,r){S.rang=a&&r;if(String(a)!==String(S.anys)){S.anys=a;refes(true)}},tria(g){S.t=new Set([g.nom]);refes()},estat(x){$('#estat-l').textContent=x||''}});
   function refes(nomesAnys){
     const v=O.filter(o=>passa(o)), filtrat=S.c.size||S.t.size||S.i.size||S.anys||S.q.trim();
     if(L&&!nomesAnys)L.filtra(o=>passa(o,'a'));
