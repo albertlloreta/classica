@@ -25,7 +25,7 @@ def get(u, binari=False):
             if e.code not in (429, 500, 502, 503, 504): raise
             print("  HTTP", e.code, "Retry-After", e.headers.get("Retry-After"), u[:90], flush=True)
             time.sleep(int(e.headers.get("Retry-After") or 0) or 15 * (i + 1))
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
             print("  xarxa:", e, u[:90], flush=True); ULTIMA[0] = time.time(); time.sleep(20 * (i + 1))
     raise SystemExit("Wikimedia continua limitant o no respon")
 
