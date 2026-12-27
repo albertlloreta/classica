@@ -85,3 +85,4 @@
 .rc-zones .zona{fill:var(--z);opacity:.6}.rc-zones text{fill:var(--z)}
 .rc-zones text{font:500 34px var(--txt)}
 .rc-mz{max-width:420px;margin:0 0 16px}
+.rc-zones .zona.z2{opacity:.16}
