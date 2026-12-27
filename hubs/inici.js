@@ -34,7 +34,7 @@ HUBS.inici=()=>{
     ['#/instruments','Instruments',nIns,topI],
     ['#/interprets','Intèrprets',Object.keys(I).length,'Solistes, directors, conjunts i orquestres'],
     ['#/versions','Versions',GK.length,"Tots els enregistraments, amb els Diapason d'Or"],
-    ...(D.reculls?.length?[['#/reculls','Reculls',D.reculls.length,"Cançoners i còdexs d'obres anònimes"]]:[]),
+    ...(D.reculls?.length?[['#/reculls','Reculls i tradicions',D.reculls.length,"Còdexs, cançoners i tradicions d'obres anònimes"]]:[]),
 ];
   const VI=[['#/cronologia/compositors','Cronologia',D.obres.filter(o=>o.any).length,'Vides i obres en el temps, per territori i per època'],
     ['#/explorador','Explorador',D.obres.length,'Època → compositor → obra → versió, en columnes']];

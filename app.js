@@ -135,8 +135,8 @@ function anonimP(c){
   const O=D.obres.filter(o=>o.c===c.id), R=(D.reculls||[]).map(r=>({r,O:O.filter(o=>o.recull?.id===r.id)})).filter(x=>x.O.length), N=6;
   const ord=l=>l.slice().sort((a,b)=>(b.sencer||0)-(a.sencer||0)||(a.recull_ordre||9e3)-(b.recull_ordre||9e3)||a.titol.localeCompare(b.titol,'ca'));
   const cat=Cataleg(c.id,c,O);
-  main.innerHTML=`<div class="ep an-cap"><h1>${c.nom}</h1><p class="dades">${t('{0} obres',milP(O.length))}${R.length?` · ${R.length} <a class="sub" href="#/reculls">${t('reculls')}</a>`:''}</p>${radioC(c,true)}</div>
-  ${R.length?`<section class="an-r"><h2>${t('Reculls')}</h2><ol class="an-rl">${R.map(({r,O})=>`<li class="e-${r.e}"><h3><a href="#/recull/${r.id}">${esc(r.nom)}</a></h3><p class="dades">${[anysR(r),D.territoris?.[r.t],ETAPES.find(e=>e.id===r.e)?.nom].filter(Boolean).map(x=>esc(t(x))).join(' · ')}</p><ul>${ord(O).slice(0,N).map(o=>`<li><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${o.grav.length?versions(o.grav.length):t('sense versió')}</small></li>`).join('')}</ul>${O.length>N?`<a class="an-mes" href="#/recull/${r.id}">${t('Les {0} obres',O.length)}</a>`:''}</li>`).join('')}</ol></section>`:''}
+  main.innerHTML=`<div class="ep an-cap"><h1>${c.nom}</h1><p class="dades">${t('{0} obres',milP(O.length))}${R.length?` · ${R.length} <a class="sub" href="#/reculls">${t('reculls i tradicions')}</a>`:''}</p>${radioC(c,true)}</div>
+  ${R.length?`<section class="an-r"><h2>${t('Reculls i tradicions')}</h2><ol class="an-rl">${R.map(({r,O})=>`<li class="e-${r.e}"><h3><a href="#/recull/${r.id}">${esc(r.nom)}</a></h3><p class="dades">${[anysR(r),D.territoris?.[r.t],ETAPES.find(e=>e.id===r.e)?.nom].filter(Boolean).map(x=>esc(t(x))).join(' · ')}</p><ul>${ord(O).slice(0,N).map(o=>`<li><a href="#/obra/${o.id}">${esc(o.titol)}</a><small>${o.grav.length?versions(o.grav.length):t('sense versió')}</small></li>`).join('')}</ul>${O.length>N?`<a class="an-mes" href="#/recull/${r.id}">${t('Les {0} obres',O.length)}</a>`:''}</li>`).join('')}</ol></section>`:''}
   ${cat.html}`;
   cat.munta();
   return c.nom;
@@ -559,7 +559,7 @@ fetch(DADES+'versio.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(
   for(const o of D.obres){o.grav.sort((a,b)=>a.any-b.any);for(const g of o.grav){g.o=o;g.k=GK.push(g)-1;G[g.id]??=g;for(const p of g.interp){const x=I[p.id]??={id:p.id,nom:p.nom,rols:[],grav:[]};if(p.rol&&!x.rols.includes(p.rol))x.rols.push(p.rol);x.grav.push(g)}}}
   for(const [pid,,r,k] of D.interprets||[]){const x=I[pid];if(!x)continue;if(r)x.rols=[r].flat();if(k)x.k=k} // rols i on comença el cognom, de l'índex
   index=[...D.compositors.map(c=>({n:c.nom,s:c.anonim?t('Obres anònimes'):`${c.dona?t('Compositora'):t('Compositor')}, ${vida(c)}`,h:'#/compositor/'+c.id,t:net(c.nom)})),
-    ...(D.reculls||[]).map(r=>({n:r.nom,s:[t('Recull'),anysR(r)].filter(Boolean).join(', '),h:'#/recull/'+r.id,t:net(r.nom)})),
+    ...(D.reculls||[]).map(r=>({n:r.nom,s:[t(r.tipus==='tradicio'?'Tradició':'Recull'),anysR(r)].filter(Boolean).join(', '),h:'#/recull/'+r.id,t:net(r.nom)})),
     ...D.obres.map(o=>({n:o.titol,s:[autorO(o),o.cat].filter(Boolean).join(', '),h:'#/obra/'+o.id,t:net([o.titol.replace(/[«»‘’]/g,''),o.titol,o.tca||'',o.cat,o.cat.replace(/[\s.]/g,''),comp(o.c).nom,o.genere,...(o.movs?.length<15?o.movs:[])].join(' '))})),
     ...Object.values(I).map(p=>({n:p.nom,s:p.rols.map(r=>t(r)).join(', ')||t('Intèrpret'),h:'#/interpret/'+p.id,t:net(p.nom+' '+p.rols.join(' '))}))];
   if(D.reculls?.length)$('#mn-rec').hidden=false;
