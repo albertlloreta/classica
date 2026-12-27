@@ -23,6 +23,7 @@ const state = (more) => ({
   answer: null,
   guesses: [],
   points: 0,
+  named: false,
   failures: 0,
   piece: 0,
   level: 'easy',
@@ -280,7 +281,13 @@ describe('the orders', () => {
     [{ round: 1, screen: 'playing' }, /Sona una obra/, ['rendicio', 'torna', 'seguent']],
     [{ round: 1, screen: 'failed' }, /no ha pogut reproduir/, ['rendicio', 'torna', 'seguent']],
     [{ round: 1, screen: 'playing', answer: ANSWER }, /Aquesta vegada no/, ['torna', 'seguent']],
-    [{ round: 1, answer: ANSWER, points: 9 }, /encertada! Punts: \{0\}\|9/, ['torna', 'seguent']],
+    [
+      { round: 1, answer: ANSWER, points: 9, named: true },
+      /encertada! Punts: \{0\}\|9/,
+      ['torna', 'seguent'],
+    ],
+    [{ round: 1, answer: ANSWER, points: 2 }, /no, però tens punts.*\|2\)/, ['torna', 'seguent']],
+    [{ round: 1, screen: 'playing', points: 2 }, /Sona una obra/, ['rendicio', 'torna', 'seguent']],
     [{ round: 1, screen: 'failed', answer: ANSWER }, /Aquesta vegada no/, ['torna', 'seguent']],
   ])('with %j', async (more, says, expected) => {
     await shows(more);
@@ -437,7 +444,7 @@ describe('the session', () => {
     await shows({ round: 12, piece: 10, total: 48, answer: ANSWER });
     await settle();
     expect(visible('final')).toBe(true);
-    expect(text('total')).toBe('t(Partida acabada. Punts: {0} de {1}|48|100)');
+    expect(text('total')).toBe('t(Partida acabada. Punts: {0} de {1}|48|140)');
     expect(text('seguent')).toBe('t(Una altra partida)');
     expect(best().map((li) => li.textContent)).toEqual([
       't(Punts: {0}|90) · t(Difícil) · 2 de gen. 2026',

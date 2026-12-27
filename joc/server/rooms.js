@@ -2,7 +2,7 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
 import { LEVELS } from '../web/shared/levels.js';
-import { FACTS, GUESSES, isTrue, PIECES, pointsFor } from '../web/shared/rules.js';
+import { FACTS, GUESSES, isTrue, PIECES, pointsOf, stillPossible } from '../web/shared/rules.js';
 import { FAILED, PLAYING, READY, SCREENS, SILENT } from '../web/shared/screens.js';
 
 export const LIMITS = {
@@ -49,7 +49,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
     if (!Object.hasOwn(LEVELS, level)) throw new GameError('not_found');
   }
 
-  const newRound = () => ({ guesses: [], points: 0, over: false });
+  const newRound = () => ({ guesses: [], points: 0, named: false, over: false });
 
   function add(room, number, name) {
     const key = randomBytes(16).toString('base64url');
@@ -102,7 +102,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
     const { round, screen, failures, piece, level } = room;
     const { videos, answer } = room.playing;
     if (device !== laptop) {
-      const { number, guesses, points, total, over } = device;
+      const { number, guesses, points, named, total, over } = device;
       return {
         round,
         screen,
@@ -114,6 +114,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         piece,
         guesses,
         points,
+        named,
         total,
         answer: over ? answer : null,
       };
@@ -264,10 +265,12 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       const guess = clues.map((clue) => ({ ...clue, right: isTrue(answer, clue, works) }));
       player.guesses.push(guess);
       const used = player.guesses.length;
-      const right = guess.some((clue) => clue.field === 'work' && clue.right);
-      if (right) player.points = pointsFor(used);
-      player.total += player.points;
-      player.over = right || used === GUESSES;
+      player.named = guess.some((clue) => clue.field === 'work' && clue.right);
+      const possible = stillPossible(works, player.guesses.flat(), room.level);
+      const points = pointsOf(possible, used, player.named);
+      player.total += points - player.points;
+      player.points = points;
+      player.over = player.named || used === GUESSES;
     }),
   };
 }
