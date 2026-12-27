@@ -168,7 +168,8 @@
 "wd": "Q215134",
 "imp": 0,
 "eco": "dunstable",
-"capa": 2
+"capa": 2,
+"t": 7
 },
 {
 "id": "llibre-vermell",
@@ -698,7 +699,8 @@
 "oo": "Jan Pieterszoon Sweelinck",
 "wd": "Q110294",
 "imp": 0,
-"eco": "sweelinck"
+"eco": "sweelinck",
+"t": 6
 },
 {
 "id": "dowland",
