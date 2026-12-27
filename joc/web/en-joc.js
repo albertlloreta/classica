@@ -7,6 +7,8 @@ Object.assign(EN, {
   'Codi font': 'Source code',
   'Codi de la partida': 'Game code',
   'No hi ha cap partida amb aquest codi.': 'There is no game with this code.',
+  "La partida s'ha acabat, o el servidor s'ha reiniciat. A l'ordinador hi trobaràs un codi nou.":
+    "The game has ended, or the server has restarted. You'll find a new code on the computer.",
   'Ja no ets en aquesta partida.': 'You are no longer in this game.',
   'Aquesta partida ja és plena.': 'This game is full.',
   'Massa intents. Espera un minut i torna-ho a provar.':
@@ -77,6 +79,11 @@ Object.assign(EN, {
   'Equivocat: {0}': 'Wrong: {0}',
   'Ja saps: {0}': 'You know: {0}',
   'Obres possibles: {0}': 'Possible pieces: {0}',
+  'Obra {0} de {1} · Punts: {2}': 'Piece {0} of {1} · Points: {2}',
+  'Partida acabada. Punts: {0} de {1}': 'Game over. Points: {0} of {1}',
+  'Punts: {0}': 'Points: {0}',
+  'Les teves millors partides en aquest mòbil': 'Your best games on this phone',
+  'Una altra partida': 'Another game',
   Comença: 'Start',
   Endevina: 'Guess',
   'Em rendeixo': 'Give up',

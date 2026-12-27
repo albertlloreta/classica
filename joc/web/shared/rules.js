@@ -2,6 +2,7 @@
 import { plain } from './titles.js';
 
 export const GUESSES = 10;
+export const PIECES = 10; // in a session
 
 /** 10 points on the first guess, and 1 on the tenth */
 export const pointsFor = (guess) => GUESSES + 1 - guess;

@@ -8,7 +8,9 @@ const GENERAL = 't(Alguna cosa ha anat malament.)';
 const INTERNAL = ['not_found', 'too_large'];
 
 test('every error has its own message', () => {
-  const codes = [...Object.keys(ERRORS), 'no_connection'].filter((c) => !INTERNAL.includes(c));
+  const codes = [...Object.keys(ERRORS), 'no_connection', 'room_ended'].filter(
+    (c) => !INTERNAL.includes(c),
+  );
   const messages = codes.map((code) => message(t, code));
   expect(messages).not.toContain(GENERAL);
   expect(new Set(messages).size).toBe(codes.length);

@@ -15,8 +15,11 @@ const state = (more) => ({
   guesses: [],
   points: 0,
   failures: 0,
+  piece: 0,
+  total: 0,
   ...more,
 });
+const ENDED = /^t\(La partida s'ha acabat/;
 const NOT_FOUND = 't(No hi ha cap partida amb aquest codi.)';
 let answers, requests, listeners;
 
@@ -167,7 +170,7 @@ describe('after a reload', () => {
   test('says so if the game no longer exists, and forgets it', async () => {
     answers['GET rooms/CDFG'] = 'room_not_found';
     await start();
-    expect(text('problema')).toBe(NOT_FOUND);
+    expect(text('problema')).toMatch(ENDED);
     expect(visible('entrada')).toBe(true);
     expect(visible('partida')).toBe(false);
     expect(localStorage.getItem('joc.mobil')).toBeNull();
@@ -175,7 +178,7 @@ describe('after a reload', () => {
     const before = requests.length;
     await settle(3000);
     expect(requests).toHaveLength(before);
-    expect(text('problema')).toBe(NOT_FOUND);
+    expect(text('problema')).toMatch(ENDED);
   });
 });
 
@@ -199,6 +202,13 @@ describe('during the game', () => {
     answers['GET rooms/CDFG'] = state({ number: 1, laptop: true });
     await settle();
     expect(text('problema')).toBe('');
+  });
+
+  test('says so if another device has its place', async () => {
+    await start('#CDFG');
+    answers['GET rooms/CDFG'] = 'wrong_key';
+    await settle();
+    expect(text('problema')).toBe('t(Ja no ets en aquesta partida.)');
   });
 
   test('leaves, and can join again as a new player', async () => {
@@ -375,5 +385,58 @@ describe('guessing', () => {
     await settle();
     expect(visible('intents')).toBe(true);
     expect(text('obra-triat')).toBe('');
+  });
+});
+
+describe('the session', () => {
+  const shows = async (more) => {
+    answers['GET rooms/CDFG'] = state(more);
+    await settle();
+  };
+  const best = () => [...document.querySelectorAll('#millors li')];
+  beforeEach(() => {
+    vi.setSystemTime(new Date(2026, 11, 26, 12));
+    return start('#CDFG');
+  });
+
+  test('has a running score', async () => {
+    expect(text('marcador')).toBe('');
+    await shows({ round: 4, piece: 3, total: 17 });
+    expect(text('marcador')).toBe('t(Obra {0} de {1} · Punts: {2}|3|10|17)');
+    expect(text('seguent')).toBe('t(Següent)');
+    await shows({ round: 4, piece: 3, total: 17, answer: ANSWER });
+    expect(visible('final')).toBe(false);
+  });
+
+  test('ends after the last piece, with the best ones on this phone', async () => {
+    localStorage.setItem(
+      'joc.partides',
+      JSON.stringify([
+        { id: 'a', points: 90, time: Date.UTC(2026, 0, 2, 12) },
+        { id: 'b', points: 5, time: Date.UTC(2026, 0, 3, 12) },
+      ]),
+    );
+    await shows({ round: 12, piece: 10, total: 40 });
+    expect(visible('final')).toBe(false);
+    await shows({ round: 12, piece: 10, total: 48, answer: ANSWER });
+    await settle();
+    expect(visible('final')).toBe(true);
+    expect(text('total')).toBe('t(Partida acabada. Punts: {0} de {1}|48|100)');
+    expect(text('seguent')).toBe('t(Una altra partida)');
+    expect(best().map((li) => li.textContent)).toEqual([
+      't(Punts: {0}|90) · 2 de gen. 2026',
+      't(Punts: {0}|48) · 26 de des. 2026',
+      't(Punts: {0}|5) · 3 de gen. 2026',
+    ]);
+    expect(best().map((li) => li.getAttribute('aria-current'))).toEqual([null, 'true', null]);
+    await shows({ round: 13, piece: 1 });
+    expect(visible('final')).toBe(false);
+    expect(text('seguent')).toBe('t(Següent)');
+  });
+
+  test('two sessions of the same game are different ones', async () => {
+    await shows({ round: 10, piece: 10, total: 7, answer: ANSWER });
+    await shows({ round: 20, piece: 10, total: 7, answer: ANSWER });
+    expect(best()).toHaveLength(2);
   });
 });

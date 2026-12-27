@@ -47,6 +47,7 @@ const TEXTS = {
     know: 'Ja saps: ',
     hints: 'No la saps?',
     first: 'Intent 1 de 10',
+    score: 'Obra 1 de 10 · Punts: 8',
     second: 'Intent 2 de 10',
     won: "L'has encertada! Punts: 8",
     gone: 'Aquesta vegada no. La resposta era:',
@@ -77,6 +78,7 @@ const TEXTS = {
     know: 'You know: ',
     hints: "Don't know it?",
     first: 'Guess 1 of 10',
+    score: 'Piece 1 of 10 · Points: 8',
     second: 'Guess 2 of 10',
     won: 'You got it! Points: 8',
     gone: 'Not this time. The answer was:',
@@ -281,7 +283,12 @@ for (const [laptopLang, phoneLang] of [
     await expect(phone.locator('#intent')).toHaveText(onPhone.second);
     await expect(phone.locator('#anteriors li')).toHaveCount(1);
 
+    // Neither a reload nor a change of language loses anything
     await phone.reload();
+    await expect(phone.locator('#anteriors li')).toContainText(onPhone.wrong);
+    await phone.locator('#idioma').click();
+    await expect(phone.locator('#anteriors li')).toContainText(onLaptop.wrong);
+    await phone.locator('#idioma').click();
     await expect(phone.locator('#anteriors li')).toContainText(onPhone.wrong);
     await expect(phone.locator('#intent')).toHaveText(onPhone.second);
 
@@ -299,6 +306,9 @@ for (const [laptopLang, phoneLang] of [
     await phone.locator(`#obra-${right.position}`).click();
     await press(onPhone.guess);
     await says(onPhone.won);
+    await expect(phone.locator('#marcador')).toHaveText(
+      new RegExp(onPhone.score.replace('1', '\\d')),
+    );
     await expect(phone.locator('#resposta h2')).toHaveText(right.title);
     await expect(laptop.locator('#resposta h2')).not.toBeEmpty();
   });

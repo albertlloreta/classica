@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest';
 import { createRooms, LIMITS, MOST_FAILURES } from '../../server/rooms.js';
+import { PIECES as SESSION } from '../../web/shared/rules.js';
 import { LETTERS } from '../../web/shared/code.js';
 
 const HOUR = 60 * 60 * 1000;
@@ -19,7 +20,7 @@ const works = new Map([['twin', work('twin', 1)]]);
 for (let n = 1; n <= 20; n++) works.set(`work${n}`, work(n));
 const draw = (used) => {
   used.add(used.size);
-  return PIECES[used.size - 1];
+  return PIECES[(used.size - 1) % PIECES.length];
 };
 const now = () => time;
 beforeEach(() => {
@@ -172,6 +173,8 @@ describe('playing', () => {
       answer: null,
       guesses: [],
       points: 0,
+      piece: 0,
+      total: 0,
       number: 1,
       laptop: true,
       failures: 0,
@@ -187,6 +190,8 @@ describe('playing', () => {
       answer: null,
       guesses: [],
       points: 0,
+      piece: 1,
+      total: 0,
       number: 1,
       laptop: true,
       failures: 0,
@@ -396,5 +401,42 @@ describe('pieces that the laptop cannot play', () => {
     rooms.next(code, phone, 1);
     rooms.giveUp(code, phone, 2);
     expect(fail()).toMatchObject({ round: 3, answer: null });
+  });
+});
+
+describe('a session', () => {
+  let code, laptop, phone;
+  beforeEach(() => {
+    const room = rooms.create();
+    code = room.code;
+    laptop = room.key;
+    phone = rooms.join(code).key;
+  });
+  const next = (round) => rooms.next(code, phone, round);
+  const guess = (round, before, value) =>
+    rooms.guess(code, phone, round, before, [{ field: 'work', value }]);
+
+  test('adds up the points of its pieces', () => {
+    next(0);
+    expect(guess(1, 0, 'work1')).toMatchObject({ points: 10, total: 10 });
+    expect(next(1)).toMatchObject({ piece: 2, points: 0, total: 10 });
+    expect(guess(2, 0, 'work9')).toMatchObject({ points: 0, total: 10 });
+    expect(guess(2, 1, 'work2')).toMatchObject({ points: 9, total: 19 });
+  });
+
+  test('has 10 pieces, and then another one starts from 0', () => {
+    expect(SESSION).toBe(10);
+    next(0);
+    guess(1, 0, 'work1');
+    for (let round = 1; round < SESSION; round++)
+      expect(next(round)).toMatchObject({ piece: round + 1, total: 10 });
+    expect(next(SESSION)).toMatchObject({ round: 11, piece: 1, total: 0 });
+  });
+
+  test('does not count the pieces that are skipped', () => {
+    next(0);
+    rooms.report(code, laptop, 'failed');
+    expect(rooms.state(code, phone)).toMatchObject({ round: 2, piece: 1 });
+    expect(next(2)).toMatchObject({ round: 3, piece: 2 });
   });
 });

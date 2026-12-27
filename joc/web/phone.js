@@ -2,8 +2,10 @@
 import { showAnswer } from './answer.js';
 import { call, ENDED, every } from './call.js';
 import { createGuess } from './guess.js';
+import { addSession } from './history.js';
 import { message } from './messages.js';
 import { tidy } from './shared/code.js';
+import { PIECES } from './shared/rules.js';
 import { FAILED, HIDDEN, MUTED, PLAYING, SILENT } from './shared/screens.js';
 import { forget, load, save } from './store.js';
 
@@ -61,7 +63,30 @@ export function startPhone({ t, lang, english }) {
     element('rendicio').hidden = !round || data.answer !== null;
     element('torna').hidden = !round;
     element('seguent').hidden = !round;
+    showSession(data);
     showAnswer(element('resposta'), data.answer, { t, lang });
+  }
+
+  /** The score, and at the end of the session the best ones on this phone */
+  function showSession({ piece, total, answer }) {
+    element('marcador').textContent = piece
+      ? t('Obra {0} de {1} · Punts: {2}', piece, PIECES, total)
+      : '';
+    const ended = piece === PIECES && answer !== null;
+    element('seguent').textContent = ended ? t('Una altra partida') : t('Següent');
+    element('final').hidden = !ended;
+    if (!ended) return;
+    element('total').textContent = t('Partida acabada. Punts: {0} de {1}', total, PIECES * 10);
+    const id = `${room.code}/${round}`;
+    const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' });
+    element('millors').replaceChildren(
+      ...addSession({ id, points: total, time: Date.now() }).map((session) => {
+        const item = document.createElement('li');
+        item.textContent = `${t('Punts: {0}', session.points)} · ${date.format(session.time)}`;
+        if (session.id === id) item.setAttribute('aria-current', 'true');
+        return item;
+      }),
+    );
   }
 
   async function enter() {
@@ -120,7 +145,7 @@ export function startPhone({ t, lang, english }) {
     // It has left meanwhile, or a later request has fresher news
     if (room !== asked || latest !== mine) return;
     if (ENDED.has(error)) {
-      goOut(error);
+      goOut(error === 'room_not_found' ? 'room_ended' : error);
       return;
     }
     element('problema').textContent = error ? message(t, error) : '';
