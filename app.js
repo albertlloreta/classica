@@ -14,7 +14,8 @@ const recull=id=>D.reculls?.find(r=>r.id===id);
 /* Autor d'una obra: «Anònim (atribuïda a X) · Recull» per a les anònimes; si no, el compositor */
 const autorO=o=>{const c=comp(o.c);return c?.anonim?[t('Anònim')+(o.atr?' '+t('(atribuïda a {0})',o.atr):''),o.recull?.nom].filter(Boolean).join(' · '):c?.nom||''};
 const autorH=o=>{const c=comp(o.c);return c?.anonim?`<p class="autor"><a href="#/compositor/${c.id}">${t('Anònim')}</a>${o.atr?' '+t('(atribuïda a {0})',esc(o.atr)):''}${o.recull?` · <a href="#/recull/${o.recull.id}">${esc(o.recull.nom)}</a>`:''}</p>`:`<a class="autor" href="#/compositor/${c.id}">${c.nom}</a>`};
-const anysR=r=>r.anys?.[0]?(r.anys[0]===r.anys[1]?'c. '+r.anys[0]:r.anys.join('–')):r.segle?t('segle {0}',r.segle):'';
+const romà=n=>[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].reduce((s,[v,l])=>{while(n>=v){s+=l;n-=v}return s},'');
+const anysR=r=>r.anys?.[0]?(r.anys[0]===r.anys[1]?'c. '+r.anys[0]:r.anys.join('–')):r.segle?t('segle {0}',romà(r.segle)):'';
 /* Any d'una obra tal com es mostra: «publ. 1612» si és el de la primera edició, «c. 1612» si és aproximat */
 const anyO=o=>o.any?(o.af==='ed'?'publ. ':o.aprox?'c. ':'')+o.any:'';
 /* Diapason d'Or d'una gravació: g.dor = "AAAA-MM" (mensual) o "A" + any, p. ex. "A2019" (de l'Année) */
