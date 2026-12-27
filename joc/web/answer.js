@@ -23,7 +23,7 @@ export function showAnswer(section, answer, { t, lang } = {}) {
   section.replaceChildren(
     add('h2', answer.title[lang]),
     line(`${t(answer.composer)}${years}`, answer.catalogue),
-    line(t(PERIODS[answer.period]), t(answer.genre)),
+    line(...answer.region.map((name) => t(name)), t(PERIODS[answer.period]), t(answer.genre)),
     line(...answer.instruments.map((name) => t(name))),
     movements,
     line(t('Intèrprets: {0}', answer.performers.join(', '))),

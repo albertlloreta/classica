@@ -55,13 +55,13 @@ The site is in Catalan first, with a full English version. The game follows the 
 
 - The piece plays from the beginning, and starts again if it ends. There is no time limit.
 - Each player has **10 guesses**.
-- A guess can include a period, a composer, instruments, a genre and a work. All are optional, but an empty guess can't be sent.
+- A guess can include a composer, the region the composer was from, a period, instruments, a genre and a work. All are optional, but an empty guess can't be sent.
 - Every guess counts, even if part of it is right.
 - Naming the work on guess *n* scores **11 − *n*** points: 10 on the first guess, 1 on the tenth.
 - Giving up, or using all 10 guesses, scores 0.
 - Only the work scores. The other fields earn information.
 
-When a player's round is over, their phone shows the answer: composer with dates and period, title and catalogue number, movement, genre, instruments, performers, label and year.
+When a player's round is over, their phone shows the answer: composer with dates, region and period, title and catalogue number, movement, genre, instruments, performers, label and year.
 
 ### After a wrong guess
 
@@ -70,7 +70,9 @@ When a player's round is over, their phone shows the answer: composer with dates
 - **Every field** then offers only values that fit what has been confirmed. Confirming *Barroc* leaves only Baroque composers, for example.
 - **A counter** shows how many works are still possible.
 
-Instruments are checked one by one. Confirming the composer also confirms the period.
+Instruments are checked one by one. Confirming the composer also confirms the region and the period.
+
+The region is one of the archive's 13, such as "Alemanya" / "Germany" or "Illes Britàniques" / "British Isles". It is where the composer was from, not where they worked: Handel is from Germany and Lully from Italy. Gregorian chant and two other anonymous works have none.
 
 Right and wrong are never shown by colour alone.
 

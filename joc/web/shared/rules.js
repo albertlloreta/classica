@@ -22,9 +22,10 @@ export function looksSame(a, b) {
 
 /**
  * A guess is a list of clues, each with a field and a value: a work, by its id, or a composer,
- * period, genre or instrument, by its Catalan name (a period, by its id).
+ * region, period, genre or instrument, by its Catalan name (a period, by its id). The region is
+ * where the composer was from.
  */
-export const FACTS = ['composer', 'period', 'genre', 'instruments']; // every field but the work
+export const FACTS = ['composer', 'region', 'period', 'genre', 'instruments']; // every field but the work
 
 /** Whether a clue is true of a work. works has all of them, by id */
 export const isTrue = (work, { field, value }, works) =>

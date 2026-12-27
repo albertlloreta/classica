@@ -8,6 +8,7 @@ export const ANSWER = {
   composer: 'Joseph Haydn',
   born: 1732,
   died: 1809,
+  region: ['Àustria i Suïssa'],
   period: 'tarda',
   genre: 'Cambra',
   instruments: ['Violí', 'Viola'],

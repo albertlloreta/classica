@@ -83,6 +83,7 @@ test('starts with everything possible', async () => {
     't(Romanticisme tardà)',
   ]);
   expect(options('genere')).toEqual(['t(No ho sé)', 't(Cambra)', 't(Simfonia)', 't(Veu)']);
+  expect(options('regio')).toEqual(['t(No ho sé)', 't(Alemanya)', 't(Polònia, Ucraïna i Rússia)']);
   expect(byId('epoca').value).toBe('');
   expect(instruments().map((label) => label.textContent)).toEqual([
     't(Cor)',
@@ -90,18 +91,25 @@ test('starts with everything possible', async () => {
     't(Veu)',
     't(Violí)',
   ]);
-  for (const field of ['compositor', 'epoca', 'genere', 'instruments'])
+  for (const field of ['compositor', 'regio', 'epoca', 'genere', 'instruments'])
     expect(visible(`${field}-camp`)).toBe(true);
   expect(byId('endevina').disabled).toBe(true);
 });
 
 test('sorts the choices by their name in the language of the phone', async () => {
-  const names = { Cor: 'Zither', Violí: 'Óboe', Orquestra: 'oud', Cambra: 'Zarzuela' };
+  const names = {
+    Cor: 'Zither',
+    Violí: 'Óboe',
+    Orquestra: 'oud',
+    Cambra: 'Zarzuela',
+    Alemanya: 'Zembla',
+  };
   form = createGuess({ t: (text) => names[text] ?? text, lang: 'en', english: {}, onSend });
   await form.show(1, []);
   form.show(1, []);
   expect(instruments().map((label) => label.textContent)).toEqual(['Óboe', 'oud', 'Veu', 'Zither']);
   expect(options('genere').slice(1)).toEqual(['Simfonia', 'Veu', 'Zarzuela']);
+  expect(options('regio').slice(1)).toEqual(['Polònia, Ucraïna i Rússia', 'Zembla']);
 });
 
 test('sends all that is filled in', async () => {
@@ -114,6 +122,7 @@ test('sends all that is filled in', async () => {
   expect(document.activeElement).toBe(byId('endevina'));
   choose('compositor', 'tchai');
   expect(text('compositor-triat')).toBe('t(Has triat: {0}|t(Txaikovski))');
+  select('regio', 'Alemanya');
   select('epoca', 'barroc');
   select('genere', 'Veu');
   check('Violí');
@@ -125,6 +134,7 @@ test('sends all that is filled in', async () => {
   expect([...new URLSearchParams(query)]).toEqual([
     ['work', 'missa'],
     ['composer', 'Txaikovski'],
+    ['region', 'Alemanya'],
     ['period', 'barroc'],
     ['genre', 'Veu'],
     ['instruments', 'Cor'],
@@ -158,7 +168,7 @@ test('offers only what is still possible after a guess', async () => {
   ]);
   expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
   expect(text('sabut')).toBe('t(Ja saps: {0}|t(Anònim), t(Edat mitjana), t(Veu), t(Veu))');
-  for (const field of ['compositor', 'epoca', 'genere', 'instruments'])
+  for (const field of ['compositor', 'regio', 'epoca', 'genere', 'instruments'])
     expect(visible(`${field}-camp`)).toBe(false);
   type('obra', 'missa');
   expect(results('obra')).toEqual([]);
@@ -176,7 +186,17 @@ test('several clues of a guess are listed together, and composers are narrowed',
 });
 
 test('names and numbers are in the language of the phone', async () => {
-  const works = Array.from({ length: 1234 }, (_, i) => [`${i}`, 1, 'Obra', 'Work', '', 0, 0, [0]]);
+  const works = Array.from({ length: 1234 }, (_, i) => [
+    `${i}`,
+    1,
+    'Obra',
+    'Work',
+    '',
+    0,
+    0,
+    [0],
+    [1],
+  ]);
   answers['GET titles'] = { ...LIST, works };
   await start('en');
   expect(text('possibles')).toBe('t(Obres possibles: {0}|1,234)');

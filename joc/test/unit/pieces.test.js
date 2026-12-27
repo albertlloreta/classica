@@ -18,14 +18,18 @@ const FILES = {
       [0, 0, [1], 60, 0, 1911],
       [0, 1, [], 60, 0, null],
       [1, 1, [0, 1], 60, 0, null, 0, 1, 5],
+      [2, 1, [0], 60, 0, null],
+      [1, 1, [0], 60, 0, null, 0, null, 5],
     ],
     compositors: [
-      ['stravinsky', 'Igor Stravinski', 'Stravinski', 1882, 1971, 'segle-xx'],
-      ['anonim', 'Anònim', 'Anònim', '', '', ''],
+      ['stravinsky', 'Igor Stravinski', 'Stravinski', 1882, 1971, 'segle-xx', 0, 0],
+      ['anonim', 'Anònim', 'Anònim', '', '', '', null, 0],
+      ['lully', 'Lully', 'Lully', 1632, 1687, 'barroc', 1, 0],
     ],
     generes: ['Ballet', 'Veu'],
     instruments: ['Veu', 'Orquestra'],
     etapes: ['medieval', 'barroc'],
+    territoris: ['Polònia, Ucraïna i Rússia', 'França'],
   },
   'radio/p/00.json': {
     obres: {
@@ -37,6 +41,7 @@ const FILES = {
         v: { x: recording('A', 'NULL', 'B'), y: recording('C') },
       },
       2: { id: 'cant', titol: 'Cant', cat: '', movs: ['Cant'], v: { z: recording('D') } },
+      4: { id: 'gregoria', titol: 'Kyrie', cat: '', movs: [], v: { z: recording('F') } },
     },
     pistes: {
       0: {
@@ -51,9 +56,13 @@ const FILES = {
         ],
       },
       2: { z: [['v6', 9, 0, '']] },
+      4: { z: [['v8', 9, 0, '']] },
     },
   },
-  'radio/p/01.json': { obres: {}, pistes: {} },
+  'radio/p/01.json': {
+    obres: { 3: { id: 'eco', titol: 'Eco', cat: '', movs: [], v: { z: recording('E') } } },
+    pistes: { 3: { z: [['v7', 9, 0, '']] } },
+  },
   'i18n/titols-en.json': { petruixka: 'Petrushka' },
   'i18n/movs-en.json': { petruixka: ['Fair', '', 'End'] },
 };
@@ -71,7 +80,7 @@ describe('the catalogue', () => {
   afterAll(() => rm(root, { recursive: true }));
 
   test('leaves out works with no instruments', () => {
-    expect(pieces.map(({ id }) => id)).toEqual(['petruixka', 'cant']);
+    expect(pieces.map(({ id }) => id)).toEqual(['petruixka', 'cant', 'eco', 'gregoria']);
   });
 
   test('a ballet, with its names in both languages', () => {
@@ -82,6 +91,7 @@ describe('the catalogue', () => {
       composer: 'Igor Stravinski',
       born: 1882,
       died: 1971,
+      region: ['Polònia, Ucraïna i Rússia'],
       period: 'segle-xx',
       genre: 'Ballet',
       instruments: ['Orquestra'],
@@ -121,6 +131,7 @@ describe('the catalogue', () => {
           composer: 'Anònim',
           born: '',
           died: '',
+          region: ['França'],
           label: 'Label D',
           year: 1990,
           period: 'medieval',
@@ -133,9 +144,14 @@ describe('the catalogue', () => {
     ]);
   });
 
+  test("the region is the composer's, and chant has none", () => {
+    const regions = pieces.slice(2).map(({ recordings }) => recordings[0].answer.region);
+    expect(regions).toEqual([['França'], []]);
+  });
+
   test('works by their id', () => {
     const works = indexWorks(pieces);
-    expect([...works.keys()]).toEqual(['petruixka', 'cant']);
+    expect([...works.keys()]).toEqual(['petruixka', 'cant', 'eco', 'gregoria']);
     expect(works.get('cant')).toMatchObject({ composer: 'Anònim', title: { ca: 'Cant' } });
   });
 
@@ -164,6 +180,12 @@ test('the real catalogue can be played whole', () => {
       ),
   );
   expect(wrong).toEqual([]);
+
+  // Every composer has a region. Of the anonymous works, chant and a few others have none
+  const without = pieces.filter(({ recordings }) => !recordings[0].answer.region.length);
+  expect(new Set(without.map(({ recordings }) => recordings[0].answer.composer))).toEqual(
+    new Set(['Anònim']),
+  );
 });
 
 describe('drawing', () => {

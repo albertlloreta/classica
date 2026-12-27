@@ -287,9 +287,9 @@ describe('playing', () => {
         ['genre', 'other'],
       ]),
     ).toThrow('not_found');
-    expect(() => send(0, Array(21).fill(['composer', 'X']))).toThrow('not_found');
+    expect(() => send(0, Array(22).fill(['composer', 'X']))).toThrow('not_found');
     expect(rooms.state(code, phone).guesses).toEqual([]);
-    expect(send(0, Array(20).fill(['composer', 'X'])).guesses).toHaveLength(1);
+    expect(send(0, Array(21).fill(['composer', 'X'])).guesses).toHaveLength(1);
   });
 
   test('each player has a round of their own, and the laptop waits for all', () => {

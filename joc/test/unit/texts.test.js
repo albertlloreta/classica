@@ -46,8 +46,8 @@ describe('every text of the game is in Catalan and English', () => {
   });
 });
 
-test('every page loads the translations of periods, genres, instruments and composers', () => {
-  const { generes, instruments, etapes } = JSON.parse(
+test('every page loads the translations of regions, periods, genres, instruments and composers', () => {
+  const { generes, instruments, etapes, territoris } = JSON.parse(
     readFileSync(path.join(SITE, 'radio/cataleg.json'), 'utf8'),
   );
   const periods = vm.runInNewContext(
@@ -56,9 +56,13 @@ test('every page loads the translations of periods, genres, instruments and comp
   );
   const names = etapes.map((id) => periods.find((period) => period.id === id).nom);
   for (const known of vocabularies) {
-    const missing = [...generes, ...instruments, ...names, 'Serguei Prokófiev'].filter(
-      (text) => !(text in known),
-    );
+    const missing = [
+      ...generes,
+      ...instruments,
+      ...territoris,
+      ...names,
+      'Serguei Prokófiev',
+    ].filter((text) => !(text in known));
     expect(missing).toEqual([]);
   }
 });

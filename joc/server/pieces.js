@@ -18,11 +18,12 @@ export function loadPieces(root) {
   const englishMovements = read('i18n/movs-en.json');
 
   return catalogue.obres.flatMap((row, n) => {
-    const [composerIndex, genre, instruments, , , , ownPeriod] = row;
+    const [composerIndex, genre, instruments, , , , ownPeriod, ownRegion] = row;
     if (!instruments.length) return [];
     const { obres, pistes } = files[n % catalogue.np];
     const work = obres[n];
     const composer = catalogue.compositors[composerIndex];
+    const region = catalogue.territoris[ownRegion ?? composer[6]];
 
     const answer = {
       id: work.id,
@@ -31,6 +32,7 @@ export function loadPieces(root) {
       composer: composer[1],
       born: composer[3],
       died: composer[4],
+      region: region ? [region] : [], // chant, for example, has none
       // Anonymous works have a period of their own
       period: catalogue.etapes[ownPeriod] ?? composer[5],
       genre: catalogue.generes[genre],

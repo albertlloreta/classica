@@ -76,10 +76,11 @@ Object.assign(EN, {
   "N'hi ha més. Escriu més paraules.": 'There are more. Type more words.',
   'No hi ha res amb aquestes paraules.': 'Nothing has these words.',
   'Treu-ho': 'Remove it',
-  "No la saps? Prova el compositor, l'època, el gènere o els instruments.":
-    "Don't know it? Try the composer, period, genre or instruments.",
+  "No la saps? Prova el compositor, d'on era, l'època, el gènere o els instruments.":
+    "Don't know it? Try the composer, where they were from, the period, genre or instruments.",
   Compositor: 'Composer',
   Compositors: 'Composers',
+  "D'on era el compositor": 'Where the composer was from',
   Època: 'Period',
   Gènere: 'Genre',
   'No ho sé': "I don't know",
