@@ -29,7 +29,7 @@ const enll=p=>`<a href="#/interpret/${p.id}">${p.nom}</a>`+(p.rol?', '+t(p.rol):
 const principal=g=>g.interp[0].nom;
 
 /* ---------- Textos i enllaços (info/<compositor>.json; a /en/, info-en/<compositor>.json, només quan cal) ---------- */
-const INFO={}, informa=c=>INFO[c]??=fetch(`${LANG==='en'?'info-en':'info'}/${c}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{delete INFO[c];return {}});
+const INFO={}, informa=c=>INFO[c]??=comp(c)?.anonim?Promise.resolve({}):fetch(`${LANG==='en'?'info-en':'info'}/${c}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{delete INFO[c];return {}});
 const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
 const fora=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 const LL={ca:'en català',es:'en castellà',en:'en anglès'};
