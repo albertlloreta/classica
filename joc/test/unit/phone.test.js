@@ -22,6 +22,7 @@ const state = (more) => ({
   screen: 'ready',
   answer: null,
   guesses: [],
+  hints: [],
   points: 0,
   named: false,
   failures: 0,
@@ -286,7 +287,7 @@ describe('the orders', () => {
       /encertada! Punts: \{0\}\|9/,
       ['torna', 'seguent'],
     ],
-    [{ round: 1, answer: ANSWER, points: 2 }, /no, però tens punts.*\|2\)/, ['torna', 'seguent']],
+    [{ round: 1, answer: ANSWER, points: 2 }, /vegada no. Punts.*\|2\)/, ['torna', 'seguent']],
     [{ round: 1, screen: 'playing', points: 2 }, /Sona una obra/, ['rendicio', 'torna', 'seguent']],
     [{ round: 1, screen: 'failed', answer: ANSWER }, /Aquesta vegada no/, ['torna', 'seguent']],
   ])('with %j', async (more, says, expected) => {
@@ -368,6 +369,15 @@ describe('guessing', () => {
     expect(text('anteriors')).toBe('t(Equivocat: {0}|Missa (t(Bach) · BWV 232))');
   });
 
+  test('asks for a hint, and shows it at once', async () => {
+    await shows({ round: 1 });
+    const region = { field: 'region', value: 'Alemanya', right: true };
+    answers['POST rooms/CDFG/hint/1/region'] = state({ round: 1, hints: [region] });
+    document.getElementById('pista-region').click();
+    await settle(0);
+    expect(text('anteriors')).toMatch(/Alemanya/);
+  });
+
   test('a guess that does not arrive can be sent again', async () => {
     await shows({ round: 1 });
     choose('missa');
@@ -444,7 +454,7 @@ describe('the session', () => {
     await shows({ round: 12, piece: 10, total: 48, answer: ANSWER });
     await settle();
     expect(visible('final')).toBe(true);
-    expect(text('total')).toBe('t(Partida acabada. Punts: {0} de {1}|48|150)');
+    expect(text('total')).toBe('t(Partida acabada. Punts: {0} de {1}|48|140)');
     expect(text('seguent')).toBe('t(Una altra partida)');
     expect(best().map((li) => li.textContent)).toEqual([
       't(Punts: {0}|90) · t(Difícil) · 2 de gen. 2026',

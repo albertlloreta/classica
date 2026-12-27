@@ -12,7 +12,6 @@ const work = (n, title = n) => ({
   region: ['França'],
   period: 'barroc',
   genre: n % 2 ? 'Veu' : 'Coral',
-  instruments: n === 1 ? ['Veu', 'Cor'] : ['Orgue'],
   title: { ca: `Obra ${title}`, en: `Work ${title}` },
 });
 const PIECES = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ videos: [`video${n}`], answer: work(n) }));
@@ -27,7 +26,6 @@ works.set('unlike', {
   region: ['Itàlia'],
   period: 'tarda',
   genre: 'Cambra',
-  instruments: ['Viola'],
 });
 const draw = (used) => {
   used.add(used.size);
@@ -186,6 +184,7 @@ describe('playing', () => {
       screen: 'silent',
       answer: null,
       guesses: [],
+      hints: [],
       points: 0,
       named: false,
       piece: 0,
@@ -206,6 +205,7 @@ describe('playing', () => {
       screen: 'silent',
       answer: null,
       guesses: [],
+      hints: [],
       points: 0,
       named: false,
       piece: 1,
@@ -241,17 +241,17 @@ describe('playing', () => {
     });
     expect(guess('work1')).toMatchObject({
       guesses: [work('work2', false), work('work1', true)],
-      points: 14,
+      points: 13,
       named: true,
       answer: { id: 'work1' },
     });
-    expect(guess('work3')).toMatchObject({ points: 14 });
+    expect(guess('work3')).toMatchObject({ points: 13 });
     expect(rooms.state(code, phone).guesses).toHaveLength(2);
   });
 
   test('a work that looks the same is right too', () => {
     start();
-    expect(guess('twin')).toMatchObject({ points: 15, answer: { id: 'work1' } });
+    expect(guess('twin')).toMatchObject({ points: 14, answer: { id: 'work1' } });
   });
 
   test('a guess that is sent twice counts once', () => {
@@ -267,7 +267,7 @@ describe('playing', () => {
     expect(guess('work11')).toMatchObject({ points: 0, answer: { id: 'work1' } });
     rooms.next(code, phone, 1);
     for (let n = 3; n <= 11; n++) guess(`work${n}`, 2);
-    expect(guess('work2', 2)).toMatchObject({ points: 6, answer: { id: 'work2' } });
+    expect(guess('work2', 2)).toMatchObject({ points: 5, answer: { id: 'work2' } });
   });
 
   test('every clue is checked, and what becomes certain gives points', () => {
@@ -276,8 +276,6 @@ describe('playing', () => {
       ['composer', 'X'],
       ['period', 'barroc'],
       ['genre', 'Coral'],
-      ['instruments', 'Cor'],
-      ['instruments', 'Orgue'],
     ];
     const { guesses, points, answer } = send(0, clues);
     expect(guesses).toEqual([
@@ -285,12 +283,10 @@ describe('playing', () => {
         { field: 'composer', value: 'X', right: true },
         { field: 'period', value: 'barroc', right: true },
         { field: 'genre', value: 'Coral', right: false },
-        { field: 'instruments', value: 'Cor', right: true },
-        { field: 'instruments', value: 'Orgue', right: false },
       ],
     ]);
-    expect([points, answer]).toEqual([5, null]);
-    expect(send(1, [...clues, ['work', 'work1']])).toMatchObject({ points: 14, total: 14 });
+    expect([points, answer]).toEqual([4, null]);
+    expect(send(1, [...clues, ['work', 'work1']])).toMatchObject({ points: 13, total: 13 });
   });
 
   test('points for what is certain are kept without naming the work, and counted once', () => {
@@ -314,9 +310,9 @@ describe('playing', () => {
         ['genre', 'other'],
       ]),
     ).toThrow('not_found');
-    expect(() => send(0, Array(22).fill(['composer', 'X']))).toThrow('not_found');
+    expect(() => send(0, Array(6).fill(['composer', 'X']))).toThrow('not_found');
     expect(rooms.state(code, phone).guesses).toEqual([]);
-    expect(send(0, Array(21).fill(['composer', 'X'])).guesses).toHaveLength(1);
+    expect(send(0, Array(5).fill(['composer', 'X'])).guesses).toHaveLength(1);
   });
 
   test('each player has a round of their own, and the laptop waits for all', () => {
@@ -447,10 +443,10 @@ describe('a session', () => {
 
   test('adds up the points of its pieces', () => {
     next(0);
-    expect(guess(1, 0, 'work1')).toMatchObject({ points: 15, total: 15 });
-    expect(next(1)).toMatchObject({ piece: 2, points: 0, total: 15 });
-    expect(guess(2, 0, 'work9')).toMatchObject({ points: 0, total: 15 });
-    expect(guess(2, 1, 'work2')).toMatchObject({ points: 14, total: 29 });
+    expect(guess(1, 0, 'work1')).toMatchObject({ points: 14, total: 14 });
+    expect(next(1)).toMatchObject({ piece: 2, points: 0, total: 14 });
+    expect(guess(2, 0, 'work9')).toMatchObject({ points: 0, total: 14 });
+    expect(guess(2, 1, 'work2')).toMatchObject({ points: 13, total: 27 });
   });
 
   test('has 10 pieces, and then another one starts from 0', () => {
@@ -458,7 +454,7 @@ describe('a session', () => {
     next(0);
     guess(1, 0, 'work1');
     for (let round = 1; round < SESSION; round++)
-      expect(next(round)).toMatchObject({ piece: round + 1, total: 15 });
+      expect(next(round)).toMatchObject({ piece: round + 1, total: 14 });
     expect(next(SESSION)).toMatchObject({ round: 11, piece: 1, total: 0 });
   });
 
@@ -501,7 +497,7 @@ describe('several players', () => {
     rooms.guess(code, pau, 1, 0, [{ field: 'work', value: 'work1' }]);
     expect(rooms.state(code, laptop)).toMatchObject({
       answer: { id: 'work1' },
-      players: [{ total: 0 }, { total: 15 }],
+      players: [{ total: 0 }, { total: 14 }],
     });
   });
 
@@ -632,5 +628,97 @@ describe('the level', () => {
     expect(() => rooms.setLevel(code, laptop, 'toString')).toThrow('not_found');
     expect(() => rooms.create('other')).toThrow('not_found');
     expect(levels()).toEqual(['easy', 'easy']);
+  });
+});
+
+describe('hints', () => {
+  let code, laptop, phone;
+  const hint = (field, round = 1) => rooms.hint(code, phone, round, field);
+  const guess = (before, field, value) =>
+    rooms.guess(code, phone, rooms.state(code, phone).round, before, [{ field, value }]);
+  const open = (drawPiece = draw) => {
+    rooms = createRooms({ now, draw: drawPiece, works });
+    const room = rooms.create();
+    code = room.code;
+    laptop = room.key;
+    phone = rooms.join(code, '').key;
+  };
+  beforeEach(() => {
+    open();
+    rooms.next(code, phone, 0);
+  });
+
+  test('the region costs 2 points, and no guess', () => {
+    expect(hint('region')).toMatchObject({
+      hints: [{ field: 'region', value: 'França', right: true }],
+      guesses: [],
+      points: -2,
+      total: -2,
+      answer: null,
+    });
+  });
+
+  test('the composer costs 4 points, with all that follows from it', () => {
+    expect(hint('composer')).toMatchObject({
+      hints: [{ field: 'composer', value: 'X', right: true }],
+      points: -4,
+      total: -4,
+    });
+    expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: -3 });
+    expect(guess(1, 'work', 'work1')).toMatchObject({ points: 9, total: 9, named: true });
+  });
+
+  test('a point from before the hint is kept', () => {
+    works.set('same genre', { ...works.get('unlike'), genre: 'Veu' });
+    expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: 1 });
+    expect(hint('composer')).toMatchObject({ points: 1 - 4, total: 1 - 4 });
+    works.delete('same genre');
+  });
+
+  test('both can be taken', () => {
+    hint('region');
+    works.set('same region', { ...works.get('unlike'), region: ['França'] });
+    expect(hint('composer')).toMatchObject({ points: -6, total: -6 });
+    works.delete('same region');
+  });
+
+  test('nothing is told, or paid, when it is already certain', () => {
+    const known = guess(0, 'composer', 'X');
+    expect(known.points).toBe(3);
+    expect(hint('composer')).toEqual(known);
+    expect(hint('region')).toEqual(known);
+  });
+
+  test('each one is given and paid for once', () => {
+    hint('region');
+    expect(hint('region')).toMatchObject({ hints: [{ field: 'region' }], points: -2 });
+  });
+
+  test('are only for this player and this round', () => {
+    const other = rooms.join(code, '').key;
+    hint('region');
+    expect(rooms.state(code, other)).toMatchObject({ hints: [], points: 0 });
+    expect(rooms.next(code, phone, 1)).toMatchObject({ hints: [], points: 0, total: -2 });
+    expect(hint('region', 1)).toMatchObject({ round: 2, hints: [] });
+    expect(hint('region', 2)).toMatchObject({ points: -2, total: -4 });
+  });
+
+  test('there are none when the round is over, or for other things', () => {
+    expect(() => hint('genre')).toThrow('not_found');
+    expect(() => hint('toString')).toThrow('not_found');
+    expect(() => rooms.hint(code, laptop, 1, 'region')).toThrow('wrong_key');
+    rooms.giveUp(code, phone, 1);
+    expect(hint('region')).toMatchObject({ hints: [], points: 0 });
+    open();
+    expect(() => hint('region', 0)).toThrow('not_found');
+  });
+
+  test('a work can have no region', () => {
+    const chant = { ...works.get('unlike'), id: 'chant', composer: 'Anònim', region: [] };
+    works.set('chant', chant);
+    open(() => ({ videos: ['v'], answer: chant }));
+    rooms.next(code, phone, 0);
+    expect(hint('region').hints).toEqual([{ field: 'region', value: null, right: true }]);
+    works.delete('chant');
   });
 });

@@ -13,24 +13,19 @@ test('the list has the best-known works first, and does not repeat what it can',
     level: id === 'b' ? 'hard' : 'easy',
     recordings: Array(count).fill({ answer }),
   });
-  const answer = (composer, ca, en, catalogue, period, genre, instruments, region) => ({
+  const answer = (composer, ca, en, catalogue, period, genre, region) => ({
     composer,
     title: { ca, en },
     catalogue,
     period,
     genre,
-    instruments,
     region,
   });
   expect(
     listTitles([
-      piece('a', 1, answer('X', 'Cant', 'Song', '', 'barroc', 'Veu', ['Veu', 'Orgue'], ['França'])),
-      piece('b', 3, answer('Y', 'Kyrie', 'Kyrie', 'Op. 1', 'medieval', 'Veu', ['Cor'], [])),
-      piece(
-        'c',
-        1,
-        answer('X', 'Missa', 'Mass', '', 'barroc', 'Coral', ['Orgue', 'Cor'], ['França']),
-      ),
+      piece('a', 1, answer('X', 'Cant', 'Song', '', 'barroc', 'Veu', ['França'])),
+      piece('b', 3, answer('Y', 'Kyrie', 'Kyrie', 'Op. 1', 'medieval', 'Veu', [])),
+      piece('c', 1, answer('X', 'Missa', 'Mass', '', 'barroc', 'Coral', ['França'])),
     ]),
   ).toEqual({
     composers: ['Y', 'X'],
@@ -38,11 +33,10 @@ test('the list has the best-known works first, and does not repeat what it can',
     levels: ['hard', 'easy'],
     periods: ['medieval', 'barroc'],
     genres: ['Veu', 'Coral'],
-    instruments: ['Cor', 'Veu', 'Orgue'],
     works: [
-      ['b', 0, 'Kyrie', '', 'Op. 1', 0, 0, [0], [], 0],
-      ['a', 1, 'Cant', 'Song', '', 1, 0, [1, 2], [0], 1],
-      ['c', 1, 'Missa', 'Mass', '', 1, 1, [2, 0], [0], 1],
+      ['b', 0, 'Kyrie', '', 'Op. 1', 0, 0, [], 0],
+      ['a', 1, 'Cant', 'Song', '', 1, 0, [0], 1],
+      ['c', 1, 'Missa', 'Mass', '', 1, 1, [0], 1],
     ],
   });
 });
@@ -58,7 +52,6 @@ test('the index has all that is known of each work', () => {
     region: ['Alemanya'],
     period: 'barroc',
     genre: 'Veu',
-    instruments: ['Orquestra', 'Veu', 'Cor'],
     words: expect.any(String),
   });
   expect(index.get('trio').title).toEqual({ ca: 'Trio', en: 'Trio' });
@@ -88,7 +81,7 @@ test.each([
 });
 
 test('accents, capitals and ß do not matter', () => {
-  const works = [['g', 0, 'Große Fuge', '', '', 0, 0, [], [], 0]];
+  const works = [['g', 0, 'Große Fuge', '', '', 0, 0, [], 0]];
   const german = createIndex({ ...LIST, composers: ['Händel'], works }, {});
   for (const typed of ['grosse', 'große', 'GROSSE', 'handel', 'Händel'])
     expect(findWorks(german.values(), typed, 'ca').found).toHaveLength(1);
@@ -109,7 +102,7 @@ test('works that differ in the catalogue number, or in the composer, do not look
     ['d', 0, 'Missa 1', '2'],
     ['e', 0, 'Missa ', '1|2'],
     ['f', 0, 'Missa ', '12'],
-  ].map(([id, c, title, catalogue]) => [id, c, title, '', catalogue, 0, 0, [], [], 0]);
+  ].map(([id, c, title, catalogue]) => [id, c, title, '', catalogue, 0, 0, [], 0]);
   const all = createIndex({ ...LIST, works }, {});
   const { found } = findWorks(all.values(), 'missa', 'ca');
   expect(found.map(({ id }) => id)).toEqual(['a', 'b', 'c', 'd', 'e', 'f']);

@@ -23,14 +23,20 @@ export function looksSame(a, b) {
 
 /**
  * A guess is a list of clues, each with a field and a value: a work, by its id, or a composer,
- * region, period, genre or instrument, by its Catalan name (a period, by its id). The region is
+ * region, period or genre, by its Catalan name (a period, by its id). The region is
  * where the composer was from.
  */
-export const FACTS = ['composer', 'region', 'period', 'genre', 'instruments']; // every field but the work
+export const FACTS = ['composer', 'region', 'period', 'genre']; // every field but the work
 
-/** Whether a clue is true of a work. works has all of them, by id */
-export const isTrue = (work, { field, value }, works) =>
-  field === 'work' ? looksSame(work, works.get(value)) : [work[field]].flat().includes(value);
+/**
+ * Whether a clue is true of a work. works has all of them, by id. Only a hint can have null, which
+ * means that the work has no value: chant, for example, has no region.
+ */
+export function isTrue(work, { field, value }, works) {
+  if (field === 'work') return looksSame(work, works.get(value));
+  const values = [work[field]].flat();
+  return value === null ? !values.length : values.includes(value);
+}
 
 /** The works of a level that fit what is known. Each clue also says if it was right */
 export const stillPossible = (works, clues, level) =>
@@ -53,12 +59,20 @@ export function valuesOf(works, field) {
 /** One for each fact, and those of the work on the first guess */
 export const MOST_POINTS = FACTS.length + pointsFor(1);
 
+/** What each hint costs */
+export const HINTS = { region: 2, composer: 4 };
+
+/** The facts that all the works that are still possible share. The phone no longer asks for them */
+export const certainFacts = (possible) =>
+  FACTS.filter((field) => !valuesOf(possible, field).open.length);
+
 /**
  * The points of a round: one for each fact that is certain, even if the work is never named, and
- * those of the work. A fact is certain when all the works that are still possible share it,
- * and the phone no longer asks for it then. Whoever names the work knows everything about it.
+ * those of the work. Whoever names the work knows everything about it. Until then, there are none
+ * for the facts that were given by a hint.
  */
-export function pointsOf(possible, guesses, named) {
-  if (named) return FACTS.length + pointsFor(guesses);
-  return FACTS.filter((field) => !valuesOf(possible, field).open.length).length;
+export function pointsOf({ possible, guesses, named, hints, given }) {
+  const cost = hints.reduce((sum, { field }) => sum + HINTS[field], 0);
+  if (named) return FACTS.length + pointsFor(guesses.length) - cost;
+  return certainFacts(possible).filter((field) => !given.has(field)).length - cost;
 }

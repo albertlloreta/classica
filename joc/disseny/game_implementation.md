@@ -53,7 +53,8 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 | `POST /api/rooms/:code/next/:round` | Phone | Start, or go on to the next piece |
 | `POST /api/rooms/:code/replay/:round` | Phone | Play the piece from the beginning |
 | `POST /api/rooms/:code/give_up/:round` | Phone | End this player's round. The points so far are kept |
-| `POST /api/rooms/:code/guess/:round/:before?…` | Phone | Guess, with the clues in the query, such as `composer=…&instruments=…&work=…`. `:before` is how many guesses there were already |
+| `POST /api/rooms/:code/hint/:round/:field` | Phone | Ask for a hint: `region` or `composer` |
+| `POST /api/rooms/:code/guess/:round/:before?…` | Phone | Guess, with the clues in the query, such as `composer=…&genre=…&work=…`. `:before` is how many guesses there were already |
 | `POST /api/rooms/:code/screen/:status?page=…` | Laptop | Report `silent`, `ready`, `playing`, `muted`, `hidden` or `failed` |
 | `GET /api/network` | Laptop | The computer's address in the local network, when its page was opened as `localhost`. The QR code needs one that a phone can reach |
 | `GET /api/titles` | Phone | Titles in both languages, for the search, with the most recorded works first. Browsers keep it |
@@ -102,7 +103,7 @@ Rooms are kept in memory. A restart ends games in progress, and only one web pro
 
 ## 6. The phone
 
-- Gets every work's composer, period, genre and instruments from `/api/titles`, to work out which are still possible. Asking for them says nothing about the answer.
+- Gets every work's composer, region, period and genre from `/api/titles`, to work out which are still possible. Asking for them says nothing about the answer.
 - **Search:** ignores accents and case, every word must match, and looks in titles and composers in both languages and in catalogue numbers. Words can be incomplete, but not numbers. Up to 8 results are shown, in the phone's language, with the most recorded works first.
 - **Narrowing:** a work stays possible if every clue so far is as right or wrong for it as it was for the answer (`stillPossible` in `web/shared/rules.js`). The server checks guesses with the same function, `isTrue`, so the right work can't be ruled out. What all the possible works share is shown as known, and what none has is no longer offered.
 - Keeps its key in `localStorage`, so a reload returns to the same round. The guesses and the score are on the server, so they aren't lost either.

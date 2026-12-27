@@ -17,12 +17,9 @@ const joined = (...texts) => ` ${words(texts.join(' ')).join(' ')} `;
  * The works by their id, ready to search, from the server's list (server/titles.js) and the
  * English names of the composers
  */
-export function createIndex(
-  { composers, regions, levels, periods, genres, instruments, works },
-  english,
-) {
+export function createIndex({ composers, regions, levels, periods, genres, works }, english) {
   return new Map(
-    works.map(([id, c, ca, en, catalogue, period, genre, played, from, level]) => {
+    works.map(([id, c, ca, en, catalogue, period, genre, from, level]) => {
       const composer = composers[c];
       return [
         id,
@@ -35,7 +32,6 @@ export function createIndex(
           region: from.map((i) => regions[i]),
           period: periods[period],
           genre: genres[genre],
-          instruments: played.map((i) => instruments[i]),
           words: joined(ca, en, catalogue, composer, english[composer]),
         },
       ];

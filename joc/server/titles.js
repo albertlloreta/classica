@@ -9,7 +9,6 @@ export function listTitles(pieces) {
     levels: [],
     periods: [],
     genres: [],
-    instruments: [],
   };
   /** The position of a name in its list, where it is added if it is new */
   const place = (list) => (name) => {
@@ -26,7 +25,6 @@ export function listTitles(pieces) {
       answer.catalogue,
       place(lists.periods)(answer.period),
       place(lists.genres)(answer.genre),
-      answer.instruments.map(place(lists.instruments)),
       answer.region.map(place(lists.regions)),
       place(lists.levels)(level),
     ]);

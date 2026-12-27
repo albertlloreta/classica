@@ -146,20 +146,16 @@
 #nivells span {
   color: var(--suau);
 }
-.jc-triat {
-  font-weight: 600;
-}
-.jc-caselles {
+.jc-ajudes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 4px 12px;
+  justify-items: start;
   margin-top: 8px;
 }
-.jc-caselles label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 40px;
+.jc-ajudes button {
+  text-align: left;
+}
+.jc-triat {
+  font-weight: 600;
 }
 .jc-intents details {
   margin-bottom: 16px;

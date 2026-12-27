@@ -55,14 +55,26 @@ The site is in Catalan first, with a full English version. The game follows the 
 
 - The piece plays from the beginning, and starts again if it ends. There is no time limit.
 - Each player has **10 guesses**.
-- A guess can include a composer, the region the composer was from, a period, instruments, a genre and a work. All are optional, but an empty guess can't be sent.
+- A guess can include a composer, the region the composer was from, a period, a genre and a work. All are optional, but an empty guess can't be sent.
 - Every guess counts, even if part of it is right.
 - Naming the work on guess *n* scores **11 − *n*** points: 10 on the first guess, 1 on the tenth.
-- The composer, the region, the period, the genre and the full set of instruments score **1 point each** as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named.
-- Naming the work also gives those 5 points, so a piece is worth 15 at most, and a game 150.
+- The composer, the region, the period and the genre score **1 point each** as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named.
+- Naming the work also gives those 4 points, so a piece is worth 14 at most, and a game 140.
 - Giving up, or using all 10 guesses, scores nothing for the work, and keeps the other points.
 
 When a player's round is over, their phone shows the answer: composer with dates, region and period, title and catalogue number, movement, genre, instruments, performers, label and year.
+
+### Hints
+
+| Hint | Cost |
+|---|---|
+| Where the composer was from | 2 points |
+| The composer | 4 points |
+
+- A hint doesn't use up a guess, and only the player who asked for it sees it.
+- It costs exactly that. What it reveals gives no points of its own, until the work is named: then all the usual points count, less the cost of the hints.
+- The composer also settles the region and the period, so there is no region hint after it.
+- A player can take a hint without having enough points. The score can go below 0.
 
 ### After a wrong guess
 
@@ -71,7 +83,9 @@ When a player's round is over, their phone shows the answer: composer with dates
 - **Every field** then offers only values that fit what has been confirmed. Confirming *Barroc* leaves only Baroque composers, for example.
 - **A counter** shows how many works are still possible.
 
-Instruments are checked one by one. Confirming the composer also confirms the region and the period.
+Players don't guess the instruments: the panel took up too much space on a phone. The answer still shows them.
+
+Confirming the composer also confirms the region and the period.
 
 The region is one of the archive's 13, such as "Alemanya" / "Germany" or "Illes Britàniques" / "British Isles". It is where the composer was from, not where they worked: Handel is from Germany and Lully from Italy. Gregorian chant and two other anonymous works have none.
 

@@ -54,9 +54,9 @@ const TEXTS = {
     hints: 'No la saps?',
     region: 'Alemanya',
     first: 'Intent 1 de 10',
-    score: 'Obra 1 de 10 · Punts: 13',
+    score: 'Obra 1 de 10 · Punts: 12',
     second: 'Intent 2 de 10',
-    won: "L'has encertada! Punts: 13",
+    won: "L'has encertada! Punts: 12",
     gone: 'Aquesta vegada no. La resposta era:',
     lost: "S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.",
     notFound: 'No hi ha cap partida amb aquest codi.',
@@ -90,9 +90,9 @@ const TEXTS = {
     hints: "Don't know it?",
     region: 'Americas',
     first: 'Guess 1 of 10',
-    score: 'Piece 1 of 10 · Points: 13',
+    score: 'Piece 1 of 10 · Points: 12',
     second: 'Guess 2 of 10',
-    won: 'You got it! Points: 13',
+    won: 'You got it! Points: 12',
     gone: 'Not this time. The answer was:',
     lost: 'Lost contact with the computer. Check that its page is open.',
     notFound: 'There is no game with this code.',
@@ -423,4 +423,18 @@ test('the laptop chooses the level, and remembers it', async ({ browser }) => {
   await laptop.reload();
   await expect(laptop.getByRole('radio', { name: 'Mitjà' })).toBeChecked();
   await expect(phone.locator('#nivell')).toHaveText('Difficulty: Hard');
+});
+
+test('a hint costs points and narrows the choices', async ({ browser }) => {
+  const { page: laptop, code } = await openLaptop(browser, 'ca');
+  const phone = await openPhone(browser, 'en', `#${code}`);
+  await laptop.getByRole('button', { name: TEXTS.ca.turnOn }).click();
+  await phone.getByRole('button', { name: TEXTS.en.start, exact: true }).click();
+  await expect(phone.locator('#possibles')).toHaveText(`Possible pieces: ${easy.length}`);
+  await phone.getByRole('button', { name: 'Hint: the composer (−4 points)' }).click();
+  await expect(phone.locator('#marcador')).toHaveText('Piece 1 of 10 · Points: -4');
+  await expect(phone.locator('#anteriors li')).toHaveText(/^Hint: .+ \(−4 points\)$/);
+  await expect(phone.locator('#possibles')).not.toHaveText(`Possible pieces: ${easy.length}`);
+  await expect(phone.locator('#intent')).toHaveText(TEXTS.en.first);
+  await expect(phone.getByRole('button', { name: /^Hint/ })).toHaveCount(0);
 });

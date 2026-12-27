@@ -5,14 +5,13 @@ export const LIST = {
   levels: ['easy', 'hard'],
   periods: ['tarda', 'barroc', 'medieval'],
   genres: ['Simfonia', 'Veu', 'Cambra'],
-  instruments: ['Orquestra', 'Veu', 'Violí', 'Cor'],
   works: [
-    ['t5', 0, 'Simfonia núm. 5', 'Symphony No. 5', 'Op. 64', 0, 0, [0], [0], 0],
-    ['t51', 0, 'Simfonia núm. 51', 'Symphony No. 51', '', 0, 0, [0], [0], 0],
-    ['missa', 1, 'Missa', 'Mass', 'BWV 232', 1, 1, [0, 1, 3], [1], 0],
-    ['trio', 1, 'Trio', '', '', 1, 2, [2], [1], 0],
-    ['cant', 2, 'Cant de la Sibil·la', 'Song of the Sibyl', '', 2, 1, [1], [], 0],
-    ['cant2', 2, 'Cant de la Sibil·la', 'Another song', '', 2, 1, [1], [], 0],
+    ['t5', 0, 'Simfonia núm. 5', 'Symphony No. 5', 'Op. 64', 0, 0, [0], 0],
+    ['t51', 0, 'Simfonia núm. 51', 'Symphony No. 51', '', 0, 0, [0], 0],
+    ['missa', 1, 'Missa', 'Mass', 'BWV 232', 1, 1, [1], 0],
+    ['trio', 1, 'Trio', '', '', 1, 2, [1], 0],
+    ['cant', 2, 'Cant de la Sibil·la', 'Song of the Sibyl', '', 2, 1, [], 0],
+    ['cant2', 2, 'Cant de la Sibil·la', 'Another song', '', 2, 1, [], 0],
   ],
 };
 export const ENGLISH = { Txaikovski: 'Tchaikovsky' };

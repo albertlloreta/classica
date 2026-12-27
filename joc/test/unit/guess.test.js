@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createGuess } from '../../web/guess.js';
 import { ENGLISH, LIST } from '../list.js';
 import { fakeServer, openPage, t, text, visible } from '../pages.js';
@@ -21,12 +21,8 @@ const select = (id, value) => {
   byId(id).value = value;
   byId(id).dispatchEvent(new Event('change', { bubbles: true }));
 };
-const instruments = () => [...document.querySelectorAll('#instruments label')];
-const check = (name) =>
-  instruments()
-    .find((label) => label.textContent === `t(${name})`)
-    .click();
 const clue = (field, value, right) => ({ field, value, right });
+const state = (round, guesses, more) => ({ round, guesses, hints: [], level: 'easy', ...more });
 
 beforeEach(() => {
   openPage('jugar/index.html');
@@ -39,18 +35,18 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 async function start(lang = 'ca', guesses = []) {
   form = createGuess({ t, lang, english: ENGLISH, onSend });
-  await form.show(1, guesses, 'easy');
-  form.show(1, guesses, 'easy');
+  await form.show(state(1, guesses));
+  form.show(state(1, guesses));
 }
 
 test('gets the list of works once, and says that it is loading', async () => {
   form = createGuess({ t, lang: 'ca', english: ENGLISH, onSend });
-  const loaded = form.show(1, [], 'easy');
-  form.show(1, [], 'easy');
+  const loaded = form.show(state(1, []));
+  form.show(state(1, []));
   expect(visible('carregant')).toBe(true);
   expect(visible('formulari')).toBe(false);
   await loaded;
-  form.show(1, [], 'easy');
+  form.show(state(1, []));
   expect(visible('carregant')).toBe(false);
   expect(visible('formulari')).toBe(true);
   expect(requests).toHaveLength(1);
@@ -59,12 +55,12 @@ test('gets the list of works once, and says that it is loading', async () => {
 test('tries again if the list does not arrive', async () => {
   answers['GET titles'] = 'no_connection';
   form = createGuess({ t, lang: 'ca', english: ENGLISH, onSend });
-  await form.show(1, [], 'easy');
-  form.show(1, [], 'easy');
+  await form.show(state(1, []));
+  form.show(state(1, []));
   expect(visible('formulari')).toBe(false);
   answers['GET titles'] = LIST;
   await vi.waitFor(async () => {
-    await form.show(1, [], 'easy');
+    await form.show(state(1, []));
     expect(visible('formulari')).toBe(true);
   });
 });
@@ -85,29 +81,19 @@ test('starts with everything possible', async () => {
   expect(options('genere')).toEqual(['t(No ho sé)', 't(Cambra)', 't(Simfonia)', 't(Veu)']);
   expect(options('regio')).toEqual(['t(No ho sé)', 't(Alemanya)', 't(Polònia, Ucraïna i Rússia)']);
   expect(byId('epoca').value).toBe('');
-  expect(instruments().map((label) => label.textContent)).toEqual([
-    't(Cor)',
-    't(Orquestra)',
-    't(Veu)',
-    't(Violí)',
-  ]);
-  for (const field of ['compositor', 'regio', 'epoca', 'genere', 'instruments'])
+  for (const field of ['compositor', 'regio', 'epoca', 'genere'])
     expect(visible(`${field}-camp`)).toBe(true);
   expect(byId('endevina').disabled).toBe(true);
 });
 
 test('sorts the choices by their name in the language of the phone', async () => {
   const names = {
-    Cor: 'Zither',
-    Violí: 'Óboe',
-    Orquestra: 'oud',
     Cambra: 'Zarzuela',
     Alemanya: 'Zembla',
   };
   form = createGuess({ t: (text) => names[text] ?? text, lang: 'en', english: {}, onSend });
-  await form.show(1, [], 'easy');
-  form.show(1, [], 'easy');
-  expect(instruments().map((label) => label.textContent)).toEqual(['Óboe', 'oud', 'Veu', 'Zither']);
+  await form.show(state(1, []));
+  form.show(state(1, []));
   expect(options('genere').slice(1)).toEqual(['Simfonia', 'Veu', 'Zarzuela']);
   expect(options('regio').slice(1)).toEqual(['Polònia, Ucraïna i Rússia', 'Zembla']);
 });
@@ -125,8 +111,6 @@ test('sends all that is filled in', async () => {
   select('regio', 'Alemanya');
   select('epoca', 'barroc');
   select('genere', 'Veu');
-  check('Violí');
-  check('Cor');
   byId('endevina').click();
   expect(onSend).toHaveBeenCalledTimes(1);
   const [path, query] = onSend.mock.calls[0][0].split('?');
@@ -137,16 +121,14 @@ test('sends all that is filled in', async () => {
     ['region', 'Alemanya'],
     ['period', 'barroc'],
     ['genre', 'Veu'],
-    ['instruments', 'Cor'],
-    ['instruments', 'Violí'],
   ]);
 });
 
 test('one clue is enough, but an empty guess cannot be sent', async () => {
   await start();
-  check('Cor');
+  select('genere', 'Veu');
   expect(byId('endevina').disabled).toBe(false);
-  check('Cor');
+  select('genere', '');
   expect(byId('endevina').disabled).toBe(true);
   select('epoca', 'barroc');
   expect(byId('endevina').disabled).toBe(false);
@@ -156,7 +138,7 @@ test('one clue is enough, but an empty guess cannot be sent', async () => {
 
 test('offers only what is still possible after a guess', async () => {
   await start('ca', [
-    [clue('composer', 'Txaikovski', false), clue('instruments', 'Veu', true)],
+    [clue('composer', 'Txaikovski', false), clue('genre', 'Veu', true)],
     [clue('work', 'missa', false)],
     [clue('period', 'medieval', true)],
   ]);
@@ -167,8 +149,8 @@ test('offers only what is still possible after a guess', async () => {
     't(Encertat: {0}|t(Edat mitjana))',
   ]);
   expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
-  expect(text('sabut')).toBe('t(Ja saps: {0}|t(Anònim), t(Edat mitjana), t(Veu), t(Veu))');
-  for (const field of ['compositor', 'regio', 'epoca', 'genere', 'instruments'])
+  expect(text('sabut')).toBe('t(Ja saps: {0}|t(Anònim), t(Edat mitjana), t(Veu))');
+  for (const field of ['compositor', 'regio', 'epoca', 'genere'])
     expect(visible(`${field}-camp`)).toBe(false);
   type('obra', 'missa');
   expect(results('obra')).toEqual([]);
@@ -186,17 +168,7 @@ test('several clues of a guess are listed together, and composers are narrowed',
 });
 
 test('names and numbers are in the language of the phone', async () => {
-  const works = Array.from({ length: 1234 }, (_, i) => [
-    `${i}`,
-    1,
-    'Obra',
-    'Work',
-    '',
-    0,
-    0,
-    [0],
-    [1],
-  ]);
+  const works = Array.from({ length: 1234 }, (_, i) => [`${i}`, 1, 'Obra', 'Work', '', 0, 0, [1]]);
   answers['GET titles'] = { ...LIST, works };
   await start('en');
   expect(text('possibles')).toBe('t(Obres possibles: {0}|1,234)');
@@ -209,18 +181,18 @@ test('keeps what is filled in until the guess has been counted', async () => {
   choose('obra', 'missa');
   choose('compositor', 'bach');
   select('epoca', 'barroc');
-  form.show(1, [], 'easy');
+  form.show(state(1, []));
   expect(byId('epoca').value).toBe('barroc');
   expect(text('obra-triat')).not.toBe('');
   byId('obra').focus();
-  form.show(1, [[clue('genre', 'Veu', true)]], 'easy');
+  form.show(state(1, [[clue('genre', 'Veu', true)]]));
   expect(byId('epoca').value).toBe('');
   expect(text('obra-triat')).toBe('');
   expect(text('compositor-triat')).toBe('');
   expect(byId('endevina').disabled).toBe(true);
   expect(document.activeElement).toBe(byId('obra'));
   select('epoca', 'barroc');
-  form.show(2, [], 'easy');
+  form.show(state(2, []));
   expect(byId('epoca').value).toBe('');
   byId('endevina').disabled = false;
   byId('endevina').click();
@@ -231,7 +203,7 @@ test('another game starts empty, even in the same round', async () => {
   await start();
   choose('obra', 'missa');
   form.forget();
-  form.show(1, [], 'easy');
+  form.show(state(1, []));
   expect(text('obra-triat')).toBe('');
 });
 
@@ -242,6 +214,50 @@ test('offers only the pieces of the level', async () => {
   expect(text('possibles')).toBe('t(Obres possibles: {0}|5)');
   type('obra', 'missa');
   expect(results('obra')).toEqual([]);
-  form.show(2, [], 'hard');
+  form.show(state(2, [], { level: 'hard' }));
   expect(text('possibles')).toBe('t(Obres possibles: {0}|6)');
+});
+
+describe('hints', () => {
+  const HINT = {
+    region: clue('region', 'Alemanya', true),
+    composer: clue('composer', 'Bach', true),
+  };
+
+  test('say what they cost, and are asked for in the round that is shown', async () => {
+    await start('ca', [[clue('genre', 'Cambra', false)]]);
+    expect(text('pista-region')).toBe("t(Pista: d'on era el compositor (−{0} punts)|2)");
+    expect(text('pista-composer')).toBe('t(Pista: el compositor (−{0} punts)|4)');
+    byId('pista-region').click();
+    form.show(state(12, []));
+    byId('pista-composer').click();
+    expect(onSend.mock.calls).toEqual([['/hint/1/region'], ['/hint/12/composer']]);
+  });
+
+  test('narrow the choices without using a guess', async () => {
+    await start();
+    choose('obra', 'missa');
+    form.show(state(1, [], { hints: [HINT.region] }));
+    expect(text('intent')).toBe('t(Intent {0} de {1}|1|10)');
+    expect(text('anteriors')).toBe('t(Pista: {0} (−{1} punts)|t(Alemanya)|2)');
+    expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
+    expect(text('obra-triat')).toBe('');
+    choose('obra', 'trio');
+    byId('endevina').click();
+    expect(onSend).toHaveBeenLastCalledWith('/guess/1/0?work=trio');
+  });
+
+  test('are offered only for what is not known yet', async () => {
+    await start('ca', [[clue('period', 'medieval', false)]]);
+    expect([visible('pista-region'), visible('pista-composer')]).toEqual([true, true]);
+    form.show(state(2, [], { hints: [HINT.composer] }));
+    expect([visible('pista-region'), visible('pista-composer')]).toEqual([false, false]);
+  });
+
+  test('can say that the work has no region', async () => {
+    await start();
+    form.show(state(1, [], { hints: [clue('region', null, true)] }));
+    expect(text('anteriors')).toBe('t(Pista: {0} (−{1} punts)|t(Sense territori)|2)');
+    expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
+  });
 });

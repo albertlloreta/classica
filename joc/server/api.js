@@ -57,6 +57,8 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
       rooms.replay(code, keyOf(req), Number(value)),
     'POST rooms/:code/give_up/:value': (req, code, value) =>
       rooms.giveUp(code, keyOf(req), Number(value)),
+    'POST rooms/:code/hint/:value/:before': (req, code, value, field) =>
+      rooms.hint(code, keyOf(req), Number(value), field),
     'POST rooms/:code/guess/:value/:before': (req, code, value, before, query) =>
       rooms.guess(
         code,

@@ -71,18 +71,17 @@ test('orders and reports', () => {
   expect(ask('POST', `${room}/next/0`, phone).data).toMatchObject({ round: 1, screen: 'ready' });
   expect(ask('POST', `${room}/replay/1`, phone).data).toMatchObject({ round: 1, answer: null });
   expect(ask('GET', room, laptop).data).toMatchObject({ play: 2, videos: ['v'] });
-  const first = `${room}/guess/1/0?composer=Y&instruments=i&instruments=j`;
+  const first = `${room}/guess/1/0?composer=Y&genre=g`;
   expect(ask('POST', first, phone).data).toMatchObject({
     guesses: [
       [
         { field: 'composer', value: 'Y', right: false },
-        { field: 'instruments', value: 'i', right: true },
-        { field: 'instruments', value: 'j', right: true },
+        { field: 'genre', value: 'g', right: true },
       ],
     ],
   });
   expect(ask('POST', `${room}/guess/1/1?work=w`, phone).data).toMatchObject({
-    points: 14,
+    points: 13,
     answer: WORK,
   });
   ask('POST', `${room}/next/1`, phone);
@@ -186,4 +185,14 @@ test('the laptop chooses the level', () => {
   expect(ask('POST', `${room}/level/medium`, laptop)).toEqual({ status: 200, data: {} });
   expect(ask('GET', room, laptop).data.level).toBe('medium');
   expect(ask('POST', '/rooms?level=other')).toEqual(error(404, 'not_found'));
+});
+
+test('hints', () => {
+  const room = `/rooms/${ask('POST', '/rooms').data.code}`;
+  const phone = ask('POST', `${room}/players`).data;
+  ask('POST', `${room}/next/0`, phone);
+  const { status, data } = ask('POST', `${room}/hint/1/composer`, phone);
+  expect(status).toBe(200);
+  expect(data.hints).toEqual([{ field: 'composer', value: 'X', right: true }]);
+  expect(ask('POST', `${room}/hint/1/genre`, phone)).toEqual(error(404, 'not_found'));
 });
