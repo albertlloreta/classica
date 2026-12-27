@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test } from 'vitest';
-import { createRooms, LIMITS } from '../../server/rooms.js';
+import { createRooms, LIMITS, MOST_FAILURES } from '../../server/rooms.js';
 import { LETTERS } from '../../web/shared/code.js';
 
 const HOUR = 60 * 60 * 1000;
@@ -13,7 +13,7 @@ const work = (n, title = n) => ({
   instruments: n === 1 ? ['Veu', 'Cor'] : ['Orgue'],
   title: { ca: `Obra ${title}`, en: `Work ${title}` },
 });
-const PIECES = [1, 2, 3].map((n) => ({ videos: [`video${n}`], answer: work(n) }));
+const PIECES = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ videos: [`video${n}`], answer: work(n) }));
 // twin looks like the first piece
 const works = new Map([['twin', work('twin', 1)]]);
 for (let n = 1; n <= 20; n++) works.set(`work${n}`, work(n));
@@ -174,6 +174,7 @@ describe('playing', () => {
       points: 0,
       number: 1,
       laptop: true,
+      failures: 0,
     });
     expect(rooms.giveUp(code, phone, 0).answer).toBeNull();
     expect(() => guess('work1', 0)).toThrow('not_found');
@@ -188,6 +189,7 @@ describe('playing', () => {
       points: 0,
       number: 1,
       laptop: true,
+      failures: 0,
     });
     expect(rooms.state(code, laptop)).toMatchObject({
       round: 1,
@@ -343,8 +345,56 @@ describe('playing', () => {
   test('phones see what the laptop says that it is doing', () => {
     expect(rooms.report(code, laptop, 'playing')).toEqual({});
     expect(rooms.state(code, phone).screen).toBe('playing');
+    expect(rooms.state(code, laptop)).toMatchObject({ round: 0, screen: 'playing' });
     expect(() => rooms.report(code, phone, 'failed')).toThrow('wrong_key');
     expect(() => rooms.report(code, laptop, 'other')).toThrow('not_found');
     expect(rooms.state(code, phone).screen).toBe('playing');
+  });
+});
+
+describe('pieces that the laptop cannot play', () => {
+  let code, laptop, phone;
+  beforeEach(() => {
+    const room = rooms.create();
+    code = room.code;
+    laptop = room.key;
+    phone = rooms.join(code).key;
+    rooms.next(code, phone, 0);
+  });
+  const fail = () => {
+    rooms.report(code, laptop, 'failed');
+    return rooms.state(code, phone);
+  };
+
+  test('are skipped, without using up a guess', () => {
+    rooms.guess(code, phone, 1, 0, [{ field: 'work', value: 'work2' }]);
+    expect(fail()).toMatchObject({ round: 2, failures: 1, screen: 'ready', guesses: [] });
+    expect(rooms.state(code, laptop)).toMatchObject({ play: 2, videos: ['video2'] });
+  });
+
+  test('stop the game after several in a row, until a phone goes on', () => {
+    expect(MOST_FAILURES).toBe(5);
+    for (let n = 1; n < MOST_FAILURES; n++) expect(fail().round).toBe(n + 1);
+    expect(fail()).toMatchObject({ round: 5, failures: 5, screen: 'failed' });
+    expect(rooms.next(code, phone, 5)).toMatchObject({ round: 6, failures: 0 });
+    expect(fail()).toMatchObject({ round: 7, failures: 1 });
+  });
+
+  test('are counted again from the start once one plays', () => {
+    fail();
+    rooms.report(code, laptop, 'ready');
+    expect(rooms.state(code, phone).failures).toBe(1);
+    rooms.report(code, laptop, 'playing');
+    expect(rooms.state(code, phone).failures).toBe(0);
+  });
+
+  test('do not take away an answer that everyone is looking at', () => {
+    const second = rooms.join(code).key;
+    rooms.giveUp(code, phone, 1);
+    rooms.giveUp(code, second, 1);
+    expect(fail()).toMatchObject({ round: 1, screen: 'failed', answer: { id: 'work1' } });
+    rooms.next(code, phone, 1);
+    rooms.giveUp(code, phone, 2);
+    expect(fail()).toMatchObject({ round: 3, answer: null });
   });
 });

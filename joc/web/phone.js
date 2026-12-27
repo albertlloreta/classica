@@ -4,7 +4,7 @@ import { call, ENDED, every } from './call.js';
 import { createGuess } from './guess.js';
 import { message } from './messages.js';
 import { tidy } from './shared/code.js';
-import { FAILED, PLAYING, SILENT } from './shared/screens.js';
+import { FAILED, HIDDEN, MUTED, PLAYING, SILENT } from './shared/screens.js';
 import { forget, load, save } from './store.js';
 
 const STORED = 'joc.mobil';
@@ -29,15 +29,22 @@ export function startPhone({ t, lang, english }) {
     showAnswer(element('resposta'), null);
   }
 
-  function laptopText({ laptop, screen, round, answer, points }) {
+  function laptopText({ laptop, screen, round, answer, points, failures }) {
     if (!laptop)
       return t("S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.");
     if (screen === SILENT) return t("Clica «Activa el so» a l'ordinador.");
+    if (screen === HIDDEN)
+      return t("La pàgina del joc no es veu a l'ordinador. Posa-la davant de les altres.");
     if (!round) return t("L'ordinador està a punt.");
-    if (screen === FAILED) return t('Aquesta obra no es pot reproduir. Passa a la següent.');
     if (points) return t("L'has encertada! Punts: {0}", points);
     if (answer) return t('Aquesta vegada no. La resposta era:');
     if (screen === PLAYING) return t('Sona una obra. Quina és?');
+    if (screen === MUTED) return t("El vídeo de l'ordinador no té el so activat.");
+    if (screen === FAILED)
+      return t(
+        "L'ordinador no ha pogut reproduir les últimes obres. Comprova'n la connexió i passa a la següent.",
+      );
+    if (failures) return t("Aquella obra no es pot reproduir aquí. N'hi ha una altra en camí.");
     return t("L'obra encara no sona. Si no comença, clica el vídeo de l'ordinador.");
   }
 

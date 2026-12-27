@@ -49,8 +49,13 @@ Object.assign(EN, {
   "L'obra encara no sona. Si no comença, clica el vídeo de l'ordinador.":
     "The piece isn't playing yet. If it doesn't start, click the video on the computer.",
   'Sona una obra. Quina és?': 'A piece is playing. What is it?',
-  'Aquesta obra no es pot reproduir. Passa a la següent.':
-    "This piece can't be played. Go on to the next one.",
+  "La pàgina del joc no es veu a l'ordinador. Posa-la davant de les altres.":
+    "The game's page can't be seen on the computer. Bring it to the front.",
+  "El vídeo de l'ordinador no té el so activat.": "The computer's video is muted.",
+  "L'ordinador no ha pogut reproduir les últimes obres. Comprova'n la connexió i passa a la següent.":
+    "The computer couldn't play the last few pieces. Check its connection, and go on to the next one.",
+  "Aquella obra no es pot reproduir aquí. N'hi ha una altra en camí.":
+    "That piece can't be played here. Another one is on its way.",
   "Busca l'obra: títol, compositor o número de catàleg":
     'Search for the piece: title, composer or catalogue number',
   Obres: 'Pieces',

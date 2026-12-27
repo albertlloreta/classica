@@ -14,6 +14,7 @@ const state = (more) => ({
   answer: null,
   guesses: [],
   points: 0,
+  failures: 0,
   ...more,
 });
 const NOT_FOUND = 't(No hi ha cap partida amb aquest codi.)';
@@ -246,13 +247,21 @@ describe('the orders', () => {
     [{ screen: 'silent', round: 1 }, /Activa el so/, []],
     [{ laptop: false, round: 1 }, /perdut el contacte/, []],
     [{}, /està a punt/, ['comenca']],
+    [{ screen: 'hidden' }, /no es veu a l'ordinador/, ['comenca']],
+    [{ screen: 'muted', round: 1 }, /no té el so activat/, ['rendicio', 'torna', 'seguent']],
+    [{ failures: 1, round: 2 }, /una altra en camí/, ['rendicio', 'torna', 'seguent']],
+    [
+      { failures: 1, round: 2, screen: 'playing' },
+      /Sona una obra/,
+      ['rendicio', 'torna', 'seguent'],
+    ],
     [{ screen: 'failed' }, /està a punt/, ['comenca']],
     [{ round: 1 }, /encara no sona/, ['rendicio', 'torna', 'seguent']],
     [{ round: 1, screen: 'playing' }, /Sona una obra/, ['rendicio', 'torna', 'seguent']],
-    [{ round: 1, screen: 'failed' }, /no es pot reproduir/, ['rendicio', 'torna', 'seguent']],
+    [{ round: 1, screen: 'failed' }, /no ha pogut reproduir/, ['rendicio', 'torna', 'seguent']],
     [{ round: 1, screen: 'playing', answer: ANSWER }, /Aquesta vegada no/, ['torna', 'seguent']],
     [{ round: 1, answer: ANSWER, points: 9 }, /encertada! Punts: \{0\}\|9/, ['torna', 'seguent']],
-    [{ round: 1, screen: 'failed', answer: ANSWER }, /no es pot reproduir/, ['torna', 'seguent']],
+    [{ round: 1, screen: 'failed', answer: ANSWER }, /Aquesta vegada no/, ['torna', 'seguent']],
   ])('with %j', async (more, says, expected) => {
     await shows(more);
     expect(text('ordinador')).toMatch(says);

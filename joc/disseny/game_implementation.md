@@ -50,7 +50,7 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 | `POST /api/rooms/:code/replay/:round` | Phone | Play the piece from the beginning |
 | `POST /api/rooms/:code/give_up/:round` | Phone | End this player's round without points |
 | `POST /api/rooms/:code/guess/:round/:before?…` | Phone | Guess, with the clues in the query, such as `composer=…&instruments=…&work=…`. `:before` is how many guesses there were already |
-| `POST /api/rooms/:code/screen/:status` | Laptop | Report `silent`, `ready`, `playing` or `failed` |
+| `POST /api/rooms/:code/screen/:status` | Laptop | Report `silent`, `ready`, `playing`, `muted`, `hidden` or `failed` |
 | `GET /api/network` | Laptop | The computer's address in the local network, when its page was opened as `localhost`. The QR code needs one that a phone can reach |
 | `GET /api/titles` | Phone | Titles in both languages, for the search, with the most recorded works first. Browsers keep it |
 
@@ -87,7 +87,9 @@ Rooms are kept in memory. A restart ends games in progress, and only one web pro
 - The player is near the top of the page, so that more than half of it is seen on a small laptop.
 - Keep the page in front and the screen awake (the browser's Wake Lock, where available). YouTube requires the player to be visible when a piece starts automatically.
 - Hide our own text about the piece until the round is over. This helps against glances, but the video still shows the cover.
-- When a video fails (`onError`), report it. The server sends another piece without using up a guess, and stops after several failures in a row with a message on the phone.
+- When a part can't be played (`onError`), the player goes on with the others. If the piece has none left, the laptop reports `failed` and the server starts another one, without using up a guess. After 5 pieces in a row it stops, and the phone says so.
+- The laptop remembers for 30 days the videos that are gone or not allowed, and doesn't try them again. Other errors may be passing ones, so they aren't remembered.
+- The phone also says when the laptop's page is hidden or its video is muted. The page can't know the computer's own volume.
 - If the laptop stops reporting, the phone says it has lost contact.
 
 ## 6. The phone

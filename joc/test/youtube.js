@@ -30,7 +30,9 @@ export function fakeYouTube() {
       events.onReady();
     },
     state: (data) => events.onStateChange({ data }),
-    fail: () => events.onError(),
+    fail: (data = 5) => events.onError({ data }),
+    muted: false,
+    volume: 50,
   };
   class Player {
     constructor(element, options) {
@@ -39,6 +41,12 @@ export function fakeYouTube() {
     }
     loadVideoById(video) {
       fake.played.push(video);
+    }
+    isMuted() {
+      return fake.muted;
+    }
+    getVolume() {
+      return fake.volume;
     }
     stopVideo() {
       fake.stopped += 1;

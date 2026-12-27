@@ -2,7 +2,7 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
 import { FACTS, GUESSES, isTrue, pointsFor } from '../web/shared/rules.js';
-import { SCREENS, SILENT } from '../web/shared/screens.js';
+import { FAILED, PLAYING, READY, SCREENS, SILENT } from '../web/shared/screens.js';
 
 export const LIMITS = {
   rooms: 500,
@@ -16,6 +16,7 @@ export class GameError extends Error {}
 
 const LAPTOP = 0; // players are 1, 2, 3…
 const MOST_CLUES = 20; // one of each field, and every instrument
+export const MOST_FAILURES = 5; // pieces in a row that the laptop can't play before it gives up
 const NO_PIECE = { videos: [], answer: null };
 
 const randomCode = () =>
@@ -71,7 +72,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
   function state(code, key) {
     const { room, device } = identify(code, key);
     const [laptop, ...players] = [...room.devices.values()];
-    const { round, screen } = room;
+    const { round, screen, failures } = room;
     const { videos, answer } = room.piece;
     if (device !== laptop) {
       const { number, guesses, points, over } = device;
@@ -80,6 +81,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         screen,
         number,
         laptop: inContact(laptop),
+        failures,
         guesses,
         points,
         answer: over ? answer : null,
@@ -108,6 +110,22 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       return state(code, key);
     };
 
+  function startRound(room) {
+    room.round += 1;
+    room.play += 1;
+    room.piece = draw(room.drawn);
+    for (const device of room.devices.values()) Object.assign(device, newRound());
+  }
+
+  /** The laptop can't play the piece: another one starts, unless it has already been guessed */
+  function skip(room) {
+    room.failures += 1;
+    const [, ...players] = room.devices.values();
+    if (room.failures === MOST_FAILURES || players.every(({ over }) => over)) return;
+    startRound(room);
+    room.screen = READY;
+  }
+
   return {
     create() {
       for (const [code, room] of rooms) if (isIdle(room)) rooms.delete(code);
@@ -119,6 +137,7 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
         joined: 0,
         screen: SILENT,
         round: 0, // 0 until the first piece
+        failures: 0, // pieces in a row that the laptop could not play
         play: 0, // changes whenever the laptop has to play from the beginning
         piece: NO_PIECE,
         drawn: new Set(), // works that have already been played
@@ -148,15 +167,15 @@ export function createRooms({ now, draw, works, limits = LIMITS, newCode = rando
       if (device.number !== LAPTOP) throw new GameError('wrong_key');
       if (!SCREENS.has(screen)) throw new GameError('not_found');
       room.screen = screen;
+      if (screen === PLAYING) room.failures = 0;
+      if (screen === FAILED) skip(room);
       return {};
     },
 
     /** Starts the first round, or goes on to the next one */
     next: command((room) => {
-      room.round += 1;
-      room.play += 1;
-      room.piece = draw(room.drawn);
-      for (const device of room.devices.values()) Object.assign(device, newRound());
+      room.failures = 0;
+      startRound(room);
     }),
 
     replay: command((room) => {

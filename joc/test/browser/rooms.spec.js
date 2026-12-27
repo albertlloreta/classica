@@ -35,7 +35,8 @@ const TEXTS = {
     turnOn: 'Activa el so',
     ready: "L'ordinador està a punt.",
     playing: 'Sona una obra. Quina és?',
-    failed: 'Aquesta obra no es pot reproduir. Passa a la següent.',
+    failed: /^L'ordinador no ha pogut reproduir/,
+    hidden: /^La pàgina del joc no es veu/,
     start: 'Comença',
     next: 'Següent',
     replay: 'Torna-la a posar',
@@ -64,7 +65,8 @@ const TEXTS = {
     turnOn: 'Turn on the sound',
     ready: 'The computer is ready.',
     playing: 'A piece is playing. What is it?',
-    failed: "This piece can't be played. Go on to the next one.",
+    failed: /^The computer couldn't play/,
+    hidden: /^The game's page can't be seen/,
     start: 'Start',
     next: 'Next',
     replay: 'Play it again',
@@ -96,9 +98,18 @@ function standIn() {
       }
       loadVideoById(video) {
         window.played.push(video);
-        setTimeout(() => window.youtube.onStateChange({ data: 1 }));
+        setTimeout(() => {
+          if (window.failing) window.youtube.onError({ data: 150 });
+          else window.youtube.onStateChange({ data: 1 });
+        });
       }
       stopVideo() {}
+      isMuted() {
+        return false;
+      }
+      getVolume() {
+        return 50;
+      }
     },
   };
   window.onYouTubeIframeAPIReady();
@@ -168,6 +179,7 @@ for (const [laptopLang, phoneLang] of [
   test(`the music, with a laptop in ${laptopLang} and a phone in ${phoneLang}`, async ({
     browser,
   }) => {
+    test.setTimeout(60_000);
     const { page: laptop, code } = await openLaptop(browser, laptopLang);
     await laptop.setViewportSize({ width: 1280, height: 650 }); // a small laptop
     const phone = await openPhone(browser, phoneLang, `#${code}`);
@@ -223,8 +235,23 @@ for (const [laptopLang, phoneLang] of [
     await expect.poll(async () => (await played()).length).toBe(3);
     expect((await played())[2]).not.toBe(first);
 
-    await laptop.evaluate(() => window.youtube.onError());
-    await says(onPhone.failed);
+    // Nobody has to look at the laptop when some pieces can't be played there
+    await laptop.evaluate(() => {
+      window.failing = true;
+    });
+    await press(onPhone.next);
+    // Five pieces, at a second or two each
+    await expect(phone.locator('#ordinador')).toHaveText(onPhone.failed, { timeout: 25_000 });
+    await laptop.evaluate(() => {
+      window.failing = false;
+    });
+    await press(onPhone.next);
+    await says(onPhone.playing);
+
+    await laptop.evaluate(() =>
+      Object.defineProperty(document, 'hidden', { configurable: true, value: true }),
+    );
+    await says(onPhone.hidden);
   });
 
   test(`a full round, with a laptop in ${laptopLang} and a phone in ${phoneLang}`, async ({

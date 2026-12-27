@@ -189,6 +189,7 @@ describe('the music', () => {
     await nextTurn();
     expect(youtube.played).toEqual(['a', 'a']);
     youtube.fail();
+    youtube.fail(); // both parts
     await nextTurn();
     expect(reports().at(-1)).toMatch(/failed$/);
   });
