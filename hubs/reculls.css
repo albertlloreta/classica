@@ -89,12 +89,12 @@
 .rc-mapa .tr .or{fill:var(--z);opacity:.7}
 
 .rc-mapa .tz{font:italic 500 30px var(--tit);letter-spacing:.03em;fill:color-mix(in srgb,var(--z) 70%,#000);paint-order:stroke;stroke:#e3e2de;stroke-width:6px;stroke-linejoin:round}
-.rc-mapa g:not(.tr) circle{fill:var(--fort,var(--tinta));stroke:#f6f4ef;stroke-width:2.5}
-.rc-mapa g:not(.tr) circle.aprox{fill:#f6f4ef;stroke:var(--fort,var(--tinta));stroke-width:3.5}
-.rc-mapa g:not(.tr) text{font:500 27px var(--txt);fill:var(--tinta);paint-order:stroke;stroke:#e3e2de;stroke-width:5px;stroke-linejoin:round}
+.rc-mapa g.pt circle{fill:var(--fort,var(--tinta));stroke:#f6f4ef;stroke-width:2.5}
+.rc-mapa g.pt circle.aprox{fill:#f6f4ef;stroke:var(--fort,var(--tinta));stroke-width:3.5}
+.rc-mapa g.pt text{font:500 27px var(--txt);fill:var(--tinta);paint-order:stroke;stroke:#e3e2de;stroke-width:5px;stroke-linejoin:round}
 .rc-mapa a{cursor:pointer}.rc-mapa .tr a:hover .tz{text-decoration:underline}
-.rc-ll{display:grid;gap:6px;margin:10px 0 0;font-size:13px;color:var(--suau)}.rc-ll div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.rc-ll b{font-weight:600;color:var(--tinta);min-width:84px}
+.rc-ll{display:grid;gap:6px;margin:10px 0 0;font-size:13px;color:var(--suau)}.rc-ll div{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}.rc-ll b{font-weight:600;color:var(--tinta)}
 .rc-ll span{display:inline-flex;align-items:center;gap:6px}.rc-ll i{display:inline-block;flex:none}
 .rc-ll .lp{width:9px;height:9px;border-radius:50%;background:var(--suau)}.rc-ll .lp.b{background:none;border:2px solid var(--suau);width:6px;height:6px}
 .rc-ll .lo{width:11px;height:11px;border-radius:50%;background:var(--z);opacity:.75}
-.rc-ll .lz{width:22px;height:12px;border:1.5px dashed color-mix(in srgb,var(--z) 70%,transparent);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--z) 45%,transparent) 0 1.5px,transparent 1.5px 5px)}
+.rc-ll .lz{width:22px;height:12px;border:1.5px dashed color-mix(in srgb,var(--z) 70%,transparent);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--z) 55%,transparent) 0 1.5px,transparent 1.5px 5px)}.rc-ll .lz.inv{background:repeating-linear-gradient(-45deg,color-mix(in srgb,var(--z) 55%,transparent) 0 1.5px,transparent 1.5px 5px)}
