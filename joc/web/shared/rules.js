@@ -1,5 +1,5 @@
 // The rules of the game, for the server and the phone
-import { isInGame } from './custom.js';
+import { asInGame, isInGame } from './custom.js';
 import { plain } from './titles.js';
 
 export const GUESSES = 10;
@@ -44,10 +44,10 @@ export function isTrue(work, { field, value }, works) {
 
 /** The works of a game (custom.js) that fit what is known. Each clue also says if it was right */
 export const stillPossible = (works, clues, game) =>
-  [...works.values()].filter(
-    (work) =>
-      isInGame(work, game) && clues.every((clue) => isTrue(work, clue, works) === clue.right),
-  );
+  [...works.values()]
+    .filter((work) => isInGame(work, game))
+    .map((work) => asInGame(work, game))
+    .filter((work) => clues.every((clue) => isTrue(work, clue, works) === clue.right));
 
 /** The values of a field in some works: those that all of them have, and those that only some do */
 export function valuesOf(works, field) {

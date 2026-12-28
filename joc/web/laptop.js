@@ -87,7 +87,7 @@ export async function startLaptop({ t, lang, english, page, reload }) {
   }
   const radio = (value) => document.querySelector(`[name='nivell'][value='${value}']`);
 
-  /** filter is only for custom games (shared/custom.js) */
+  /** filter is only for custom games (custom.js has what is in it) */
   async function choose(chosen, filter = {}) {
     save(LEVEL, chosen);
     const path = [`rooms/${room.code}/level/${chosen}`, toQuery(filter)].filter(Boolean).join('?');

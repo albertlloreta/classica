@@ -3,6 +3,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { LEVELS } from '../web/shared/levels.js';
+import { PERIODS } from '../web/shared/periods.js';
 
 export const GAME = path.resolve(import.meta.dirname, '..');
 
@@ -51,7 +53,12 @@ export function gameTexts() {
     readdirSync(web, { recursive: true })
       .filter((file) => file.endsWith(extension))
       .map((file) => readFileSync(path.join(web, file), 'utf8'));
-  return new Set([...read('.html').flatMap(pageTexts), ...read('.js').flatMap(codeTexts)]);
+  return new Set([
+    ...read('.html').flatMap(pageTexts),
+    ...read('.js').flatMap(codeTexts),
+    ...Object.values(LEVELS),
+    ...Object.values(PERIODS),
+  ]);
 }
 
 /** The site's own translation files that a page of the game loads, such as i18n/en-vocab.js */

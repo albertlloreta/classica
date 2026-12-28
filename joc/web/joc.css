@@ -167,6 +167,41 @@
   margin-bottom: 16px;
   font: 500 28px/1.2 var(--tit);
 }
+/* A checkbox that looks like a switch */
+.jc-interruptor {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 20px;
+  cursor: pointer;
+}
+.jc-interruptor input {
+  flex: none;
+  width: 44px;
+  height: 24px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--full);
+  appearance: none;
+  cursor: pointer;
+}
+.jc-interruptor input::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+.jc-interruptor input:checked {
+  background: var(--tinta);
+}
+.jc-interruptor input:checked::before {
+  margin-left: 20px;
+  background: var(--full);
+}
 .jc-grups {
   margin: 0;
   padding: 0;

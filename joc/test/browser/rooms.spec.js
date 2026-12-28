@@ -457,6 +457,17 @@ test('the laptop creates a custom game', async ({ browser }) => {
   await laptop.keyboard.press('Escape');
   await expect(laptop.getByRole('radio', { name: 'Easy' })).toBeChecked();
 
+  // The two Romantic periods as one, also on the phone
+  await custom.click();
+  await dialog.getByRole('switch').check();
+  await expect(count).toHaveText(text(() => true));
+  await expect(dialog.getByRole('checkbox', { name: 'Late Romantic' })).toHaveCount(1);
+  await dialog.getByRole('button', { name: 'Create Custom Game' }).click();
+  await expect(phone.locator('#nivell')).toHaveText('Dificultat: Personalitzat');
+  await custom.click();
+  await expect(dialog.getByRole('switch')).toBeChecked();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
   // The boxes, and a composer instead of them. It never covers the player
   await laptop.getByRole('button', { name: TEXTS.en.turnOn }).click();
   await expect(phone.locator('#ordinador')).toHaveText(TEXTS.ca.ready);

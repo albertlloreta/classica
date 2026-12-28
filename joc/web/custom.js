@@ -2,7 +2,7 @@
 import { call } from './call.js';
 import { createCombobox } from './combobox.js';
 import { message } from './messages.js';
-import { isInGame, NONE, valuesIn } from './shared/custom.js';
+import { asInGame, isInGame, NONE, periodIn, valuesIn } from './shared/custom.js';
 import { CUSTOM } from './shared/levels.js';
 import { PERIODS } from './shared/periods.js';
 import { PIECES } from './shared/rules.js';
@@ -10,11 +10,15 @@ import { createIndex, findComposers } from './shared/titles.js';
 
 const GROUPS = ['region', 'period', 'genre']; // those with checkboxes
 
-/** When the dialog closes, it calls onCreate with the filter (shared/custom.js), or onCancel */
+/**
+ * When the dialog closes, it calls onCreate with the choice, or onCancel. A choice is a filter
+ * (shared/custom.js), and has oneRomantic too, a list like the rest, if the switch is on.
+ */
 export function createCustom({ t, lang, english, onCreate, onCancel }) {
   const element = (id) => document.getElementById(id);
   const dialog = element('personalitzat');
   const status = element('personalitzat-obres');
+  const oneRomantic = element('un-romanticisme'); // the switch
   const number = new Intl.NumberFormat(lang);
   const boxes = (field) => [...element(`grup-${field}`).querySelectorAll('input')];
   let works = null;
@@ -33,7 +37,7 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
   }
 
   function update() {
-    const game = { level: CUSTOM, filter: filter() };
+    const game = { level: CUSTOM, filter: filter(), oneRomantic: oneRomantic.checked };
     const count = works.filter((work) => isInGame(work, game)).length;
     status.textContent = t('Obres que hi poden sortir: {0}', number.format(count));
     element('personalitzat-poques').hidden = count === 0 || count >= PIECES;
@@ -54,17 +58,28 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
     return t(field === 'period' ? PERIODS[value] : value);
   }
 
-  function addBoxes(field) {
-    const found = new Set(works.flatMap((work) => valuesIn(work, field)));
-    const byName = (a, b) =>
-      (a === NONE) - (b === NONE) || nameOf(field, a).localeCompare(nameOf(field, b), lang);
+  /** Shows the boxes of a group. Periods that are joined or split stay checked if they were */
+  function showBoxes(field) {
+    const game = { oneRomantic: oneRomantic.checked };
+    const joined = (value) => periodIn(value, { oneRomantic: true });
+    const checked = new Set(
+      boxes(field)
+        .filter((box) => box.checked)
+        .map(({ value }) => joined(value)),
+    );
+    const found = new Set(works.flatMap((work) => valuesIn(asInGame(work, game), field)));
+    const last = found.delete(NONE) ? [NONE] : [];
+    const byName = (a, b) => nameOf(field, a).localeCompare(nameOf(field, b), lang);
     const values =
       field === 'period'
         ? Object.keys(PERIODS).filter((period) => found.has(period))
-        : [...found].sort(byName);
-    element(`grup-${field}`).append(
+        : [...found].sort(byName).concat(last);
+    const group = element(`grup-${field}`);
+    group.replaceChildren(
+      group.firstElementChild, // its name
       ...values.map((value) => {
-        const box = Object.assign(document.createElement('input'), { type: 'checkbox', value });
+        const box = document.createElement('input');
+        Object.assign(box, { type: 'checkbox', value, checked: checked.has(joined(value)) });
         const label = document.createElement('label');
         label.append(box, ` ${nameOf(field, value)}`);
         return label;
@@ -81,22 +96,27 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
       status.textContent = message(t, error);
       return false;
     }
-    if (works) return true; // the dialog was closed and opened again meanwhile
     works = [...createIndex(data, english).values()];
     composers = data.composers;
-    GROUPS.forEach(addBoxes);
     element('personalitzat-opcions').hidden = false;
     return true;
   }
 
   element('grups').addEventListener('change', update);
+  oneRomantic.addEventListener('change', () => {
+    showBoxes('period');
+    update();
+  });
   element('personalitzat-crea').addEventListener('click', () => {
     created = true;
     dialog.close();
   });
   element('personalitzat-cancela').addEventListener('click', () => dialog.close());
   // Also with the Escape key
-  dialog.addEventListener('close', () => (created ? onCreate(filter()) : onCancel()));
+  dialog.addEventListener('close', () => {
+    if (!created) return onCancel();
+    onCreate({ ...filter(), ...(oneRomantic.checked && { oneRomantic: ['1'] }) });
+  });
 
   return {
     /** Opens it with what was chosen the last time */
@@ -104,10 +124,13 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
       created = false;
       dialog.showModal();
       if (!(await load())) return;
-      for (const field of GROUPS)
+      oneRomantic.checked = 'oneRomantic' in last;
+      for (const field of GROUPS) {
+        showBoxes(field);
         for (const box of boxes(field))
           box.checked = !(field in last) || last[field].includes(box.value);
-      const [name] = last.composer ?? [];
+      }
+      const name = last.composer?.[0];
       composer.choose(composers.includes(name) ? name : null);
     },
   };

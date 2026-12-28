@@ -29,6 +29,9 @@ Object.assign(EN, {
   Personalitzat: 'Custom',
   'Tria quines obres hi surten': 'Choose which pieces can come up',
   'Partida personalitzada': 'Custom game',
+  'Tracta «Romanticisme» i «Romanticisme tardà» com una sola categoria':
+    'Treat “Romantic” and “Late Romantic” as one category',
+  'Romanticisme i Romanticisme tardà': 'Romantic and Late Romantic',
   'Si no en tries cap, hi surten tots.': "If you don't choose one, you get all of them.",
   'Obres que hi poden sortir: {0}': 'Pieces that can come up: {0}',
   "Són menys que les d'una partida, i algunes es repetiran.":

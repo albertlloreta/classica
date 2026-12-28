@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { levelsOf } from '../../server/levels.js';
-import { isInGame, NONE, toQuery } from '../../web/shared/custom.js';
+import { asInGame, isInGame, NONE, periodIn, toQuery } from '../../web/shared/custom.js';
 import { hasLevel, LEVELS } from '../../web/shared/levels.js';
 
 test('each level has the works of the ones before', () => {
@@ -57,6 +57,22 @@ describe('the works of a game', () => {
     ['medium', { region: ['A', NONE] }, [true, false]],
   ])('%s, with %j', (level, filter, expected) => {
     expect(has(level, filter)).toEqual(expected);
+  });
+
+  test('the two Romantic periods can be one', () => {
+    const work = { ...song, period: 'tarda' };
+    const has = (period, oneRomantic) =>
+      isInGame(work, { level: 'custom', filter: { period: [period] }, oneRomantic });
+    expect([has('romantics', true), has('tarda', true), has('romanticisme', true)]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    expect([has('romantics', false), has('tarda', false)]).toEqual([false, true]);
+    expect(periodIn('romanticisme', { oneRomantic: true })).toBe('romantics');
+    expect(periodIn('barroc', { oneRomantic: true })).toBe('barroc');
+    expect(asInGame(work, { oneRomantic: true })).toEqual({ ...work, period: 'romantics' });
+    expect(asInGame(work, { oneRomantic: false })).toBe(work);
   });
 
   test('the lists of a filter go in an address', () => {

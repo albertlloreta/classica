@@ -239,6 +239,9 @@ test('offers only the pieces of the level', async () => {
   form.show(state(3, [], { level: 'custom', filter: { composer: ['Bach'] } }));
   expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
   expect(text('sabut')).toContain('t(Bach)');
+  form.show(state(4, [], { level: 'custom', oneRomantic: true }));
+  expect(options('epoca')).toContain('t(Romanticisme i Romanticisme tardà)');
+  expect(options('epoca')).not.toContain('t(Romanticisme tardà)');
 });
 
 describe('hints', () => {

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createCustom } from '../../web/custom.js';
 import { ENGLISH, LIST } from '../list.js';
 import { fakeDialog, fakeServer, openPage, t, text, visible } from '../pages.js';
@@ -167,4 +167,57 @@ test('names and numbers are in the language of the laptop', async () => {
   custom = createCustom({ t, lang: 'en', english: ENGLISH, onCreate, onCancel });
   await custom.open({});
   expect(text('personalitzat-obres')).toContain('|1,234)');
+});
+
+describe('treating the two Romantic periods as one', () => {
+  const ONE = 't(Romanticisme i Romanticisme tardà)';
+  const TWO = ['t(Romanticisme)', 't(Romanticisme tardà)'];
+  const theSwitch = () => byId('un-romanticisme');
+  beforeEach(() => {
+    const { periods, works } = LIST;
+    const early = ['early', 0, 'Early', '', '', periods.length, 0, [0], 0];
+    answers['GET titles'] = {
+      ...LIST,
+      periods: [...periods, 'romanticisme'],
+      works: [...works, early],
+    };
+  });
+
+  test('is off at the start, and joins their boxes', async () => {
+    await custom.open({});
+    expect(theSwitch().checked).toBe(false);
+    expect(labels('period')).toEqual(['t(Edat mitjana)', 't(Barroc)', ...TWO]);
+    box('period', 'barroc').click();
+    theSwitch().click();
+    expect(labels('period')).toEqual(['t(Edat mitjana)', 't(Barroc)', ONE]);
+    expect(boxes('period').map(({ checked }) => checked)).toEqual([true, false, true]);
+    expect(count()).toBe(5);
+    box('period', 'romantics').click();
+    expect(count()).toBe(2);
+    theSwitch().click(); // both are as the one was
+    expect(boxes('period').map(({ checked }) => checked)).toEqual([true, false, false, false]);
+    expect(count()).toBe(2);
+    box('period', 'tarda').click();
+    expect(count()).toBe(4);
+    theSwitch().click(); // one of the two was checked
+    expect(box('period', 'romantics').checked).toBe(true);
+    expect(count()).toBe(5);
+    byId('personalitzat-crea').click();
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith({
+      period: ['medieval', 'romantics'],
+      oneRomantic: ['1'],
+    });
+  });
+
+  test('is remembered, also with a composer', async () => {
+    await custom.open({ period: ['romantics'], oneRomantic: ['1'] });
+    expect(theSwitch().checked).toBe(true);
+    expect(count()).toBe(3);
+    compositor('bach');
+    byId('personalitzat-crea').click();
+    expect(onCreate).toHaveBeenCalledWith({ composer: ['Bach'], oneRomantic: ['1'] });
+    await custom.open({});
+    expect(theSwitch().checked).toBe(false);
+    expect(labels('period')).toHaveLength(4);
+  });
 });

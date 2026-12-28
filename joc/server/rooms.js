@@ -1,6 +1,7 @@
 // The games in progress, in memory. A room has one laptop and some phones, called players.
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
+import { asInGame } from '../web/shared/custom.js';
 import { CUSTOM, LEVELS } from '../web/shared/levels.js';
 import {
   certainFacts,
@@ -52,11 +53,12 @@ export function createRooms({
   const isIdle = (room) => now() - room.used > limits.idle;
   const inContact = (device) => now() - device.seen <= limits.contact;
 
-  /** Whether a clue has a value that some work has */
-  const exists = (clue) =>
+  /** Whether a clue has a value that some work has, in a game */
+  const exists = (clue, game) =>
     clue.field === 'work'
       ? works.has(clue.value)
-      : FACTS.includes(clue.field) && [...works.values()].some((work) => isTrue(work, clue));
+      : FACTS.includes(clue.field) &&
+        [...works.values()].some((work) => isTrue(asInGame(work, game), clue));
 
   function find(code) {
     const room = rooms.get(code);
@@ -65,8 +67,9 @@ export function createRooms({
   }
 
   /** Which works a game has (web/shared/custom.js). There has to be one at least */
-  function gameOf(level, filter) {
-    const game = { level, filter: level === CUSTOM ? filter : {} };
+  function gameOf(level, filter, oneRomantic) {
+    const game =
+      level === CUSTOM ? { level, filter, oneRomantic } : { level, filter: {}, oneRomantic: false };
     if (!Object.hasOwn(LEVELS, level) || !stillPossible(works, [], game).length)
       throw new GameError('not_found');
     return game;
@@ -205,8 +208,8 @@ export function createRooms({
   }
 
   return {
-    create(level = 'easy', filter = {}) {
-      const game = gameOf(level, filter);
+    create(level = 'easy', filter = {}, oneRomantic = false) {
+      const game = gameOf(level, filter, oneRomantic);
       for (const [code, room] of rooms) if (isIdle(room)) rooms.delete(code);
       if (rooms.size >= limits.rooms) throw new GameError('too_many_rooms');
       let code = newCode();
@@ -252,10 +255,10 @@ export function createRooms({
     state,
 
     /** The laptop chooses a level. A game in progress keeps its own until it ends */
-    setLevel(code, key, level, filter = {}) {
+    setLevel(code, key, level, filter = {}, oneRomantic = false) {
       const { room, device } = identify(code, key);
       if (device.number !== LAPTOP) throw new GameError('wrong_key');
-      room.nextGame = gameOf(level, filter);
+      room.nextGame = gameOf(level, filter, oneRomantic);
       if (!room.piece) room.game = room.nextGame;
       return {};
     },
@@ -303,7 +306,7 @@ export function createRooms({
      */
     hint: command((room, player, field) => {
       if (!room.round || !Object.hasOwn(HINTS, field)) throw new GameError('not_found');
-      const { answer } = room.playing;
+      const answer = asInGame(room.playing.answer, room.game);
       const possible = possibleFor(room, player);
       const known = certainFacts(possible);
       const needless = field === FEW ? possible.length <= MOST : known.includes(field);
@@ -321,10 +324,15 @@ export function createRooms({
      * before it, so that one sent twice counts once.
      */
     guess: command((room, player, before, clues) => {
-      if (!room.round || !clues.length || clues.length > MOST_CLUES || !clues.every(exists))
+      if (
+        !room.round ||
+        !clues.length ||
+        clues.length > MOST_CLUES ||
+        !clues.every((clue) => exists(clue, room.game))
+      )
         throw new GameError('not_found');
       if (player.over || before !== player.guesses.length) return;
-      const { answer } = room.playing;
+      const answer = asInGame(room.playing.answer, room.game);
       const guess = clues.map((clue) => ({ ...clue, right: isTrue(answer, clue, works) }));
       player.guesses.push(guess);
       player.named = guess.some((clue) => clue.field === 'work' && clue.right);

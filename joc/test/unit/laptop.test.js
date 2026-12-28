@@ -379,6 +379,8 @@ describe('the level', () => {
       expect(requests.at(-1)).toEqual(['GET titles', undefined]);
       await press('personalitzat-crea');
       expect(requests.at(-1)).toEqual(['POST rooms/CDFG/level/custom?region=Alemanya', 'k1']);
+      const stored = JSON.parse(localStorage.getItem('joc.personalitzat'));
+      expect(stored).toEqual({ region: ['Alemanya'] });
       expect(chosen()).toBe('custom');
     });
 
