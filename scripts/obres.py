@@ -49,7 +49,7 @@ def obres():
             for o in C3[c]:
                 k=cats(o["en"]+(", "+o["cat"] if o.get("cat") else ""))
                 if (frozenset(k) if k else net(o["en"])) in ja or net(o["en"]) in ja: continue
-                ja|={frozenset(k) or net(o["en"]),net(o["en"])}; w.append(dict(c=c,en=o["en"],gen=o["gen"],sub="",imp=0,cats=sorted(k)))
+                ja|={frozenset(k) or net(o["en"]),net(o["en"])}; w.append(dict(c=c,en=o["en"],gen=o["gen"],sub="",imp=0,cats=sorted(k),**({"cat0":o["cat"]} if o.get("cat") and not k else {}),**({"aut":o["aut"]} if o.get("aut") else {})))
         ids={}
         for o in w:
             s=c+"-"+slug(o["en"])[:58].strip("-"); ids[s]=ids.get(s,0)+1; o["id"]=s+("" if ids[s]==1 else f"-{ids[s]}")

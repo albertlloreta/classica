@@ -87,7 +87,12 @@ def video(id):
         try: v["playable_in_embed"]=urllib.request.urlopen("https://www.youtube.com/oembed?format=json&url=https://www.youtube.com/watch?v="+id,timeout=30).status==200
         except Exception: v["playable_in_embed"]=False
     return v
-RECULLS={"llibre-vermell":r"llibre vermell|libre vermell|vermell de montserrat","las-huelgas":r"huelgas","cancionero-palacio":r"cancionero (?:musical )?de palacio","cancionero-medinaceli":r"medinaceli",
+RECULLS={"llibre-vermell":r"llibre vermell|libre vermell|vermell de montserrat","las-huelgas":r"las huelgas|huelgas codex|codex huelgas|codice de las huelgas","cancionero-palacio":r"cancionero (?:musical )?de palacio","cancionero-medinaceli":r"medinaceli",
+ "carmina-burana":r"carmina burana|codex buranus","calixtinus":r"calixtinus","montpeller":r"montpellier codex|codex montpellier|codex de montpellier|manuscrit de montpellier","bamberg":r"bamberg codex|codex bamberg|codex de bamberg",
+ "fauvel":r"roman de fauvel","chantilly":r"chantilly codex|codex chantilly|manuscrit de chantilly|chantilly manuscript","faenza":r"faenza codex|codex faenza|codice faenza|codice di faenza",
+ "cortona":r"laudario di cortona|laudario de cortona|cortona laudario","robertsbridge":r"robertsbridge",
+ "florencia-pluteus":r"pluteus|magnus liber|florence manuscript|codex florence","wolfenbuttel-w1":r"wolfenbuttel (?:w ?1|677)\b|\bw1\b","wolfenbuttel-w2":r"wolfenbuttel (?:w ?2|1099)\b|\bw2\b","chansonnier-du-roi":r"chansonnier du roi|manuscrit du roi","squarcialupi":r"squarcialupi codex|codex squarcialupi|codice squarcialupi","reina":r"codex reina|reina codex|codice reina|manuscrit reina","ivrea":r"ivrea codex|codex ivrea|codice di ivrea|codex d ivrea","apt":r"manuscrit d apt|codex apt|apt manuscript|manuscrit apt","trento":r"trent codices|trent codex|codici di trento|codice di trento|trienter codices|codex trent","cordiforme":r"cordiforme","lochamer":r"lochamer|locheimer","glogauer":r"glogauer","buxheim":r"buxheim","colombina":r"colombina","upsala":r"cancionero de upp?sala|upp?sala songbook|villancicos de diversos autores","winchester-troper":r"winchester troper|winchester tropes","eton":r"eton choir ?book","mulliner":r"mulliner book","fitzwilliam":r"fitzwilliam virginal",
+ "misteri-elx":r"misteri d ?elx|misterio de elche|mystere d elche|mystery of elche|festa d elx","cant-hispanic":r"mozarabic chant|chant mozarabe|canto mozarabe|misa mozarabe|messe mozarabe|mossarab|canto hispanico|chant hispanique|hispanic chant|liturgia hispana","cant-ambrosia":r"ambrosian chant|chant ambrosien|canto ambrosiano|eglise milanaise|rito ambrosiano","cant-beneventa":r"beneventan chant|chant beneventain|canto beneventano|cathedrale de benevento|beneventan","cant-roma-antic":r"old roman chant|chant vieux romain|vieux romain|eglise de rome|old roman liturgical|canto romano antico","cant-a-tenore":r"cantu a tenore|canto a tenore|tenores de |tenores di |tenore de |tenore di |polyphonies de sardaigne","paghjella":r"paghjell|paghiell","goigs":r"\bgoigs\b|\bgotxs\b|\bgoyts\b",
  "old-hall":r"old hall","specialnik":r"specialnik","sibilla":r"sibil|sibyl","gregoria":r"gregorian|gregorien|gregoriano|gregoria"}
 RECULLS={k:re.compile(v) for k,v in RECULLS.items()}
 muts=[0]
@@ -103,6 +108,9 @@ def prova(o,al,g,no):
     L,art,rols=parts(de); comp=[net(b) for a,b in rols if "Composer" in a]
     ok=any(eco in x for x in comp) if comp else eco in net(" ".join(art)+" "+(L[1] if len(L)>1 else "")+" "+al["a"])
     if o["c"] in RECULLS: ok=RECULLS[o["c"]].search(net(al["a"]+" "+de)) is not None   # manuscrits: anònims, es reconeixen pel nom del recull
+    if not ok and o["c"] in RECULLS and o.get("aut") and comp:   # peça amb autor que no és al catàleg: n'hi ha prou que el disc el doni com a compositor
+        k_=net(o["aut"]); ok=any(k_ in x or (len(k_.split()[-1])>4 and k_.split()[-1] in x and k_.split()[0] in x) for x in comp)
+    if ok and o["c"]=="carmina-burana" and "orff" in net(al["a"]+" "+de): ok=False   # la cantata d'Orff no és el manuscrit
     if ok and o["c"]=="bach" and comp and re.search(r"emanuel|christian bach|friedemann|christoph",comp[0]): ok=False
     if ok and o["c"]=="verdi" and "monteverdi" in net(" ".join(comp+art)+" "+al["a"]): ok=False
     if ok and o["c"]=="haydn" and comp and "michael" in comp[0]: ok=False
@@ -138,7 +146,7 @@ def compositor(c,obs):
         if not r:
             de="nou"; nom=re.sub(r'[";].*',"",o["en"])
             nc={"tchaikovsk":"tchaikovsky","mussorgsk":"mussorgsky","stravinsk":"stravinsky","rachmanin":"rachmaninoff","shostakovi":"shostakovich"}.get(eco,eco)
-            nc=CERCA.get(c,nc)
+            nc=o.get("aut") or CERCA.get(c,nc)   # peces de recull amb autor: es cerca per l'autor
             cerca=lambda q:yd("--flat-playlist","--playlist-items","1-5","--print","%(url)s","https://music.youtube.com/search?q="+urllib.parse.quote(nc+" "+q)+"#albums").split()
             us=cerca(nom) or cerca(" ".join(o["cl"][0]))
             for u in us:

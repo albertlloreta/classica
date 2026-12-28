@@ -8,6 +8,7 @@ try: from traduccions import TITOL,SOBRENOM,FORA,MALES,per_regla
 except ImportError: TITOL,SOBRENOM,FORA,MALES,per_regla={},{},set(),set(),lambda t:t
 ORDRE=dict(bach="bwv",handel="hwv",vivaldi="rv",haydn="hob",mozart="k",schubert="d",monteverdi="sv",liszt="s",wagner="wwv",bruckner="wab",debussy="l")
 def cat_text(o):
+    if o.get("cat0"): return o["cat0"]   # catàleg donat per la font (capa 3: «Hu 102», «CB 12»…)
     t=o["en"]; from_=ORDRE.get(o["c"])
     if from_=="hob":
         m=re.search(r"\bH(?:ob)?\.? ?([XVI]+\w*) ?[:.] ?([\w-]+)",t)
@@ -173,7 +174,7 @@ def suma_dor(O,eines):
 
 def suma_interprets(O,eines):
     from ferm import ferm,unics,neta,peces_ok,GENERIC
-    RECULLS_={'llibre-vermell','las-huelgas','cancionero-palacio','cancionero-medinaceli','old-hall','specialnik','sibilla','gregoria'}
+    RECULLS_={'misteri-elx','cant-hispanic','cant-ambrosia','cant-beneventa','cant-roma-antic','cant-a-tenore','paghjella','goigs','florencia-pluteus','wolfenbuttel-w1','wolfenbuttel-w2','chansonnier-du-roi','squarcialupi','reina','ivrea','apt','trento','cordiforme','lochamer','glogauer','buxheim','colombina','upsala','winchester-troper','eton','mulliner','fitzwilliam','carmina-burana','calixtinus','montpeller','bamberg','fauvel','chantilly','faenza','cortona','robertsbridge','llibre-vermell','las-huelgas','cancionero-palacio','cancionero-medinaceli','old-hall','specialnik','sibilla','gregoria'}
     """Versions de la cerca per intèrpret (brut/interprets/*/, de busca-interprets.py): s'afegeixen a l'obra si el disc no hi era. Les proposades no entren."""
     D=A/"brut/interprets"
     if not D.exists(): return
