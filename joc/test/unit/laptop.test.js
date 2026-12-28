@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { startLaptop } from '../../web/laptop.js';
 import { ANSWER, fakeYouTube } from '../youtube.js';
-import { ENGLISH, LIST } from '../list.js';
+import { ENGLISH, LIST, MORE } from '../list.js';
 import { fakeDialog, fakeServer, openPage, t, text, visible } from '../pages.js';
 
 const ROOM = { code: 'CDFG', key: 'k1' };
@@ -365,7 +365,7 @@ describe('the level', () => {
     const box = () => document.querySelector('#grup-region input');
     beforeEach(async () => {
       fakeDialog();
-      answers['GET titles'] = LIST;
+      answers['GET titles'] = { ...LIST, works: [...LIST.works, ...MORE] };
       answers['POST rooms/CDFG/level/custom?region=Alemanya'] = {};
       answers['POST rooms/CDFG/level/easy'] = {};
       await start();

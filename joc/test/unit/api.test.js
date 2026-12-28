@@ -19,6 +19,8 @@ beforeEach(() => {
     works: new Map([
       ['w', WORK],
       ['x', { ...WORK, composer: 'Y' }],
+      // Enough for a custom game
+      ...Array.from({ length: 9 }, (_, n) => [`y${n}`, { ...WORK, composer: 'Y' }]),
     ]),
     networkInterfaces: () => ({ en0: [{ family: 'IPv4', internal: false, address: '10.0.0.2' }] }),
   });

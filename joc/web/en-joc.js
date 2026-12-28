@@ -34,8 +34,8 @@ Object.assign(EN, {
   'Romanticisme i Romanticisme tardà': 'Romantic and Late Romantic',
   'Si no en tries cap, hi surten tots.': "If you don't choose one, you get all of them.",
   'Obres que hi poden sortir: {0}': 'Pieces that can come up: {0}',
-  "Són menys que les d'una partida, i algunes es repetiran.":
-    'A game has more pieces than this, so some will be repeated.',
+  'Calen almenys {0} obres per poder fer una partida':
+    'You need at least {0} pieces to have a viable game',
   'Crea la partida personalitzada': 'Create Custom Game',
   'Cancel·la': 'Cancel',
   'Si la canvies ara, valdrà per a la partida següent.':

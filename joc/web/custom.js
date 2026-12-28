@@ -40,8 +40,11 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
     const game = { level: CUSTOM, filter: filter(), oneRomantic: oneRomantic.checked };
     const count = works.filter((work) => isInGame(work, game)).length;
     status.textContent = t('Obres que hi poden sortir: {0}', number.format(count));
-    element('personalitzat-poques').hidden = count === 0 || count >= PIECES;
-    element('personalitzat-crea').disabled = count === 0;
+    const few = count < PIECES;
+    element('personalitzat-poques').textContent = few
+      ? t('Calen almenys {0} obres per poder fer una partida', PIECES)
+      : '';
+    element('personalitzat-crea').disabled = few;
     element('grups').disabled = Boolean(composer.chosen()); // all of the composer's works
   }
 
@@ -103,6 +106,12 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
   }
 
   element('grups').addEventListener('change', update);
+  for (const field of GROUPS)
+    for (const button of element(`grup-${field}`).querySelectorAll('button'))
+      button.addEventListener('click', () => {
+        for (const box of boxes(field)) box.checked = button.value === 'tot';
+        update();
+      });
   oneRomantic.addEventListener('change', () => {
     showBoxes('period');
     update();

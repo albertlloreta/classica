@@ -14,4 +14,16 @@ export const LIST = {
     ['cant2', 2, 'Cant de la Sibil·la', 'Another song', '', 2, 1, [], 0],
   ],
 };
+/** 12 more works by Bach, so that a custom game has enough */
+export const MORE = Array.from({ length: 12 }, (_, n) => [
+  `b${n}`,
+  1,
+  `B${n}`,
+  '',
+  '',
+  1,
+  0,
+  [1],
+  1,
+]);
 export const ENGLISH = { Txaikovski: 'Tchaikovsky' };
