@@ -164,11 +164,11 @@ describe('the points of a round', () => {
     expect(naming(9, all)).toBe(1);
   });
 
-  test('every wrong answer costs a point, however many there are', () => {
+  test('every wrong answer costs a point, until there are none left', () => {
     for (let wrong = 0; wrong <= 50; wrong += 1) {
       const guesses = [guess(true, ...Array(wrong).fill(false))];
-      expect(points(['t5', 'missa'], 0, { guesses })).toBe(0 - wrong);
-      expect(points(['missa'], 0, { guesses })).toBe(4 - wrong);
+      expect(points(['t5', 'missa'], 0, { guesses })).toBe(0);
+      expect(points(['missa'], 0, { guesses })).toBe(Math.max(0, 4 - wrong));
       const least = Math.max(1, 20 - wrong);
       expect(points(['missa'], 0, { guesses, named: true })).toBe(least);
     }
@@ -182,7 +182,7 @@ describe('the points of a round', () => {
     ['everything, without a region', ['cant', 'cant2'], 4],
   ])('works that share %s', (_, ids, expected) => {
     expect(points(ids, 0)).toBe(expected);
-    expect(points(ids, 3)).toBe(expected - 3);
+    expect(points(ids, 3)).toBe(Math.max(0, expected - 3));
   });
 
   test('hints cost points, and what they give has none until the work is named', () => {
@@ -190,8 +190,10 @@ describe('the points of a round', () => {
     const hints = [{ field: 'region' }, { field: 'composer' }];
     const given = new Set(['region', 'composer', 'period']);
     expect(certainFacts(some('missa', 'trio'))).toEqual(['composer', 'region', 'period']);
-    expect(points(['missa', 'trio'], 1, { hints, given })).toBe(-7);
-    expect(points(['missa'], 1, { hints, given })).toBe(-6); // the genre
+    expect(points(['missa', 'trio'], 1, { hints, given })).toBe(0);
+    const [region] = hints;
+    const one = { hints: [region], given: new Set(['region']) };
+    expect(points(['missa'], 0, one)).toBe(3 - 2);
     const guesses = [guess(true)];
     expect(points(['missa'], 0, { hints, given, guesses, named: true })).toBe(4 + 10 - 6);
   });

@@ -190,8 +190,10 @@ Object.assign(EN, {
     'Leave only {1} pieces, with the right one among them: −{0} points',
   'Una pista no gasta cap intent, i només la veus tu.':
     "A hint doesn't use up a guess, and only you see it.",
-  "El que revela no dona punts fins que dius l'obra. Pots quedar per sota de 0.":
-    'What it reveals earns no points until you name the piece. Your score can go below 0.',
+  "El que revela no dona punts fins que dius l'obra.":
+    'What it reveals earns no points until you name the piece.',
+  'Una obra mai no et deixa per sota de 0, encara que no la diguis.':
+    'A piece never leaves you below 0, even if you never name it.',
   Consells: 'Tips',
   'Omple tot el que tinguis força clar: diverses respostes alhora gasten un sol intent.':
     "Fill in everything you're fairly sure of: several answers at once use up only a single guess.",

@@ -507,7 +507,7 @@ test('a hint costs points and narrows the choices', async ({ browser }) => {
   await phone.getByRole('button', { name: TEXTS.en.start, exact: true }).click();
   await expect(phone.locator('#possibles')).toHaveText(`Possible pieces: ${easy.length}`);
   await phone.getByRole('button', { name: 'Hint: the composer (−4 points)' }).click();
-  await expect(phone.locator('#marcador')).toHaveText('Piece 1 of 10 · Points: -4');
+  await expect(phone.locator('#valor')).toHaveText('Points for this piece if you name it now: 10');
   await expect(phone.locator('#anteriors li')).toHaveText(/^Hint: .+ \(−4 points\)$/);
   await expect(phone.locator('#possibles')).not.toHaveText(`Possible pieces: ${easy.length}`);
   await expect(phone.locator('#intent')).toHaveText(TEXTS.en.first);
@@ -546,7 +546,7 @@ test('a hint leaves only 12 pieces, and the search box lists them', async ({ bro
   await phone.getByRole('button', { name: TEXTS.en.start, exact: true }).click();
   await phone.getByRole('button', { name: 'Hint: leave only 12 pieces (−7 points)' }).click();
   await expect(phone.locator('#anteriors li')).toHaveText('Hint: 12 pieces left (−7 points)');
-  await expect(phone.locator('#marcador')).toHaveText('Piece 1 of 10 · Points: -7');
+  await expect(phone.locator('#valor')).toHaveText('Points for this piece if you name it now: 7');
   await expect(phone.locator('#possibles')).toHaveText('Possible pieces: 12');
   await expect(phone.getByRole('button', { name: /leave only/ })).toHaveCount(0);
   await phone.locator('#obra').click();

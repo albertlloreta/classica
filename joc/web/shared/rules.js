@@ -86,10 +86,11 @@ export const certainFacts = (possible) =>
 
 /**
  * The points of a round. Until the work is named, there is one for each fact that is certain,
- * except for those in given: a hint told them, or every work of the game has them. Without naming
- * the work, a round can end below 0.
+ * except for those in given: a hint told them, or every work of the game has them. What the round
+ * has cost is taken away, but never below 0.
  */
 export function pointsOf({ possible, named, given, ...round }) {
   if (named) return pointsNaming(round);
-  return certainFacts(possible).filter((field) => !given.has(field)).length - costOf(round);
+  const facts = certainFacts(possible).filter((field) => !given.has(field)).length;
+  return Math.max(0, facts - costOf(round));
 }

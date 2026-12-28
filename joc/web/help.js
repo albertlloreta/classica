@@ -44,7 +44,8 @@ const sections = (t) => [
     t('El compositor: −{0} punts', HINTS.composer),
     t('Deixar només {1} obres, amb la bona entre elles: −{0} punts', HINTS[FEW], MOST),
     t('Una pista no gasta cap intent, i només la veus tu.'),
-    t("El que revela no dona punts fins que dius l'obra. Pots quedar per sota de 0."),
+    t("El que revela no dona punts fins que dius l'obra."),
+    t('Una obra mai no et deixa per sota de 0, encara que no la diguis.'),
   ],
   [
     t('Consells'),
