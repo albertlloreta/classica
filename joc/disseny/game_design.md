@@ -79,6 +79,7 @@ This is the complete list. The numbers are in `joc/web/shared/rules.js`.
 
 - **Every guess that doesn't name the work makes naming it worth 1 point less**, whether its answers are right or wrong. This costs nothing if the work is never named.
 - **Every wrong answer costs a point** as well, however many there are, and whether or not the work is named in the end. One guess can have up to 5 wrong answers. A piece, and a game, can end below 0.
+- What all the pieces of a game have in common, such as the composer in a custom game with only one, gives no points until the work is named.
 - The four facts score as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named. So a wrong answer that leaves only one possibility costs its point, and can also earn one.
 - Whoever names the work gets all four facts too.
 - What a hint reveals gives no points until the work is named.
@@ -127,9 +128,22 @@ The host chooses the level on the laptop. It starts at Easy, and the laptop reme
 | Easy | Fàcil | 225 | Those that the archive's author chose by hand, and those with an importance of 2 or 3 by a composer with an importance of 2 or 3 |
 | Medium | Mitjà | 973 | Also every work with an importance of 1 or more |
 | Hard | Difícil | 14,875 | All of them |
+| Custom | Personalitzat | The host decides | See below |
 
 - The phones show the level, and offer only its works and composers. On Easy, a player starts from 225 possible works.
 - Points are the same at every level. The best scores on the phone show the level of each game.
+
+### Custom games
+
+Choosing Custom opens a panel at the right of the laptop's window, so that it doesn't cover YouTube's player. That needs a window at least 800 pixels wide.
+
+- **A switch** treats the Romantic and Late Romantic periods as one. It is off at first. When it is on, they are one checkbox in the panel and one period on the phones, and it is right for the works of both. The answer still shows the work's own period.
+- **A composer.** With one, the game has all of that composer's works, and the checkboxes are disabled.
+- **Checkboxes** for the region, the period and the genre, all checked at first. Works without a region have a box of their own, "Sense territori" / "No region".
+- The panel always shows how many works fit. With none, the game can't be created. With fewer than 10, some are repeated, and the panel says so.
+- A custom game chooses from the whole archive, as Hard does.
+- **Create Custom Game** applies the choice: at once if no game has started, and otherwise to the next game. **Cancel**, or the Escape key, goes back to Easy.
+- The laptop remembers the last custom game. Clicking Custom again opens the panel to change it.
 
 ### Works that can't be told apart
 

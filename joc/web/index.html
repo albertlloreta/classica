@@ -18,7 +18,7 @@
       startPage({ t, lang: LANG, otherAddress: altreIdioma });
       showHelp({ t });
       const page = Math.random().toString(36).slice(2);
-      startLaptop({ t, lang: LANG, page, reload: () => location.reload() });
+      startLaptop({ t, lang: LANG, english: EN, page, reload: () => location.reload() });
     </script>
   </head>
   <body class="jc">
@@ -54,12 +54,67 @@
             ><input type="radio" name="nivell" value="hard" /> <strong>Difícil</strong>
             <span>Tot l'arxiu</span></label
           >
+          <label
+            ><input type="radio" name="nivell" value="custom" /> <strong>Personalitzat</strong>
+            <span>Tria quines obres hi surten</span></label
+          >
         </fieldset>
         <p id="nivell-avis" role="status" hidden>
           Si la canvies ara, valdrà per a la partida següent.
         </p>
         <button type="button" id="activa">Activa el so</button>
       </section>
+      <dialog class="jc-dialeg" id="personalitzat" aria-labelledby="personalitzat-titol">
+        <h2 id="personalitzat-titol">Partida personalitzada</h2>
+        <div id="personalitzat-opcions" hidden>
+          <label class="jc-interruptor"
+            ><input type="checkbox" role="switch" id="un-romanticisme" />
+            <span>Tracta «Romanticisme» i «Romanticisme tardà» com una sola categoria</span></label
+          >
+          <div class="jc-camp">
+            <label for="compositor">Compositor</label>
+            <input
+              id="compositor"
+              type="text"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="compositor-llista"
+              aria-expanded="false"
+              aria-describedby="compositor-ajuda compositor-recompte"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+            />
+            <p id="compositor-ajuda">Si no en tries cap, hi surten tots.</p>
+            <p id="compositor-recompte" role="status"></p>
+            <ul id="compositor-llista" role="listbox" aria-label="Compositors" hidden></ul>
+            <p class="jc-triat" id="compositor-triat" role="status"></p>
+            <button type="button" class="jc-discret" id="compositor-treu" hidden>Treu-ho</button>
+          </div>
+          <fieldset class="jc-grups" id="grups">
+            <fieldset class="jc-camp" id="grup-region">
+              <legend>D'on era el compositor</legend>
+            </fieldset>
+            <fieldset class="jc-camp" id="grup-period">
+              <legend>Època</legend>
+            </fieldset>
+            <fieldset class="jc-camp" id="grup-genre">
+              <legend>Gènere</legend>
+            </fieldset>
+          </fieldset>
+        </div>
+        <div class="jc-peu">
+          <p class="jc-triat" id="personalitzat-obres" role="status"></p>
+          <p id="personalitzat-poques" role="status" hidden>
+            Són menys que les d'una partida, i algunes es repetiran.
+          </p>
+          <button type="button" id="personalitzat-crea" disabled>
+            Crea la partida personalitzada
+          </button>
+          <button type="button" class="jc-discret" id="personalitzat-cancela">Cancel·la</button>
+        </div>
+      </dialog>
       <details class="jc-ajuda" id="ajuda">
         <summary>Com s'hi juga</summary>
       </details>

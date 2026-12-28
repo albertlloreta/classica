@@ -15,6 +15,17 @@ export function openPage(file) {
 export const text = (id) => document.getElementById(id).textContent;
 export const visible = (id) => !document.getElementById(id).hidden;
 
+/** jsdom's dialogs can't be opened or closed */
+export function fakeDialog() {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    this.dispatchEvent(new Event('close'));
+  };
+}
+
 /** answers['GET rooms/CDFG'] is the data, the code of an error, or a function that returns either */
 export function fakeServer(answers) {
   const requests = [];

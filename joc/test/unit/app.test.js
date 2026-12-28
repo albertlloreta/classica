@@ -32,7 +32,12 @@ beforeAll(async () => {
   }
   await mkdir(path.join(root, 'folder.json'));
   await chmod(path.join(root, 'unreadable.json'), 0);
-  server = createApp({ root, sourceUrl: 'https://example.org/source', titles: '{"é":1}' });
+  server = createApp({
+    root,
+    sourceUrl: 'https://example.org/source',
+    titles: '{"é":1}',
+    works: new Map([['w', { level: 'easy' }]]),
+  });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   port = server.address().port;
 });

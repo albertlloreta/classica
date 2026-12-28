@@ -44,8 +44,8 @@ JSON over HTTP. Pages ask for the current state about once a second, which is pl
 
 | Request | From | Purpose |
 |---|---|---|
-| `POST /api/rooms?level=…` | Laptop | Create a room, with a level: `easy` (if none is given), `medium` or `hard`. Returns the code and a private key |
-| `POST /api/rooms/:code/level/:level` | Laptop | Change the level. A game in progress keeps its own until it ends |
+| `POST /api/rooms?level=…` | Laptop | Create a room, with a level: `easy` (if none is given), `medium`, `hard` or `custom`. A custom game can also have `composer`, `region`, `period` and `genre`, each as many times as needed, and `oneRomantic=1` (`joc/web/shared/custom.js`). Returns the code and a private key |
+| `POST /api/rooms/:code/level/:level` | Laptop | Change the level, with the same options for a custom game. A game in progress keeps its own until it ends |
 | `POST /api/rooms/:code/players?name=…` | Phone | Join, with a name or without. Returns a private key |
 | `POST /api/rooms/:code/name?name=…` | Phone | Change the player's name |
 | `DELETE /api/rooms/:code/players` | Phone | Leave the game |

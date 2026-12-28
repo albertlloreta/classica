@@ -28,6 +28,7 @@ const state = (more) => ({
   failures: 0,
   piece: 0,
   level: 'easy',
+  filter: {},
   total: 0,
   ...more,
 });

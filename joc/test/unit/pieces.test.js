@@ -222,8 +222,9 @@ describe('drawing', () => {
   const pieces = ['a', 'b', 'c'].map((id) => ({
     id,
     level: id === 'c' ? 'medium' : 'easy',
-    recordings: [`${id}1`, `${id}2`],
+    recordings: [1, 2].map((n) => ({ name: `${id}${n}`, answer: { composer: id } })),
   }));
+  const game = (level, filter = {}) => ({ level, filter });
 
   test('chooses the work, and then one of its recordings', () => {
     const asked = [];
@@ -232,20 +233,20 @@ describe('drawing', () => {
       return n - 1;
     });
     const used = new Set(['c']);
-    expect(draw(used, 'hard')).toBe('b2');
+    expect(draw(used, game('hard')).name).toBe('b2');
     expect(asked).toEqual([2, 2]);
     expect([...used]).toEqual(['c', 'b']);
   });
 
   test('is random unless told otherwise', () => {
-    expect(createDraw(pieces)(new Set(), 'hard')).toMatch(/^[abc][12]$/);
+    expect(createDraw(pieces)(new Set(), game('hard')).name).toMatch(/^[abc][12]$/);
   });
 
   test('repeats no work until all have been played', () => {
     // Always the first one left: by chance, random ones could look right when they are not
     const draw = createDraw(pieces, () => 0);
     const used = new Set();
-    const works = () => [1, 2, 3].map(() => draw(used, 'medium')[0]).sort();
+    const works = () => [1, 2, 3].map(() => draw(used, game('medium')).name[0]).sort();
     expect(works()).toEqual(['a', 'b', 'c']);
     expect(works()).toEqual(['a', 'b', 'c']);
     expect(used.size).toBe(3);
@@ -254,9 +255,20 @@ describe('drawing', () => {
   test('chooses only works of the level, also when all have been played', () => {
     const draw = createDraw(pieces, () => 0);
     const used = new Set();
-    expect([1, 2, 3, 4].map(() => draw(used, 'easy')[0])).toEqual(['a', 'b', 'a', 'b']);
+    expect([1, 2, 3, 4].map(() => draw(used, game('easy')).name[0])).toEqual(['a', 'b', 'a', 'b']);
     const last = createDraw(pieces, (n) => n - 1);
-    expect([1, 2, 3].map(() => last(new Set(['b']), 'easy'))).toEqual(['a2', 'a2', 'a2']);
-    expect(last(new Set(['a', 'b']), 'easy')).toBe('b2');
+    expect([1, 2, 3].map(() => last(new Set(['b']), game('easy')).name)).toEqual([
+      'a2',
+      'a2',
+      'a2',
+    ]);
+    expect(last(new Set(['a', 'b']), game('easy')).name).toBe('b2');
+  });
+
+  test('chooses only works that a custom game can have', () => {
+    const draw = createDraw(pieces, () => 0);
+    const custom = game('custom', { composer: ['b', 'c'] });
+    const used = new Set();
+    expect([1, 2, 3].map(() => draw(used, custom).name)).toEqual(['b1', 'c1', 'b1']);
   });
 });

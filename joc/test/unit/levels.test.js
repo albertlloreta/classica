@@ -1,14 +1,16 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { levelsOf } from '../../server/levels.js';
+import { asInGame, isInGame, NONE, periodIn, toQuery } from '../../web/shared/custom.js';
 import { hasLevel, LEVELS } from '../../web/shared/levels.js';
 
 test('each level has the works of the ones before', () => {
   const names = Object.keys(LEVELS);
-  expect(names).toEqual(['easy', 'medium', 'hard']);
+  expect(names).toEqual(['easy', 'medium', 'hard', 'custom']);
   const has = (level) => names.filter((other) => hasLevel(level, other));
   expect(has('easy')).toEqual(['easy']);
   expect(has('medium')).toEqual(['easy', 'medium']);
-  expect(has('hard')).toEqual(names);
+  expect(has('hard')).toEqual(['easy', 'medium', 'hard']);
+  expect(has('custom')).toEqual(names);
 });
 
 test.each([
@@ -35,4 +37,48 @@ test.each([
     ['bach-missa', expected],
     ['own-id', expected],
   ]);
+});
+
+describe('the works of a game', () => {
+  const song = { level: 'medium', composer: 'X', region: ['A', 'B'], genre: 'Veu' };
+  const chant = { level: 'hard', composer: 'Anònim', region: [], genre: 'Veu' };
+  const has = (level, filter) => [song, chant].map((work) => isInGame(work, { level, filter }));
+
+  test.each([
+    ['easy', {}, [false, false]],
+    ['medium', {}, [true, false]],
+    ['custom', {}, [true, true]],
+    ['custom', { composer: ['X'] }, [true, false]],
+    ['custom', { region: ['C', 'B'] }, [true, false]],
+    ['custom', { region: ['C'] }, [false, false]],
+    ['custom', { region: [NONE] }, [false, true]],
+    ['custom', { region: ['A', NONE], genre: ['Veu', 'Coral'] }, [true, true]],
+    ['custom', { region: ['A', NONE], genre: ['Coral'] }, [false, false]],
+    ['medium', { region: ['A', NONE] }, [true, false]],
+  ])('%s, with %j', (level, filter, expected) => {
+    expect(has(level, filter)).toEqual(expected);
+  });
+
+  test('the two Romantic periods can be one', () => {
+    const work = { ...song, period: 'tarda' };
+    const has = (period, oneRomantic) =>
+      isInGame(work, { level: 'custom', filter: { period: [period] }, oneRomantic });
+    expect([has('romantics', true), has('tarda', true), has('romanticisme', true)]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    expect([has('romantics', false), has('tarda', false)]).toEqual([false, true]);
+    expect(periodIn('romanticisme', { oneRomantic: true })).toBe('romantics');
+    expect(periodIn('barroc', { oneRomantic: true })).toBe('barroc');
+    expect(asInGame(work, { oneRomantic: true })).toEqual({ ...work, period: 'romantics' });
+    expect(asInGame(work, { oneRomantic: false })).toBe(work);
+  });
+
+  test('the lists of a filter go in an address', () => {
+    expect(toQuery({})).toBe('');
+    expect(toQuery({ region: ['Àustria i Suïssa', ''], genre: ['Veu'] })).toBe(
+      'region=%C3%80ustria+i+Su%C3%AFssa&region=&genre=Veu',
+    );
+  });
 });

@@ -2,7 +2,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { startLaptop } from '../../web/laptop.js';
 import { ANSWER, fakeYouTube } from '../youtube.js';
-import { fakeServer, openPage, t, text, visible } from '../pages.js';
+import { ENGLISH, LIST } from '../list.js';
+import { fakeDialog, fakeServer, openPage, t, text, visible } from '../pages.js';
 
 const ROOM = { code: 'CDFG', key: 'k1' };
 const state = (more) => ({
@@ -37,7 +38,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 const start = async () => {
-  startLaptop({ t, lang: 'en', page: 'p1', reload });
+  startLaptop({ t, lang: 'en', english: ENGLISH, page: 'p1', reload });
   await vi.advanceTimersByTimeAsync(0);
 };
 const nextTurn = () => vi.advanceTimersByTimeAsync(1000);
@@ -353,5 +354,75 @@ describe('the level', () => {
     await nextTurn();
     expect(chosen()).toBe('easy');
     expect(text('problema')).toBe('');
+  });
+
+  describe('of a custom game', () => {
+    const CUSTOM = 'level=custom&region=Alemanya';
+    const press = async (id) => {
+      document.getElementById(id).click();
+      await vi.advanceTimersByTimeAsync(0);
+    };
+    const box = () => document.querySelector('#grup-region input');
+    beforeEach(async () => {
+      fakeDialog();
+      answers['GET titles'] = LIST;
+      answers['POST rooms/CDFG/level/custom?region=Alemanya'] = {};
+      answers['POST rooms/CDFG/level/easy'] = {};
+      await start();
+      await choose('custom');
+      for (const other of document.querySelectorAll('#grup-region input'))
+        if (other !== box()) other.click();
+    });
+
+    test('is sent once it has been created', async () => {
+      expect(document.getElementById('personalitzat').open).toBe(true);
+      expect(requests.at(-1)).toEqual(['GET titles', undefined]);
+      await press('personalitzat-crea');
+      expect(requests.at(-1)).toEqual(['POST rooms/CDFG/level/custom?region=Alemanya', 'k1']);
+      const stored = JSON.parse(localStorage.getItem('joc.personalitzat'));
+      expect(stored).toEqual({ region: ['Alemanya'] });
+      expect(chosen()).toBe('custom');
+    });
+
+    test('goes back to easy if it is cancelled', async () => {
+      await press('personalitzat-cancela');
+      expect(requests.at(-1)).toEqual(['POST rooms/CDFG/level/easy', 'k1']);
+      expect(chosen()).toBe('easy');
+      expect(localStorage.getItem('joc.personalitzat')).toBeNull();
+    });
+
+    test('can be changed, starting from the last one', async () => {
+      await press('personalitzat-crea');
+      await choose('custom');
+      expect(document.getElementById('personalitzat').open).toBe(true);
+      const checked = document.querySelectorAll('#grup-region input:checked');
+      expect([...checked]).toEqual([box()]);
+    });
+
+    test('is remembered for the next time', async () => {
+      await press('personalitzat-crea');
+      localStorage.removeItem('joc.ordinador');
+      openPage('index.html');
+      answers[`POST rooms?${CUSTOM}`] = ROOM;
+      levelIs('custom');
+      await start();
+      expect(chosen()).toBe('custom');
+      expect(requests.map(([request]) => request)).toContain(`POST rooms?${CUSTOM}`);
+    });
+
+    test('becomes easy if the archive no longer has those works', async () => {
+      await press('personalitzat-crea');
+      localStorage.removeItem('joc.ordinador');
+      openPage('index.html');
+      answers[`POST rooms?${CUSTOM}`] = 'too_many_rooms';
+      await start();
+      expect(localStorage.getItem('joc.nivell')).toBe('"custom"');
+      answers[`POST rooms?${CUSTOM}`] = 'not_found';
+      await nextTurn();
+      expect(localStorage.getItem('joc.nivell')).toBe('"easy"');
+      await nextTurn();
+      expect(text('codi')).toBe('CDFG');
+      expect(chosen()).toBe('easy');
+    });
   });
 });
