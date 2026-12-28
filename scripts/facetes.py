@@ -76,6 +76,12 @@ def llistes(c):
     gen=re.compile(r"^(?:\d+ )?(?:sonata|symphony|piano sonata|string quartet|waltz|mazurka|polonaise|nocturne|prelude|fugue|song|songs|lied|lieder|minuet|allegro|andante|adagio|presto|duet|duets|trio|quartet|etude|study|march|rondo|scherzo|variations|variation|piece|pieces|allegretto|andantino|moderato|impromptu|dance|dances|overture|suite|fantasy|romance|canon|menuet|mass|kyrie|motet|concerto|divertimento|cantata|chorale|hymn|aria|ave maria|salve regina)(?: in [a-g].*| no \d+)?$")
     return K,{k:v for k,v in N.items() if k not in mal and not gen.match(k)}
 TECLAT="Piano i altres teclats"
+import json as _j, pathlib as _p
+try: P870=set(_j.loads((_p.Path(__file__).resolve().parent/"brut/wd-p870-clavecí.json").read_text()))
+except FileNotFoundError: P870=set()
+try: P870O=set(_j.loads((_p.Path(__file__).resolve().parent/"brut/wd-p870-orgue.json").read_text()))
+except FileNotFoundError: P870O=set()
+ORGUE_FIX={"messiaen-apparition-de-l-eglise-eternelle-i-8","messiaen-diptyque-i-3","messiaen-l-ascension-4-meditations-i-12a","messiaen-la-nativite-du-seigneur-9-meditations-i-14","messiaen-le-banquet-celeste-i-1","messiaen-le-corps-glorieux-7-brief-visions-i-20","messiaen-livre-d-orgue-i-38","messiaen-livre-du-saint-sacrement-i-53","messiaen-meditations-sur-le-mystere-de-la-sainte-trinite-i-49","messiaen-messe-de-la-pentecote-i-36","messiaen-monodie-i-45a","messiaen-offrande-au-saint-sacrement","messiaen-prelude","messiaen-verset-pour-la-fete-de-la-dedicace-i-44"}   # obres d'orgue sense font automàtica: llista de la coordinació (2026-12-28)
 SENSE_COR={"birtwistle-refrains-and-choruses-for-wind-quintet","rautavaara-a-soldier-s-mass-for-wind-ensemble-op-40"}
 GEN={"bach-quodlibet-for-chorus-and-continuo-bwv-524":"Veu","schnittke-concerto-for-choir":"Coral",
      "johann-strauss-fill-klug-gretelein-waltz-for-chorus-and-orchestra-op-462":"Veu i orquestra","korngold-tomorrow-for-alto-chorus-and-orchestra-op-33":"Veu i orquestra"}   # gènere vocal que la font donava instrumental
@@ -107,8 +113,21 @@ def instruments(o,x):
             if g=="Concert": break
             if p["rol"] in("piano","fortepiano","clavecí"): S.add(TECLAT)
             elif g!="Veu" and p["rol"] in R: S.add(R[p["rol"]])
+    # Clavecí (2026-12-28): pel títol, per Wikidata (P870 = clavecí) o perquè alguna versió el toca. «Piano i altres teclats» només
+    # si alguna versió es toca amb un altre teclat o l'obra és per a piano.
+    V=o.get("grav") or []; ab=lambda v:any(p["rol"]=="clavecí" for p in v.get("interp") or [])
+    wd=o.get("wd"); wd=set(wd if isinstance(wd,list) else [wd] if wd else [])
+    if W(r"harpsichords?|clavecins?|cembalos?|clavicembalo|clavicembal|claveci") or wd&P870 or any(ab(v) for v in V):
+        S.add("Clavecí")
+        if TECLAT in S and not W(r"piano|pianoforte|fortepiano") and not any(not ab(v) and any(p["rol"] in("piano","fortepiano") for p in v.get("interp") or []) or (g=="Teclat" and not ab(v)) for v in V): S.discard(TECLAT)
+    # Orgue (2026-12-28), mateix criteri: títol, Wikidata (P870 = orgue) o una versió amb organista. «Piano i altres teclats» fora,
+    # tret que alguna versió es toqui amb piano o el títol ho digui.
+    ao=lambda v:any(p["rol"]=="orgue" for p in v.get("interp") or [])
+    if W(r"organ|organs|orgue|orgues|organo|organi|orgel\w*|voluntary|voluntaries") or wd&P870O or any(ao(v) for v in V) or o["id"] in ORGUE_FIX:
+        S.add("Orgue")
+        if TECLAT in S and not W(r"piano|pianoforte|fortepiano") and not any(any(p["rol"] in("piano","fortepiano") for p in v.get("interp") or []) for v in V): S.discard(TECLAT)
     return S
-ORD=[TECLAT,"Orgue","Violí","Viola","Violoncel","Guitarra, llaüt i mandolina","Arpa","Flauta","Oboè","Clarinet","Fagot","Trompa","Trompeta i trombó","Veu","Cor","Orquestra"]
+ORD=[TECLAT,"Orgue","Clavecí","Violí","Viola","Violoncel","Guitarra, llaüt i mandolina","Arpa","Flauta","Oboè","Clarinet","Fagot","Trompa","Trompeta i trombó","Veu","Cor","Orquestra"]
 def aplica(O,C,informe=False):
     X={o["id"]:o for L in obres().values() for o in L}; st=collections.defaultdict(collections.Counter); dif=[]
     for c in C:
