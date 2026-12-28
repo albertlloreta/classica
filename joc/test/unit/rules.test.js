@@ -145,10 +145,23 @@ describe('the points of a round', () => {
       'the last guess, after 18 mistakes',
       [...Array(9).fill(guess(false, false)), guess(true)],
       [],
-      -13,
+      1,
     ],
   ])('naming the work in %s', (_, guesses, hints, expected) => {
     expect(points(['t5', 'missa'], 0, { named: true, guesses, hints })).toBe(expected);
+  });
+
+  test('naming the work always gives a point at least', () => {
+    const all = Object.keys(HINTS).map((field) => ({ field })); // they cost 16
+    const naming = (wrong, hints) =>
+      points(['missa'], 0, {
+        named: true,
+        guesses: [...Array(wrong).fill(guess(false)), guess(true)],
+        hints,
+      });
+    expect([5, 6, 7, 9].map((wrong) => naming(wrong, []))).toEqual([4, 2, 1, 1]);
+    expect(naming(0, all)).toBe(1);
+    expect(naming(9, all)).toBe(1);
   });
 
   test('every wrong answer costs a point, however many there are', () => {
@@ -156,7 +169,8 @@ describe('the points of a round', () => {
       const guesses = [guess(true, ...Array(wrong).fill(false))];
       expect(points(['t5', 'missa'], 0, { guesses })).toBe(0 - wrong);
       expect(points(['missa'], 0, { guesses })).toBe(4 - wrong);
-      expect(points(['missa'], 0, { guesses, named: true })).toBe(20 - wrong);
+      const least = Math.max(1, 20 - wrong);
+      expect(points(['missa'], 0, { guesses, named: true })).toBe(least);
     }
   });
 

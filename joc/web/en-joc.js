@@ -174,6 +174,8 @@ Object.assign(EN, {
     'What all the pieces of the game have in common earns no points until you name the piece.',
   "Si dius l'obra, també te'ls emportes tots {0}.":
     'If you name the piece, you get all {0} of these too.',
+  "Si dius l'obra, sempre en treus com a mínim 1 punt.":
+    'If you name the piece, you always get at least 1 point for it.',
   'El màxim és de {0} punts per obra i {1} per partida.':
     'The most you can score is {0} points for a piece and {1} for a game.',
   'Només hi arriba qui diu totes les obres al primer intent, sense pistes ni errors.':

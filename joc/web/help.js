@@ -32,6 +32,7 @@ const sections = (t) => [
     t("Aquests punts compten encara que els hagis deduït, o que no arribis a dir l'obra."),
     t("El que tenen en comú totes les obres de la partida no dona punts fins que dius l'obra."),
     t("Si dius l'obra, també te'ls emportes tots {0}.", FACTS.length),
+    t("Si dius l'obra, sempre en treus com a mínim 1 punt."),
     t('El màxim és de {0} punts per obra i {1} per partida.', MOST_POINTS, MOST_POINTS * PIECES),
     t('Només hi arriba qui diu totes les obres al primer intent, sense pistes ni errors.'),
     t('Si et rendeixes o acabes els intents, conserves els punts que tenies.'),

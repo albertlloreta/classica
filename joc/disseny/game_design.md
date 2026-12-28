@@ -78,7 +78,8 @@ This is the complete list. The numbers are in `joc/web/shared/rules.js`.
 | Right answers, giving up, playing the piece again | 0 |
 
 - **Every guess that doesn't name the work makes naming it worth 1 point less**, whether its answers are right or wrong. This costs nothing if the work is never named.
-- **Every wrong answer costs a point** as well, however many there are, and whether or not the work is named in the end. One guess can have up to 5 wrong answers. A piece, and a game, can end below 0.
+- **Every wrong answer costs a point** as well, however many there are, and whether or not the work is named in the end. One guess can have up to 5 wrong answers. A piece that is never named, and a game, can end below 0.
+- **Naming the work always gives at least 1 point for the piece**, whatever the wrong answers, used guesses and hints add up to.
 - What all the pieces of a game have in common, such as the composer in a custom game with only one, gives no points until the work is named.
 - The four facts score as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named. So a wrong answer that leaves only one possibility costs its point, and can also earn one.
 - Whoever names the work gets all four facts too.

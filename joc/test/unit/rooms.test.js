@@ -271,7 +271,7 @@ describe('playing', () => {
     expect(guess('work11')).toMatchObject({ points: -10, answer: { id: 'work1' } });
     rooms.next(code, phone, 1);
     for (let n = 3; n <= 11; n++) guess(`work${n}`, 2);
-    expect(guess('work2', 2)).toMatchObject({ points: -4, answer: { id: 'work2' } });
+    expect(guess('work2', 2)).toMatchObject({ points: 1, answer: { id: 'work2' } });
   });
 
   test('every clue is checked, and what becomes certain gives points', () => {
