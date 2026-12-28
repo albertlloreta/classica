@@ -7,7 +7,7 @@ import {
   isTrue,
   looksSame,
   MOST_POINTS,
-  pointsFor,
+  PIECES,
   pointsOf,
   stillPossible,
   valuesOf,
@@ -15,15 +15,9 @@ import {
 import { createIndex } from '../../web/shared/titles.js';
 import { LIST } from '../list.js';
 
-test('naming the work is worth 10 points, less one for each wrong answer', () => {
-  const guess = (...answers) => answers.map((right) => ({ right }));
-  expect(GUESSES).toBe(10);
-  expect(pointsFor([])).toBe(10);
-  expect(pointsFor([guess(true)])).toBe(10);
-  expect(pointsFor([guess(false)])).toBe(9);
-  expect(pointsFor([guess(true, false), guess(false, false), guess(true)])).toBe(7);
-  expect(pointsFor(Array(5).fill(guess(false, false)))).toBe(0);
-  expect(pointsFor(Array(6).fill(guess(false, false)))).toBe(0);
+test('a perfect game is worth 200 points', () => {
+  expect([GUESSES, PIECES, MOST_POINTS]).toEqual([10, 10, 20]);
+  expect(PIECES * MOST_POINTS).toBe(200);
 });
 
 const WORK = { composer: 'Bach', catalogue: 'BWV 1', title: { ca: 'Missa', en: 'Mass' } };
@@ -131,10 +125,37 @@ describe('the points of a round', () => {
       ...more,
     });
 
-  test('naming the work gives those of everything else too', () => {
-    expect(MOST_POINTS).toBe(14);
-    expect(points(['t5', 'missa'], 0, { named: true })).toBe(MOST_POINTS);
-    expect(points(['t5', 'missa'], 9, { named: true })).toBe(5);
+  const guess = (...answers) => answers.map((right) => ({ right }));
+
+  test.each([
+    ['the first guess', [guess(true)], [], 20],
+    ['the first guess, with a mistake in it', [guess(true, false)], [], 19],
+    ['the first guess, after a hint', [guess(true)], [{ field: 'region' }], 12],
+    ['the second guess, after a right one', [guess(true), guess(true)], [], 13],
+    ['the second guess, after a wrong one', [guess(false), guess(true)], [], 12],
+    [
+      'the third guess, after 3 mistakes',
+      [guess(true, false), guess(false, false), guess(true)],
+      [],
+      9,
+    ],
+    [
+      'the last guess, after 18 mistakes',
+      [...Array(9).fill(guess(false, false)), guess(true)],
+      [],
+      -13,
+    ],
+  ])('naming the work in %s', (_, guesses, hints, expected) => {
+    expect(points(['t5', 'missa'], 0, { named: true, guesses, hints })).toBe(expected);
+  });
+
+  test('every wrong answer costs a point, however many there are', () => {
+    for (let wrong = 0; wrong <= 50; wrong += 1) {
+      const guesses = [guess(true, ...Array(wrong).fill(false))];
+      expect(points(['t5', 'missa'], 0, { guesses })).toBe(0 - wrong);
+      expect(points(['missa'], 0, { guesses })).toBe(4 - wrong);
+      expect(points(['missa'], 0, { guesses, named: true })).toBe(20 - wrong);
+    }
   });
 
   test.each([
@@ -144,7 +165,8 @@ describe('the points of a round', () => {
     ['everything', ['t5', 't51'], 4],
     ['everything, without a region', ['cant', 'cant2'], 4],
   ])('works that share %s', (_, ids, expected) => {
-    expect(points(ids, 3)).toBe(expected);
+    expect(points(ids, 0)).toBe(expected);
+    expect(points(ids, 3)).toBe(expected - 3);
   });
 
   test('hints cost points, and what they give has none until the work is named', () => {
@@ -152,9 +174,10 @@ describe('the points of a round', () => {
     const hints = [{ field: 'region' }, { field: 'composer' }];
     const given = new Set(['region', 'composer', 'period']);
     expect(certainFacts(some('missa', 'trio'))).toEqual(['composer', 'region', 'period']);
-    expect(points(['missa', 'trio'], 1, { hints, given })).toBe(-6);
-    expect(points(['missa'], 1, { hints, given })).toBe(-5); // the genre
-    expect(points(['missa'], 0, { hints, given, named: true })).toBe(MOST_POINTS - 6);
+    expect(points(['missa', 'trio'], 1, { hints, given })).toBe(-7);
+    expect(points(['missa'], 1, { hints, given })).toBe(-6); // the genre
+    const guesses = [guess(true)];
+    expect(points(['missa'], 0, { hints, given, guesses, named: true })).toBe(4 + 10 - 6);
   });
 
   test('only the works of the level count', () => {

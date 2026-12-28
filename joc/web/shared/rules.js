@@ -5,9 +5,8 @@ import { plain } from './titles.js';
 export const GUESSES = 10;
 export const PIECES = 10; // in a session
 
-/** What naming the work is worth: 10 points, less one for each wrong answer so far, but never under 0 */
-export const pointsFor = (guesses) =>
-  Math.max(0, 10 - guesses.flat().filter(({ right }) => !right).length);
+export const NAMING = 10; // points for naming the work, less one for each guess already used
+export const FIRST_TRY = 6; // more points for naming it in the first guess, without hints
 
 /**
  * Whether two works can't be told apart in one of the languages: the same composer, catalogue
@@ -61,23 +60,35 @@ export function valuesOf(works, field) {
   return { known: values.filter(inAll), open: values.filter((value) => !inAll(value)) };
 }
 
-/** One for each fact, and those of the work without any wrong answer */
-export const MOST_POINTS = FACTS.length + pointsFor([]);
-
 /** What each hint costs. Each gives a fact, and FEW leaves only some works */
 export const HINTS = { region: 2, genre: 3, composer: 4, [FEW]: 7 };
+
+/** What a round has cost: one point for each wrong answer, and the price of the hints */
+const costOf = ({ guesses, hints }) =>
+  guesses.flat().filter(({ right }) => !right).length +
+  hints.reduce((sum, { field }) => sum + HINTS[field], 0);
+
+/** The points of a round whose last guess names the work. Whoever does knows every fact about it */
+export const pointsNaming = ({ guesses, hints }) =>
+  FACTS.length +
+  NAMING -
+  (guesses.length - 1) +
+  (guesses.length === 1 && !hints.length ? FIRST_TRY : 0) -
+  costOf({ guesses, hints });
+
+/** Those of naming the work in the first guess, with nothing wrong in it */
+export const MOST_POINTS = pointsNaming({ guesses: [[]], hints: [] });
 
 /** The facts that all the works that are still possible share. The phone no longer asks for them */
 export const certainFacts = (possible) =>
   FACTS.filter((field) => !valuesOf(possible, field).open.length);
 
 /**
- * The points of a round: one for each fact that is certain, even if the work is never named, and
- * those of the work. Whoever names the work knows everything about it. Until then, there are none
- * for the facts that were given by a hint.
+ * The points of a round. Until the work is named, there is one for each fact that is certain,
+ * except for those that were given by a hint. Wrong answers always cost points, so a round can
+ * end below 0.
  */
-export function pointsOf({ possible, guesses, named, hints, given }) {
-  const cost = hints.reduce((sum, { field }) => sum + HINTS[field], 0);
-  if (named) return FACTS.length + pointsFor(guesses) - cost;
-  return certainFacts(possible).filter((field) => !given.has(field)).length - cost;
+export function pointsOf({ possible, named, given, ...round }) {
+  if (named) return pointsNaming(round);
+  return certainFacts(possible).filter((field) => !given.has(field)).length - costOf(round);
 }

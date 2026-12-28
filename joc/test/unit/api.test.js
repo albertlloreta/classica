@@ -81,7 +81,7 @@ test('orders and reports', () => {
     ],
   });
   expect(ask('POST', `${room}/guess/1/1?work=w`, phone).data).toMatchObject({
-    points: 13,
+    points: 12,
     answer: WORK,
   });
   ask('POST', `${room}/next/1`, phone);

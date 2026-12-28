@@ -57,13 +57,35 @@ The site is in Catalan first, with a full English version. The game follows the 
 - Each player has **10 guesses**.
 - A guess can include a composer, the region the composer was from, a period, a genre and a work. All are optional, but an empty guess can't be sent.
 - Every guess counts, even if part of it is right.
-- Naming the work scores **10 points, less 1 for each wrong answer** given in the round, and never less than 0. Every wrong work, composer, region, period or genre counts, so one guess can cost several points. Right answers cost nothing.
-- The phone shows how much naming the work is worth at that moment.
-- The composer, the region, the period and the genre score **1 point each** as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named.
-- Naming the work also gives those 4 points, so a piece is worth 14 at most, and a game 140.
-- Giving up, or using all 10 guesses, scores nothing for the work, and keeps the other points.
+- Giving up, or using all 10 guesses, ends the round. The points so far are kept, also if they are below 0.
 
 When a player's round is over, their phone shows the answer: composer with dates, region and period, title and catalogue number, movement, genre, instruments, performers, label and year.
+
+### Points
+
+This is the complete list. The numbers are in `joc/web/shared/rules.js`.
+
+| What | Points |
+|---|---|
+| Naming the work | +10 in the first guess, +9 in the second, and so on down to +1 in the tenth |
+| Naming it in the first guess, without any hint | +6 more |
+| The composer, the region, the period and the genre | +1 each |
+| Each wrong answer: a work, composer, region, period or genre | −1 |
+| Hint: where the composer was from | −2 |
+| Hint: the genre | −3 |
+| Hint: the composer | −4 |
+| Hint: leave only 12 pieces | −7 |
+| Right answers, giving up, playing the piece again | 0 |
+
+- **Every guess that doesn't name the work makes naming it worth 1 point less**, whether its answers are right or wrong. This costs nothing if the work is never named.
+- **Every wrong answer costs a point** as well, however many there are, and whether or not the work is named in the end. One guess can have up to 5 wrong answers. A piece, and a game, can end below 0.
+- The four facts score as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named. So a wrong answer that leaves only one possibility costs its point, and can also earn one.
+- Whoever names the work gets all four facts too.
+- What a hint reveals gives no points until the work is named.
+- The first guess is the first one sent, whatever is in it. After a guess with only a period, for example, the 6 extra points are gone, even if the period was right.
+- **The most is 20 points for a piece** (10 + 6 + 4) **and 200 for a game**. The only way to get there is to name every piece in the first guess, without hints or wrong answers. Naming a piece in the second guess gives 13 at most, and after a hint, 12.
+- For example, someone who names a wrong work, and then the right one, gets 12: 9 for the work, 4 for the facts, less 1 for the wrong answer.
+- The phone shows how many points the piece would give if the player named it at that moment.
 
 ### Hints
 
