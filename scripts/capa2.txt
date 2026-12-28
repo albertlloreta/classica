@@ -104,8 +104,8 @@ Somei Satoh
 @cant-ambrosia|Cant ambrosià|800|medieval||Q1428162
 @cant-beneventa|Cant beneventà|700|medieval||Q4083733
 @cant-roma-antic|Cant romà antic|800|medieval||Q4440575
-@cant-a-tenore|Cant a tenore|1900|medieval||Q774475
-@paghjella|Paghjella|1900|medieval||Q359607
+@cant-a-tenore|Cant a tenore|1900|||Q774475
+@paghjella|Paghjella|1900|||Q359607
 @goigs|Goigs|1300|medieval||Q3109918
 @gregoria|Cant gregorià|900|medieval||Q26473
 Marianna Martines
