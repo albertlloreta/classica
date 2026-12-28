@@ -15,6 +15,8 @@ import {
 import { createIndex } from '../../web/shared/titles.js';
 import { LIST } from '../list.js';
 
+const EASY = { level: 'easy', filter: {} };
+
 test('a perfect game is worth 200 points', () => {
   expect([GUESSES, PIECES, MOST_POINTS]).toEqual([10, 10, 20]);
   expect(PIECES * MOST_POINTS).toBe(200);
@@ -54,7 +56,7 @@ describe('clues', () => {
     stillPossible(
       works,
       clues.map(([field, value, right]) => ({ field, value, right })),
-      'easy',
+      EASY,
     ).map(({ id }) => id);
 
   test('leave only the works that fit all of them', () => {
@@ -97,7 +99,7 @@ describe('clues', () => {
     );
     for (const answer of works.values()) {
       const clues = values.map((clue) => ({ ...clue, right: isTrue(answer, clue, works) }));
-      expect(stillPossible(works, clues, 'easy')).toContain(answer);
+      expect(stillPossible(works, clues, EASY)).toContain(answer);
     }
   });
 
@@ -182,7 +184,7 @@ describe('the points of a round', () => {
 
   test('only the works of the level count', () => {
     const hard = new Map(works).set('missa', { ...works.get('missa'), level: 'hard' });
-    const ids = (level) => stillPossible(hard, [], level).map(({ id }) => id);
+    const ids = (level) => stillPossible(hard, [], { level, filter: {} }).map(({ id }) => id);
     expect(ids('easy')).not.toContain('missa');
     expect(ids('hard')).toContain('missa');
   });

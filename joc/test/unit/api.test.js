@@ -196,3 +196,16 @@ test('hints', () => {
   expect(data.hints).toEqual([{ field: 'composer', value: 'X', right: true }]);
   expect(ask('POST', `${room}/hint/1/period`, phone)).toEqual(error(404, 'not_found'));
 });
+
+test('the laptop chooses the works of a custom game', () => {
+  const laptop = ask('POST', '/rooms?level=custom&composer=Y&colour=red').data;
+  const room = `/rooms/${laptop.code}`;
+  const phone = ask('POST', `${room}/players`).data;
+  const filter = () => ask('GET', room, phone).data.filter;
+  expect(filter()).toEqual({ composer: ['Y'] });
+  const several = `${room}/level/custom?genre=g&genre=h&period=p`;
+  expect(ask('POST', several, laptop)).toEqual({ status: 200, data: {} });
+  expect(filter()).toEqual({ genre: ['g', 'h'], period: ['p'] });
+  expect(ask('POST', `${room}/level/custom?genre=h`, laptop)).toEqual(error(404, 'not_found'));
+  expect(ask('POST', '/rooms?level=custom&composer=Z')).toEqual(error(404, 'not_found'));
+});

@@ -2,7 +2,7 @@
 import { randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { hasLevel } from '../web/shared/levels.js';
+import { isInGame } from '../web/shared/custom.js';
 import { levelsOf } from './levels.js';
 
 /**
@@ -65,11 +65,16 @@ export function loadPieces(root) {
 export const indexWorks = (pieces) =>
   new Map(pieces.map(({ id, level, recordings }) => [id, { ...recordings[0].answer, level }]));
 
-/** Chooses a recording of a work of a level, whose id is not in used, and adds it there */
+/**
+ * Chooses a recording of a work of a game (web/shared/custom.js), whose id is not in used, and
+ * adds it there. Once all of them are used, they can be repeated.
+ */
 export function createDraw(pieces, random = randomInt) {
   const any = (list) => list[random(list.length)];
-  return (used, level) => {
-    const all = pieces.filter((piece) => hasLevel(level, piece.level));
+  return (used, game) => {
+    const all = pieces.filter(({ level, recordings }) =>
+      isInGame({ ...recordings[0].answer, level }, game),
+    );
     let left = all.filter(({ id }) => !used.has(id));
     if (!left.length) {
       used.clear();

@@ -26,6 +26,15 @@ Object.assign(EN, {
   'Les obres més conegudes': 'The best-known pieces',
   'També altres obres destacades': 'Other notable pieces too',
   "Tot l'arxiu": 'The whole archive',
+  Personalitzat: 'Custom',
+  'Tria quines obres hi surten': 'Choose which pieces can come up',
+  'Partida personalitzada': 'Custom game',
+  'Si no en tries cap, hi surten tots.': "If you don't choose one, you get all of them.",
+  'Obres que hi poden sortir: {0}': 'Pieces that can come up: {0}',
+  "Són menys que les d'una partida, i algunes es repetiran.":
+    'A game has more pieces than this, so some will be repeated.',
+  'Crea la partida personalitzada': 'Create Custom Game',
+  'Cancel·la': 'Cancel',
   'Si la canvies ara, valdrà per a la partida següent.':
     'If you change it now, it will apply to the next game.',
 
@@ -145,6 +154,8 @@ Object.assign(EN, {
     'Every guess, right or wrong, rules out pieces. Your phone offers only those that are left.',
   'Quan en queden {0} o menys, toca el quadre de cerca per veure-les totes.':
     'When {0} or fewer are left, tap the search box to see them all.',
+  "Amb «Personalitzat» tries un compositor, o bé d'on era, l'època i el gènere de les obres.":
+    'With “Custom” you choose a composer, or else where they were from, the period and the genre.',
   Puntuació: 'Scoring',
   "Dir l'obra: {0} punts, menys 1 per cada intent que ja hagis gastat":
     'Naming the piece: {0} points, minus 1 for each guess you have already used',
@@ -156,6 +167,8 @@ Object.assign(EN, {
     'The composer, where they were from, the period and the genre: 1 point each, once certain.',
   "Aquests punts compten encara que els hagis deduït, o que no arribis a dir l'obra.":
     'These points count even if you worked them out, or never name the piece.',
+  "El que tenen en comú totes les obres de la partida no dona punts fins que dius l'obra.":
+    'What all the pieces of the game have in common earns no points until you name the piece.',
   "Si dius l'obra, també te'ls emportes tots {0}.":
     'If you name the piece, you get all {0} of these too.',
   'El màxim és de {0} punts per obra i {1} per partida.':

@@ -192,6 +192,7 @@ describe('playing', () => {
       number: 1,
       laptop: true,
       level: 'easy',
+      filter: {},
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
     });
@@ -213,6 +214,7 @@ describe('playing', () => {
       number: 1,
       laptop: true,
       level: 'easy',
+      filter: {},
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
     });
@@ -633,7 +635,7 @@ describe('the level', () => {
     open('hard');
     expect(levels()).toEqual(['hard', 'hard']);
     rooms.next(code, phone, 0);
-    expect(asked).toEqual(['hard']);
+    expect(asked).toEqual([{ level: 'hard', filter: {} }]);
   });
 
   test('can change before the first piece, and then only for the next game', () => {
@@ -645,10 +647,10 @@ describe('the level', () => {
       rooms.setLevel(code, laptop, 'easy');
       expect(levels()).toEqual(['easy', 'medium']);
     }
-    expect(asked).toEqual(Array(SESSION).fill('medium'));
+    expect(asked).toEqual(Array(SESSION).fill({ level: 'medium', filter: {} }));
     rooms.next(code, phone, SESSION);
     expect(levels()).toEqual(['easy', 'easy']);
-    expect(asked.at(-1)).toBe('easy');
+    expect(asked.at(-1).level).toBe('easy');
   });
 
   test('is only for the laptop, and has to exist', () => {
@@ -657,6 +659,68 @@ describe('the level', () => {
     expect(() => rooms.setLevel(code, laptop, 'toString')).toThrow('not_found');
     expect(() => rooms.create('other')).toThrow('not_found');
     expect(levels()).toEqual(['easy', 'easy']);
+  });
+});
+
+describe('a custom game', () => {
+  const VOCAL = { period: ['barroc', 'medieval'], genre: ['Veu'] };
+  let asked;
+  beforeEach(() => {
+    asked = [];
+    const drawGame = (used, game) => {
+      asked.push(game);
+      return PIECES[0];
+    };
+    rooms = createRooms({ now, draw: drawGame, works });
+  });
+  const join = ({ code, key }) => ({ code, laptop: key, phone: rooms.join(code, '').key });
+
+  test('has only some works, and the phones know which', () => {
+    const { code, laptop, phone } = join(rooms.create('custom', VOCAL));
+    expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', filter: VOCAL });
+    expect(rooms.state(code, laptop).level).toBe('custom');
+    rooms.next(code, phone, 0);
+    expect(asked).toEqual([{ level: 'custom', filter: VOCAL }]);
+  });
+
+  test('can have all of them', () => {
+    const { code, phone } = join(rooms.create('custom'));
+    expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', filter: {} });
+  });
+
+  test('can be chosen later, for the next game', () => {
+    const { code, laptop, phone } = join(rooms.create());
+    rooms.next(code, phone, 0);
+    expect(rooms.setLevel(code, laptop, 'custom', VOCAL)).toEqual({});
+    expect(rooms.state(code, laptop).level).toBe('custom');
+    expect(rooms.state(code, phone)).toMatchObject({ level: 'easy', filter: {} });
+    for (let round = 1; round <= SESSION; round++) rooms.next(code, phone, round);
+    expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', filter: VOCAL });
+  });
+
+  test('the other levels have no filter', () => {
+    const { code, laptop, phone } = join(rooms.create('hard', VOCAL));
+    expect(rooms.state(code, phone).filter).toEqual({});
+    rooms.setLevel(code, laptop, 'medium', VOCAL);
+    expect(rooms.state(code, phone)).toMatchObject({ level: 'medium', filter: {} });
+  });
+
+  test('needs one work at least', () => {
+    const none = { composer: ['X'], period: ['tarda'] };
+    expect(() => rooms.create('custom', none)).toThrow('not_found');
+    const { code, laptop, phone } = join(rooms.create());
+    expect(() => rooms.setLevel(code, laptop, 'custom', none)).toThrow('not_found');
+    expect(rooms.state(code, phone).level).toBe('easy');
+  });
+
+  test('what its works have in common gives no points until the work is named', () => {
+    const { code, phone } = join(rooms.create('custom', { composer: ['X'] }));
+    rooms.next(code, phone, 0);
+    const send = (before, value) => rooms.guess(code, phone, 1, before, [{ field: 'work', value }]);
+    expect(send(0, 'work2')).toMatchObject({ points: -1 });
+    expect(send(1, 'work1')).toMatchObject({ points: 12 });
+    rooms.next(code, phone, 1);
+    expect(rooms.guess(code, phone, 2, 0, [{ field: 'work', value: 'work1' }]).points).toBe(20);
   });
 });
 

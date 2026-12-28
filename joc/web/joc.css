@@ -146,6 +146,59 @@
 #nivells span {
   color: var(--suau);
 }
+/* At the side, because nothing can be in front of YouTube's player, which is on the left */
+.jc-dialeg {
+  width: clamp(300px, 100vw - 420px, 560px);
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 24px 24px 0;
+  overflow: auto;
+  border: 0;
+  border-left: 1px solid var(--ratlla);
+  background: var(--fons);
+  color: inherit;
+  box-shadow: 0 0 32px rgb(0 0 0 / 0.25);
+}
+.jc-dialeg::backdrop {
+  background: none;
+}
+.jc-dialeg h2 {
+  margin-bottom: 16px;
+  font: 500 28px/1.2 var(--tit);
+}
+.jc-grups {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.jc-grups:disabled {
+  opacity: 0.4;
+}
+.jc-grups legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.jc-grups label {
+  display: inline-block;
+  width: 50%;
+  padding: 4px 8px 4px 0;
+  vertical-align: top;
+}
+/* Always in sight, with the number of pieces */
+.jc-peu {
+  position: sticky;
+  bottom: 0;
+  padding-block: 12px;
+  border-top: 1px solid var(--ratlla);
+  background: var(--fons);
+}
+.jc main .jc-peu p {
+  margin-bottom: 8px;
+}
+#personalitzat-cancela {
+  margin-left: 16px;
+}
 .jc-ajudes {
   display: grid;
   justify-items: start;

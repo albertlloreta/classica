@@ -87,5 +87,5 @@ export function createCombobox({ t, id, find, describe, onChange }) {
     update();
   });
 
-  return { clear: () => set(null), chosen: () => chosen };
+  return { clear: () => set(null), choose: set, chosen: () => chosen };
 }

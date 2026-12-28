@@ -433,6 +433,62 @@ test('the laptop chooses the level, and remembers it', async ({ browser }) => {
   await expect(phone.locator('#nivell')).toHaveText('Difficulty: Hard');
 });
 
+test('the laptop creates a custom game', async ({ browser }) => {
+  const { page: laptop, code } = await openLaptop(browser, 'en');
+  await laptop.setViewportSize({ width: 1280, height: 650 });
+  const phone = await openPhone(browser, 'ca', `#${code}`);
+  const custom = laptop.getByRole('radio', { name: 'Custom' });
+  const dialog = laptop.getByRole('dialog', { name: 'Custom game' });
+  const count = dialog.locator('#personalitzat-obres');
+  const answers = pieces.map(({ recordings }) => recordings[0].answer);
+  const text = (wanted) =>
+    `Pieces that can come up: ${answers.filter(wanted).length.toLocaleString('en')}`;
+
+  // Cancelling goes back to Easy, with the button and with the keyboard
+  await laptop.getByRole('radio', { name: 'Hard' }).check();
+  await custom.click();
+  await expect(count).toHaveText(text(() => true));
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(laptop.getByRole('radio', { name: 'Easy' })).toBeChecked();
+  await expect(phone.locator('#nivell')).toHaveText('Dificultat: Fàcil');
+  await custom.click();
+  await expect(dialog).toBeVisible();
+  await laptop.keyboard.press('Escape');
+  await expect(laptop.getByRole('radio', { name: 'Easy' })).toBeChecked();
+
+  // The boxes, and a composer instead of them. It never covers the player
+  await laptop.getByRole('button', { name: TEXTS.en.turnOn }).click();
+  await expect(phone.locator('#ordinador')).toHaveText(TEXTS.ca.ready);
+  await custom.click();
+  await dialog.getByRole('checkbox', { name: 'Ballet' }).uncheck();
+  await expect(count).toHaveText(text(({ genre }) => genre !== 'Ballet'));
+  for (const width of [1920, 1280, 800]) {
+    await laptop.setViewportSize({ width, height: 650 });
+    const video = await laptop.locator('#reproductor').boundingBox();
+    expect(video.x + video.width).toBeLessThanOrEqual((await dialog.boundingBox()).x);
+    await expect(dialog.getByRole('button', { name: 'Create Custom Game' })).toBeInViewport();
+  }
+  await dialog.getByLabel('Composer', { exact: true }).fill('holst');
+  await dialog.getByRole('option', { name: 'Gustav Holst' }).click();
+  await expect(dialog.getByRole('checkbox', { name: 'Ballet' })).toBeDisabled();
+  const holst = ({ composer }) => composer === 'Gustav Holst';
+  await expect(count).toHaveText(text(holst));
+  await dialog.getByRole('button', { name: 'Create Custom Game' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(custom).toBeChecked();
+  await expect(phone.locator('#nivell')).toHaveText('Dificultat: Personalitzat');
+
+  await phone.getByRole('button', { name: TEXTS.ca.start, exact: true }).click();
+  await expect(phone.locator('#possibles')).toHaveText(
+    `Obres possibles: ${answers.filter(holst).length}`,
+  );
+  await phone.getByRole('button', { name: TEXTS.ca.giveUp }).click();
+  await expect(phone.locator('#resposta')).toContainText('Gustav Holst');
+  await laptop.reload();
+  await expect(custom).toBeChecked();
+});
+
 test('a hint costs points and narrows the choices', async ({ browser }) => {
   const { page: laptop, code } = await openLaptop(browser, 'ca');
   const phone = await openPhone(browser, 'en', `#${code}`);

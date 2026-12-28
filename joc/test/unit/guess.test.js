@@ -22,7 +22,14 @@ const select = (id, value) => {
   byId(id).dispatchEvent(new Event('change', { bubbles: true }));
 };
 const clue = (field, value, right) => ({ field, value, right });
-const state = (round, guesses, more) => ({ round, guesses, hints: [], level: 'easy', ...more });
+const state = (round, guesses, more) => ({
+  round,
+  guesses,
+  hints: [],
+  level: 'easy',
+  filter: {},
+  ...more,
+});
 
 beforeEach(() => {
   openPage('jugar/index.html');
@@ -229,6 +236,9 @@ test('offers only the pieces of the level', async () => {
   expect(results('obra')).toEqual([]);
   form.show(state(2, [], { level: 'hard' }));
   expect(text('possibles')).toBe('t(Obres possibles: {0}|6)');
+  form.show(state(3, [], { level: 'custom', filter: { composer: ['Bach'] } }));
+  expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
+  expect(text('sabut')).toContain('t(Bach)');
 });
 
 describe('hints', () => {

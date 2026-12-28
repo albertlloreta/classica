@@ -26,7 +26,7 @@ test.each(['index.html', 'jugar/index.html'])('%s explains how to play', (page) 
   for (const list of help.querySelectorAll('ul')) expect(list.firstChild.tagName).toBe('LI');
 
   const points = [...help.querySelectorAll('li')].map((point) => point.textContent);
-  expect(points).toHaveLength(29);
+  expect(points).toHaveLength(31);
   expect(points.filter((point) => /\d/.test(point))).toEqual([
     'A piece plays on the computer, and you have 10 guesses to name it on your phone.',
     'A game has 10 pieces. The difficulty is chosen on the computer before it starts.',

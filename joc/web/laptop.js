@@ -4,14 +4,18 @@ import { keepAwake } from './awake.js';
 import { createBlocked } from './blocked.js';
 import { call, ENDED, every } from './call.js';
 import { message } from './messages.js';
+import { createCustom } from './custom.js';
 import { createPlayer } from './player.js';
 import { nameOf, showRanking } from './ranking.js';
+import { toQuery } from './shared/custom.js';
+import { CUSTOM } from './shared/levels.js';
 import { SILENT } from './shared/screens.js';
 import { load, save } from './store.js';
 import qrcode from './vendor/qrcode.js';
 
 const STORED = 'joc.ordinador';
 const LEVEL = 'joc.nivell';
+const FILTER = 'joc.personalitzat';
 
 function drawQr(address) {
   const qr = qrcode(0, 'M'); // 0: as small as the address allows
@@ -21,7 +25,7 @@ function drawQr(address) {
 }
 
 /** page tells apart the tabs that have the same game open. Only the last one with sound plays */
-export async function startLaptop({ t, lang, page, reload }) {
+export async function startLaptop({ t, lang, english, page, reload }) {
   const element = (id) => document.getElementById(id);
   let room = load(STORED);
   let shown;
@@ -79,21 +83,47 @@ export async function startLaptop({ t, lang, page, reload }) {
     element('nivell-avis').hidden = data.piece === 0;
     if (data.level === level) return; // it may be older than what has just been chosen here
     level = data.level;
-    document.querySelector(`[name='nivell'][value='${level}']`).checked = true;
+    radio(level).checked = true;
   }
-  element('nivells').addEventListener('change', async ({ target }) => {
-    save(LEVEL, target.value);
-    const { error } = await call('POST', `rooms/${room.code}/level/${target.value}`, room.key);
+  const radio = (value) => document.querySelector(`[name='nivell'][value='${value}']`);
+
+  /** filter is only for custom games (shared/custom.js) */
+  async function choose(chosen, filter = {}) {
+    save(LEVEL, chosen);
+    const path = [`rooms/${room.code}/level/${chosen}`, toQuery(filter)].filter(Boolean).join('?');
+    const { error } = await call('POST', path, room.key);
     if (!error) return;
     element('problema').textContent = message(t, error);
     failing = true;
     level = undefined; // the next turn shows again the one that the server has
+  }
+  const custom = createCustom({
+    t,
+    lang,
+    english,
+    onCreate(filter) {
+      save(FILTER, filter);
+      return choose(CUSTOM, filter);
+    },
+    onCancel() {
+      radio('easy').checked = true;
+      return choose('easy');
+    },
   });
+  element('nivells').addEventListener('change', ({ target }) => {
+    if (target.value !== CUSTOM) choose(target.value);
+  });
+  // A click, because it can also be to change the custom game that is already chosen
+  radio(CUSTOM).addEventListener('click', () => custom.open(load(FILTER) ?? {}));
 
   every(async () => {
     if (!room) {
-      const created = await call('POST', `rooms?level=${load(LEVEL) ?? 'easy'}`);
+      const last = load(LEVEL) ?? 'easy';
+      const filter = last === CUSTOM ? load(FILTER) : {};
+      const created = await call('POST', `rooms?${toQuery({ level: [last], ...filter })}`);
       if (created.error) {
+        // The archive may no longer have those works
+        if (created.error === 'not_found') save(LEVEL, 'easy');
         element('problema').textContent = message(t, created.error);
         failing = true;
         return;

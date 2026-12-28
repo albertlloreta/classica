@@ -1,7 +1,7 @@
 // The games in progress, in memory. A room has one laptop and some phones, called players.
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
-import { LEVELS } from '../web/shared/levels.js';
+import { CUSTOM, LEVELS } from '../web/shared/levels.js';
 import {
   certainFacts,
   FACTS,
@@ -64,14 +64,18 @@ export function createRooms({
     return room;
   }
 
-  function checkLevel(level) {
-    if (!Object.hasOwn(LEVELS, level)) throw new GameError('not_found');
+  /** Which works a game has (web/shared/custom.js). There has to be one at least */
+  function gameOf(level, filter) {
+    const game = { level, filter: level === CUSTOM ? filter : {} };
+    if (!Object.hasOwn(LEVELS, level) || !stillPossible(works, [], game).length)
+      throw new GameError('not_found');
+    return game;
   }
 
-  const newRound = () => ({
+  const newRound = ({ game }) => ({
     guesses: [],
     hints: [],
-    given: new Set(),
+    given: new Set(certainFacts(stillPossible(works, [], game))), // facts that give no points
     points: 0,
     named: false,
     over: false,
@@ -80,7 +84,7 @@ export function createRooms({
   function add(room, number, name) {
     const key = randomBytes(16).toString('base64url');
     room.used = now();
-    room.devices.set(key, { number, name, seen: now(), total: 0, ...newRound() });
+    room.devices.set(key, { number, name, seen: now(), total: 0, ...newRound(room) });
     return key;
   }
 
@@ -125,7 +129,7 @@ export function createRooms({
       over: player.over,
       contact: inContact(player),
     }));
-    const { round, screen, failures, piece, level } = room;
+    const { round, screen, failures, piece, game } = room;
     const { videos, answer } = room.playing;
     if (device !== laptop) {
       const { number, guesses, hints, points, named, total, over } = device;
@@ -136,7 +140,7 @@ export function createRooms({
         laptop: inContact(laptop),
         players,
         failures,
-        level,
+        ...game,
         piece,
         guesses,
         hints,
@@ -151,7 +155,7 @@ export function createRooms({
       screen,
       answer: isFinished(room) ? answer : null,
       piece,
-      level: room.nextLevel,
+      level: room.nextGame.level,
       page: room.page,
       play: room.play,
       videos,
@@ -161,7 +165,7 @@ export function createRooms({
 
   /** The works that fit what a player knows */
   const possibleFor = (room, { guesses, hints }) =>
-    stillPossible(works, [...guesses.flat(), ...hints], room.level);
+    stillPossible(works, [...guesses.flat(), ...hints], room.game);
 
   function updatePoints(room, player) {
     const points = pointsOf({ ...player, possible: possibleFor(room, player) });
@@ -184,8 +188,8 @@ export function createRooms({
   function startRound(room) {
     room.round += 1;
     room.play += 1;
-    room.playing = draw(room.drawn, room.level);
-    for (const device of room.devices.values()) Object.assign(device, newRound());
+    room.playing = draw(room.drawn, room.game);
+    for (const device of room.devices.values()) Object.assign(device, newRound(room));
   }
 
   /**
@@ -201,8 +205,8 @@ export function createRooms({
   }
 
   return {
-    create(level = 'easy') {
-      checkLevel(level);
+    create(level = 'easy', filter = {}) {
+      const game = gameOf(level, filter);
       for (const [code, room] of rooms) if (isIdle(room)) rooms.delete(code);
       if (rooms.size >= limits.rooms) throw new GameError('too_many_rooms');
       let code = newCode();
@@ -212,8 +216,8 @@ export function createRooms({
         joined: 0,
         screen: SILENT,
         round: 0, // 0 until the first piece
-        level, // of the game in progress
-        nextLevel: level, // the one that the laptop has chosen
+        game, // the one in progress
+        nextGame: game, // the one that the laptop has chosen
         piece: 0, // which one of the session it is. A piece that is skipped does not count
         failures: 0, // pieces in a row that the laptop could not play
         page: '', // the laptop can have the game open in several tabs: the one in charge
@@ -248,12 +252,11 @@ export function createRooms({
     state,
 
     /** The laptop chooses a level. A game in progress keeps its own until it ends */
-    setLevel(code, key, level) {
+    setLevel(code, key, level, filter = {}) {
       const { room, device } = identify(code, key);
       if (device.number !== LAPTOP) throw new GameError('wrong_key');
-      checkLevel(level);
-      room.nextLevel = level;
-      if (!room.piece) room.level = level;
+      room.nextGame = gameOf(level, filter);
+      if (!room.piece) room.game = room.nextGame;
       return {};
     },
 
@@ -280,7 +283,7 @@ export function createRooms({
       room.failures = 0;
       room.piece = (room.piece % PIECES) + 1;
       if (room.piece === 1) {
-        room.level = room.nextLevel;
+        room.game = room.nextGame;
         for (const device of room.devices.values()) device.total = 0;
       }
       startRound(room);
