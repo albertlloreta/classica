@@ -1,8 +1,8 @@
 [
 {
 "id": "cant-hispanic",
-"nom": "Cant hispànic",
-"curt": "Cant hispànic",
+"nom": "Cant mossàrab o visigòtic",
+"curt": "Cant mossàrab o visigòtic",
 "neix": 550,
 "mor": 550,
 "lloc": "",
@@ -10,7 +10,7 @@
 "oo": "",
 "wd": "Q2956246",
 "imp": 0,
-"eco": "hispanic",
+"eco": "visigotic",
 "capa": 2,
 "recull": 1,
 "t": 1

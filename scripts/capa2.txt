@@ -100,7 +100,7 @@ Somei Satoh
 @mulliner|Mulliner Book|1560|renaixement||Q1572663
 @fitzwilliam|Fitzwilliam Virginal Book|1615|renaixement||Q1421448
 @misteri-elx|Misteri d'Elx|1400|medieval||Q2115110
-@cant-hispanic|Cant hispànic|550|medieval||Q2956246
+@cant-hispanic|Cant mossàrab o visigòtic|550|medieval||Q2956246
 @cant-ambrosia|Cant ambrosià|800|medieval||Q1428162
 @cant-beneventa|Cant beneventà|700|medieval||Q4083733
 @cant-roma-antic|Cant romà antic|800|medieval||Q4440575
