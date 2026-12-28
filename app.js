@@ -32,6 +32,10 @@ const principal=g=>g.interp[0].nom;
 /* ---------- Textos i enllaços (info/<compositor>.json; a /en/, info-en/<compositor>.json, només quan cal) ---------- */
 const INFO={}, informa=c=>INFO[c]??=comp(c)?.anonim?Promise.resolve({}):fetch(`${LANG==='en'?'info-en':'info'}/${c}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{delete INFO[c];return {}});
 const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[m]);
+/* Capítols de pòdcasts d'història (historia.allr.cat, o history.allr.cat en anglès) lligats a un compositor (c), recull (r) o època (e) */
+let HIST;const hist=()=>HIST??=fetch(`hist/${LANG==='en'?'en':'ca'}.json?v=1`).then(r=>r.ok?r.json():{}).catch(()=>({}));
+function histS(tipus,id,on,pos='beforeend'){hist().then(H=>{const l=H[tipus]?.[id];if(!l?.length||!on?.isConnected)return;const w=LANG==='en'?'https://history.allr.cat/':'https://historia.allr.cat/';
+  on.insertAdjacentHTML(pos,`<section class="hist"><h2>${t("Pòdcasts d'història")} <span>${l.length}</span></h2><ul>${l.map(([k,ti,f])=>`<li>${fora(w+'#cap='+encodeURIComponent(k),esc(ti))}<small>${esc(f)}</small></li>`).join('')}</ul><p class="font">${t('Capítols de {0}',fora(w,w.slice(8,-1)))}</p></section>`)})}
 const fora=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 const LL={ca:'en català',es:'en castellà',en:'en anglès'};
 /* Entrada de fitxa: la primera frase de la Viquipèdia, sense els parèntesis (dates, llocs, grafies). Retorna [frase, w sense la frase] */
@@ -125,7 +129,7 @@ function compositor(id){
   const cat=Cataleg(id,c,D.obres.filter(o=>o.c===id));
   main.innerHTML=`<article class="fitxa">${retratF(c,'credit')}<div><h1>${c.nom}</h1><p class="dades">${vida(c)}, ${c.lloc}${ETAPES.find(e=>e.id===ETAPA_DE[c.id])?` · <a class="sub" href="#/etapa/${ETAPA_DE[c.id]}">${t(ETAPES.find(e=>e.id===ETAPA_DE[c.id]).nom)}</a>`:''}</p>${radioC(c,true)}<p class="prosa" id="entrada"></p><div class="wiki" id="wiki"></div>${con.length?`<p class="dades">${t('Van coincidir en vida: ')}${con.join(', ')}</p>`:''}</div><aside class="mes-info" id="mes-info"></aside></article>
   ${cat.html}`;
-  cat.munta();
+  cat.munta();histS('c',id,main);
   if(RETRATS.has(id))credits().then(C=>{const e=$('#credit');if(e&&C[id])e.innerHTML=creditH(C[id])});
   completa(id,async d=>{if(!d.bio?.t){const h=location.hash,x=llengua(await informaX(`info-c/${id}.json`));if(location.hash!==h)return;if(x)d={...d,bio:x}}const [a,r]=entrada(d.bio);$('#entrada').innerHTML=entradaH(d.bio);$('#wiki').innerHTML=viqui(r);
     $('#mes-info').innerHTML=plegats(t('Webs i arxius'),d.webs?.map(w=>`<li>${fora(w.u,esc(w.n))}</li>`))+plegats(t('Llibres i pel·lícules'),d.mes?.map(m=>`<li>${fora(m.u,esc(m.n))}<small>${[m.q,m.d].filter(Boolean).map(esc).join(', ')}</small></li>`))+plegats(t('Guies i crítiques'),d.guies?.map(g=>`<li>${fora(g.u,esc(g.e))}<small>${esc(g.m)}</small></li>`))});
@@ -177,6 +181,7 @@ function etapa(id){
   <div class="ep-dos"><section><h2>${t('Per tipus')}</h2>${barres(tip.slice(0,MT),k=>`#/explorador/e=${e.id}&t=${encodeURIComponent(k)}`,k=>t(k))}${tip.length>MT?`<p class="ep-mes"><a href="#/explorador/e=${e.id}">${t("{0} tipus més a l'Explorador",tip.length-MT)}</a></p>`:''}</section>
   <section><h2>${t('Per territori')}</h2>${barres(ter,k=>`#/explorador/e=${e.id}&tr=${k}`,k=>D.territoris[k]?t(D.territoris[k]):'—')}</section></div>
   <nav class="veines">${i?`<a href="#/etapa/${ETAPES[i-1].id}">${t('Abans: ')}${t(ETAPES[i-1].nom)}</a>`:'<span></span>'}${ETAPES[i+1]?`<a href="#/etapa/${ETAPES[i+1].id}">${t('Després: ')}${t(ETAPES[i+1].nom)}</a>`:''}</nav></div>`;
+  histS('e',e.id,main.querySelector('.veines'),'beforebegin');
   creditsEp().then(c=>{const x=c[e.id],f=$('#ep-cr');if(x&&f&&f.isConnected)f.innerHTML=`<a href="${x.url}" target="_blank" rel="noopener">${esc(x.curt||x.autor)}, ${esc(x.titol)}, ${x.any} · Wikimedia Commons</a>`}).catch(()=>{});
   main.querySelector('.ep-ord').onclick=ev=>{const b=ev.target.closest('[data-ord]');if(!b)return;try{localStorage.epOrd=b.dataset.ord}catch{};main.querySelectorAll('[data-ord]').forEach(x=>x.setAttribute('aria-pressed',x===b));main.querySelector('.ep-comp').innerHTML=llista(b.dataset.ord)};
   return t(e.nom);
