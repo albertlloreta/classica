@@ -3,7 +3,8 @@ const PLAY='M7 4v16l13-8z', PAUSA='M6 4h4v16H6zM14 4h4v16h-4z';
 let D, G={}, GK=[], I={}, ara=null, yt=null, ytLlest=false, sona=false, arrossega=false, salts=0;
 const net=s=>s.normalize('NFD').replace(/[\u0300-\u036f·]/g,'').toLowerCase();
 const mmss=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s/60)%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')};
-const comp=id=>D.compositors.find(c=>c.id===id), obra=id=>D.obres.find(o=>o.id===id)||(D.alias?.[id]?D.obres.find(o=>o.id===D.alias[id]):undefined);
+const perId=(()=>{const M=new WeakMap;return (l,id)=>{let m=M.get(l);if(!m||m.n!==l.length){m=new Map(l.map(x=>[x.id,x]));m.n=l.length;M.set(l,m)}return m.get(id)}})(), // cerca per id en temps constant; es refà si la llista creix
+  comp=id=>perId(D.compositors,id), obra=id=>perId(D.obres,id)||(D.alias?.[id]?perId(D.obres,D.alias[id]):undefined);
 /* Carpeta de dades (format nou des del 27/12: una sola entrada Anònim i els reculls a D.reculls) */
 const DADES='dades/';
 const RADIO='radio/';
@@ -44,7 +45,7 @@ const viqui=w=>!w?.u?'':!w.t?`<p class="font">${fora(w.u,t('Article a la Viquip�
 /* Imatges de Wikimedia Commons: crèdit (autor, llicència, fitxer) d'img/credits.json (compositors) i d'info-i/<intèrpret>.json (intèrprets, amb el text: ca, en) */
 let CREDITS;const credits=()=>CREDITS??=fetch('img/credits.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{CREDITS=null;return {}});
 const creditH=f=>!f?.u?'':t('Imatge: {0}',[f.a&&!/^(unknown|anonymous|anònim|desconegut)/i.test(f.a)&&esc(f.a),f.lu?fora(f.lu,esc(f.l)):f.l==='Public domain'?t('Domini públic'):esc(f.l||''),fora(f.u,'Wikimedia Commons')].filter(Boolean).join(', '));
-const retratF=(c,id)=>{const i=retrat(c.id,`alt="${t('Retrat de {0}',c.nom)}"`);return i?`<figure class="retrat">${i}<figcaption class="font" id="${id}"></figcaption></figure>`:''};
+const retratF=(c,id)=>{const i=retrat(c.id,`alt="${t('Retrat de {0}',c.nom)}"`,'p');return i?`<figure class="retrat">${i}<figcaption class="font" id="${id}"></figcaption></figure>`:''};
 const INFOX={}, informaX=u=>INFOX[u]??=fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>{delete INFOX[u];return {}});
 const llengua=x=>LANG==='en'?x?.en||x?.ca:x?.ca||x?.en;
 /* Omple el que falta si la pàgina encara és la mateixa */
@@ -57,7 +58,7 @@ const destaca=(p,q)=>(p.auto||0)-(q.auto||0)||(q.imp||0)-(p.imp||0)||!p.wd-!q.wd
 function inici(){
   const anys=D.obres.filter(o=>o.grav.length).map(o=>o.any).filter(Boolean);
   const fitxa=c=>{const o=D.obres.filter(o=>o.c===c.id).sort(destaca),v=o.slice(0,5).sort((p,q)=>(p.any||9e3)-(q.any||9e3));
-    return `<section><a class="cara" href="#/compositor/${c.id}" tabindex="-1" aria-hidden="true">${retrat(c.id,'alt="" loading="lazy"')}</a><div><h3><a href="#/compositor/${c.id}">${c.nom}</a></h3><p class="anys">${vida(c)}</p><ul>${v.map(o=>`<li><a href="#/obra/${o.id}">${o.titol}</a></li>`).join('')}</ul>${o.length>5?`<a class="mes" href="#/compositor/${c.id}">${o.length===6?t('1 obra més'):t('{0} obres més',nf(o.length-5))}</a>`:''}</div></section>`};
+    return `<section><a class="cara" href="#/compositor/${c.id}" tabindex="-1" aria-hidden="true">${retrat(c.id,'alt="" loading="lazy"','m')}</a><div><h3><a href="#/compositor/${c.id}">${c.nom}</a></h3><p class="anys">${vida(c)}</p><ul>${v.map(o=>`<li><a href="#/obra/${o.id}">${o.titol}</a></li>`).join('')}</ul>${o.length>5?`<a class="mes" href="#/compositor/${c.id}">${o.length===6?t('1 obra més'):t('{0} obres més',nf(o.length-5))}</a>`:''}</div></section>`};
   const cat=ETAPES.map(e=>`<section class="etapa e-${e.id}" id="etapa-${e.id}" tabindex="-1"><header><h2><a href="#/etapa/${e.id}">${t(e.nom)}</a></h2><p><b>${t(e.anys)}</b> ${t(e.text)}</p></header><div class="cataleg">${D.compositors.filter(c=>ETAPA_DE[c.id]===e.id).sort((p,q)=>p.neix-q.neix).map(fitxa).join('')}</div></section>`).join('');
   main.innerHTML=`<div class="inici"><h1>${t('{0} obres per escoltar, del {1} al {2}',nf(D.obres.filter(o=>o.grav.length).length),Math.min(...anys),Math.max(...anys))}</h1>${Portada.html()}${cat}</div>`;
   Portada.munta();
@@ -507,12 +508,17 @@ main.addEventListener('click',e=>{
 addEventListener('resize',mida);
 
 /* ---------- Cerca ---------- */
-let index=[];
+/* Índex del cercador: es fa quan el navegador està lliure o a la primera cerca */
+function construeixIndex(){return [...D.compositors.map(c=>({n:c.nom,s:c.anonim?t('Obres anònimes'):`${c.dona?t('Compositora'):t('Compositor')}, ${vida(c)}`,h:'#/compositor/'+c.id,t:net(c.nom)})),
+    ...(D.reculls||[]).map(r=>({n:r.nom,s:[t(r.tipus==='tradicio'?'Tradició':'Recull'),anysR(r)].filter(Boolean).join(', '),h:'#/recull/'+r.id,t:net(r.nom)})),
+    ...D.obres.map(o=>({n:o.titol,s:[autorO(o),o.cat].filter(Boolean).join(', '),h:'#/obra/'+o.id,t:net([o.titol.replace(/[«»‘’]/g,''),o.titol,o.tca||'',o.cat,o.cat.replace(/[\s.]/g,''),comp(o.c).nom,o.genere,...(o.movs?.length<15?o.movs:[])].join(' '))})),
+    ...Object.values(I).map(p=>({n:p.nom,s:p.rols.map(r=>t(r)).join(', ')||t('Intèrpret'),h:'#/interpret/'+p.id,t:net(p.nom+' '+p.rols.join(' '))}))]}
+let index=null;const fesIndex=()=>index??=construeixIndex();
 function tanca(){$('#res').hidden=true;$('#q').value=''}
 $('#q').oninput=e=>{
   const q=net(e.target.value).split(/\s+/).filter(Boolean), r=$('#res');
   if(!q.length){r.hidden=true;return}
-  const l=index.filter(x=>q.every(w=>x.t.includes(w))).slice(0,12);
+  const l=fesIndex().filter(x=>q.every(w=>x.t.includes(w))).slice(0,12);
   r.innerHTML=l.map(x=>`<a href="${x.h}">${x.n}<small>${x.s}</small></a>`).join('')||`<p>${t('No hi ha cap resultat. Prova amb un cognom o el número de catàleg.')}</p>`;
   r.hidden=false;
 };
@@ -562,12 +568,8 @@ fetch(DADES+'versio.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(
   D=d;for(const c of D.compositors){if(c.e)ETAPA_DE[c.id]=c.e;if(c.id==='anonim'){c.anonim=1;continue}if(!c.mor){c.viu=1;c.mor=new Date().getFullYear()}}
   for(const o of D.obres){o.grav.sort((a,b)=>a.any-b.any);for(const g of o.grav){g.o=o;g.k=GK.push(g)-1;G[g.id]??=g;for(const p of g.interp){const x=I[p.id]??={id:p.id,nom:p.nom,rols:[],grav:[]};if(p.rol&&!x.rols.includes(p.rol))x.rols.push(p.rol);x.grav.push(g)}}}
   for(const [pid,,r,k] of D.interprets||[]){const x=I[pid];if(!x)continue;if(r)x.rols=[r].flat();if(k)x.k=k} // rols i on comença el cognom, de l'índex
-  index=[...D.compositors.map(c=>({n:c.nom,s:c.anonim?t('Obres anònimes'):`${c.dona?t('Compositora'):t('Compositor')}, ${vida(c)}`,h:'#/compositor/'+c.id,t:net(c.nom)})),
-    ...(D.reculls||[]).map(r=>({n:r.nom,s:[t(r.tipus==='tradicio'?'Tradició':'Recull'),anysR(r)].filter(Boolean).join(', '),h:'#/recull/'+r.id,t:net(r.nom)})),
-    ...D.obres.map(o=>({n:o.titol,s:[autorO(o),o.cat].filter(Boolean).join(', '),h:'#/obra/'+o.id,t:net([o.titol.replace(/[«»‘’]/g,''),o.titol,o.tca||'',o.cat,o.cat.replace(/[\s.]/g,''),comp(o.c).nom,o.genere,...(o.movs?.length<15?o.movs:[])].join(' '))})),
-    ...Object.values(I).map(p=>({n:p.nom,s:p.rols.map(r=>t(r)).join(', ')||t('Intèrpret'),h:'#/interpret/'+p.id,t:net(p.nom+' '+p.rols.join(' '))}))];
   if(D.reculls?.length)$('#mn-rec').hidden=false;
-  addEventListener('hashchange',()=>{const era=$('#cv')||$('#arx');ruta();if(era?.isConnected)return;scrollTo(0,0);main.focus({preventScroll:true})}); ruta();
+  addEventListener('hashchange',()=>{const era=$('#cv')||$('#arx');ruta();if(era?.isConnected)return;scrollTo(0,0);main.focus({preventScroll:true})}); ruta();(window.requestIdleCallback||setTimeout)(()=>fesIndex(),{timeout:4000});
   // YouTube només quan algú s'acosta a un play (privacitat): ratolí a sobre, focus o primer toc.
   {const PLAY='.toca,[data-g],[data-m],[data-mg],[data-r247],.rd-play,#tr-play,#i-play,#b-play,#rr-play,[class*="play"],[aria-label*="Escolta"],[aria-label*="Reprodu"]';
    const pre=e=>{if(e.target.closest?.(PLAY)){carregaAPI();for(const t of['pointerover','focusin','touchstart'])removeEventListener(t,pre,true)}};

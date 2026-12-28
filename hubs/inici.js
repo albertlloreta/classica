@@ -10,7 +10,7 @@ HUBS.inici=()=>{
   /* Gèneres: formes que existeixen a D.generes (els més freqüents són formacions, com «Teclat», i es confonen amb Instruments) */
   const topG=t('Simfonia, concert, òpera, cantata, cambra…'), topI=ti.slice(0,4).map(([k])=>t(D.instruments[k])).join(', ')+'…';
   /* Imatges de les targetes: només material de la web (retrats, imatges d'època) o dades; sense text a sobre */
-  const pic=(f,pos,z=1,org='50% 50%')=>`<span class="dir-v dir-pic"><img src="img/epoques/${f}.webp?v=2" alt="" width="1600" height="560" loading="lazy" decoding="async" style="object-position:${pos};${z!==1?`transform:scale(${z});transform-origin:${org}`:''}"></span>`;
+  const pic=(f,pos,z=1,org='50% 50%')=>`<span class="dir-v dir-pic"><img src="img/epoques/m/${f}.webp?v=2" onerror="this.onerror=null;this.src='img/epoques/${f}.webp?v=2'" alt="" width="1600" height="560" loading="lazy" decoding="async" style="object-position:${pos};${z!==1?`transform:scale(${z});transform-origin:${org}`:''}"></span>`;
   const viu=[];for(const c of persones){if(!c.neix)continue;for(let y=Math.max(1000,c.neix);y<=Math.min(ara,c.mor||ara);y+=10)viu[Math.floor((y-1000)/10)]=(viu[Math.floor((y-1000)/10)]||0)+1}
   const area=v=>{v=Array.from(v,x=>x||0);const mx=Math.max(...v.map(x=>x||0),1),n=v.length,pts=v.map((x,i)=>`${(i/(n-1)*100).toFixed(2)},${(40-(x||0)/mx*36).toFixed(2)}`).join(' ');return `<span class="dir-v dir-dades"><svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,40 ${pts} 100,40"/></svg></span>`};
   const colsEx=`<span class="dir-v dir-dades dir-ex"><svg viewBox="0 0 200 60" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${[0,1,2,3].map(c=>{const x=8+c*48;return `<rect class="cl" x="${x}" y="6" width="42" height="48" rx="2"/>`+[0,1,2,3,4].map(r=>`<rect class="${r===(c+1)%5?'sel':'ln'}" x="${x+4}" y="${11+r*8.6}" width="34" height="5" rx="1"/>`).join('')}).join('')}</svg></span>`;
@@ -63,7 +63,7 @@ HUBS.inici=()=>{
   /* Cercador: el mateix índex i el mateix criteri que el de la capçalera */
   const q=main.querySelector('#dir-q'),r=main.querySelector('#dir-res');
   q.oninput=()=>{const w=net(q.value).split(/\s+/).filter(Boolean);if(!w.length){r.hidden=true;return}
-    const l=index.filter(x=>w.every(z=>x.t.includes(z))).slice(0,12);
+    const l=fesIndex().filter(x=>w.every(z=>x.t.includes(z))).slice(0,12);
     r.innerHTML=l.map(x=>`<a href="${x.h}">${x.n}<small>${x.s}</small></a>`).join('')||'<p>'+t('No hi ha cap resultat. Prova amb un cognom o el número de catàleg.')+'</p>';r.hidden=false};
   q.onkeydown=e=>{const a=r.querySelector('a');if(e.key==='Enter'&&a)location.hash=a.getAttribute('href');if(e.key==='Escape'){q.value='';r.hidden=true}if(e.key==='ArrowDown'&&a&&!r.hidden){e.preventDefault();a.focus()}};
   r.onkeydown=e=>{const a=document.activeElement;if(e.key==='ArrowDown'){e.preventDefault();a.nextElementSibling?.focus()}if(e.key==='ArrowUp'){e.preventDefault();(a.previousElementSibling||q).focus()}if(e.key==='Escape'){r.hidden=true;q.focus()}};
