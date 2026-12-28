@@ -473,6 +473,26 @@ describe('a session', () => {
     expect(rooms.state(code, phone)).toMatchObject({ round: 2, piece: 1 });
     expect(next(2)).toMatchObject({ round: 3, piece: 2 });
   });
+
+  test('takes back the points of a piece that is skipped, and only those', () => {
+    const other = rooms.join(code, '').key;
+    next(0);
+    expect(guess(1, 0, 'work1')).toMatchObject({ total: 20 });
+    next(1);
+    expect(guess(2, 0, 'work2')).toMatchObject({ points: 20, total: 40 });
+    const wrong = [{ field: 'work', value: 'work9' }];
+    expect(rooms.guess(code, other, 2, 0, wrong)).toMatchObject({ points: -1, total: -1 });
+    rooms.report(code, laptop, 'failed');
+    expect(rooms.state(code, phone)).toMatchObject({ round: 3, piece: 2, points: 0, total: 20 });
+    expect(rooms.state(code, other)).toMatchObject({ round: 3, points: 0, total: 0 });
+  });
+
+  test('keeps the points of a piece that fails once everyone has finished', () => {
+    next(0);
+    guess(1, 0, 'work1');
+    rooms.report(code, laptop, 'failed');
+    expect(rooms.state(code, phone)).toMatchObject({ round: 1, points: 20, total: 20 });
+  });
 });
 
 describe('several players', () => {
@@ -710,6 +730,8 @@ describe('hints', () => {
     const last = chosen((n) => n - 1);
     expect([...first, ...last]).not.toContain('unlike');
     expect(first).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `work${n}`));
+    // The twin of the answer is left out, also when it is drawn after another work
+    expect(chosen((n) => (n === 21 ? 2 : 0))).toEqual(first);
     expect(last).toEqual([1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => `work${n}`));
   });
 

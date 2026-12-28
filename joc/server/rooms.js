@@ -188,10 +188,14 @@ export function createRooms({
     for (const device of room.devices.values()) Object.assign(device, newRound());
   }
 
-  /** The laptop can't play the piece: another one starts, unless it has already been guessed */
+  /**
+   * The laptop can't play the piece: another one takes its place, unless the round is finished.
+   * What the players had won or lost with it doesn't count.
+   */
   function skip(room) {
     room.failures += 1;
     if (room.failures === MOST_FAILURES || isFinished(room)) return;
+    for (const device of room.devices.values()) device.total -= device.points;
     startRound(room);
     room.screen = READY;
   }
