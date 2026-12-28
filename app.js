@@ -35,6 +35,7 @@ const esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',
 /* Capítols de pòdcasts d'història (historia.allr.cat, o history.allr.cat en anglès) lligats a un compositor (c), recull (r) o època (e) */
 let HIST;const hist=()=>HIST??=fetch(`hist/${LANG==='en'?'en':'ca'}.json?v=1`).then(r=>r.ok?r.json():{}).catch(()=>({}));
 function histS(tipus,id,on,pos='beforeend'){hist().then(H=>{const l=H[tipus]?.[id];if(!l?.length||!on?.isConnected)return;const w=LANG==='en'?'https://history.allr.cat/':'https://historia.allr.cat/';
+  if(tipus==='c'){on.insertAdjacentHTML(pos,`<details><summary>${t("Pòdcasts d'història")} <span>${l.length}</span></summary><ul>${l.map(([k,ti,f])=>`<li>${fora(w+'#cap='+encodeURIComponent(k),esc(ti))}<small>${esc(f)}</small></li>`).join('')}</ul><p class="font">${t("Capítols d'{0}",fora(w,w.slice(8,-1)))}</p></details>`);return}
   on.insertAdjacentHTML(pos,`<section class="hist"><h2>${t("Pòdcasts d'història")} <span>${l.length}</span></h2><ul>${l.map(([k,ti,f])=>`<li>${fora(w+'#cap='+encodeURIComponent(k),esc(ti))}<small>${esc(f)}</small></li>`).join('')}</ul><p class="font">${t("Capítols d'{0}",fora(w,w.slice(8,-1)))}</p></section>`)})}
 const fora=(u,t)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
 const LL={ca:'en català',es:'en castellà',en:'en anglès'};
@@ -129,10 +130,10 @@ function compositor(id){
   const cat=Cataleg(id,c,D.obres.filter(o=>o.c===id));
   main.innerHTML=`<article class="fitxa">${retratF(c,'credit')}<div><h1>${c.nom}</h1><p class="dades">${vida(c)}, ${c.lloc}${ETAPES.find(e=>e.id===ETAPA_DE[c.id])?` · <a class="sub" href="#/etapa/${ETAPA_DE[c.id]}">${t(ETAPES.find(e=>e.id===ETAPA_DE[c.id]).nom)}</a>`:''}</p>${radioC(c,true)}<p class="prosa" id="entrada"></p><div class="wiki" id="wiki"></div>${con.length?`<p class="dades">${t('Van coincidir en vida: ')}${con.join(', ')}</p>`:''}</div><aside class="mes-info" id="mes-info"></aside></article>
   ${cat.html}`;
-  cat.munta();histS('c',id,main);
+  cat.munta();
   if(RETRATS.has(id))credits().then(C=>{const e=$('#credit');if(e&&C[id])e.innerHTML=creditH(C[id])});
   completa(id,async d=>{if(!d.bio?.t){const h=location.hash,x=llengua(await informaX(`info-c/${id}.json`));if(location.hash!==h)return;if(x)d={...d,bio:x}}const [a,r]=entrada(d.bio);$('#entrada').innerHTML=entradaH(d.bio);$('#wiki').innerHTML=viqui(r);
-    $('#mes-info').innerHTML=plegats(t('Webs i arxius'),d.webs?.map(w=>`<li>${fora(w.u,esc(w.n))}</li>`))+plegats(t('Llibres i pel·lícules'),d.mes?.map(m=>`<li>${fora(m.u,esc(m.n))}<small>${[m.q,m.d].filter(Boolean).map(esc).join(', ')}</small></li>`))+plegats(t('Guies i crítiques'),d.guies?.map(g=>`<li>${fora(g.u,esc(g.e))}<small>${esc(g.m)}</small></li>`))});
+    $('#mes-info').innerHTML=plegats(t('Webs i arxius'),d.webs?.map(w=>`<li>${fora(w.u,esc(w.n))}</li>`))+plegats(t('Llibres i pel·lícules'),d.mes?.map(m=>`<li>${fora(m.u,esc(m.n))}<small>${[m.q,m.d].filter(Boolean).map(esc).join(', ')}</small></li>`))+plegats(t('Guies i crítiques'),d.guies?.map(g=>`<li>${fora(g.u,esc(g.e))}<small>${esc(g.m)}</small></li>`));histS('c',id,$('#mes-info'))});
   return c.nom;
 }
 /* Anònim (format nou): en lloc de biografia, els reculls amb les seves obres; després, el catàleg de sempre */
