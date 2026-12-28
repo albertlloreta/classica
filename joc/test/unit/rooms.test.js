@@ -730,6 +730,8 @@ describe('hints', () => {
     const last = chosen((n) => n - 1);
     expect([...first, ...last]).not.toContain('unlike');
     expect(first).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `work${n}`));
+    // The twin of the answer is left out, also when it is drawn after another work
+    expect(chosen((n) => (n === 21 ? 2 : 0))).toEqual(first);
     expect(last).toEqual([1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map((n) => `work${n}`));
   });
 
