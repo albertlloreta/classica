@@ -744,6 +744,8 @@ schonberg-suite-septet-in-e-flat-major-op-29
 martinu-concertino-for-piano-trio-and-strings-h-232
 martinu-fleur-de-pecher-h-213bisb
 barber-the-lovers-for-baritone-chorus-and-orchestra-op-43'''.split())
+# Revisió 2026-12-28
+MALES|=set('''braga-santos-requiem-op-41'''.split())
 # Revisió 2026-12-27 (sospites noves de les compositores i Scarlatti)
 MALES|=set('''scarlatti-sonata-in-a-major-k-286-l-394
 scarlatti-sonata-in-a-major-k-323-l-95
