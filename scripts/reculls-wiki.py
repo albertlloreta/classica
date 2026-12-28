@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Text de la Viquipèdia i imatge de Commons de cada recull (manuscrit o cançoner d'obres anònimes).
-  python3 reculls-wiki.py [reculls.json]   (per defecte dades-anonim/reculls.json)
+  python3 reculls-wiki.py [reculls.json]   (per defecte dades/reculls.json)
   -> info-r/<id>.json {ca,en,f}   (ca i en: introducció de l'article, com info-c; f: crèdit de la imatge)
   -> img/r/<id>.jpg               (només si el fitxer és a Commons amb llicència lliure)
 Fa servir les funcions de retrats-bios.py (pausa i Retry-After)."""
 import json, sys, pathlib, importlib.util
 A = pathlib.Path(__file__).parent; W = A.parent
 s = importlib.util.spec_from_file_location("rb", A / "retrats-bios.py"); rb = importlib.util.module_from_spec(s); s.loader.exec_module(rb)
-R = json.loads((W / (sys.argv[1] if len(sys.argv) > 1 else "dades-anonim/reculls.json")).read_text())
+R = json.loads((W / (sys.argv[1] if len(sys.argv) > 1 else "dades/reculls.json")).read_text())
 tl = {"ca": {r["id"]: r["vq"] for r in R if r.get("vq")}, "en": {r["id"]: r["wp"] for r in R if r.get("wp")}}
 tx = {l: rb.intros(l, tl[l].values()) for l in tl}
 im = rb.commons([r["img"] for r in R if r.get("img")], 800)

@@ -24,12 +24,13 @@
 
   /* Període d'un recull: els anys, si n'hi ha; si no, el segle sencer */
   const periode=r=>r.anys?.[0]?[r.anys[0],Math.max(r.anys[1]||r.anys[0],r.anys[0])]:r.segle?[(r.segle-1)*100,r.segle*100]:null;
-  const A0=800,A1=1600;
+  let A0=800;const A1=1600;
 
   /* Cronologia: una barra per recull sobre l'eix 800–1600, en carrils perquè no es trepitgin les etiquetes */
   function crono(R,cur){
+    A0=Math.min(800,...R.map(x=>periode(x.r||x)).filter(Boolean).map(p=>Math.floor(p[0]/100)*100));
     /* Franges de segle alternes, eix a dalt; punt per a les dates d'any, traç suau quan només se sap el segle */
-    const W=1000,LH=34,TOP=34,x=a=>(Math.min(A1,Math.max(A0,a))-A0)/(A1-A0)*W,fi=[],L=[],amp=r=>curt(r).length*7.4+16;
+    const W=1000,LH=34,TOP=34,pes=a=>a<1000?.35:1,u=a=>{a=Math.min(A1,Math.max(A0,a));let v=0;for(let c=A0;c<a;c+=100)v+=pes(c)*Math.min(100,a-c);return v},x=a=>u(a)/u(A1)*W,fi=[],L=[],amp=r=>curt(r).length*7.4+16;
     for(const r of R.map(x=>x.r||x).filter(periode).sort((a,b)=>periode(a)[0]-periode(b)[0]||periode(a)[1]-periode(b)[1])){
       const [a,b0]=periode(r),b=trad(r)?A1:b0,x0=x(a)+3,x1=Math.max(x(b)-3,x0+2),dreta=x0+amp(r)>W,ini=dreta?x1-amp(r):x0,fin=Math.max(x1,ini+amp(r));
       let k=fi.findIndex(f=>f<=ini);if(k<0){k=fi.length;fi.push(0)}fi[k]=fin+6;L.push({r,x0,x1,k,dreta,xs:trad(r)?x(b0)-3:0});
