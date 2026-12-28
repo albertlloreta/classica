@@ -119,7 +119,7 @@ Object.assign(EN, {
   Comença: 'Start',
   Endevina: 'Guess',
   'Em rendeixo': 'Give up',
-  "Punts per dir l'obra ara: {0}": 'Points for naming it now: {0}',
+  'Punts per aquesta obra si la dius ara: {0}': 'Points for this piece if you name it now: {0}',
   'Intent {0} de {1}': 'Guess {0} of {1}',
   "L'has encertada! Punts: {0}": 'You got it! Points: {0}',
   'Aquesta vegada no. Punts: {0}. La resposta era:': 'Not this time. Points: {0}. The answer was:',
@@ -146,8 +146,12 @@ Object.assign(EN, {
   'Quan en queden {0} o menys, toca el quadre de cerca per veure-les totes.':
     'When {0} or fewer are left, tap the search box to see them all.',
   Puntuació: 'Scoring',
-  "Dir l'obra: {0} punts, menys 1 per cada resposta equivocada, però mai menys de 0.":
-    'Naming the piece: {0} points, minus 1 for each wrong answer, but never less than 0.',
+  "Dir l'obra: {0} punts, menys 1 per cada intent que ja hagis gastat":
+    'Naming the piece: {0} points, minus 1 for each guess you have already used',
+  'Dir-la al primer intent i sense cap pista: {0} punts més':
+    'Naming it on your first guess, without any hints: {0} more points',
+  "Cada resposta equivocada: −1 punt, encara que no arribis a dir l'obra":
+    'Each wrong answer: −1 point, even if you never name the piece',
   "El compositor, d'on era, l'època i el gènere: 1 punt cadascun quan ja són segurs.":
     'The composer, where they were from, the period and the genre: 1 point each, once certain.',
   "Aquests punts compten encara que els hagis deduït, o que no arribis a dir l'obra.":
@@ -156,6 +160,8 @@ Object.assign(EN, {
     'If you name the piece, you get all {0} of these too.',
   'El màxim és de {0} punts per obra i {1} per partida.':
     'The most you can score is {0} points for a piece and {1} for a game.',
+  'Només hi arriba qui diu totes les obres al primer intent, sense pistes ni errors.':
+    'You only get there by naming every piece on your first guess, without hints or mistakes.',
   'Si et rendeixes o acabes els intents, conserves els punts que tenies.':
     'If you give up or run out of guesses, you keep the points you had.',
   Pistes: 'Hints',
@@ -171,14 +177,16 @@ Object.assign(EN, {
   Consells: 'Tips',
   'Omple tot el que tinguis força clar: diverses respostes alhora gasten un sol intent.':
     "Fill in everything you're fairly sure of: several answers at once use up only a single guess.",
-  "No responguis a l'atzar: cada resposta equivocada fa que l'obra valgui 1 punt menys.":
-    "Don't answer at random: each wrong answer makes the piece worth 1 point less.",
+  "Si reconeixes l'obra, digues-la abans de provar res més: és quan val més punts.":
+    'If you recognize the piece, name it before you try anything else: that is when it is worth the most.',
+  "No responguis a l'atzar: cada resposta equivocada resta 1 punt.":
+    "Don't answer at random: each wrong answer takes away 1 point.",
   "Comença pel que se sent: l'època i el gènere descarten moltes obres.":
     'Start with what you can hear: the period and the genre rule out many pieces.',
   "El compositor sol donar també d'on era i l'època: fins a 3 punts de cop.":
     'The composer usually gives you where they were from and the period too: up to 3 points at once.',
-  "Una pista val la pena si t'estalvia més respostes equivocades que els punts que costa.":
-    'A hint is worth it if it saves you more wrong answers than the points it costs.',
+  "Una pista val la pena si t'estalvia perdre més punts, en intents i errors, dels que costa.":
+    'A hint is worth it if it saves you more points, in guesses and mistakes, than it costs.',
   "Deixar només {0} obres va bé si reconeixeries l'obra en una llista.":
     "Leaving only {0} pieces works well if you'd recognize the piece in a list.",
   "Si no creus que arribis a dir l'obra, no demanis pistes: gairebé sempre hi perdràs.":

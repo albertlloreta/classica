@@ -1,5 +1,14 @@
 // How to play, the same on the laptop and the phone. The numbers come from the rules.
-import { FACTS, FEW, GUESSES, HINTS, MOST_POINTS, PIECES, pointsFor } from './shared/rules.js';
+import {
+  FACTS,
+  FEW,
+  FIRST_TRY,
+  GUESSES,
+  HINTS,
+  MOST_POINTS,
+  NAMING,
+  PIECES,
+} from './shared/rules.js';
 import { MOST } from './shared/titles.js';
 
 /** @returns for each section, its title and its points */
@@ -15,14 +24,14 @@ const sections = (t) => [
   ],
   [
     t('Puntuació'),
-    t(
-      "Dir l'obra: {0} punts, menys 1 per cada resposta equivocada, però mai menys de 0.",
-      pointsFor([]),
-    ),
+    t("Dir l'obra: {0} punts, menys 1 per cada intent que ja hagis gastat", NAMING),
+    t('Dir-la al primer intent i sense cap pista: {0} punts més', FIRST_TRY),
+    t("Cada resposta equivocada: −1 punt, encara que no arribis a dir l'obra"),
     t("El compositor, d'on era, l'època i el gènere: 1 punt cadascun quan ja són segurs."),
     t("Aquests punts compten encara que els hagis deduït, o que no arribis a dir l'obra."),
     t("Si dius l'obra, també te'ls emportes tots {0}.", FACTS.length),
     t('El màxim és de {0} punts per obra i {1} per partida.', MOST_POINTS, MOST_POINTS * PIECES),
+    t('Només hi arriba qui diu totes les obres al primer intent, sense pistes ni errors.'),
     t('Si et rendeixes o acabes els intents, conserves els punts que tenies.'),
   ],
   [
@@ -37,10 +46,11 @@ const sections = (t) => [
   [
     t('Consells'),
     t('Omple tot el que tinguis força clar: diverses respostes alhora gasten un sol intent.'),
-    t("No responguis a l'atzar: cada resposta equivocada fa que l'obra valgui 1 punt menys."),
+    t("Si reconeixes l'obra, digues-la abans de provar res més: és quan val més punts."),
+    t("No responguis a l'atzar: cada resposta equivocada resta 1 punt."),
     t("Comença pel que se sent: l'època i el gènere descarten moltes obres."),
     t("El compositor sol donar també d'on era i l'època: fins a 3 punts de cop."),
-    t("Una pista val la pena si t'estalvia més respostes equivocades que els punts que costa."),
+    t("Una pista val la pena si t'estalvia perdre més punts, en intents i errors, dels que costa."),
     t("Deixar només {0} obres va bé si reconeixeries l'obra en una llista.", MOST),
     t("Si no creus que arribis a dir l'obra, no demanis pistes: gairebé sempre hi perdràs."),
   ],

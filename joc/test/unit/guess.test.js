@@ -144,7 +144,7 @@ test('offers only what is still possible after a guess', async () => {
     [clue('period', 'medieval', true)],
   ]);
   expect(text('intent')).toBe('t(Intent {0} de {1}|4|10)');
-  expect(text('valor')).toBe("t(Punts per dir l'obra ara: {0}|8)");
+  expect(text('valor')).toBe('t(Punts per aquesta obra si la dius ara: {0}|9)');
   expect([...byId('anteriors').children].map((li) => li.textContent)).toEqual([
     't(Encertat: {0}|t(Veu)). t(Equivocat: {0}|t(Txaikovski))',
     't(Equivocat: {0}|Missa (t(Bach) · BWV 232))',
@@ -259,6 +259,7 @@ describe('hints', () => {
     form.show(state(1, [], { hints: [HINT.region] }));
     expect(text('intent')).toBe('t(Intent {0} de {1}|1|10)');
     expect(text('anteriors')).toBe('t(Pista: {0} (−{1} punts)|t(Alemanya)|2)');
+    expect(text('valor')).toContain('|12)');
     expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
     expect(text('obra-triat')).toBe('');
     choose('obra', 'trio');
