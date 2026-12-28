@@ -214,6 +214,15 @@
   margin-bottom: 4px;
   font-weight: 600;
 }
+.jc-grups legend button {
+  margin-left: 12px;
+  padding: 4px 0;
+  font-size: 14px;
+}
+#personalitzat-poques {
+  color: var(--vermell);
+  font-weight: 600;
+}
 .jc-grups label {
   display: inline-block;
   width: 50%;

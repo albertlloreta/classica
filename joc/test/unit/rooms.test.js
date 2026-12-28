@@ -737,12 +737,17 @@ describe('a custom game', () => {
     works.delete('romantic');
   });
 
-  test('needs one work at least', () => {
-    const none = { composer: ['X'], period: ['tarda'] };
-    expect(() => rooms.create('custom', none)).toThrow('not_found');
-    const { code, laptop, phone } = join(rooms.create());
-    expect(() => rooms.setLevel(code, laptop, 'custom', none)).toThrow('not_found');
+  test('needs enough works for a whole game', () => {
+    const filter = { composer: ['Z'] };
+    const added = Array.from({ length: SESSION - 1 }, (_, n) => `z${n}`);
+    for (const id of added) works.set(id, { ...works.get('unlike'), id });
+    const { code, laptop, phone } = join(rooms.create('custom', filter));
+    rooms.setLevel(code, laptop, 'easy');
+    works.delete(added[0]);
+    expect(() => rooms.create('custom', filter)).toThrow('not_found');
+    expect(() => rooms.setLevel(code, laptop, 'custom', filter)).toThrow('not_found');
     expect(rooms.state(code, phone).level).toBe('easy');
+    for (const id of added) works.delete(id);
   });
 
   test('what its works have in common gives no points until the work is named', () => {

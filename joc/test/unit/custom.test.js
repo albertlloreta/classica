@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { createCustom } from '../../web/custom.js';
-import { ENGLISH, LIST } from '../list.js';
+import { ENGLISH, LIST, MORE } from '../list.js';
 import { fakeDialog, fakeServer, openPage, t, text, visible } from '../pages.js';
 
-// 12 more works, all by Bach. The last ones have a period that is out of order
-const MORE = Array.from({ length: 12 }, (_, n) => [`b${n}`, 1, `B${n}`, '', '', 1, 0, [1], 1]);
 let answers, requests, custom, onCreate, onCancel;
 const byId = (id) => document.getElementById(id);
 const boxes = (field) => [...document.querySelectorAll(`#grup-${field} input`)];
@@ -13,6 +11,10 @@ const labels = (field) =>
   [...document.querySelectorAll(`#grup-${field} label`)].map((label) => label.textContent.trim());
 const box = (field, value) => boxes(field).find((one) => one.value === value);
 const isOpen = () => byId('personalitzat').open;
+const few = () => text('personalitzat-poques');
+const canCreate = () => !byId('personalitzat-crea').disabled;
+const press = (field, value) =>
+  document.querySelector(`#grup-${field} button[value=${value}]`).click();
 const count = () => Number(text('personalitzat-obres').match(/\|([\d.]+)\)$/)[1]);
 const compositor = (typed) => {
   byId('compositor').value = typed;
@@ -42,7 +44,7 @@ test('starts with everything, and says how many works there are', async () => {
   expect(text('personalitzat-obres')).toBe('t(Obres que hi poden sortir: {0}|18)');
   expect(byId('personalitzat-crea').disabled).toBe(false);
   expect(byId('grups').disabled).toBe(false);
-  expect(visible('personalitzat-poques')).toBe(false);
+  expect(few()).toBe('');
   for (const field of ['region', 'period', 'genre'])
     expect(boxes(field).every(({ type, checked }) => type === 'checkbox' && checked)).toBe(true);
   byId('personalitzat-crea').click();
@@ -64,38 +66,56 @@ test('sorts the values by name, the periods by date, and leaves those without a 
 
 test('every box changes the number of works', async () => {
   await custom.open({});
-  box('genre', 'Simfonia').click();
-  expect(count()).toBe(4);
-  expect(visible('personalitzat-poques')).toBe(true);
+  box('genre', 'Veu').click();
+  expect(count()).toBe(15);
   box('region', '').click();
-  expect(count()).toBe(2);
-  box('period', 'barroc').click();
-  expect(count()).toBe(0);
-  expect(visible('personalitzat-poques')).toBe(false);
-  expect(byId('personalitzat-crea').disabled).toBe(true);
-  box('period', 'barroc').click();
-  expect(byId('personalitzat-crea').disabled).toBe(false);
+  expect(count()).toBe(15);
+  box('period', 'tarda').click();
+  expect(count()).toBe(13);
+  box('period', 'tarda').click();
   byId('personalitzat-crea').click();
   expect(onCreate).toHaveBeenCalledExactlyOnceWith({
     region: ['Alemanya', 'Polònia, Ucraïna i Rússia'],
-    genre: ['Cambra', 'Veu'],
+    genre: ['Cambra', 'Simfonia'],
   });
 });
 
-test('some works will be repeated when there are fewer than in a game', async () => {
-  const works = [...LIST.works, ...MORE].slice(0, 10);
-  answers['GET titles'] = { ...LIST, works };
+test('a game needs 10 works', async () => {
+  answers['GET titles'] = { ...LIST, works: [...LIST.works, ...MORE].slice(0, 10) };
   await custom.open({});
-  expect(visible('personalitzat-poques')).toBe(false);
-  box('region', '').click();
-  expect(count()).toBe(8);
-  expect(visible('personalitzat-poques')).toBe(true);
+  expect(count()).toBe(10);
+  expect([few(), canCreate()]).toEqual(['', true]);
+  box('genre', 'Cambra').click();
+  expect(count()).toBe(9);
+  const message = 't(Calen almenys {0} obres per poder fer una partida|10)';
+  expect([few(), canCreate()]).toEqual([message, false]);
+  press('genre', 'cap');
+  expect(count()).toBe(0);
+  expect([few(), canCreate()]).toEqual([message, false]);
+  press('genre', 'tot');
+  expect([few(), canCreate()]).toEqual(['', true]);
+});
+
+test.each(['region', 'period', 'genre'])('all the boxes of a group at once: %s', async (field) => {
+  await custom.open({});
+  const checked = (group) => boxes(group).map((one) => one.checked);
+  const others = ['region', 'period', 'genre'].filter((other) => other !== field);
+  press(field, 'cap');
+  expect(checked(field)).toEqual([false, false, false]);
+  for (const other of others) expect(checked(other)).toEqual([true, true, true]);
+  expect(count()).toBe(0);
+  boxes(field)[1].click();
+  expect(checked(field)).toEqual([false, true, false]);
+  press(field, 'tot');
+  expect(checked(field)).toEqual([true, true, true]);
+  expect(count()).toBe(18);
 });
 
 test('a composer is enough, and the rest does not count until it is removed', async () => {
   await custom.open({});
   box('genre', 'Simfonia').click();
   compositor('tchaikovsky');
+  expect(canCreate()).toBe(false);
   expect(text('compositor-triat')).toBe('t(Has triat: {0}|t(Txaikovski))');
   expect(byId('grups').disabled).toBe(true);
   expect(count()).toBe(2);
@@ -179,7 +199,7 @@ describe('treating the two Romantic periods as one', () => {
     answers['GET titles'] = {
       ...LIST,
       periods: [...periods, 'romanticisme'],
-      works: [...works, early],
+      works: [...works, early, ...MORE],
     };
   });
 
@@ -187,24 +207,24 @@ describe('treating the two Romantic periods as one', () => {
     await custom.open({});
     expect(theSwitch().checked).toBe(false);
     expect(labels('period')).toEqual(['t(Edat mitjana)', 't(Barroc)', ...TWO]);
-    box('period', 'barroc').click();
+    box('period', 'medieval').click();
     theSwitch().click();
     expect(labels('period')).toEqual(['t(Edat mitjana)', 't(Barroc)', ONE]);
-    expect(boxes('period').map(({ checked }) => checked)).toEqual([true, false, true]);
-    expect(count()).toBe(5);
+    expect(boxes('period').map(({ checked }) => checked)).toEqual([false, true, true]);
+    expect(count()).toBe(17);
     box('period', 'romantics').click();
-    expect(count()).toBe(2);
+    expect(count()).toBe(14);
     theSwitch().click(); // both are as the one was
-    expect(boxes('period').map(({ checked }) => checked)).toEqual([true, false, false, false]);
-    expect(count()).toBe(2);
+    expect(boxes('period').map(({ checked }) => checked)).toEqual([false, true, false, false]);
+    expect(count()).toBe(14);
     box('period', 'tarda').click();
-    expect(count()).toBe(4);
+    expect(count()).toBe(16);
     theSwitch().click(); // one of the two was checked
     expect(box('period', 'romantics').checked).toBe(true);
-    expect(count()).toBe(5);
+    expect(count()).toBe(17);
     byId('personalitzat-crea').click();
     expect(onCreate).toHaveBeenCalledExactlyOnceWith({
-      period: ['medieval', 'romantics'],
+      period: ['barroc', 'romantics'],
       oneRomantic: ['1'],
     });
   });

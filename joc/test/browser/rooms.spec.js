@@ -472,8 +472,17 @@ test('the laptop creates a custom game', async ({ browser }) => {
   await laptop.getByRole('button', { name: TEXTS.en.turnOn }).click();
   await expect(phone.locator('#ordinador')).toHaveText(TEXTS.ca.ready);
   await custom.click();
-  await dialog.getByRole('checkbox', { name: 'Ballet' }).uncheck();
-  await expect(count).toHaveText(text(({ genre }) => genre !== 'Ballet'));
+  const genres = dialog.getByRole('group', { name: 'Genre' });
+  const create = dialog.getByRole('button', { name: 'Create Custom Game' });
+  await genres.getByRole('button', { name: 'None' }).click();
+  await expect(dialog).toContainText('You need at least 10 pieces to have a viable game');
+  await expect(create).toBeDisabled();
+  await genres.getByRole('checkbox', { name: 'Ballet' }).check();
+  await expect(count).toHaveText(text(({ genre }) => genre === 'Ballet'));
+  await expect(create).toBeEnabled();
+  await expect(dialog).not.toContainText('You need at least');
+  await genres.getByRole('button', { name: 'All' }).click();
+  await expect(count).toHaveText(text(() => true));
   for (const width of [1920, 1280, 800]) {
     await laptop.setViewportSize({ width, height: 650 });
     const video = await laptop.locator('#reproductor').boundingBox();

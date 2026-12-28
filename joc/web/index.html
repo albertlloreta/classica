@@ -93,22 +93,44 @@
             <button type="button" class="jc-discret" id="compositor-treu" hidden>Treu-ho</button>
           </div>
           <fieldset class="jc-grups" id="grups">
-            <fieldset class="jc-camp" id="grup-region">
-              <legend>D'on era el compositor</legend>
+            <fieldset class="jc-camp" id="grup-region" aria-labelledby="nom-region">
+              <legend>
+                <span id="nom-region">D'on era el compositor</span>
+                <button type="button" class="jc-discret" value="tot" aria-describedby="nom-region">
+                  Tot
+                </button>
+                <button type="button" class="jc-discret" value="cap" aria-describedby="nom-region">
+                  Cap
+                </button>
+              </legend>
             </fieldset>
-            <fieldset class="jc-camp" id="grup-period">
-              <legend>Època</legend>
+            <fieldset class="jc-camp" id="grup-period" aria-labelledby="nom-period">
+              <legend>
+                <span id="nom-period">Època</span>
+                <button type="button" class="jc-discret" value="tot" aria-describedby="nom-period">
+                  Tot
+                </button>
+                <button type="button" class="jc-discret" value="cap" aria-describedby="nom-period">
+                  Cap
+                </button>
+              </legend>
             </fieldset>
-            <fieldset class="jc-camp" id="grup-genre">
-              <legend>Gènere</legend>
+            <fieldset class="jc-camp" id="grup-genre" aria-labelledby="nom-genre">
+              <legend>
+                <span id="nom-genre">Gènere</span>
+                <button type="button" class="jc-discret" value="tot" aria-describedby="nom-genre">
+                  Tot
+                </button>
+                <button type="button" class="jc-discret" value="cap" aria-describedby="nom-genre">
+                  Cap
+                </button>
+              </legend>
             </fieldset>
           </fieldset>
         </div>
         <div class="jc-peu">
           <p class="jc-triat" id="personalitzat-obres" role="status"></p>
-          <p id="personalitzat-poques" role="status" hidden>
-            Són menys que les d'una partida, i algunes es repetiran.
-          </p>
+          <p id="personalitzat-poques" role="status"></p>
           <button type="button" id="personalitzat-crea" disabled>
             Crea la partida personalitzada
           </button>
