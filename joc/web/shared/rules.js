@@ -67,13 +67,15 @@ const costOf = ({ guesses, hints }) =>
   guesses.flat().filter(({ right }) => !right).length +
   hints.reduce((sum, { field }) => sum + HINTS[field], 0);
 
-/** The points of a round whose last guess names the work. Whoever does knows every fact about it */
-export const pointsNaming = ({ guesses, hints }) =>
-  FACTS.length +
-  NAMING -
-  (guesses.length - 1) +
-  (guesses.length === 1 && !hints.length ? FIRST_TRY : 0) -
-  costOf({ guesses, hints });
+/**
+ * The points of a round whose last guess names the work: never less than 1. Whoever names it knows
+ * every fact about it.
+ */
+export function pointsNaming({ guesses, hints }) {
+  const bonus = guesses.length === 1 && !hints.length ? FIRST_TRY : 0;
+  const forWork = NAMING - (guesses.length - 1) + bonus;
+  return Math.max(1, FACTS.length + forWork - costOf({ guesses, hints }));
+}
 
 /** Those of naming the work in the first guess, with nothing wrong in it */
 export const MOST_POINTS = pointsNaming({ guesses: [[]], hints: [] });
@@ -84,10 +86,11 @@ export const certainFacts = (possible) =>
 
 /**
  * The points of a round. Until the work is named, there is one for each fact that is certain,
- * except for those in given: a hint told them, or every work of the game has them. Wrong answers always cost points, so a round can
- * end below 0.
+ * except for those in given: a hint told them, or every work of the game has them. What the round
+ * has cost is taken away, but never below 0.
  */
 export function pointsOf({ possible, named, given, ...round }) {
   if (named) return pointsNaming(round);
-  return certainFacts(possible).filter((field) => !given.has(field)).length - costOf(round);
+  const facts = certainFacts(possible).filter((field) => !given.has(field)).length;
+  return Math.max(0, facts - costOf(round));
 }

@@ -240,7 +240,7 @@ describe('playing', () => {
     start();
     expect(guess('work2')).toMatchObject({
       guesses: [work('work2', false)],
-      points: -1,
+      points: 0,
       answer: null,
     });
     expect(guess('work1')).toMatchObject({
@@ -268,10 +268,10 @@ describe('playing', () => {
   test('the round ends after 10 wrong guesses, but the tenth can be right', () => {
     start();
     for (let n = 2; n <= 10; n++) expect(guess(`work${n}`).answer).toBeNull();
-    expect(guess('work11')).toMatchObject({ points: -10, answer: { id: 'work1' } });
+    expect(guess('work11')).toMatchObject({ points: 0, answer: { id: 'work1' } });
     rooms.next(code, phone, 1);
     for (let n = 3; n <= 11; n++) guess(`work${n}`, 2);
-    expect(guess('work2', 2)).toMatchObject({ points: -4, answer: { id: 'work2' } });
+    expect(guess('work2', 2)).toMatchObject({ points: 1, answer: { id: 'work2' } });
   });
 
   test('every clue is checked, and what becomes certain gives points', () => {
@@ -458,7 +458,7 @@ describe('a session', () => {
     next(0);
     expect(guess(1, 0, 'work1')).toMatchObject({ points: 20, total: 20 });
     expect(next(1)).toMatchObject({ piece: 2, points: 0, total: 20 });
-    expect(guess(2, 0, 'work9')).toMatchObject({ points: -1, total: 19 });
+    expect(guess(2, 0, 'work9')).toMatchObject({ points: 0, total: 20 });
     expect(guess(2, 1, 'work2')).toMatchObject({ points: 12, total: 32 });
   });
 
@@ -485,7 +485,7 @@ describe('a session', () => {
     next(1);
     expect(guess(2, 0, 'work2')).toMatchObject({ points: 20, total: 40 });
     const wrong = [{ field: 'work', value: 'work9' }];
-    expect(rooms.guess(code, other, 2, 0, wrong)).toMatchObject({ points: -1, total: -1 });
+    expect(rooms.guess(code, other, 2, 0, wrong)).toMatchObject({ points: 0, total: 0 });
     rooms.report(code, laptop, 'failed');
     expect(rooms.state(code, phone)).toMatchObject({ round: 3, piece: 2, points: 0, total: 20 });
     expect(rooms.state(code, other)).toMatchObject({ round: 3, points: 0, total: 0 });
@@ -749,7 +749,7 @@ describe('a custom game', () => {
     const { code, phone } = join(rooms.create('custom', { composer: ['X'] }));
     rooms.next(code, phone, 0);
     const send = (before, value) => rooms.guess(code, phone, 1, before, [{ field: 'work', value }]);
-    expect(send(0, 'work2')).toMatchObject({ points: -1 });
+    expect(send(0, 'work2')).toMatchObject({ points: 0 });
     expect(send(1, 'work1')).toMatchObject({ points: 12 });
     rooms.next(code, phone, 1);
     expect(rooms.guess(code, phone, 2, 0, [{ field: 'work', value: 'work1' }]).points).toBe(20);
@@ -777,8 +777,8 @@ describe('hints', () => {
     expect(hint('region')).toMatchObject({
       hints: [{ field: 'region', value: 'França', right: true }],
       guesses: [],
-      points: -2,
-      total: -2,
+      points: 0,
+      total: 0,
       answer: null,
     });
   });
@@ -786,30 +786,30 @@ describe('hints', () => {
   test('the genre costs 3 points', () => {
     expect(hint('genre')).toMatchObject({
       hints: [{ field: 'genre', value: 'Veu', right: true }],
-      points: -3,
-      total: -3,
+      points: 0,
+      total: 0,
     });
   });
 
   test('the composer costs 4 points, with all that follows from it', () => {
     expect(hint('composer')).toMatchObject({
       hints: [{ field: 'composer', value: 'X', right: true }],
-      points: -4,
-      total: -4,
+      points: 0,
+      total: 0,
     });
-    expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: -3 });
+    expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: 0 });
     expect(guess(1, 'work', 'work1')).toMatchObject({ points: 9, total: 9, named: true });
   });
 
   test('leaving only 12 works costs 7 points', () => {
     const { hints, ...rest } = hint('few');
-    expect(rest).toMatchObject({ points: -7, total: -7, guesses: [], answer: null });
+    expect(rest).toMatchObject({ points: 0, total: 0, guesses: [], answer: null });
     expect(hints).toEqual([{ field: 'few', value: expect.any(Array), right: true }]);
     const [{ value }] = hints;
     expect(value).toHaveLength(12);
     expect(value).toContain('work1');
     expect(value).not.toContain('worktwin');
-    expect(hint('few')).toMatchObject({ hints, points: -7 }); // there are no more to leave out
+    expect(hint('few')).toMatchObject({ hints, points: 0 }); // there are no more to leave out
     expect(guess(0, 'work', 'work1')).toMatchObject({ points: 14 - 7, named: true });
   });
 
@@ -840,17 +840,22 @@ describe('hints', () => {
     for (const [id, one] of removed) works.set(id, one);
   });
 
-  test('a point from before the hint is kept', () => {
-    works.set('same genre', { ...works.get('unlike'), genre: 'Veu' });
-    expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: 1 });
-    expect(hint('composer')).toMatchObject({ points: 1 - 4, total: 1 - 4 });
-    works.delete('same genre');
+  test('points from before the hint are kept', () => {
+    const alike = { ...works.get('unlike'), period: 'barroc', genre: 'Veu' };
+    works.set('other', alike);
+    works.set('french', { ...alike, composer: 'W', region: ['França'] });
+    guess(0, 'period', 'barroc');
+    expect(guess(1, 'genre', 'Veu')).toMatchObject({ points: 2 });
+    expect(hint('region')).toMatchObject({ points: 0, total: 0 });
+    expect(guess(2, 'composer', 'X')).toMatchObject({ points: 3 - 2, total: 3 - 2 });
+    works.delete('other');
+    works.delete('french');
   });
 
   test('both can be taken', () => {
     hint('region');
     works.set('same region', { ...works.get('unlike'), region: ['França'] });
-    expect(hint('composer')).toMatchObject({ points: -6, total: -6 });
+    expect(hint('composer')).toMatchObject({ points: 0, total: 0 });
     works.delete('same region');
   });
 
@@ -863,16 +868,16 @@ describe('hints', () => {
 
   test('each one is given and paid for once', () => {
     hint('region');
-    expect(hint('region')).toMatchObject({ hints: [{ field: 'region' }], points: -2 });
+    expect(hint('region')).toMatchObject({ hints: [{ field: 'region' }], points: 0 });
   });
 
   test('are only for this player and this round', () => {
     const other = rooms.join(code, '').key;
     hint('region');
     expect(rooms.state(code, other)).toMatchObject({ hints: [], points: 0 });
-    expect(rooms.next(code, phone, 1)).toMatchObject({ hints: [], points: 0, total: -2 });
+    expect(rooms.next(code, phone, 1)).toMatchObject({ hints: [], points: 0, total: 0 });
     expect(hint('region', 1)).toMatchObject({ round: 2, hints: [] });
-    expect(hint('region', 2)).toMatchObject({ points: -2, total: -4 });
+    expect(hint('region', 2)).toMatchObject({ points: 0, total: 0 });
   });
 
   test('there are none when the round is over, or for other things', () => {

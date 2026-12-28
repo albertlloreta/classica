@@ -57,7 +57,7 @@ The site is in Catalan first, with a full English version. The game follows the 
 - Each player has **10 guesses**.
 - A guess can include a composer, the region the composer was from, a period, a genre and a work. All are optional, but an empty guess can't be sent.
 - Every guess counts, even if part of it is right.
-- Giving up, or using all 10 guesses, ends the round. The points so far are kept, also if they are below 0.
+- Giving up, or using all 10 guesses, ends the round. The points so far are kept.
 
 When a player's round is over, their phone shows the answer: composer with dates, region and period, title and catalogue number, movement, genre, instruments, performers, label and year.
 
@@ -78,7 +78,8 @@ This is the complete list. The numbers are in `joc/web/shared/rules.js`.
 | Right answers, giving up, playing the piece again | 0 |
 
 - **Every guess that doesn't name the work makes naming it worth 1 point less**, whether its answers are right or wrong. This costs nothing if the work is never named.
-- **Every wrong answer costs a point** as well, however many there are, and whether or not the work is named in the end. One guess can have up to 5 wrong answers. A piece, and a game, can end below 0.
+- **Every wrong answer costs a point** as well, however many there are, and whether or not the work is named in the end. One guess can have up to 5 wrong answers.
+- **Nothing goes below 0.** Naming the work always gives at least 1 point for the piece, and a piece that is never named gives at least 0, whatever the wrong answers, used guesses and hints add up to.
 - What all the pieces of a game have in common, such as the composer in a custom game with only one, gives no points until the work is named.
 - The four facts score as soon as they are certain, whether guessed or worked out from other guesses. They count even if the work is never named. So a wrong answer that leaves only one possibility costs its point, and can also earn one.
 - Whoever names the work gets all four facts too.
@@ -102,7 +103,7 @@ This is the complete list. The numbers are in `joc/web/shared/rules.js`.
 - It costs exactly that. What it reveals gives no points of its own, until the work is named: then all the usual points count, less the cost of the hints.
 - The composer also settles the region and the period, so there is no region hint after it.
 - The 12 pieces are the right one and 11 others, chosen at random from those that fit everything the player knows. The hint is offered only while there are too many pieces for the phone to list.
-- A player can take a hint without having enough points. The score can go below 0.
+- A player can take a hint without having enough points. The score doesn't go below 0.
 
 ### After a wrong guess
 

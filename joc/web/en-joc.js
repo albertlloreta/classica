@@ -174,6 +174,8 @@ Object.assign(EN, {
     'What all the pieces of the game have in common earns no points until you name the piece.',
   "Si dius l'obra, també te'ls emportes tots {0}.":
     'If you name the piece, you get all {0} of these too.',
+  "Si dius l'obra, sempre en treus com a mínim 1 punt.":
+    'If you name the piece, you always get at least 1 point for it.',
   'El màxim és de {0} punts per obra i {1} per partida.':
     'The most you can score is {0} points for a piece and {1} for a game.',
   'Només hi arriba qui diu totes les obres al primer intent, sense pistes ni errors.':
@@ -188,8 +190,10 @@ Object.assign(EN, {
     'Leave only {1} pieces, with the right one among them: −{0} points',
   'Una pista no gasta cap intent, i només la veus tu.':
     "A hint doesn't use up a guess, and only you see it.",
-  "El que revela no dona punts fins que dius l'obra. Pots quedar per sota de 0.":
-    'What it reveals earns no points until you name the piece. Your score can go below 0.',
+  "El que revela no dona punts fins que dius l'obra.":
+    'What it reveals earns no points until you name the piece.',
+  'Una obra mai no et deixa per sota de 0, encara que no la diguis.':
+    'A piece never leaves you below 0, even if you never name it.',
   Consells: 'Tips',
   'Omple tot el que tinguis força clar: diverses respostes alhora gasten un sol intent.':
     "Fill in everything you're fairly sure of: several answers at once use up only a single guess.",
