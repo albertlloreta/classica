@@ -67,11 +67,11 @@ export function createRooms({
   }
 
   /** Which works a game has (web/shared/custom.js). A custom one needs enough for a whole game */
-  function gameOf(level, { filter = {}, oneRomantic = false, pool = 'hard' }) {
+  function gameOf(level, { filter = {}, oneRomantic = false, broadGenres = false, pool = 'hard' }) {
     const game =
       level === CUSTOM
-        ? { level, pool, filter, oneRomantic }
-        : { level, pool: level, filter: {}, oneRomantic: false };
+        ? { level, pool, filter, oneRomantic, broadGenres }
+        : { level, pool: level, filter: {}, oneRomantic: false, broadGenres: false };
     const tooFew = level === CUSTOM && stillPossible(works, [], game).length < PIECES;
     if (!Object.hasOwn(LEVELS, level) || tooFew) throw new GameError('not_found');
     return game;

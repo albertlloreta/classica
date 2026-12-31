@@ -209,6 +209,10 @@ test('the laptop chooses the works of a custom game', () => {
   expect(oneRomantic()).toBe(false);
   ask('POST', `${room}/level/custom?oneRomantic=1`, laptop);
   expect(oneRomantic()).toBe(true);
+  const broad = () => ask('GET', room, phone).data.broadGenres;
+  expect(broad()).toBe(false);
+  ask('POST', `${room}/level/custom?broadGenres=1`, laptop);
+  expect([broad(), oneRomantic()]).toEqual([true, false]);
   const several = `${room}/level/custom?genre=g&genre=h&period=p`;
   expect(ask('POST', several, laptop)).toEqual({ status: 200, data: {} });
   expect(filter()).toEqual({ genre: ['g', 'h'], period: ['p'] });

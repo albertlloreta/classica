@@ -141,7 +141,17 @@ The host chooses the level on the laptop. It starts at Easy, and the laptop reme
 
 Choosing Custom opens a panel at the right of the laptop's window, so that it doesn't cover YouTube's player. That needs a window at least 800 pixels wide.
 
-- **A switch** treats the Romantic and Late Romantic periods as one. It is off at first. When it is on, they are one checkbox in the panel and one period on the phones, and it is right for the works of both. The answer still shows the work's own period.
+- **A switch** for the periods treats the Romantic and Late Romantic periods as one. It is off at first. When it is on, they are one checkbox in the panel and one period on the phones, and it is right for the works of both. The answer still shows the work's own period.
+- **Another switch**, "Fes servir menys gèneres, més amplis" / "Use fewer, broader genres", joins genres that are hard to tell apart or that overlap in the archive. It is independent of the first and works in the same way:
+
+  | In the game | In the archive |
+  |---|---|
+  | Orchestra, symphony and ballet | Orchestra, Symphony, Ballet |
+  | Keyboard and organ | Keyboard, Organ |
+  | Vocal music | Voice, Choral, Cantata, Voice and piano, Voice and orchestra |
+  | Chamber and solo instrument | Chamber, Solo instrument |
+
+  Concerto and Instrumental stay as they are.
 - **Easy, Medium or Hard.** The game takes its works from that level, and the other choices restrict them further. It starts at Hard, which is the whole archive.
 - **A composer.** With one, the game has all of that composer's works in the chosen level, and the checkboxes are disabled.
 - **Checkboxes** for the region, the period and the genre, all checked at first. Works without a region have a box of their own, "Sense territori" / "No region". Beside the name of each group, **All** and **None** check or uncheck all of its boxes.

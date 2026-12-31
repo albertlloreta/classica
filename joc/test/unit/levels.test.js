@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { levelsOf } from '../../server/levels.js';
-import { asInGame, isInGame, NONE, periodIn, toQuery } from '../../web/shared/custom.js';
+import { asInGame, isInGame, NONE, toQuery, valueIn } from '../../web/shared/custom.js';
+import { BROAD } from '../../web/shared/genres.js';
 import { hasLevel, LEVELS } from '../../web/shared/levels.js';
 
 test('each level has the works of the ones before', () => {
@@ -79,10 +80,26 @@ describe('the works of a game', () => {
       false,
     ]);
     expect([has('romantics', false), has('tarda', false)]).toEqual([false, true]);
-    expect(periodIn('romanticisme', { oneRomantic: true })).toBe('romantics');
-    expect(periodIn('barroc', { oneRomantic: true })).toBe('barroc');
+    expect(valueIn('period', 'romanticisme', { oneRomantic: true })).toBe('romantics');
+    expect(valueIn('period', 'barroc', { oneRomantic: true })).toBe('barroc');
     expect(asInGame(work, { oneRomantic: true })).toEqual({ ...work, period: 'romantics' });
     expect(asInGame(work, { oneRomantic: false })).toBe(work);
+  });
+
+  test('some genres can be one', () => {
+    const game = { broadGenres: true };
+    const work = { ...song, period: 'tarda' };
+    expect(asInGame(work, game)).toEqual({ ...work, genre: 'Música vocal' });
+    expect(asInGame({ ...work, genre: 'Concert' }, game).genre).toBe('Concert');
+    expect(asInGame(work, { oneRomantic: true }).genre).toBe('Veu');
+    expect(valueIn('region', 'Veu', game)).toBe('Veu');
+    const groups = Object.groupBy(Object.keys(BROAD), (genre) => BROAD[genre]);
+    expect(groups).toEqual({
+      'Orquestra, simfonia i ballet': ['Orquestra', 'Simfonia', 'Ballet'],
+      'Teclat i orgue': ['Teclat', 'Orgue'],
+      'Música vocal': ['Veu', 'Coral', 'Cantata', 'Veu i piano', 'Veu i orquestra'],
+      'Cambra i instrument sol': ['Cambra', 'Instrument sol'],
+    });
   });
 
   test('the lists of a filter go in an address', () => {

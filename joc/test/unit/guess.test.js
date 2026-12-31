@@ -257,6 +257,11 @@ test('offers only the pieces of the level', async () => {
   form.show(state(4, [], { level: 'custom', oneRomantic: true }));
   expect(options('epoca')).toContain('t(Romanticisme i Romanticisme tardà)');
   expect(options('epoca')).not.toContain('t(Romanticisme tardà)');
+  expect(options('genere')).toContain('t(Veu)');
+  form.show(state(5, [], { level: 'custom', broadGenres: true }));
+  expect(options('epoca')).toContain('t(Romanticisme tardà)');
+  expect(options('genere')).toContain('t(Música vocal)');
+  expect(options('genere')).not.toContain('t(Veu)');
 });
 
 describe('hints', () => {

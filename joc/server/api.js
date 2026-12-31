@@ -29,6 +29,7 @@ const nameIn = (query) => query.get('name') ?? '';
 const customIn = (query) => ({
   pool: query.get('pool') ?? undefined,
   oneRomantic: query.has('oneRomantic'),
+  broadGenres: query.has('broadGenres'),
   filter: Object.fromEntries(
     FACTS.map((field) => [field, query.getAll(field)]).filter(([, values]) => values.length),
   ),
