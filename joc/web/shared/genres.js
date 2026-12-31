@@ -18,4 +18,5 @@ export const BROAD = {
   'Veu i orquestra': VOCAL,
   Cambra: CHAMBER,
   'Instrument sol': CHAMBER,
+  Guitarra: CHAMBER,
 };

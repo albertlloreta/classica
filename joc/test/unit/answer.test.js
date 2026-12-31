@@ -35,6 +35,15 @@ test('an answer without a region', () => {
   );
 });
 
+test('an answer without instruments', () => {
+  const section = show({ ...ANSWER, instruments: [] }, 'ca');
+  expect(section.childNodes).toHaveLength(6);
+  expect(parts(section).slice(2, 4)).toEqual([
+    'P t(Àustria i Suïssa) · t(Romanticisme tardà) · t(Cambra)',
+    'OL Alegre<b>Lent</b>',
+  ]);
+});
+
 test('living and anonymous composers', () => {
   const composer = (change) => parts(show({ ...ANSWER, catalogue: '', ...change }, 'ca'))[1];
   expect(composer({ died: '' })).toBe('P t(Joseph Haydn) (1732–)');

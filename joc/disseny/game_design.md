@@ -129,12 +129,12 @@ The host chooses the level on the laptop. It starts at Easy, and the laptop reme
 
 | Level | Català | Works, in December 2026 | Which ones |
 |---|---|---|---|
-| Easy | Fàcil | 225 | Those that the archive's author chose by hand, and those with an importance of 2 or 3 by a composer with an importance of 2 or 3 |
-| Medium | Mitjà | 973 | Also every work with an importance of 1 or more |
-| Hard | Difícil | 15,378 | All of them |
+| Easy | Fàcil | 227 | Those that the archive's author chose by hand, and those with an importance of 2 or 3 by a composer with an importance of 2 or 3 |
+| Medium | Mitjà | 991 | Also every work with an importance of 1 or more |
+| Hard | Difícil | 16,091 | All of them |
 | Custom | Personalitzat | The host decides | See below |
 
-- The phones show the level, and offer only its works and composers. On Easy, a player starts from 225 possible works.
+- The phones show the level, and offer only its works and composers. On Easy, a player starts from 227 possible works.
 - Easy and Medium games join the periods, genres and regions that are alike, as if the three switches of a custom game were on (see below). Hard ones keep those of the archive.
 - Points are the same at every level. The best scores on the phone show the level of each game.
 
@@ -150,7 +150,7 @@ Choosing Custom opens a panel at the right of the laptop's window, so that it do
   | Orchestra, symphony and ballet | Orchestra, Symphony, Ballet |
   | Keyboard and organ | Keyboard, Organ |
   | Vocal music | Voice, Choral, Cantata, Voice and piano, Voice and orchestra |
-  | Chamber and solo instrument | Chamber, Solo instrument |
+  | Chamber and solo instrument | Chamber, Solo instrument, Guitar |
 
   Concerto and Instrumental stay as they are.
 - **A third switch**, "Fes servir menys territoris, més amplis" / "Use fewer, broader regions", does the same with the regions, on its own too. The rest stay as they are:
@@ -169,11 +169,11 @@ Choosing Custom opens a panel at the right of the laptop's window, so that it do
 
 ### Works that can't be told apart
 
-126 of these works share their composer, title and catalogue number with another, such as 19 Tartini entries all called "Concert per a violí en la major". They appear once in the search, and choosing it is correct for any of them. Works that look the same in either language are treated this way.
+133 of these works share their composer, title and catalogue number with another, such as 19 Tartini entries all called "Concert per a violí en la major". They appear once in the search, and choosing it is correct for any of them. Works that look the same in either language are treated this way.
 
 ## 5. Which pieces are used
 
-The 16,091 works in the custom radio's catalogue, minus the 713 with no instruments listed: **15,378 works**. All of them have a genre. The 76 with genre number 0 in `radio/cataleg.json` are ballets.
+All **16,091 works** in the custom radio's catalogue. The archive lists no instruments for 713 of them, and then the answer doesn't show any. All of them have a genre. The 76 with genre number 0 in `radio/cataleg.json` are ballets.
 
 Anonymous works are included. Their composer is "Anònim" / "Anonymous", and their period comes from the work itself.
 

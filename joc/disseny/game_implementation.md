@@ -29,7 +29,7 @@ The server reads `radio/cataleg.json` and the 64 `radio/p/NN.json` files when it
 A catalogue row is `[composer, genre, instruments[], seconds, award, year, period?, territory?, collection?]`. Things to watch for:
 
 - **Genre 0 is `Ballet`**, not "none". That is different from `dades/index.json`, where 0 means none.
-- Leave out rows with an empty instruments list.
+- The instruments list can be empty.
 - The period and the region are the composer's, unless the row has its own (`row[6]` and `row[7]`, for anonymous works).
 - Every composer has a region. This fork added those of Dunstable and Sweelinck, in `scripts/compositors.json` and the files made from it. A test fails if an update from the original site loses them.
 - The archive calls some performers `NULL`, and some movements have no name. Both are left out.

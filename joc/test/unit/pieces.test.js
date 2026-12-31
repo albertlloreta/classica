@@ -37,6 +37,7 @@ const FILES = {
     obres: [
       ['=petruixka', 0, 1, 3],
       ['=cant', 1],
+      ['=duo', 0, 1, 0],
       ['=eco', 1, 1, 1],
       ['=gregoria', 1, 1],
     ],
@@ -70,8 +71,11 @@ const FILES = {
     },
   },
   'radio/p/01.json': {
-    obres: { 3: { id: 'eco', titol: 'Eco', cat: '', movs: [], v: { z: recording('E') } } },
-    pistes: { 3: { z: [['v7', 9, 0, '']] } },
+    obres: {
+      1: { id: 'duo', titol: 'Duo', cat: '', movs: [], v: { z: recording('G') } },
+      3: { id: 'eco', titol: 'Eco', cat: '', movs: [], v: { z: recording('E') } },
+    },
+    pistes: { 1: { z: [['v9', 9, 0, '']] }, 3: { z: [['v7', 9, 0, '']] } },
   },
   'i18n/titols-en.json': { petruixka: 'Petrushka' },
   'i18n/movs-en.json': { petruixka: ['Fair', '', 'End'] },
@@ -89,8 +93,10 @@ describe('the catalogue', () => {
   });
   afterAll(() => rm(root, { recursive: true }));
 
-  test('leaves out works with no instruments', () => {
-    expect(pieces.map(({ id }) => id)).toEqual(['petruixka', 'cant', 'eco', 'gregoria']);
+  test('has every work, also those with no instruments', () => {
+    const ids = ['petruixka', 'duo', 'cant', 'eco', 'gregoria'];
+    expect(pieces.map(({ id }) => id)).toEqual(ids);
+    expect(pieces[1].recordings[0].answer.instruments).toEqual([]);
   });
 
   test('a ballet, with its names in both languages', () => {
@@ -131,7 +137,7 @@ describe('the catalogue', () => {
   });
 
   test('an anonymous work has a period of its own, and may have no English title', () => {
-    expect(pieces[1].recordings).toEqual([
+    expect(pieces[2].recordings).toEqual([
       {
         videos: ['v6'],
         answer: {
@@ -155,17 +161,17 @@ describe('the catalogue', () => {
   });
 
   test("the region is the composer's, and chant has none", () => {
-    const regions = pieces.slice(2).map(({ recordings }) => recordings[0].answer.region);
+    const regions = pieces.slice(3).map(({ recordings }) => recordings[0].answer.region);
     expect(regions).toEqual([['França'], []]);
   });
 
   test('each work has a level', () => {
-    expect(pieces.map(({ level }) => level)).toEqual(['easy', 'easy', 'medium', 'hard']);
+    expect(pieces.map(({ level }) => level)).toEqual(['easy', 'hard', 'easy', 'medium', 'hard']);
   });
 
   test('works by their id', () => {
     const works = indexWorks(pieces);
-    expect([...works.keys()]).toEqual(['petruixka', 'cant', 'eco', 'gregoria']);
+    expect([...works.keys()]).toEqual(['petruixka', 'duo', 'cant', 'eco', 'gregoria']);
     expect(works.get('cant')).toMatchObject({
       level: 'easy',
       composer: 'Anònim',
@@ -181,7 +187,7 @@ describe('the catalogue', () => {
 
 test('the real catalogue can be played whole', () => {
   const pieces = loadPieces(siteRoot());
-  expect(pieces.length).toBeGreaterThan(10_000);
+  expect(pieces.length).toBeGreaterThan(15_500);
   expect(new Set(pieces.map(({ id }) => id)).size).toBe(pieces.length);
   const wrong = pieces.filter(
     ({ recordings }) =>
