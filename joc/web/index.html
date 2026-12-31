@@ -86,7 +86,7 @@
             <label><input type="radio" name="fons" value="hard" checked /> Difícil</label>
           </fieldset>
           <div class="jc-camp">
-            <label for="compositor">Compositor</label>
+            <label for="compositor">Compositors</label>
             <input
               id="compositor"
               type="text"
@@ -103,8 +103,7 @@
             <p id="compositor-ajuda">Si no en tries cap, hi surten tots.</p>
             <p id="compositor-recompte" role="status"></p>
             <ul id="compositor-llista" role="listbox" aria-label="Compositors" hidden></ul>
-            <p class="jc-triat" id="compositor-triat" role="status"></p>
-            <button type="button" class="jc-discret" id="compositor-treu" hidden>Treu-ho</button>
+            <ul class="jc-etiquetes" id="compositors-triats" aria-label="Compositors triats"></ul>
           </div>
           <fieldset class="jc-grups" id="grups">
             <fieldset class="jc-camp" id="grup-region" aria-labelledby="nom-region">
@@ -129,6 +128,8 @@
                 </button>
               </legend>
             </fieldset>
+          </fieldset>
+          <div class="jc-grups">
             <fieldset class="jc-camp" id="grup-genre" aria-labelledby="nom-genre">
               <legend>
                 <span id="nom-genre">Gènere</span>
@@ -140,7 +141,7 @@
                 </button>
               </legend>
             </fieldset>
-          </fieldset>
+          </div>
         </div>
         <div class="jc-peu">
           <p class="jc-triat" id="personalitzat-obres" role="status"></p>

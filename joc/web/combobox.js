@@ -3,7 +3,8 @@
 // shows what there is before anything is typed, if find() gives it.
 
 /**
- * The page has the elements: id, and id-llista, id-recompte, id-triat and id-treu.
+ * The page has the elements: id, id-llista and id-recompte. With id-triat and id-treu it also shows
+ * the item that is chosen, and can remove it.
  * find(typed) gives { found, more }; describe(item) gives { title, details }.
  */
 export function createCombobox({ t, id, find, describe, onChange }) {
@@ -24,11 +25,15 @@ export function createCombobox({ t, id, find, describe, onChange }) {
     option.scrollIntoView({ block: 'nearest' });
   }
 
+  function showChosen() {
+    const { title, details } = chosen === null ? {} : describe(chosen);
+    choice.textContent = chosen === null ? '' : t('Has triat: {0}', title + details);
+    remove.hidden = chosen === null;
+  }
+
   function set(item) {
     chosen = item;
-    const { title, details } = item === null ? {} : describe(item);
-    choice.textContent = item === null ? '' : t('Has triat: {0}', title + details);
-    remove.hidden = item === null;
+    if (choice) showChosen();
     input.value = '';
     count.textContent = '';
     draw([]);
@@ -81,11 +86,11 @@ export function createCombobox({ t, id, find, describe, onChange }) {
     event.preventDefault();
     KEYS[event.key]();
   });
-  remove.addEventListener('click', () => {
+  remove?.addEventListener('click', () => {
     set(null);
     input.focus();
     update();
   });
 
-  return { clear: () => set(null), choose: set, chosen: () => chosen };
+  return { clear: () => set(null), chosen: () => chosen };
 }

@@ -16,6 +16,8 @@ const canCreate = () => !byId('personalitzat-crea').disabled;
 const press = (field, value) =>
   document.querySelector(`#grup-${field} button[value=${value}]`).click();
 const count = () => Number(text('personalitzat-obres').match(/\|([\d.]+)\)$/)[1]);
+const chosen = () => [...byId('compositors-triats').children].map((li) => li.firstChild.data);
+const removeComposer = (n = 0) => byId('compositors-triats').querySelectorAll('button')[n].click();
 const compositor = (typed) => {
   byId('compositor').value = typed;
   byId('compositor').dispatchEvent(new Event('input'));
@@ -92,7 +94,7 @@ test('the works come from one of the levels', async () => {
   expect(count()).toBe(2);
   from('hard').click();
   expect(count()).toBe(14);
-  byId('compositor-treu').click();
+  removeComposer();
   // Enough easy ones, for the next part
   answers['GET titles'] = { ...LIST, works: MORE.map((row) => row.with(-1, 0)) };
   openPage('index.html');
@@ -135,25 +137,72 @@ test.each(['region', 'period', 'genre'])('all the boxes of a group at once: %s',
   expect(count()).toBe(18);
 });
 
-test('a composer is enough, and the rest does not count until it is removed', async () => {
+test('with a composer, only the genre counts besides', async () => {
   await custom.open({});
+  expect(chosen()).toEqual([]);
   box('genre', 'Simfonia').click();
-  compositor('tchaikovsky');
-  expect(canCreate()).toBe(false);
-  expect(text('compositor-triat')).toBe('t(Has triat: {0}|t(Txaikovski))');
-  expect(byId('grups').disabled).toBe(true);
+  box('region', 'Alemanya').click();
+  box('period', 'barroc').click();
   expect(count()).toBe(2);
-  byId('compositor-treu').click();
-  expect(byId('grups').disabled).toBe(false);
-  expect(count()).toBe(4);
   compositor('bach');
+  expect(chosen()).toEqual(['t(Bach)']);
+  expect(byId('grups').disabled).toBe(true);
+  expect(byId('grups').contains(byId('grup-genre'))).toBe(false);
+  expect(count()).toBe(2); // the mass and the trio
+  box('genre', 'Veu').click();
+  expect(count()).toBe(1);
+  press('genre', 'tot');
   expect(count()).toBe(14);
+  box('genre', 'Veu').click();
   byId('personalitzat-crea').click();
-  expect(onCreate).toHaveBeenCalledExactlyOnceWith({ pool: ['hard'], composer: ['Bach'] });
+  expect(onCreate).toHaveBeenCalledExactlyOnceWith({
+    pool: ['hard'],
+    composer: ['Bach'],
+    genre: ['Cambra', 'Simfonia'],
+  });
+});
+
+test('several composers, each with a badge to remove it', async () => {
+  await custom.open({});
+  compositor('tchaikovsky');
+  expect(count()).toBe(2);
+  expect(canCreate()).toBe(false);
+  compositor('bach');
+  expect(chosen()).toEqual(['t(Txaikovski)', 't(Bach)']);
+  expect(byId('compositor').value).toBe('');
+  expect(count()).toBe(16);
+  const [first] = document.querySelectorAll('#compositors-triats button');
+  expect([first.type, first.textContent, first.getAttribute('aria-label')]).toEqual([
+    'button',
+    '×',
+    't(Treu {0}|t(Txaikovski))',
+  ]);
+
+  // Those already chosen are not offered again
+  byId('compositor').click();
+  const offered = () =>
+    [...document.querySelectorAll('#compositor-llista li')].map((li) => li.textContent);
+  expect(offered()).toEqual(['t(Anònim)']);
+  removeComposer(0);
+  expect(document.activeElement).toBe(byId('compositor'));
+  expect(chosen()).toEqual(['t(Bach)']);
+  expect(count()).toBe(14);
+  removeComposer();
+  expect(chosen()).toEqual([]);
+  expect(byId('grups').disabled).toBe(false);
+  expect(count()).toBe(18);
+  compositor('bach');
+  compositor('tchaikovsky');
+  byId('personalitzat-crea').click();
+  expect(onCreate).toHaveBeenCalledExactlyOnceWith({
+    pool: ['hard'],
+    composer: ['Bach', 'Txaikovski'],
+  });
 });
 
 test('opens with the last choice, and gets the list only once', async () => {
-  await custom.open({ composer: ['Bach'] });
+  await custom.open({ composer: ['Bach', 'Txaikovski'], genre: ['Simfonia'] });
+  expect(chosen()).toEqual(['t(Txaikovski)', 't(Bach)']);
   expect(count()).toBe(14);
   byId('personalitzat-cancela').click();
   await custom.open({ region: ['Alemanya', ''], genre: ['Veu'] });
@@ -166,8 +215,10 @@ test('opens with the last choice, and gets the list only once', async () => {
 });
 
 test('forgets a composer that is no longer in the archive', async () => {
+  await custom.open({ composer: ['Ningú', 'Bach'] });
+  expect(chosen()).toEqual(['t(Bach)']);
   await custom.open({ composer: ['Ningú'] });
-  expect(text('compositor-triat')).toBe('');
+  expect(chosen()).toEqual([]);
   expect(count()).toBe(18);
 });
 

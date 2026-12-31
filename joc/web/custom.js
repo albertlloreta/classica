@@ -37,17 +37,17 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
   const boxes = (field) => [...element(`grup-${field}`).querySelectorAll('input')];
   let works = null;
   let composers;
+  let chosen; // the composers
   let created; // whether the dialog closes to create the game
 
   function filter() {
-    const name = composer.chosen();
-    if (name) return { composer: [name] };
-    const chosen = GROUPS.map((field) => [field, boxes(field).filter(({ checked }) => checked)]);
-    return Object.fromEntries(
-      chosen
-        .filter(([field, checked]) => checked.length < boxes(field).length)
-        .map(([field, checked]) => [field, checked.map(({ value }) => value)]),
-    );
+    // The composers already say the region and the period
+    const groups = chosen.length ? ['genre'] : GROUPS;
+    const lists = groups
+      .map((field) => [field, boxes(field).filter(({ checked }) => checked)])
+      .filter(([field, checked]) => checked.length < boxes(field).length)
+      .map(([field, checked]) => [field, checked.map(({ value }) => value)]);
+    return { ...(chosen.length && { composer: chosen }), ...Object.fromEntries(lists) };
   }
 
   function update() {
@@ -64,15 +64,40 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
       ? t('Calen almenys {0} obres per poder fer una partida', PIECES)
       : '';
     element('personalitzat-crea').disabled = few;
-    element('grups').disabled = Boolean(composer.chosen()); // all of the composer's works
+    element('grups').disabled = chosen.length > 0;
   }
 
-  const composer = createCombobox({
+  /** Changes the chosen composers. Each has a badge, with a button to remove it */
+  function choose(names) {
+    chosen = names;
+    element('compositors-triats').replaceChildren(
+      ...names.map((name) => {
+        const badge = document.createElement('li');
+        const remove = document.createElement('button');
+        Object.assign(remove, { type: 'button', textContent: '×' });
+        remove.setAttribute('aria-label', t('Treu {0}', t(name)));
+        remove.addEventListener('click', () => {
+          choose(chosen.filter((other) => other !== name));
+          element('compositor').focus();
+        });
+        badge.append(t(name), remove);
+        return badge;
+      }),
+    );
+    update();
+  }
+
+  createCombobox({
     t,
     id: 'compositor',
-    find: (typed) => findComposers(composers, typed, english),
+    find: (typed) =>
+      findComposers(
+        composers.filter((name) => !chosen.includes(name)),
+        typed,
+        english,
+      ),
     describe: (name) => ({ title: t(name), details: '' }),
-    onChange: update,
+    onChange: (name) => choose([...chosen, name]),
   });
 
   function nameOf(field, value) {
@@ -124,14 +149,15 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
     return true;
   }
 
-  element('grups').addEventListener('change', update);
   element('fons').addEventListener('change', update);
-  for (const field of GROUPS)
+  for (const field of GROUPS) {
+    element(`grup-${field}`).addEventListener('change', update);
     for (const button of element(`grup-${field}`).querySelectorAll('button'))
       button.addEventListener('click', () => {
         for (const box of boxes(field)) box.checked = button.value === 'tot';
         update();
       });
+  }
   for (const { field, input } of switches)
     input.addEventListener('change', () => {
       showBoxes(field);
@@ -163,8 +189,7 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
         for (const box of boxes(field))
           box.checked = !(field in last) || last[field].includes(box.value);
       }
-      const name = last.composer?.[0];
-      composer.choose(composers.includes(name) ? name : null);
+      choose(composers.filter((name) => last.composer?.includes(name)));
     },
   };
 }

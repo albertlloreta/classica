@@ -516,11 +516,30 @@ test('the laptop creates a custom game', async ({ browser }) => {
   const easyOnes = easy.length.toLocaleString('en');
   await expect(count).toHaveText(`Pieces that can come up: ${easyOnes}`);
   await dialog.getByRole('radio', { name: 'Medium' }).check();
-  await dialog.getByLabel('Composer', { exact: true }).fill('ravel');
-  await dialog.getByRole('option', { name: 'Maurice Ravel' }).click();
-  await expect(dialog.getByRole('checkbox', { name: 'Ballet' })).toBeDisabled();
-  const holst = ({ composer, level }) => composer === 'Maurice Ravel' && level !== 'hard';
-  await expect(count).toHaveText(text(holst));
+  const search = dialog.getByRole('combobox', { name: 'Composers' });
+  for (const name of ['Gustav Holst', 'Maurice Ravel']) {
+    await search.fill(name);
+    await dialog.getByRole('option', { name }).click();
+  }
+  await expect(dialog.getByRole('checkbox', { name: 'Late Romantic' })).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Remove Gustav Holst' }).click();
+  await expect(search).toBeFocused();
+  const ravel = ({ composer, level }) => composer === 'Maurice Ravel' && level !== 'hard';
+  await expect(count).toHaveText(text(ravel));
+
+  // The symphonies of three composers
+  await dialog.getByRole('button', { name: 'Remove Maurice Ravel' }).click();
+  await dialog.getByRole('radio', { name: 'Hard' }).check();
+  await fewer.uncheck();
+  const three = ['Robert Schumann', 'Franz Schubert', 'Johannes Brahms'];
+  for (const name of three) {
+    await search.fill(name);
+    await dialog.getByRole('option', { name }).click();
+  }
+  await genres.getByRole('button', { name: 'None' }).click();
+  await genres.getByRole('checkbox', { name: 'Symphony' }).check();
+  const symphonies = ({ composer, genre }) => three.includes(composer) && genre === 'Simfonia';
+  await expect(count).toHaveText(text(symphonies));
   await dialog.getByRole('button', { name: 'Create Custom Game' }).click();
   await expect(dialog).toBeHidden();
   await expect(custom).toBeChecked();
@@ -528,11 +547,11 @@ test('the laptop creates a custom game', async ({ browser }) => {
 
   await phone.getByRole('button', { name: TEXTS.ca.start, exact: true }).click();
   await expect(phone.locator('#possibles')).toHaveText(
-    `Obres possibles: ${answers.filter(holst).length}`,
+    `Obres possibles: ${answers.filter(symphonies).length}`,
   );
-  await expect(phone.locator('#genere')).toContainText('Orquestra, simfonia i ballet');
+  await expect(phone.locator('#sabut')).toContainText('Simfonia');
   await phone.getByRole('button', { name: TEXTS.ca.giveUp }).click();
-  await expect(phone.locator('#resposta')).toContainText('Maurice Ravel');
+  await expect(phone.locator('#resposta')).toContainText(/Schumann|Schubert|Brahms/);
   await laptop.reload();
   await expect(custom).toBeChecked();
 });

@@ -20,7 +20,7 @@ const sections = (t) => [
     t("Sona una obra a l'ordinador, i tens {0} intents per dir quina és des del mòbil.", GUESSES),
     t("Una partida té {0} obres. La dificultat es tria a l'ordinador abans de començar.", PIECES),
     t(
-      "Amb «Personalitzat» tries la dificultat i un compositor, o bé d'on era, l'època i el gènere.",
+      "Amb «Personalitzat» tries la dificultat, el gènere i els compositors, o bé d'on eren i l'època.",
     ),
     t(
       "A «Fàcil» i «Mitjà», les èpoques, els gèneres i els territoris que s'assemblen compten com un de sol.",

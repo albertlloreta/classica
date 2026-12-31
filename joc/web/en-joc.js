@@ -108,6 +108,8 @@ Object.assign(EN, {
   "N'hi ha més. Escriu més paraules.": 'There are more. Type more words.',
   'No hi ha res amb aquestes paraules.': 'Nothing has these words.',
   'Treu-ho': 'Remove it',
+  'Treu {0}': 'Remove {0}',
+  'Compositors triats': 'Chosen composers',
   "No la saps? Prova el compositor, d'on era, l'època o el gènere.":
     "Don't know it? Try the composer, where they were from, the period or the genre.",
   "1 punt cadascun: compositor, d'on era, època i gènere.":
@@ -169,8 +171,8 @@ Object.assign(EN, {
     'Every guess, right or wrong, rules out pieces. Your phone offers only those that are left.',
   'Quan en queden {0} o menys, toca el quadre de cerca per veure-les totes.':
     'When {0} or fewer are left, tap the search box to see them all.',
-  "Amb «Personalitzat» tries la dificultat i un compositor, o bé d'on era, l'època i el gènere.":
-    'With “Custom” you choose the difficulty and a composer, or else where they were from, the period and the genre.',
+  "Amb «Personalitzat» tries la dificultat, el gènere i els compositors, o bé d'on eren i l'època.":
+    'With “Custom” you choose the difficulty, the genre and the composers, or else where they were from and the period.',
   Puntuació: 'Scoring',
   "Dir l'obra: {0} punts, menys 1 per cada intent que ja hagis gastat":
     'Naming the piece: {0} points, minus 1 for each guess you have already used',
