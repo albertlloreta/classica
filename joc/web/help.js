@@ -22,6 +22,9 @@ const sections = (t) => [
     t(
       "Amb «Personalitzat» tries la dificultat i un compositor, o bé d'on era, l'època i el gènere.",
     ),
+    t(
+      "A «Fàcil» i «Mitjà», les èpoques, els gèneres i els territoris que s'assemblen compten com un de sol.",
+    ),
     t("No miris la pantalla de l'ordinador: la portada del disc sol delatar l'obra."),
     t("Si no saps l'obra, prova el compositor, d'on era, l'època o el gènere."),
     t('Cada intent, encertat o no, descarta obres. El mòbil només ofereix les que queden.'),

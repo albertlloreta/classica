@@ -36,7 +36,7 @@ beforeAll(async () => {
     root,
     sourceUrl: 'https://example.org/source',
     titles: '{"é":1}',
-    works: new Map([['w', { level: 'easy' }]]),
+    works: new Map([['w', { level: 'easy', region: [] }]]),
   });
   await new Promise((done) => server.listen(0, '127.0.0.1', done));
   port = server.address().port;

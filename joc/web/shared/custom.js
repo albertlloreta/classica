@@ -1,33 +1,38 @@
 // Which works are in a game: its level and, if it is a custom one, its filter. The filter says
 // which values some fields can have, such as { composer: ['Johann Sebastian Bach'] } or
 // { period: ['barroc', 'medieval'], genre: ['Coral'] }. The other fields can have any.
-// A custom game takes its works from those of another level, its pool. It can also have
-// oneRomantic: the two Romantic periods are then the same one. With broadGenres, some genres are
-// joined too.
+// A custom game takes its works from those of another level, its pool. Every game
+// says which of the SWITCHES are on. Each joins some values of a field, such as the two Romantic
+// periods, and then they are the same one.
 import { BROAD } from './genres.js';
 import { hasLevel } from './levels.js';
 import { ROMANTICS } from './periods.js';
+import { BROAD_REGIONS } from './regions.js';
 
-const TOGETHER = {
-  period: { needs: 'oneRomantic', names: { romanticisme: ROMANTICS, tarda: ROMANTICS } },
-  genre: { needs: 'broadGenres', names: BROAD },
+/** Their fields, and the names of the joined values */
+export const SWITCHES = {
+  oneRomantic: { field: 'period', names: { romanticisme: ROMANTICS, tarda: ROMANTICS } },
+  broadGenres: { field: 'genre', names: BROAD },
+  broadRegions: { field: 'region', names: BROAD_REGIONS },
 };
+
+/** Whether each switch is on, given a function that says it from the name */
+export const switchesFrom = (isOn) =>
+  Object.fromEntries(Object.keys(SWITCHES).map((name) => [name, isOn(name)]));
 
 /** The value of a field in a game, where it can be joined with others */
 export function valueIn(field, value, game) {
-  const { needs, names } = TOGETHER[field] ?? {};
-  return (game[needs] && names[value]) || value;
+  const [name] = Object.keys(SWITCHES).filter((one) => SWITCHES[one].field === field);
+  return (game[name] && SWITCHES[name].names[value]) || value;
 }
 
-/** A work with the period and the genre that it has in a game */
-export const asInGame = (work, game) =>
-  game.oneRomantic || game.broadGenres
-    ? {
-        ...work,
-        period: valueIn('period', work.period, game),
-        genre: valueIn('genre', work.genre, game),
-      }
-    : work;
+/** A work with the period, the genre and the regions that it has in a game */
+export const asInGame = (work, game) => ({
+  ...work,
+  period: valueIn('period', work.period, game),
+  genre: valueIn('genre', work.genre, game),
+  region: [...new Set(work.region.map((region) => valueIn('region', region, game)))],
+});
 
 export const NONE = ''; // the value of a field that a work does not have: chant has no region
 

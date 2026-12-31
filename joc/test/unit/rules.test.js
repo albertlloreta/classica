@@ -100,7 +100,7 @@ describe('clues', () => {
     );
     for (const answer of works.values()) {
       const clues = values.map((clue) => ({ ...clue, right: isTrue(answer, clue, works) }));
-      expect(stillPossible(works, clues, EASY)).toContain(answer);
+      expect(stillPossible(works, clues, EASY)).toContainEqual(answer);
     }
   });
 

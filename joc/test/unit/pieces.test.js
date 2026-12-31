@@ -222,7 +222,7 @@ describe('drawing', () => {
   const pieces = ['a', 'b', 'c'].map((id) => ({
     id,
     level: id === 'c' ? 'medium' : 'easy',
-    recordings: [1, 2].map((n) => ({ name: `${id}${n}`, answer: { composer: id } })),
+    recordings: [1, 2].map((n) => ({ name: `${id}${n}`, answer: { composer: id, region: [] } })),
   }));
   const game = (level, filter = {}) => ({ level, filter });
 

@@ -1,6 +1,7 @@
 // A laptop and a phone in the same game, each in its own language
 import { loadPieces } from '../../server/pieces.js';
 import { listTitles } from '../../server/titles.js';
+import { valueIn } from '../../web/shared/custom.js';
 import { looksSame } from '../../web/shared/rules.js';
 import { createIndex, findWorks } from '../../web/shared/titles.js';
 import { siteRoot } from '../texts.js';
@@ -16,7 +17,8 @@ function howToFind(video, lang) {
   const { recordings } = pieces.find((piece) =>
     piece.recordings.some(({ videos }) => videos[0] === video),
   );
-  const { title, composer, catalogue, period } = recordings[0].answer;
+  const { title, composer, catalogue, period: exact } = recordings[0].answer;
+  const period = valueIn('period', exact, { oneRomantic: true }); // as in every easy game
   const words = `${title[lang]} ${composer} ${catalogue}`;
   const { found } = findWorks(index.values(), words, lang);
   const position = found.findIndex((work) => looksSame(work, recordings[0].answer));
@@ -52,7 +54,7 @@ const TEXTS = {
     right: 'Encertat: ',
     know: 'Ja saps: ',
     hints: 'No la saps?',
-    region: 'Alemanya',
+    region: 'Alemanya/Àustria/Suïssa',
     first: 'Intent 1 de 10',
     score: /^Obra \d de 10 · Punts: (1[1-9]|2[01])$/,
     second: 'Intent 2 de 10',
@@ -471,6 +473,16 @@ test('the laptop creates a custom game', async ({ browser }) => {
   await expect(phone.locator('#nivell')).toHaveText('Dificultat: Personalitzat');
   await custom.click();
   await expect(dialog.getByRole('switch', { name: 'Romantic' })).toBeChecked();
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+
+  // Fewer regions
+  await custom.click();
+  await dialog.getByRole('switch', { name: 'Use fewer, broader regions' }).check();
+  const regions = dialog.getByRole('group', { name: 'Where the composer was from' });
+  await regions.getByRole('button', { name: 'None' }).click();
+  await regions.getByRole('checkbox', { name: 'Germany/Austria/Switzerland' }).check();
+  const german = ['Alemanya', 'Àustria i Suïssa'];
+  await expect(count).toHaveText(text(({ region }) => region.some((one) => german.includes(one))));
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
   // The boxes, and a composer instead of them. It never covers the player

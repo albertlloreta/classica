@@ -4,6 +4,7 @@ import { createApi, NEW_ROOMS_PER_MINUTE, WRONG_TRIES_PER_MINUTE } from '../../s
 const WORK = {
   id: 'w',
   composer: 'X',
+  region: ['r'],
   period: 'p',
   genre: 'g',
   instruments: ['i', 'j'],
@@ -213,6 +214,8 @@ test('the laptop chooses the works of a custom game', () => {
   expect(broad()).toBe(false);
   ask('POST', `${room}/level/custom?broadGenres=1`, laptop);
   expect([broad(), oneRomantic()]).toEqual([true, false]);
+  ask('POST', `${room}/level/custom?broadRegions=1`, laptop);
+  expect(ask('GET', room, phone).data).toMatchObject({ broadGenres: false, broadRegions: true });
   const several = `${room}/level/custom?genre=g&genre=h&period=p`;
   expect(ask('POST', several, laptop)).toEqual({ status: 200, data: {} });
   expect(filter()).toEqual({ genre: ['g', 'h'], period: ['p'] });

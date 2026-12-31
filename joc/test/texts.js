@@ -6,6 +6,7 @@ import { JSDOM } from 'jsdom';
 import { BROAD } from '../web/shared/genres.js';
 import { LEVELS } from '../web/shared/levels.js';
 import { PERIODS } from '../web/shared/periods.js';
+import { BROAD_REGIONS } from '../web/shared/regions.js';
 
 export const GAME = path.resolve(import.meta.dirname, '..');
 
@@ -60,6 +61,7 @@ export function gameTexts() {
     ...Object.values(LEVELS),
     ...Object.values(PERIODS),
     ...Object.values(BROAD),
+    ...Object.values(BROAD_REGIONS),
   ]);
 }
 

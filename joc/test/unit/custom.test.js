@@ -216,7 +216,7 @@ test('names and numbers are in the language of the laptop', async () => {
 describe('treating the two Romantic periods as one', () => {
   const ONE = 't(Romanticisme i Romanticisme tardà)';
   const TWO = ['t(Romanticisme)', 't(Romanticisme tardà)'];
-  const theSwitch = () => byId('un-romanticisme');
+  const theSwitch = () => byId('oneRomantic');
   beforeEach(() => {
     const { periods, works } = LIST;
     const early = ['early', 0, 'Early', '', '', periods.length, 0, [0], 0];
@@ -273,7 +273,7 @@ describe('treating the two Romantic periods as one', () => {
 
 describe('fewer genres', () => {
   const FEWER = ['Cambra i instrument sol', 'Música vocal', 'Orquestra, simfonia i ballet'];
-  const theSwitch = () => byId('menys-generes');
+  const theSwitch = () => byId('broadGenres');
   beforeEach(() => {
     const ballet = ['ballet', 0, 'Ballet', '', '', 0, LIST.genres.length, [0], 0];
     answers['GET titles'] = {
@@ -293,7 +293,7 @@ describe('fewer genres', () => {
     expect(labels('genre')).toEqual(FEWER.map((name) => `t(${name})`));
     expect(boxes('genre').map(({ checked }) => checked)).toEqual([true, false, true]);
     expect(count()).toBe(16);
-    expect(byId('un-romanticisme').checked).toBe(false);
+    expect(byId('oneRomantic').checked).toBe(false);
     byId('personalitzat-crea').click();
     expect(onCreate).toHaveBeenCalledExactlyOnceWith({
       pool: ['hard'],
@@ -304,7 +304,7 @@ describe('fewer genres', () => {
 
   test('is remembered, separately from the other switch', async () => {
     await custom.open({ genre: [FEWER[2]], broadGenres: ['1'] });
-    expect([theSwitch().checked, byId('un-romanticisme').checked]).toEqual([true, false]);
+    expect([theSwitch().checked, byId('oneRomantic').checked]).toEqual([true, false]);
     expect(count()).toBe(15);
     await custom.open({ oneRomantic: ['1'], broadGenres: ['1'] });
     byId('personalitzat-crea').click();
@@ -317,4 +317,22 @@ describe('fewer genres', () => {
     expect(theSwitch().checked).toBe(false);
     expect(labels('genre')).toHaveLength(4);
   });
+});
+
+test('fewer regions: joins their boxes, and is remembered on its own', async () => {
+  const GERMAN = 'Alemanya/Àustria/Suïssa';
+  const EASTERN = "Rússia, i Europa central, de l'est i del sud-est";
+  const on = () => ['oneRomantic', 'broadGenres', 'broadRegions'].map((id) => byId(id).checked);
+  await custom.open({});
+  expect(on()).toEqual([false, false, false]);
+  byId('broadRegions').click();
+  expect(labels('region')).toEqual([`t(${GERMAN})`, `t(${EASTERN})`, 't(Sense territori)']);
+  box('region', EASTERN).click();
+  expect(count()).toBe(16);
+  byId('personalitzat-crea').click();
+  const choice = { pool: ['hard'], region: [GERMAN, ''], broadRegions: ['1'] };
+  expect(onCreate).toHaveBeenCalledExactlyOnceWith(choice);
+  await custom.open(choice);
+  expect(on()).toEqual([false, false, true]);
+  expect(count()).toBe(16);
 });

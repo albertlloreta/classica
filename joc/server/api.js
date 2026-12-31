@@ -1,6 +1,7 @@
 // /api/. It answers with data and codes, never with sentences, because each device has its language.
 import os from 'node:os';
 import { ERRORS } from '../web/shared/errors.js';
+import { switchesFrom } from '../web/shared/custom.js';
 import { FACTS } from '../web/shared/rules.js';
 import { createLimiter } from './limiter.js';
 import { lanAddress } from './network.js';
@@ -28,8 +29,7 @@ const nameIn = (query) => query.get('name') ?? '';
 /** What a custom game has (web/shared/custom.js), from ?pool=easy&period=barroc&period=medieval… */
 const customIn = (query) => ({
   pool: query.get('pool') ?? undefined,
-  oneRomantic: query.has('oneRomantic'),
-  broadGenres: query.has('broadGenres'),
+  ...switchesFrom((name) => query.has(name)),
   filter: Object.fromEntries(
     FACTS.map((field) => [field, query.getAll(field)]).filter(([, values]) => values.length),
   ),

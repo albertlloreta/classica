@@ -262,6 +262,9 @@ test('offers only the pieces of the level', async () => {
   expect(options('epoca')).toContain('t(Romanticisme tardà)');
   expect(options('genere')).toContain('t(Música vocal)');
   expect(options('genere')).not.toContain('t(Veu)');
+  form.show(state(6, [], { level: 'custom', broadRegions: true }));
+  expect(options('regio')).toContain('t(Alemanya/Àustria/Suïssa)');
+  expect(options('regio')).not.toContain('t(Alemanya)');
 });
 
 describe('hints', () => {

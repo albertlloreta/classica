@@ -181,7 +181,8 @@ export function createGuess({ t, lang, english, onSend }) {
      * Shows the form for a round, given the player's state: the guesses and hints so far, and
      * which works the game has. It keeps what is filled in until one of them changes.
      */
-    show({ round, guesses, hints, level, filter, oneRomantic, broadGenres, pool, seconds }) {
+    show(state) {
+      const { round, guesses, hints, seconds } = state;
       showWorth({ guesses, hints, seconds });
       element('carregant').hidden = works !== null;
       element('formulari').hidden = works === null;
@@ -190,13 +191,7 @@ export function createGuess({ t, lang, english, onSend }) {
       if (shown === `${now}/${hints.length}`) return;
       turn = now;
       shown = `${now}/${hints.length}`;
-      possible = stillPossible(works, [...guesses.flat(), ...hints], {
-        level,
-        filter,
-        oneRomantic,
-        broadGenres,
-        pool,
-      });
+      possible = stillPossible(works, [...guesses.flat(), ...hints], state);
       showGuesses(guesses, hints);
       showChoices();
       work.clear();
