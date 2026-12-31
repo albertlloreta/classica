@@ -114,19 +114,19 @@
   background: var(--full);
   list-style: none;
 }
-.jc-camp li {
+.jc-camp [role='listbox'] li {
   padding: 10px 12px;
   color: var(--suau);
   cursor: pointer;
 }
-.jc-camp li + li {
+.jc-camp [role='listbox'] li + li {
   border-top: 1px solid var(--ratlla);
 }
-.jc-camp li[aria-selected='true'],
-.jc-camp li:hover {
+.jc-camp [role='listbox'] li[aria-selected='true'],
+.jc-camp [role='listbox'] li:hover {
   background: var(--fons2);
 }
-.jc-camp li strong {
+.jc-camp [role='listbox'] li strong {
   color: var(--tinta);
 }
 .jc-nom {
@@ -208,6 +208,31 @@
 }
 .jc-fons label {
   margin-right: 20px;
+}
+.jc-etiquetes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.jc-etiquetes li {
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  border-radius: 16px;
+  background: var(--tinta);
+  color: var(--full);
+}
+.jc-etiquetes button {
+  padding: 4px 12px 4px 8px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 24px;
+  cursor: pointer;
 }
 .jc-grups {
   margin: 0;

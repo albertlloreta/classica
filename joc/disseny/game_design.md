@@ -161,7 +161,7 @@ Choosing Custom opens a panel at the right of the laptop's window, so that it do
   | Russia, plus Central, Eastern and SE Europe | Central and South-Eastern Europe; Poland, Ukraine and Russia |
 
 - **Easy, Medium or Hard.** The game takes its works from that level, and the other choices restrict them further. It starts at Hard, which is the whole archive.
-- **A composer.** With one, the game has all of that composer's works in the chosen level, and the checkboxes are disabled.
+- **Composers.** Each one chosen in the search box gets a badge with an × that removes it. With one or more, the game has only their works, in the chosen level. The region and the period are then disabled, because the composers already decide them. The genres still count: for example, only the symphonies of Schumann, Schubert and Brahms.
 - **Checkboxes** for the region, the period and the genre, all checked at first. Works without a region have a box of their own, "Sense territori" / "No region". Beside the name of each group, **All** and **None** check or uncheck all of its boxes.
 - The panel always shows how many works fit. With fewer than 10, which is a whole game, the button is disabled and a message in red says why. The server refuses such games too.
 - **Create Custom Game** applies the choice: at once if no game has started, and otherwise to the next game. **Cancel**, or the Escape key, goes back to Easy.
