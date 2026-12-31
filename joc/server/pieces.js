@@ -6,7 +6,7 @@ import { isInGame } from '../web/shared/custom.js';
 import { levelsOf } from './levels.js';
 
 /**
- * Every work that has instruments, with its recordings. An answer has the texts that exist in
+ * Every work, with its recordings. An answer has the texts that exist in
  * both languages, and otherwise the archive's Catalan names, which each page translates.
  * Some performers are called NULL in the archive, and some movements have no name.
  */
@@ -20,9 +20,8 @@ export function loadPieces(root) {
   const englishTitles = read('i18n/titols-en.json');
   const englishMovements = read('i18n/movs-en.json');
 
-  return catalogue.obres.flatMap((row, n) => {
+  return catalogue.obres.map((row, n) => {
     const [composerIndex, genre, instruments, , , , ownPeriod, ownRegion] = row;
-    if (!instruments.length) return [];
     const { obres, pistes } = files[n % catalogue.np];
     const work = obres[n];
     const composer = catalogue.compositors[composerIndex];
@@ -57,7 +56,7 @@ export function loadPieces(root) {
         },
       },
     }));
-    return [{ id: work.id, level: levels.get(work.id), recordings }];
+    return { id: work.id, level: levels.get(work.id), recordings };
   });
 }
 

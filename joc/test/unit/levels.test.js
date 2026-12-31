@@ -106,7 +106,7 @@ describe('the works of a game', () => {
       'Orquestra, simfonia i ballet': ['Orquestra', 'Simfonia', 'Ballet'],
       'Teclat i orgue': ['Teclat', 'Orgue'],
       'Música vocal': ['Veu', 'Coral', 'Cantata', 'Veu i piano', 'Veu i orquestra'],
-      'Cambra i instrument sol': ['Cambra', 'Instrument sol'],
+      'Cambra i instrument sol': ['Cambra', 'Instrument sol', 'Guitarra'],
     });
   });
 

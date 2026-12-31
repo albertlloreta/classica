@@ -17,6 +17,8 @@ export function showAnswer(section, answer, { t, lang } = {}) {
 
   const years = answer.born && ` (${answer.born}–${answer.died})`; // not for anonymous works
 
+  const instruments = answer.instruments.map((name) => t(name)); // some works have none listed
+
   const movements = document.createElement('ol');
   movements.append(...answer.movements[lang].map((name) => add('li', name)));
 
@@ -24,7 +26,7 @@ export function showAnswer(section, answer, { t, lang } = {}) {
     add('h2', answer.title[lang]),
     line(`${t(answer.composer)}${years}`, answer.catalogue),
     line(...answer.region.map((name) => t(name)), t(PERIODS[answer.period]), t(answer.genre)),
-    line(...answer.instruments.map((name) => t(name))),
+    ...(instruments.length ? [line(...instruments)] : []),
     movements,
     line(t('Intèrprets: {0}', answer.performers.join(', '))),
     line(answer.label, answer.year),
