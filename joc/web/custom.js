@@ -2,19 +2,22 @@
 import { call } from './call.js';
 import { createCombobox } from './combobox.js';
 import { message } from './messages.js';
-import { asInGame, isInGame, NONE, valueIn, valuesIn } from './shared/custom.js';
+import {
+  asInGame,
+  isInGame,
+  NONE,
+  SWITCHES,
+  switchesFrom,
+  valueIn,
+  valuesIn,
+} from './shared/custom.js';
 import { CUSTOM } from './shared/levels.js';
 import { PERIODS } from './shared/periods.js';
 import { PIECES } from './shared/rules.js';
 import { createIndex, findComposers } from './shared/titles.js';
 
 const GROUPS = ['region', 'period', 'genre']; // those with checkboxes
-// Each joins some values of a group, by its name in a game
-const SWITCHES = {
-  oneRomantic: { id: 'un-romanticisme', field: 'period' },
-  broadGenres: { id: 'menys-generes', field: 'genre' },
-};
-const ALL_ON = { oneRomantic: true, broadGenres: true };
+const ALL_ON = switchesFrom(() => true);
 
 /**
  * When the dialog closes, it calls onCreate with the choice, or onCancel. A choice is a filter
@@ -24,8 +27,8 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
   const element = (id) => document.getElementById(id);
   const dialog = element('personalitzat');
   const status = element('personalitzat-obres');
-  const switches = Object.entries(SWITCHES).map(([name, { id, field }]) => {
-    return { name, field, input: element(id) };
+  const switches = Object.entries(SWITCHES).map(([name, { field }]) => {
+    return { name, field, input: element(name) };
   });
   const switched = () =>
     Object.fromEntries(switches.map(({ name, input }) => [name, input.checked]));

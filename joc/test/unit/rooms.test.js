@@ -3,15 +3,18 @@ import { createRooms, LIMITS, MOST_FAILURES } from '../../server/rooms.js';
 import { PIECES as SESSION } from '../../web/shared/rules.js';
 import { LETTERS } from '../../web/shared/code.js';
 
+const BROAD = { oneRomantic: true, broadGenres: true, broadRegions: true };
+const EXACT = { oneRomantic: false, broadGenres: false, broadRegions: false };
 const HOUR = 60 * 60 * 1000;
 let time, rooms;
+// Every period, region and genre but those of unlike is the same in all the games
 const work = (n, title = n) => ({
   id: `work${n}`,
   composer: 'X',
   catalogue: '',
   region: ['França'],
   period: 'barroc',
-  genre: n % 2 ? 'Veu' : 'Coral',
+  genre: n % 2 ? 'Concert' : 'Instrumental',
   title: { ca: `Obra ${title}`, en: `Work ${title}` },
 });
 const PIECES = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ videos: [`video${n}`], answer: work(n) }));
@@ -194,8 +197,7 @@ describe('playing', () => {
       level: 'easy',
       pool: 'easy',
       filter: {},
-      oneRomantic: false,
-      broadGenres: false,
+      ...BROAD,
       seconds: 0,
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
@@ -220,8 +222,7 @@ describe('playing', () => {
       level: 'easy',
       pool: 'easy',
       filter: {},
-      oneRomantic: false,
-      broadGenres: false,
+      ...BROAD,
       seconds: 0,
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
@@ -285,14 +286,14 @@ describe('playing', () => {
     const clues = [
       ['composer', 'X'],
       ['period', 'barroc'],
-      ['genre', 'Coral'],
+      ['genre', 'Instrumental'],
     ];
     const { guesses, points, answer } = send(0, clues);
     expect(guesses).toEqual([
       [
         { field: 'composer', value: 'X', right: true },
         { field: 'period', value: 'barroc', right: true },
-        { field: 'genre', value: 'Coral', right: false },
+        { field: 'genre', value: 'Instrumental', right: false },
       ],
     ]);
     expect([points, answer]).toEqual([3, null]);
@@ -312,7 +313,7 @@ describe('playing', () => {
     start();
     expect(send(0, [['composer', 'X']])).toMatchObject({ points: 3, total: 3, named: false });
     expect(send(1, [['work', 'work2']])).toMatchObject({ points: 2, total: 2 });
-    expect(send(2, [['genre', 'Veu']])).toMatchObject({ points: 3, total: 3 });
+    expect(send(2, [['genre', 'Concert']])).toMatchObject({ points: 3, total: 3 });
     expect(rooms.giveUp(code, phone, 1)).toMatchObject({ points: 3, total: 3, named: false });
     expect(rooms.next(code, phone, 1)).toMatchObject({ points: 0, total: 3 });
   });
@@ -687,9 +688,7 @@ describe('the level', () => {
     open('hard');
     expect(levels()).toEqual(['hard', 'hard']);
     rooms.next(code, phone, 0);
-    expect(asked).toEqual([
-      { level: 'hard', pool: 'hard', filter: {}, oneRomantic: false, broadGenres: false },
-    ]);
+    expect(asked).toEqual([{ level: 'hard', pool: 'hard', filter: {}, ...EXACT }]);
   });
 
   test('can change before the first piece, and then only for the next game', () => {
@@ -706,8 +705,7 @@ describe('the level', () => {
         level: 'medium',
         pool: 'medium',
         filter: {},
-        oneRomantic: false,
-        broadGenres: false,
+        ...BROAD,
       }),
     );
     rooms.next(code, phone, SESSION);
@@ -725,7 +723,7 @@ describe('the level', () => {
 });
 
 describe('a custom game', () => {
-  const VOCAL = { period: ['barroc', 'medieval'], genre: ['Veu'] };
+  const CONCERTS = { period: ['barroc', 'medieval'], genre: ['Concert'] };
   let asked;
   beforeEach(() => {
     asked = [];
@@ -738,13 +736,11 @@ describe('a custom game', () => {
   const join = ({ code, key }) => ({ code, laptop: key, phone: rooms.join(code, '').key });
 
   test('has only some works, and the phones know which', () => {
-    const { code, laptop, phone } = join(rooms.create('custom', { filter: VOCAL }));
-    expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', filter: VOCAL });
+    const { code, laptop, phone } = join(rooms.create('custom', { filter: CONCERTS }));
+    expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', filter: CONCERTS });
     expect(rooms.state(code, laptop).level).toBe('custom');
     rooms.next(code, phone, 0);
-    expect(asked).toEqual([
-      { level: 'custom', pool: 'hard', filter: VOCAL, oneRomantic: false, broadGenres: false },
-    ]);
+    expect(asked).toEqual([{ level: 'custom', pool: 'hard', filter: CONCERTS, ...EXACT }]);
   });
 
   test('can have all of them', () => {
@@ -755,25 +751,24 @@ describe('a custom game', () => {
   test('can be chosen later, for the next game', () => {
     const { code, laptop, phone } = join(rooms.create());
     rooms.next(code, phone, 0);
-    expect(rooms.setLevel(code, laptop, 'custom', { filter: VOCAL })).toEqual({});
+    expect(rooms.setLevel(code, laptop, 'custom', { filter: CONCERTS })).toEqual({});
     expect(rooms.state(code, laptop).level).toBe('custom');
     expect(rooms.state(code, phone)).toMatchObject({ level: 'easy', filter: {} });
     for (let round = 1; round <= SESSION; round++) rooms.next(code, phone, round);
-    expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', filter: VOCAL });
+    expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', filter: CONCERTS });
   });
 
   test('the other levels have no filter', () => {
     const { code, laptop, phone } = join(
-      rooms.create('hard', { filter: VOCAL, oneRomantic: true, broadGenres: true, pool: 'easy' }),
+      rooms.create('hard', { filter: CONCERTS, ...BROAD, pool: 'easy' }),
     );
     expect(rooms.state(code, phone).filter).toEqual({});
-    rooms.setLevel(code, laptop, 'medium', { filter: VOCAL, pool: 'easy' });
+    rooms.setLevel(code, laptop, 'medium', { filter: CONCERTS, pool: 'easy' });
     const plain = {
       level: 'medium',
       pool: 'medium',
       filter: {},
-      oneRomantic: false,
-      broadGenres: false,
+      ...BROAD,
     };
     expect(rooms.state(code, phone)).toMatchObject(plain);
   });
@@ -818,12 +813,25 @@ describe('a custom game', () => {
     const genre = (before, value) =>
       rooms.guess(code, phone, 1, before, [{ field: 'genre', value }]);
     rooms.next(code, phone, 0);
-    expect(rooms.state(code, phone)).toMatchObject({ oneRomantic: false, broadGenres: true });
+    expect(rooms.state(code, phone)).toMatchObject({ ...EXACT, broadGenres: true });
     expect(() => genre(0, 'Cambra')).toThrow('not_found');
-    expect(genre(0, 'Música vocal').guesses).toMatchObject([[{ right: false }]]);
+    expect(genre(0, 'Concert').guesses).toMatchObject([[{ right: false }]]);
     const { hints } = rooms.hint(code, phone, 1, 'genre');
-    expect(hints).toEqual([]); // there are only two, so it is known
+    expect(hints).toMatchObject([{ value: 'Cambra i instrument sol' }]);
     expect(rooms.giveUp(code, phone, 1).answer.genre).toBe('Cambra');
+  });
+
+  test('can have fewer regions, and the answer keeps its own', () => {
+    const region = ['Alemanya', 'Àustria i Suïssa'];
+    const answer = { ...works.get('unlike'), region };
+    const all = new Map(works).set('unlike', answer);
+    rooms = createRooms({ now, draw: () => ({ videos: [], answer }), works: all });
+    const { code, phone } = join(rooms.create('custom', { broadRegions: true }));
+    rooms.next(code, phone, 0);
+    expect(rooms.state(code, phone)).toMatchObject({ ...EXACT, broadRegions: true });
+    const { hints } = rooms.hint(code, phone, 1, 'region');
+    expect(hints).toMatchObject([{ value: 'Alemanya/Àustria/Suïssa' }]);
+    expect(rooms.giveUp(code, phone, 1).answer.region).toEqual(region);
   });
 
   test('takes its works from one of the levels', () => {
@@ -893,7 +901,7 @@ describe('hints', () => {
 
   test('the genre costs 3 points', () => {
     expect(hint('genre')).toMatchObject({
-      hints: [{ field: 'genre', value: 'Veu', right: true }],
+      hints: [{ field: 'genre', value: 'Concert', right: true }],
       points: 0,
       total: 0,
     });
@@ -905,7 +913,7 @@ describe('hints', () => {
       points: 0,
       total: 0,
     });
-    expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: 0 });
+    expect(guess(0, 'genre', 'Concert')).toMatchObject({ points: 0 });
     expect(guess(1, 'work', 'work1')).toMatchObject({ points: 19, total: 19, named: true });
   });
 
@@ -949,11 +957,11 @@ describe('hints', () => {
   });
 
   test('points from before the hint are kept', () => {
-    const alike = { ...works.get('unlike'), period: 'barroc', genre: 'Veu' };
+    const alike = { ...works.get('unlike'), period: 'barroc', genre: 'Concert' };
     works.set('other', alike);
     works.set('french', { ...alike, composer: 'W', region: ['França'] });
     guess(0, 'period', 'barroc');
-    expect(guess(1, 'genre', 'Veu')).toMatchObject({ points: 2 });
+    expect(guess(1, 'genre', 'Concert')).toMatchObject({ points: 2 });
     expect(hint('region')).toMatchObject({ points: 0, total: 0 });
     expect(guess(2, 'composer', 'X')).toMatchObject({ points: 3 - 2, total: 3 - 2 });
     works.delete('other');

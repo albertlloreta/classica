@@ -1,7 +1,7 @@
 // The games in progress, in memory. A room has one laptop and some phones, called players.
 import { randomBytes, randomInt } from 'node:crypto';
 import { LENGTH, LETTERS } from '../web/shared/code.js';
-import { asInGame } from '../web/shared/custom.js';
+import { asInGame, switchesFrom } from '../web/shared/custom.js';
 import { CUSTOM, LEVELS } from '../web/shared/levels.js';
 import {
   certainFacts,
@@ -66,12 +66,15 @@ export function createRooms({
     return room;
   }
 
-  /** Which works a game has (web/shared/custom.js). A custom one needs enough for a whole game */
-  function gameOf(level, { filter = {}, oneRomantic = false, broadGenres = false, pool = 'hard' }) {
+  /**
+   * Which works a game has, and how it joins their values (web/shared/custom.js). A custom one
+   * needs enough works for a whole game. The rest have every switch on, but for the hard one.
+   */
+  function gameOf(level, { filter = {}, pool = 'hard', ...switches }) {
     const game =
       level === CUSTOM
-        ? { level, pool, filter, oneRomantic, broadGenres }
-        : { level, pool: level, filter: {}, oneRomantic: false, broadGenres: false };
+        ? { level, pool, filter, ...switchesFrom((name) => Boolean(switches[name])) }
+        : { level, pool: level, filter: {}, ...switchesFrom(() => level !== 'hard') };
     const tooFew = level === CUSTOM && stillPossible(works, [], game).length < PIECES;
     if (!Object.hasOwn(LEVELS, level) || tooFew) throw new GameError('not_found');
     return game;

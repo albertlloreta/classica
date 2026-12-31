@@ -135,6 +135,7 @@ The host chooses the level on the laptop. It starts at Easy, and the laptop reme
 | Custom | Personalitzat | The host decides | See below |
 
 - The phones show the level, and offer only its works and composers. On Easy, a player starts from 225 possible works.
+- Easy and Medium games join the periods, genres and regions that are alike, as if the three switches of a custom game were on (see below). Hard ones keep those of the archive.
 - Points are the same at every level. The best scores on the phone show the level of each game.
 
 ### Custom games
@@ -152,6 +153,13 @@ Choosing Custom opens a panel at the right of the laptop's window, so that it do
   | Chamber and solo instrument | Chamber, Solo instrument |
 
   Concerto and Instrumental stay as they are.
+- **A third switch**, "Fes servir menys territoris, més amplis" / "Use fewer, broader regions", does the same with the regions, on its own too. The rest stay as they are:
+
+  | In the game | In the archive |
+  |---|---|
+  | Germany/Austria/Switzerland | Germany; Austria and Switzerland |
+  | Russia, plus Central, Eastern and SE Europe | Central and South-Eastern Europe; Poland, Ukraine and Russia |
+
 - **Easy, Medium or Hard.** The game takes its works from that level, and the other choices restrict them further. It starts at Hard, which is the whole archive.
 - **A composer.** With one, the game has all of that composer's works in the chosen level, and the checkboxes are disabled.
 - **Checkboxes** for the region, the period and the genre, all checked at first. Works without a region have a box of their own, "Sense territori" / "No region". Beside the name of each group, **All** and **None** check or uncheck all of its boxes.

@@ -37,6 +37,9 @@ Object.assign(EN, {
   'Teclat i orgue': 'Keyboard and organ',
   'Música vocal': 'Vocal music',
   'Cambra i instrument sol': 'Chamber and solo instrument',
+  'Fes servir menys territoris, més amplis': 'Use fewer, broader regions',
+  'Alemanya/Àustria/Suïssa': 'Germany/Austria/Switzerland',
+  "Rússia, i Europa central, de l'est i del sud-est": 'Russia, plus Central, Eastern and SE Europe',
   'Si no en tries cap, hi surten tots.': "If you don't choose one, you get all of them.",
   'Obres que hi poden sortir: {0}': 'Pieces that can come up: {0}',
   'Calen almenys {0} obres per poder fer una partida':
@@ -156,6 +159,8 @@ Object.assign(EN, {
     'A piece plays on the computer, and you have {0} guesses to name it on your phone.',
   "Una partida té {0} obres. La dificultat es tria a l'ordinador abans de començar.":
     'A game has {0} pieces. The difficulty is chosen on the computer before it starts.',
+  "A «Fàcil» i «Mitjà», les èpoques, els gèneres i els territoris que s'assemblen compten com un de sol.":
+    'In Easy and Medium, similar periods, genres and regions count as one.',
   "No miris la pantalla de l'ordinador: la portada del disc sol delatar l'obra.":
     "Don't look at the computer screen: the album cover usually gives the piece away.",
   "Si no saps l'obra, prova el compositor, d'on era, l'època o el gènere.":
