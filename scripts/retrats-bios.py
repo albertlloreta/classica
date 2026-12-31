@@ -25,7 +25,7 @@ def get(u, binari=False):
             if e.code not in (429, 500, 502, 503, 504): raise
             print("  HTTP", e.code, "Retry-After", e.headers.get("Retry-After"), u[:90], flush=True)
             time.sleep(int(e.headers.get("Retry-After") or 0) or 15 * (i + 1))
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
             print("  xarxa:", e, u[:90], flush=True); ULTIMA[0] = time.time(); time.sleep(20 * (i + 1))
     raise SystemExit("Wikimedia continua limitant o no respon")
 
@@ -137,7 +137,7 @@ def baixa(src, desti, mida, qualitat):
 credit = lambda x: {k: x[k] for k in ("a", "l", "lu", "u") if x.get(k)}
 
 # ---------- Compositors ----------
-NO_RETRAT = {"tippett", "cererols", "cabezon", "giulio-caccini", "isaac"}   # la imatge de Wikidata no és un retrat (placa, catedral, portada, escena), revisat a mà
+NO_RETRAT = {"tippett", "cererols", "cabezon", "giulio-caccini", "isaac", "pachelbel"}   # la imatge de Wikidata no és un retrat (placa, catedral, portada, escena), revisat a mà
 def compositors():
     D = json.loads((W / "dades.json").read_text()); C = [c for c in D["compositors"] if c.get("wd") and not c.get("anonim") and not c.get("recull")]
     E = entitats([c["wd"] for c in C]); CR = json.loads((W / "img/credits.json").read_text()) if (W / "img/credits.json").exists() else {}
@@ -153,7 +153,7 @@ def compositors():
         if c["id"] in NO_RETRAT: continue
         tria[c["id"]] = valors(e, "P18")[:1]
     # Sense P18: la imatge principal de l'article anglès (només si és a Commons; commons() ho comprova)
-    sense = {c["id"]: e["sitelinks"]["enwiki"]["title"] for c in C if not tria.get(c["id"]) and (e := E.get(c["wd"], {})).get("sitelinks", {}).get("enwiki")}
+    sense = {c["id"]: e["sitelinks"]["enwiki"]["title"] for c in C if c["id"] not in NO_RETRAT and not tria.get(c["id"]) and (e := E.get(c["wd"], {})).get("sitelinks", {}).get("enwiki")}
     for t in tros(list(sense.items()), 40):
         d = api("en.wikipedia.org", action="query", prop="pageimages", piprop="name", redirects=1, titles="|".join(x for _, x in t))
         q = d.get("query", {}); m = {x["from"]: x["to"] for x in q.get("redirects", [])}; pg = {p["title"]: p.get("pageimage") for p in q.get("pages", [])}

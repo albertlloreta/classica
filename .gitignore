@@ -6,3 +6,4 @@ __pycache__/
 .DS_Store
 dades-anonim/
 radio-anonim/
+.cache-img/

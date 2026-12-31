@@ -26,7 +26,7 @@ Object.assign(EN,{
 'Cor i orquestra':'Choir and orchestra',
 
 /* Instruments (dades.json «instruments», dades/index.json, radio/cataleg.json). 'Orgue', 'Veu' i 'Orquestra', a dalt */
-'Piano i altres teclats':'Piano and other keyboards',
+'Piano i altres teclats':'Piano and other keyboards','Clavecí':'Harpsichord',
 'Violí':'Violin',
 'Viola':'Viola',
 'Violoncel':'Cello',
