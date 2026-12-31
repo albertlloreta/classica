@@ -4,6 +4,7 @@
 // Same exclusions as construeix.sh
 const PRIVATE_NAMES = new Set([
   'scripts',
+  'eines',
   'dist',
   'src',
   'node_modules',
@@ -16,6 +17,13 @@ const PRIVATE_FILES = new Set([
   'radio/graella.json',
   'radio/pistes.json',
 ]);
+
+// The original site makes smaller copies of the pictures (eines/imatges.py). Here, without them,
+// the pictures themselves take their place.
+const fullSize = (file) =>
+  file
+    .replace(/^img\/[mp]\/(.+)\.webp$/, 'img/$1.jpg')
+    .replace(/^img\/epoques\/m\//, 'img/epoques/');
 
 // Names starting with a dot include '..', so nothing outside the site can be reached
 const isPrivate = (name) =>
@@ -38,5 +46,5 @@ export function locate(pathname) {
   if (names.some(isPrivate) || PRIVATE_FILES.has(names.join('/'))) return null;
   // Of the game's folder, only joc/web/ is public: /joc/x is joc/web/x
   if (names[0] === 'joc') names.splice(1, 0, 'web');
-  return { file: names.join('/'), english };
+  return { file: fullSize(names.join('/')), english };
 }

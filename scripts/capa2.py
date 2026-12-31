@@ -9,15 +9,15 @@ ja={r["id"] for r in REG}; curts={r["curt"] for r in REG}
 WD=json.loads((A/"brut/capa2-wd.json").read_text())
 IM=collections.defaultdict(list)
 for x in json.loads((A/"brut/imslp-obres.json").read_text()): IM[x["c"]].append(x)
-NOM={"Leonardo Balada":"Lleonard Balada","Vicent Martín i Soler":"Vicent Martín i Soler","Pere Alberch Vila":"Pere Alberch Vila","Somei Satoh":"Somei Satoh"}
-CURT={"Hildegard of Bingen":"Hildegarda","Alfonso X of Castile":"Alfons X","Mateu Fletxa el Vell":"Fletxa el Vell","Mateu Fletxa el Jove":"Fletxa el Jove","Luis de Milán":"Milà",
+NOM={"Theobald I of Navarre":"Teobald I de Navarra (Thibaut de Champagne)","Philip the Chancellor":"Felip el Canceller (Philippe le Chancelier)","Comtesse de Die":"Comtessa de Dia (Beatriu de Dia)","Peire Vidal":"Peire Vidal","Leonardo Balada":"Lleonard Balada","Vicent Martín i Soler":"Vicent Martín i Soler","Pere Alberch Vila":"Pere Alberch Vila","Somei Satoh":"Somei Satoh"}
+CURT={"Bernard de Ventadour":"Bernat de Ventadorn","Raimbaut de Vaqueiras":"Raimbaut de Vaqueiras","Guiraut Riquier":"Guiraut Riquier","Cerverí de Girona":"Cerverí de Girona","Guiraut de Bornelh":"Giraut de Bornelh","Folquet de Marseille":"Folquet de Marsella","Comtesse de Die":"Comtessa de Dia","Peire Vidal":"Peire Vidal","Gaucelm Faidit":"Gaucelm Faidit","Jaufré Rudel":"Jaufré Rudel","Adam de la Halle":"Adam de la Halle","Theobald I of Navarre":"Teobald de Xampanya","Gace Brulé":"Gace Brulé","Martín Codax":"Martín Codax","Solage":"Solage","Philip the Chancellor":"Felip el Canceller","Hildegard of Bingen":"Hildegarda","Alfonso X of Castile":"Alfons X","Mateu Fletxa el Vell":"Fletxa el Vell","Mateu Fletxa el Jove":"Fletxa el Jove","Luis de Milán":"Milà",
       "Juan del Encina":"Juan del Encina","Antoni Soler":"Antoni Soler","Josep Soler i Sardà":"Josep Soler","Vicent Martín i Soler":"Martín i Soler","Andrea Gabrieli":"Andrea Gabrieli","Giovanni Gabrieli":"Giovanni Gabrieli",
       "Giulio Caccini":"Giulio Caccini","Francesca Caccini":"Francesca Caccini","Clara Schumann":"Clara Schumann","Fanny Mendelssohn":"Fanny Mendelssohn","Élisabeth Jacquet de La Guerre":"Jacquet de La Guerre",
       "Monsieur de Sainte-Colombe":"Sainte-Colombe","Lili Boulanger":"Lili Boulanger","Nadia Boulanger":"Nadia Boulanger","Hélène de Montgeroult":"Montgeroult","Pere Alberch Vila":"Alberch Vila","Philippe de Vitry":"Vitry","Cristóbal de Morales":"Morales","Antonio de Cabezón":"Cabezón","Cipriano de Rore":"Rore"}
 MOR={"Francesca Caccini":1641}
-ECO={"Lili Boulanger":"lili boulanger","Nadia Boulanger":"nadia boulanger","Rebecca Clarke":"rebecca clarke"}   # les dues germanes: que l'una no passi per l'altra
+ECO={"Bernard de Ventadour":"ventadorn","Raimbaut de Vaqueiras":"vaqueiras","Guiraut Riquier":"riquier","Cerverí de Girona":"cerveri","Guiraut de Bornelh":"de borne","Folquet de Marseille":"folquet","Comtesse de Die":"de di","Peire Vidal":"peire vidal","Gaucelm Faidit":"faidit","Jaufré Rudel":"jaufre rudel","Adam de la Halle":"adam de la halle","Theobald I of Navarre":"thibaut","Gace Brulé":"gace brule","Martín Codax":"codax","Solage":"solage","Philip the Chancellor":"chancel","Lili Boulanger":"lili boulanger","Nadia Boulanger":"nadia boulanger","Rebecca Clarke":"rebecca clarke"}   # les dues germanes: que l'una no passi per l'altra
 ETAPA={"Ramon Carnicer":"romanticisme"}
-TERR={"Joan Brudieu":0}
+TERR={"Cerverí de Girona":0,"Martín Codax":1,"Bernard de Ventadour":2,"Raimbaut de Vaqueiras":2,"Guiraut Riquier":2,"Guiraut de Bornelh":2,"Folquet de Marseille":2,"Comtesse de Die":2,"Peire Vidal":2,"Gaucelm Faidit":2,"Jaufré Rudel":2,"Adam de la Halle":2,"Theobald I of Navarre":2,"Gace Brulé":2,"Solage":2,"Philip the Chancellor":2,"Joan Brudieu":0}
 SOL={"Francesc Tàrrega","Silvius Leopold Weiss","Luis de Milán","Alonso Mudarra"}; TEC={"Antonio de Cabezón","Joan Baptista Cabanilles","Antoni Soler"}; CAM={"Pau Casals","Gaspar Cassadó","Monsieur de Sainte-Colombe","Joan Manén"}
 def etapa(n): a=n+30; return "medieval" if a<1400 else "renaixement" if a<1600 else "barroc" if a<1750 else "classicisme" if a<1820 else "romanticisme" if a<1860 else "tarda" if a<1900 else "segle-xx"
 RX=[("Stage",r"\b(opera|òpera|ópera|zarzuela|sarsuela|operetta|ballet|intermezzo|dramma|melodrama|auto sacramental|tonadilla)\b"),
@@ -62,7 +62,7 @@ for r in WD:
     OB[i]=W
 # Reculls i manuscrits (línies «@»)
 VERMELL=["O Virgo splendens","Stella splendens in monte","Laudemus Virginem","Splendens ceptigera","Los set gotxs","Cuncti simus concanentes","Polorum regina","Mariam matrem virginem","Imperayritz de la ciutat joyosa","Ad mortem festinamus"]
-TR={"llibre-vermell":0,"sibilla":0,"las-huelgas":1,"cancionero-palacio":1,"cancionero-medinaceli":1,"old-hall":7,"specialnik":10}
+TR={"misteri-elx":0,"cant-hispanic":1,"cant-ambrosia":3,"cant-beneventa":3,"cant-roma-antic":3,"cant-a-tenore":3,"paghjella":2,"goigs":0,"florencia-pluteus":2,"wolfenbuttel-w1":2,"wolfenbuttel-w2":2,"chansonnier-du-roi":2,"squarcialupi":3,"reina":3,"ivrea":2,"apt":2,"trento":3,"cordiforme":2,"lochamer":5,"glogauer":5,"buxheim":5,"colombina":1,"upsala":1,"winchester-troper":7,"eton":7,"mulliner":7,"fitzwilliam":7,"carmina-burana":5,"calixtinus":1,"montpeller":2,"bamberg":2,"fauvel":2,"chantilly":2,"faenza":3,"cortona":3,"robertsbridge":7,"llibre-vermell":0,"sibilla":0,"las-huelgas":1,"cancionero-palacio":1,"cancionero-medinaceli":1,"old-hall":7,"specialnik":10}
 for l in open(A/"capa2.txt"):
     if not l.startswith("@"): continue
     i,nom,a,e,lloc,q=[s.strip() for s in l[1:].split("|")]

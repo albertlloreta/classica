@@ -48,7 +48,8 @@ Object.assign(EN, {
   'sense contacte': 'no contact',
   'encara juga': 'still playing',
 
-  // The answer
+  // The answer. The site has no English for this instrument yet
+  Guitarra: 'Guitar',
   'Intèrprets: {0}': 'Performers: {0}',
 
   // Laptop

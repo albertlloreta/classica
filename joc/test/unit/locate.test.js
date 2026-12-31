@@ -24,6 +24,14 @@ describe('locate', () => {
     ['/en/joc/jugar/', 'joc/web/jugar/index.html', true],
     ['/joc/server/app.js', 'joc/web/server/app.js', false],
     ['/radio/joc/x.js', 'radio/joc/x.js', false],
+    // Small copies of pictures, which only the original site has
+    ['/img/m/bach.webp', 'img/bach.jpg', false],
+    ['/en/img/p/bach.webp', 'img/bach.jpg', true],
+    ['/img/epoques/m/barroc.webp', 'img/epoques/barroc.webp', false],
+    ['/img/m/bach.webp.js', 'img/m/bach.webp.js', false],
+    ['/img/i/karajan.webp', 'img/i/karajan.webp', false],
+    ['/radio/img/m/x.webp', 'radio/img/m/x.webp', false],
+    ['/radio/img/epoques/m/x.webp', 'radio/img/epoques/m/x.webp', false],
   ])('%s is %s', (pathname, file, english) => {
     expect(locate(pathname)).toEqual({ file, english });
   });
@@ -41,6 +49,7 @@ describe('locate', () => {
     '/scripts/build.js',
     '/dist/app.js',
     '/src/worker.js',
+    '/eines/imatges.py',
     '/radio/node_modules/x.js',
     '/dades-anonim/x.json',
     '/radio-anonim/x.json',

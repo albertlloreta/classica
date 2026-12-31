@@ -128,7 +128,7 @@ The host chooses the level on the laptop. It starts at Easy, and the laptop reme
 |---|---|---|---|
 | Easy | Fàcil | 225 | Those that the archive's author chose by hand, and those with an importance of 2 or 3 by a composer with an importance of 2 or 3 |
 | Medium | Mitjà | 973 | Also every work with an importance of 1 or more |
-| Hard | Difícil | 14,875 | All of them |
+| Hard | Difícil | 15,378 | All of them |
 | Custom | Personalitzat | The host decides | See below |
 
 - The phones show the level, and offer only its works and composers. On Easy, a player starts from 225 possible works.
@@ -152,7 +152,7 @@ Choosing Custom opens a panel at the right of the laptop's window, so that it do
 
 ## 5. Which pieces are used
 
-The 15,543 works in the custom radio's catalogue, minus the 668 with no instruments listed: **14,875 works**. All of them have a genre. The 75 with genre number 0 in `radio/cataleg.json` are ballets.
+The 16,091 works in the custom radio's catalogue, minus the 713 with no instruments listed: **15,378 works**. All of them have a genre. The 76 with genre number 0 in `radio/cataleg.json` are ballets.
 
 Anonymous works are included. Their composer is "Anònim" / "Anonymous", and their period comes from the work itself.
 

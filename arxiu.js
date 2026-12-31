@@ -20,12 +20,12 @@ const Arxiu=(()=>{
   const mediana=l=>{l=[...l].sort((a,b)=>a-b);return l.length?l[l.length>>1]:0};
   const durT=s=>{const m=Math.round(s/60);return m<1?'<1 min':m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':'')};
   const TRAMS=[['curta','Menys de 5 min',0,300],['5-15','De 5 a 15 min',300,900],['15-30','De 15 a 30 min',900,1800],['30-60','De 30 min a 1 h',1800,3600],['llarga','Més d\'1 hora',3600,1e9]];
-  const prepara=()=>{if(X)return;for(const c of D.compositors)if(c.e&&!ETAPA_DE[c.id])ETAPA_DE[c.id]=c.e;X=D.obres.map(o=>({o,tr:comp(o.c).t,dona:!!comp(o.c).dona,dur:mediana(o.grav.map(durG)),e:epO(o),t:o.genere,ins:new Set(o.ins||[]),p:new Set(o.grav.flatMap(g=>g.interp.map(x=>x.id))),tt:net([o.titol,o.cat].join(' ')),txt:net([o.titol,o.cat,comp(o.c).nom,comp(o.c).curt,...o.grav.flatMap(g=>g.interp.map(x=>x.nom))].join(' '))}))};
+  const prepara=()=>{if(X)return;for(const c of D.compositors)if(c.e&&!ETAPA_DE[c.id])ETAPA_DE[c.id]=c.e;const VZ=new Set(['Veu','Cor'].map(n=>D.instruments.indexOf(n)).filter(i=>i>=0));X=D.obres.map(o=>({o,tr:comp(o.c).t,dona:!!comp(o.c).dona,dur:mediana(o.grav.map(durG)),e:epO(o),t:o.genere,ins:new Set(o.ins||[]),vc:(o.ins||[]).some(i=>VZ.has(i)),p:new Set(o.grav.flatMap(g=>g.interp.map(x=>x.id))),tt:net([o.titol,o.cat].join(' ')),txt:net([o.titol,o.cat,comp(o.c).nom,comp(o.c).curt,...o.grav.flatMap(g=>g.interp.map(x=>x.nom))].join(' '))}))};
   const llegeix=id=>{S=Object.fromEntries(new URLSearchParams(id||''));const nou=S.o&&D.alias?.[S.o];if(nou&&!D.obres.some(o=>o.id===S.o))S.o=nou};
   const escriu=()=>{const p=new URLSearchParams(Object.entries(S).filter(([,v])=>v!==''&&v!=null));location.hash=BASE+p.toString()};
   const filtra=(senseRang)=>{const q=net(S.q||'').split(/\s+/).filter(Boolean);
     /* Si el text és el nom d'un compositor, «bach» dona les obres de Bach i no les dels intèrprets que es diuen Bach (llevat que el títol o el catàleg hi casin) */
-    const qc=q.length?new Set(D.compositors.filter(c=>casaC(c,S.q)).map(c=>c.id)):null, okq=x=>!qc?.size||qc.has(x.o.c)||q.every(w=>x.tt.includes(w));const tr=S.tr==null||S.tr===''?null:+S.tr;return X.filter(x=>(!S.v||x.o.grav.length)&&(!S.dor||x.o.grav.some(g=>g.dor))&&(tr==null||x.tr===tr)&&(!S.sx||(S.sx==='d')===x.dona)&&(!q.length||q.every(w=>x.txt.includes(w))&&okq(x))&&(S.i==null||S.i===''||x.ins.has(+S.i))&&(!S.vc||(S.vc==='v')===(x.ins.has(13)||x.ins.has(14)))&&(!S.p||x.p.has(S.p))&&(!S.u||(T=>T&&x.dur>=T[2]&&x.dur<T[3])(TRAMS.find(t=>t[0]===S.u)))&&(senseRang||!S.a||(x.o.any&&x.o.any>=rang()[0]&&x.o.any<=rang()[1])))};
+    const qc=q.length?new Set(D.compositors.filter(c=>casaC(c,S.q)).map(c=>c.id)):null, okq=x=>!qc?.size||qc.has(x.o.c)||q.every(w=>x.tt.includes(w));const tr=S.tr==null||S.tr===''?null:+S.tr;return X.filter(x=>(!S.v||x.o.grav.length)&&(!S.dor||x.o.grav.some(g=>g.dor))&&(tr==null||x.tr===tr)&&(!S.sx||(S.sx==='d')===x.dona)&&(!q.length||q.every(w=>x.txt.includes(w))&&okq(x))&&(S.i==null||S.i===''||x.ins.has(+S.i))&&(!S.vc||(S.vc==='v')===x.vc)&&(!S.p||x.p.has(S.p))&&(!S.u||(T=>T&&x.dur>=T[2]&&x.dur<T[3])(TRAMS.find(t=>t[0]===S.u)))&&(senseRang||!S.a||(x.o.any&&x.o.any>=rang()[0]&&x.o.any<=rang()[1])))};
   const rang=()=>(S.a||'').split('-').map(Number);
   /* Cerca dins la columna Compositor (S.cq): sense accents, majúscules ni guionets; no toca les obres */
   const pla=s=>net(s||'').replace(/[^a-z0-9]+/g,' ').trim(), cTxt=c=>pla([c.nom,c.curt,c.id].join(' '));
@@ -87,7 +87,7 @@ const Arxiu=(()=>{
   const fitxaE=e=>`<p class="ax-autor">${t(e.anys)}</p><h3 class="ax-tit">${t(e.nom)}</h3><p class="ax-txt">${t(e.text)}</p>`;
   function fitxaC(c,sol){
     const con=D.compositors.filter(x=>x!==c&&x.neix<c.mor&&x.mor>c.neix).map(x=>`<button class="ax-chip" data-k="c" data-x="${x.id}">${x.curt}</button>`).join('');
-    return `<section class="ax-comp${sol?' sol':''}">${retrat(c.id,'alt="" loading="lazy"')}<p class="ax-autor">${[vida(c),c.lloc].filter(Boolean).join(' · ')}</p><h3 class="ax-tit">${c.nom}</h3><p class="ax-txt" id="ax-ent"></p><div id="ax-cinfo"></div>${con?`<h4>${t('Van coincidir en vida')}</h4><p>${con}</p>`:''}</section>`;
+    return `<section class="ax-comp${sol?' sol':''}">${retrat(c.id,'alt="" loading="lazy"','m')}<p class="ax-autor">${[vida(c),c.lloc].filter(Boolean).join(' · ')}</p><h3 class="ax-tit">${c.nom}</h3><p class="ax-txt" id="ax-ent"></p><div id="ax-cinfo"></div>${con?`<h4>${t('Van coincidir en vida')}</h4><p>${con}</p>`:''}</section>`;
   }
   const llista=(h,l)=>l?.length?`<h4>${h}</h4><ul class="ax-crit">${l.join('')}</ul>`:'';
   function info(){

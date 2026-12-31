@@ -71,6 +71,42 @@ Somei Satoh
 @cancionero-medinaceli|Cancionero de Medinaceli|1560|renaixement||Q3849163
 @old-hall|Old Hall Manuscript|1420|medieval|Anglaterra|Q509585
 @specialnik|Codex Speciálník|1500|renaixement|Bohèmia|Q3290047
+@carmina-burana|Carmina Burana (Codex Buranus)|1230|medieval|Benediktbeuern|Q157150
+@calixtinus|Còdex Calixtí|1150|medieval|Santiago de Compostel·la|Q204432
+@montpeller|Còdex de Montpeller|1280|medieval|París|Q1106061
+@bamberg|Còdex de Bamberg|1290|medieval|París|Q1105873
+@fauvel|Roman de Fauvel|1317|medieval|París|Q119622720
+@chantilly|Còdex de Chantilly|1395|medieval|Avinyó|Q2521364
+@faenza|Còdex de Faenza|1410|medieval||Q2981667
+@cortona|Laudari de Cortona|1270|medieval|Cortona|Q1113768
+@robertsbridge|Còdex Robertsbridge|1360|medieval|Anglaterra|Q7352067
+@florencia-pluteus|Pluteus 29.1 (manuscrit F, Magnus Liber Organi)|1245|medieval||Q1238112
+@wolfenbuttel-w1|Manuscrit W1 (Wolfenbüttel, Cod. Guelf. 628 Helmst.)|1240|medieval||
+@wolfenbuttel-w2|Manuscrit W2 (Wolfenbüttel, Cod. Guelf. 1099 Helmst.)|1255|medieval||
+@chansonnier-du-roi|Chansonnier du Roi (Manuscrit du Roi)|1258|medieval||Q3287117
+@squarcialupi|Còdex Squarcialupi|1410|medieval||Q513769
+@reina|Còdex Reina|1400|medieval||Q17600000
+@ivrea|Còdex d'Ivrea|1370|medieval||Q6099738
+@apt|Manuscrit d'Apt|1400|medieval||
+@trento|Còdexs de Trento|1455|renaixement||Q174182
+@cordiforme|Chansonnier Cordiforme|1475|renaixement||Q5072585
+@lochamer|Lochamer-Liederbuch|1452|renaixement||Q1702251
+@glogauer|Glogauer Liederbuch|1480|renaixement||Q5571194
+@buxheim|Buxheimer Orgelbuch|1470|renaixement||Q464582
+@colombina|Cancionero de la Colombina|1480|renaixement||Q8261749
+@upsala|Cancionero de Upsala (Cançoner del duc de Calàbria)|1556|renaixement||Q2724920
+@winchester-troper|Tropari de Winchester|1000|medieval||Q1164089
+@eton|Eton Choirbook|1500|renaixement||Q2236303
+@mulliner|Mulliner Book|1560|renaixement||Q1572663
+@fitzwilliam|Fitzwilliam Virginal Book|1615|renaixement||Q1421448
+@misteri-elx|Misteri d'Elx|1400|medieval||Q2115110
+@cant-hispanic|Cant mossàrab o visigòtic|550|medieval||Q2956246
+@cant-ambrosia|Cant ambrosià|800|medieval||Q1428162
+@cant-beneventa|Cant beneventà|700|medieval||Q4083733
+@cant-roma-antic|Cant romà antic|800|medieval||Q4440575
+@cant-a-tenore|Cant a tenore|1900|||Q774475
+@paghjella|Paghjella|1900|||Q359607
+@goigs|Goigs|1300|medieval||Q3109918
 @gregoria|Cant gregorià|900|medieval||Q26473
 Marianna Martines
 Louise Farrenc
@@ -84,3 +120,19 @@ Grażyna Bacewicz
 Kaija Saariaho
 Hélène de Montgeroult
 Maria Szymanowska
+Bernard de Ventadour
+Raimbaut de Vaqueiras
+Guiraut Riquier
+Cerverí de Girona
+Guiraut de Bornelh
+Folquet de Marseille
+Comtesse de Die
+Peire Vidal
+Gaucelm Faidit
+Jaufré Rudel
+Adam de la Halle
+Theobald I of Navarre
+Gace Brulé
+Martín Codax
+Solage
+Philip the Chancellor

@@ -19,7 +19,7 @@ versio.json = {index: hash, c: {compositor: hash}}: la web demana fitxer?v=hash,
 import json, hashlib, pathlib, re, os
 from collections import Counter
 A = pathlib.Path(__file__).resolve().parent.parent
-CO = ["id", "c", "titol", "cat", "any", "aprox", "genere", "ins", "af", "auto", "wd", "imp", "recull_ordre", "v", "recull", "sencer", "atr", "e"]
+CO = ["id", "c", "titol", "cat", "any", "aprox", "genere", "ins", "af", "auto", "wd", "imp", "recull_ordre", "v", "recull", "sencer", "atr", "e"] + (["n", "forma", "conc", "foli", "font"] if os.environ.get("FONTS", "1") == "1" else [])
 CV = ["sufix", "durada", "interp", "dor", "any", "segell", "reed", "afegit"]
 EPOCA = __import__("datetime").date(2025, 1, 1)   # afegit = dies des d'aquesta data
 
@@ -123,13 +123,14 @@ def anonim(d):
     O[:] = [o for o in O if id(o) not in fora]; d["alias"] = alias
     d["reculls"] = [dict(id=r["id"], nom=r["nom"], anys=[r.get("neix"), r.get("mor")], segle=(r["neix"] - 1) // 100 + 1 if r.get("neix") else None,
                          t=r.get("t"), e=r["e"], obres=sum(1 for o in O if (o.get("recull") or {}).get("id") == r["id"]), wd=r.get("wd")) for r in RC.values()]
+    if os.environ.get("FONTS", "1") == "1": __import__("fonts").aplica(d, RC)
     d["compositors"] = [c for c in C if not c.get("recull")] + [dict(id="anonim", nom="Anònim", curt="Anònim", e="", text="", imp=0)]
     return d
 
 
 def main():
     d = json.loads((A / "dades.json").read_text()); afegits(d["obres"])
-    surt(anonim(d) if os.environ.get("ANONIM", "1") == "1" else d, A / "dades")   # format Anònim per defecte des del 2026-12-25; ANONIM=0, l'antic
+    surt(anonim(d) if os.environ.get("ANONIM", "1") == "1" else d, A / os.environ.get("DADES_DIR", "dades"))   # format Anònim per defecte des del 2026-12-25; ANONIM=0, l'antic
 
 
 def surt(d, D):
@@ -154,7 +155,7 @@ def surt(d, D):
         files.append(retalla([oid, ci[o["c"]], o["titol"], o.get("cat"), o.get("any"),
                               1 if o.get("aprox") else 0, g_(o.get("genere")), o.get("ins"), a_(o.get("af")),
                               o.get("auto"), o.get("wd"), o.get("imp"), o.get("recull_ordre"), vs,
-                              ri.get((o.get("recull") or {}).get("id"), 0), o.get("sencer"), o.get("atr"), o.get("e")]))
+                              ri.get((o.get("recull") or {}).get("id"), 0), o.get("sencer"), o.get("atr"), o.get("e")] + ([o.get("n"), o.get("forma"), o.get("conc"), o.get("foli"), o.get("font")] if os.environ.get("FONTS", "1") == "1" else [])))
         det.setdefault(o["c"], {})[o["id"]] = dict(text=o.get("text", ""), movs=o.get("movs", []), grav=o["grav"])
     interp = [retalla([i, n, [r for r, _ in rols[i].most_common()] if i in rols else 0, cognom(n)]) for i, n in interp]
     idx = dict(camps=CO, camps_v=CV, compositors=C, instruments=d["instruments"], territoris=d["territoris"],

@@ -20,6 +20,20 @@ const vocabularies = PAGES.map((page) =>
 );
 const [vocabulary] = vocabularies;
 
+// The archive's names that a game can show. Those that are the same in English need nothing
+const SAME = new Set(['Instrumental']);
+const { generes, instruments, etapes, territoris } = JSON.parse(
+  readFileSync(path.join(SITE, 'radio/cataleg.json'), 'utf8'),
+);
+const periods = vm.runInNewContext(
+  readFileSync(path.join(SITE, 'linia.js'), 'utf8').match(/const ETAPES=(\[.*?\n?\]);/s)[1],
+  { t: (text) => text },
+);
+const PERIOD_NAMES = etapes.map((id) => periods.find((period) => period.id === id).nom);
+const NAMES = [...generes, ...instruments, ...territoris, ...PERIOD_NAMES].filter(
+  (name) => !SAME.has(name),
+);
+
 describe('every text of the game is in Catalan and English', () => {
   let game;
   beforeAll(async () => {
@@ -29,7 +43,9 @@ describe('every text of the game is in Catalan and English', () => {
   });
 
   test('no text lacks its English, and no translation is left over', () => {
-    expect(compare(gameTexts(), game, vocabulary)).toEqual({ missing: [], unused: [] });
+    const used = new Set([...gameTexts(), ...NAMES]);
+    for (const site of vocabularies)
+      expect(compare(used, game, site)).toEqual({ missing: [], unused: [] });
   });
 
   test('no translation is empty, or still in Catalan', () => {
@@ -46,24 +62,10 @@ describe('every text of the game is in Catalan and English', () => {
   });
 });
 
-test('every page loads the translations of regions, periods, genres, instruments and composers', () => {
-  const { generes, instruments, etapes, territoris } = JSON.parse(
-    readFileSync(path.join(SITE, 'radio/cataleg.json'), 'utf8'),
-  );
-  const periods = vm.runInNewContext(
-    readFileSync(path.join(SITE, 'linia.js'), 'utf8').match(/const ETAPES=(\[.*?\n?\]);/s)[1],
-    { t: (text) => text },
-  );
-  const names = etapes.map((id) => periods.find((period) => period.id === id).nom);
+test('every page loads the translations of composers and periods', () => {
   for (const known of vocabularies) {
-    const missing = [
-      ...generes,
-      ...instruments,
-      ...territoris,
-      ...names,
-      'Serguei Prokófiev',
-    ].filter((text) => !(text in known));
-    expect(missing).toEqual([]);
+    const names = [...PERIOD_NAMES, 'Serguei Prokófiev'];
+    expect(names.filter((name) => !(name in known))).toEqual([]);
   }
 });
 
