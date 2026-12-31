@@ -25,11 +25,14 @@ const keyOf = (req) => req.headers.authorization?.replace('Bearer ', '');
 
 const nameIn = (query) => query.get('name') ?? '';
 
-/** What a custom game can have (web/shared/custom.js), from ?period=barroc&period=medieval… */
-const filterIn = (query) =>
-  Object.fromEntries(
+/** What a custom game has (web/shared/custom.js), from ?pool=easy&period=barroc&period=medieval… */
+const customIn = (query) => ({
+  pool: query.get('pool') ?? undefined,
+  oneRomantic: query.has('oneRomantic'),
+  filter: Object.fromEntries(
     FACTS.map((field) => [field, query.getAll(field)]).filter(([, values]) => values.length),
-  );
+  ),
+});
 
 const isTooLarge = ({ headers }) =>
   'transfer-encoding' in headers || Number(headers['content-length'] ?? 0) > MAX_BODY;
@@ -46,11 +49,7 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
       const visitor = visitorOf(req);
       if (creations.spent(visitor)) throw new GameError('too_many_tries');
       creations.spend(visitor);
-      return rooms.create(
-        query.get('level') ?? undefined,
-        filterIn(query),
-        query.has('oneRomantic'),
-      );
+      return rooms.create(query.get('level') ?? undefined, customIn(query));
     },
     'GET rooms/:code': (req, code, value, before, query) =>
       rooms.state(code, keyOf(req), query.get('page')),
@@ -62,7 +61,7 @@ export function createApi({ now, draw, works, networkInterfaces = os.networkInte
     'POST rooms/:code/screen/:value': (req, code, value, before, query) =>
       rooms.report(code, keyOf(req), value, query.get('page')),
     'POST rooms/:code/level/:value': (req, code, value, before, query) =>
-      rooms.setLevel(code, keyOf(req), value, filterIn(query), query.has('oneRomantic')),
+      rooms.setLevel(code, keyOf(req), value, customIn(query)),
     'POST rooms/:code/next/:value': (req, code, value) =>
       rooms.next(code, keyOf(req), Number(value)),
     'POST rooms/:code/replay/:value': (req, code, value) =>

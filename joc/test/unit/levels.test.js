@@ -59,6 +59,16 @@ describe('the works of a game', () => {
     expect(has(level, filter)).toEqual(expected);
   });
 
+  test('a custom game can have only those of a level', () => {
+    const has = (pool) =>
+      [song, chant].map((work) => isInGame(work, { level: 'custom', pool, filter: {} }));
+    expect([has('easy'), has('medium'), has('hard')]).toEqual([
+      [false, false],
+      [true, false],
+      [true, true],
+    ]);
+  });
+
   test('the two Romantic periods can be one', () => {
     const work = { ...song, period: 'tarda' };
     const has = (period, oneRomantic) =>

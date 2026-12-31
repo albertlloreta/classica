@@ -192,6 +192,7 @@ describe('playing', () => {
       number: 1,
       laptop: true,
       level: 'easy',
+      pool: 'easy',
       filter: {},
       oneRomantic: false,
       seconds: 0,
@@ -216,6 +217,7 @@ describe('playing', () => {
       number: 1,
       laptop: true,
       level: 'easy',
+      pool: 'easy',
       filter: {},
       oneRomantic: false,
       seconds: 0,
@@ -683,7 +685,7 @@ describe('the level', () => {
     open('hard');
     expect(levels()).toEqual(['hard', 'hard']);
     rooms.next(code, phone, 0);
-    expect(asked).toEqual([{ level: 'hard', filter: {}, oneRomantic: false }]);
+    expect(asked).toEqual([{ level: 'hard', pool: 'hard', filter: {}, oneRomantic: false }]);
   });
 
   test('can change before the first piece, and then only for the next game', () => {
@@ -695,7 +697,9 @@ describe('the level', () => {
       rooms.setLevel(code, laptop, 'easy');
       expect(levels()).toEqual(['easy', 'medium']);
     }
-    expect(asked).toEqual(Array(SESSION).fill({ level: 'medium', filter: {}, oneRomantic: false }));
+    expect(asked).toEqual(
+      Array(SESSION).fill({ level: 'medium', pool: 'medium', filter: {}, oneRomantic: false }),
+    );
     rooms.next(code, phone, SESSION);
     expect(levels()).toEqual(['easy', 'easy']);
     expect(asked.at(-1).level).toBe('easy');
@@ -724,11 +728,11 @@ describe('a custom game', () => {
   const join = ({ code, key }) => ({ code, laptop: key, phone: rooms.join(code, '').key });
 
   test('has only some works, and the phones know which', () => {
-    const { code, laptop, phone } = join(rooms.create('custom', VOCAL));
+    const { code, laptop, phone } = join(rooms.create('custom', { filter: VOCAL }));
     expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', filter: VOCAL });
     expect(rooms.state(code, laptop).level).toBe('custom');
     rooms.next(code, phone, 0);
-    expect(asked).toEqual([{ level: 'custom', filter: VOCAL, oneRomantic: false }]);
+    expect(asked).toEqual([{ level: 'custom', pool: 'hard', filter: VOCAL, oneRomantic: false }]);
   });
 
   test('can have all of them', () => {
@@ -739,7 +743,7 @@ describe('a custom game', () => {
   test('can be chosen later, for the next game', () => {
     const { code, laptop, phone } = join(rooms.create());
     rooms.next(code, phone, 0);
-    expect(rooms.setLevel(code, laptop, 'custom', VOCAL)).toEqual({});
+    expect(rooms.setLevel(code, laptop, 'custom', { filter: VOCAL })).toEqual({});
     expect(rooms.state(code, laptop).level).toBe('custom');
     expect(rooms.state(code, phone)).toMatchObject({ level: 'easy', filter: {} });
     for (let round = 1; round <= SESSION; round++) rooms.next(code, phone, round);
@@ -747,10 +751,13 @@ describe('a custom game', () => {
   });
 
   test('the other levels have no filter', () => {
-    const { code, laptop, phone } = join(rooms.create('hard', VOCAL));
+    const { code, laptop, phone } = join(
+      rooms.create('hard', { filter: VOCAL, oneRomantic: true, pool: 'easy' }),
+    );
     expect(rooms.state(code, phone).filter).toEqual({});
-    rooms.setLevel(code, laptop, 'medium', VOCAL);
-    expect(rooms.state(code, phone)).toMatchObject({ level: 'medium', filter: {} });
+    rooms.setLevel(code, laptop, 'medium', { filter: VOCAL, pool: 'easy' });
+    const plain = { level: 'medium', pool: 'medium', filter: {}, oneRomantic: false };
+    expect(rooms.state(code, phone)).toMatchObject(plain);
   });
 
   test('can treat the two Romantic periods as one', () => {
@@ -758,7 +765,7 @@ describe('a custom game', () => {
     works.set('romantic', { ...works.get('unlike'), id: 'romantic', period: 'romanticisme' });
     const answer = works.get('late');
     rooms = createRooms({ now, draw: () => ({ videos: [], answer }), works });
-    const { code, laptop, phone } = join(rooms.create('custom', {}, true));
+    const { code, laptop, phone } = join(rooms.create('custom', { oneRomantic: true }));
     const period = (round, before, value) =>
       rooms.guess(code, phone, round, before, [{ field: 'period', value }]);
     rooms.next(code, phone, 0);
@@ -767,7 +774,10 @@ describe('a custom game', () => {
     expect(() => period(1, 1, 'tarda')).toThrow('not_found');
     expect(rooms.giveUp(code, phone, 1).answer.period).toBe('tarda');
 
-    rooms.setLevel(code, laptop, 'custom', { period: ['romantics', 'barroc'] }, true);
+    rooms.setLevel(code, laptop, 'custom', {
+      filter: { period: ['romantics', 'barroc'] },
+      oneRomantic: true,
+    });
     for (let round = 1; round <= SESSION; round++) rooms.next(code, phone, round);
     const next = SESSION + 1;
     expect(rooms.state(code, phone).filter).toEqual({ period: ['romantics', 'barroc'] });
@@ -783,21 +793,35 @@ describe('a custom game', () => {
     works.delete('romantic');
   });
 
+  test('takes its works from one of the levels', () => {
+    const levels = [...works.keys()].slice(0, SESSION);
+    const all = new Map([...works].map(([id, one]) => [id, { ...one, level: 'medium' }]));
+    for (const id of levels) all.set(id, { ...works.get(id), level: 'easy' });
+    rooms = createRooms({ now, draw, works: all });
+    const { code, laptop, phone } = join(rooms.create('custom', { pool: 'easy' }));
+    expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', pool: 'easy' });
+    all.set(levels[0], { ...works.get(levels[0]), level: 'medium' });
+    expect(() => rooms.create('custom', { pool: 'easy' })).toThrow('not_found');
+    rooms.setLevel(code, laptop, 'custom', { pool: 'medium' });
+    expect(rooms.state(code, phone).pool).toBe('medium');
+    expect(() => rooms.create('custom', { pool: 'other' })).toThrow('not_found');
+  });
+
   test('needs enough works for a whole game', () => {
     const filter = { composer: ['Z'] };
     const added = Array.from({ length: SESSION - 1 }, (_, n) => `z${n}`);
     for (const id of added) works.set(id, { ...works.get('unlike'), id });
-    const { code, laptop, phone } = join(rooms.create('custom', filter));
+    const { code, laptop, phone } = join(rooms.create('custom', { filter }));
     rooms.setLevel(code, laptop, 'easy');
     works.delete(added[0]);
-    expect(() => rooms.create('custom', filter)).toThrow('not_found');
-    expect(() => rooms.setLevel(code, laptop, 'custom', filter)).toThrow('not_found');
+    expect(() => rooms.create('custom', { filter })).toThrow('not_found');
+    expect(() => rooms.setLevel(code, laptop, 'custom', { filter })).toThrow('not_found');
     expect(rooms.state(code, phone).level).toBe('easy');
     for (const id of added) works.delete(id);
   });
 
   test('what its works have in common gives no points until the work is named', () => {
-    const { code, phone } = join(rooms.create('custom', { composer: ['X'] }));
+    const { code, phone } = join(rooms.create('custom', { filter: { composer: ['X'] } }));
     rooms.next(code, phone, 0);
     const send = (before, value) => rooms.guess(code, phone, 1, before, [{ field: 'work', value }]);
     expect(send(0, 'work2')).toMatchObject({ points: 0 });

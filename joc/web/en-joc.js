@@ -159,8 +159,8 @@ Object.assign(EN, {
     'Every guess, right or wrong, rules out pieces. Your phone offers only those that are left.',
   'Quan en queden {0} o menys, toca el quadre de cerca per veure-les totes.':
     'When {0} or fewer are left, tap the search box to see them all.',
-  "Amb «Personalitzat» tries un compositor, o bé d'on era, l'època i el gènere de les obres.":
-    'With “Custom” you choose a composer, or else where they were from, the period and the genre.',
+  "Amb «Personalitzat» tries la dificultat i un compositor, o bé d'on era, l'època i el gènere.":
+    'With “Custom” you choose the difficulty and a composer, or else where they were from, the period and the genre.',
   Puntuació: 'Scoring',
   "Dir l'obra: {0} punts, menys 1 per cada intent que ja hagis gastat":
     'Naming the piece: {0} points, minus 1 for each guess you have already used',

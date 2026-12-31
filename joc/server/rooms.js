@@ -67,9 +67,11 @@ export function createRooms({
   }
 
   /** Which works a game has (web/shared/custom.js). A custom one needs enough for a whole game */
-  function gameOf(level, filter, oneRomantic) {
+  function gameOf(level, { filter = {}, oneRomantic = false, pool = 'hard' }) {
     const game =
-      level === CUSTOM ? { level, filter, oneRomantic } : { level, filter: {}, oneRomantic: false };
+      level === CUSTOM
+        ? { level, pool, filter, oneRomantic }
+        : { level, pool: level, filter: {}, oneRomantic: false };
     const tooFew = level === CUSTOM && stillPossible(works, [], game).length < PIECES;
     if (!Object.hasOwn(LEVELS, level) || tooFew) throw new GameError('not_found');
     return game;
@@ -219,8 +221,9 @@ export function createRooms({
   }
 
   return {
-    create(level = 'easy', filter = {}, oneRomantic = false) {
-      const game = gameOf(level, filter, oneRomantic);
+    /** custom is only for custom games: what they have besides the level (web/shared/custom.js) */
+    create(level = 'easy', custom = {}) {
+      const game = gameOf(level, custom);
       for (const [code, room] of rooms) if (isIdle(room)) rooms.delete(code);
       if (rooms.size >= limits.rooms) throw new GameError('too_many_rooms');
       let code = newCode();
@@ -267,10 +270,10 @@ export function createRooms({
     state,
 
     /** The laptop chooses a level. A game in progress keeps its own until it ends */
-    setLevel(code, key, level, filter = {}, oneRomantic = false) {
+    setLevel(code, key, level, custom = {}) {
       const { room, device } = identify(code, key);
       if (device.number !== LAPTOP) throw new GameError('wrong_key');
-      room.nextGame = gameOf(level, filter, oneRomantic);
+      room.nextGame = gameOf(level, custom);
       if (!room.piece) room.game = room.nextGame;
       return {};
     },

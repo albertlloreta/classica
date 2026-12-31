@@ -12,13 +12,15 @@ const GROUPS = ['region', 'period', 'genre']; // those with checkboxes
 
 /**
  * When the dialog closes, it calls onCreate with the choice, or onCancel. A choice is a filter
- * (shared/custom.js), and has oneRomantic too, a list like the rest, if the switch is on.
+ * (shared/custom.js) that also has the pool and, if the switch is on, oneRomantic, as lists like
+ * the rest.
  */
 export function createCustom({ t, lang, english, onCreate, onCancel }) {
   const element = (id) => document.getElementById(id);
   const dialog = element('personalitzat');
   const status = element('personalitzat-obres');
   const oneRomantic = element('un-romanticisme'); // the switch
+  const pool = () => dialog.querySelector('[name=fons]:checked').value;
   const number = new Intl.NumberFormat(lang);
   const boxes = (field) => [...element(`grup-${field}`).querySelectorAll('input')];
   let works = null;
@@ -37,7 +39,12 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
   }
 
   function update() {
-    const game = { level: CUSTOM, filter: filter(), oneRomantic: oneRomantic.checked };
+    const game = {
+      level: CUSTOM,
+      pool: pool(),
+      filter: filter(),
+      oneRomantic: oneRomantic.checked,
+    };
     const count = works.filter((work) => isInGame(work, game)).length;
     status.textContent = t('Obres que hi poden sortir: {0}', number.format(count));
     const few = count < PIECES;
@@ -106,6 +113,7 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
   }
 
   element('grups').addEventListener('change', update);
+  element('fons').addEventListener('change', update);
   for (const field of GROUPS)
     for (const button of element(`grup-${field}`).querySelectorAll('button'))
       button.addEventListener('click', () => {
@@ -124,7 +132,7 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
   // Also with the Escape key
   dialog.addEventListener('close', () => {
     if (!created) return onCancel();
-    onCreate({ ...filter(), ...(oneRomantic.checked && { oneRomantic: ['1'] }) });
+    onCreate({ pool: [pool()], ...filter(), ...(oneRomantic.checked && { oneRomantic: ['1'] }) });
   });
 
   return {
@@ -134,6 +142,8 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
       dialog.showModal();
       if (!(await load())) return;
       oneRomantic.checked = 'oneRomantic' in last;
+      const [from] = last.pool ?? ['hard'];
+      dialog.querySelector(`[name=fons][value=${from}]`).checked = true;
       for (const field of GROUPS) {
         showBoxes(field);
         for (const box of boxes(field))

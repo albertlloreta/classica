@@ -214,6 +214,10 @@ test('the laptop chooses the works of a custom game', () => {
   expect(filter()).toEqual({ genre: ['g', 'h'], period: ['p'] });
   expect(ask('POST', `${room}/level/custom?genre=h`, laptop)).toEqual(error(404, 'not_found'));
   expect(ask('POST', '/rooms?level=custom&composer=Z')).toEqual(error(404, 'not_found'));
+  const pool = () => ask('GET', room, phone).data.pool;
+  expect(pool()).toBe('hard');
+  ask('POST', `${room}/level/custom?pool=medium`, laptop);
+  expect(pool()).toBe('medium');
   const other = ask('POST', '/rooms?level=custom&oneRomantic=1').data;
   const { key } = ask('POST', `/rooms/${other.code}/players`).data;
   expect(ask('GET', `/rooms/${other.code}`, { key }).data.oneRomantic).toBe(true);
