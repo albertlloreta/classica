@@ -7,6 +7,7 @@ import {
   FEW,
   GUESSES,
   HINTS,
+  pointsForSpeed,
   pointsNaming,
   stillPossible,
   valuesOf,
@@ -98,12 +99,17 @@ export function createGuess({ t, lang, english, onSend }) {
       return item;
     });
 
+  /** What naming the work is worth. It changes with time, even if nothing else does */
+  function showWorth({ guesses, hints, seconds }) {
+    element('valor').textContent = t(
+      'Punts per aquesta obra si la dius ara: {0} ({1} per rapidesa)',
+      pointsNaming({ guesses: [...guesses, []], hints, seconds }),
+      pointsForSpeed(seconds),
+    );
+  }
+
   function showGuesses(guesses, hints) {
     element('intent').textContent = t('Intent {0} de {1}', guesses.length + 1, GUESSES);
-    element('valor').textContent = t(
-      'Punts per aquesta obra si la dius ara: {0}',
-      pointsNaming({ guesses: [...guesses, []], hints }),
-    );
     const listed = (guess, right) =>
       guess
         .filter((clue) => clue.right === right)
@@ -175,7 +181,8 @@ export function createGuess({ t, lang, english, onSend }) {
      * Shows the form for a round, given the player's state: the guesses and hints so far, and
      * which works the game has. It keeps what is filled in until one of them changes.
      */
-    show({ round, guesses, hints, level, filter, oneRomantic }) {
+    show({ round, guesses, hints, level, filter, oneRomantic, seconds }) {
+      showWorth({ guesses, hints, seconds });
       element('carregant').hidden = works !== null;
       element('formulari').hidden = works === null;
       if (!works) return load();

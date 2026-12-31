@@ -194,6 +194,7 @@ describe('playing', () => {
       level: 'easy',
       filter: {},
       oneRomantic: false,
+      seconds: 0,
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
     });
@@ -217,6 +218,7 @@ describe('playing', () => {
       level: 'easy',
       filter: {},
       oneRomantic: false,
+      seconds: 0,
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
     });
@@ -245,17 +247,17 @@ describe('playing', () => {
     });
     expect(guess('work1')).toMatchObject({
       guesses: [work('work2', false), work('work1', true)],
-      points: 12,
+      points: 22,
       named: true,
       answer: { id: 'work1' },
     });
-    expect(guess('work3')).toMatchObject({ points: 12 });
+    expect(guess('work3')).toMatchObject({ points: 22 });
     expect(rooms.state(code, phone).guesses).toHaveLength(2);
   });
 
   test('a work that looks the same is right too', () => {
     start();
-    expect(guess('worktwin')).toMatchObject({ points: 20, answer: { id: 'work1' } });
+    expect(guess('worktwin')).toMatchObject({ points: 30, answer: { id: 'work1' } });
   });
 
   test('a guess that is sent twice counts once', () => {
@@ -271,7 +273,7 @@ describe('playing', () => {
     expect(guess('work11')).toMatchObject({ points: 0, answer: { id: 'work1' } });
     rooms.next(code, phone, 1);
     for (let n = 3; n <= 11; n++) guess(`work${n}`, 2);
-    expect(guess('work2', 2)).toMatchObject({ points: 1, answer: { id: 'work2' } });
+    expect(guess('work2', 2)).toMatchObject({ points: 6, answer: { id: 'work2' } });
   });
 
   test('every clue is checked, and what becomes certain gives points', () => {
@@ -290,7 +292,7 @@ describe('playing', () => {
       ],
     ]);
     expect([points, answer]).toEqual([3, null]);
-    expect(send(1, [...clues, ['work', 'work1']])).toMatchObject({ points: 11, total: 11 });
+    expect(send(1, [...clues, ['work', 'work1']])).toMatchObject({ points: 21, total: 21 });
   });
 
   test('a wrong work costs a point, also when the rest of the guess is right', () => {
@@ -299,7 +301,7 @@ describe('playing', () => {
       ['composer', 'X'],
       ['work', 'work2'],
     ]);
-    expect(guess('work1')).toMatchObject({ points: 12 });
+    expect(guess('work1')).toMatchObject({ points: 22 });
   });
 
   test('without naming the work, what is certain gives points once, and what is wrong costs them', () => {
@@ -456,10 +458,10 @@ describe('a session', () => {
 
   test('adds up the points of its pieces', () => {
     next(0);
-    expect(guess(1, 0, 'work1')).toMatchObject({ points: 20, total: 20 });
-    expect(next(1)).toMatchObject({ piece: 2, points: 0, total: 20 });
-    expect(guess(2, 0, 'work9')).toMatchObject({ points: 0, total: 20 });
-    expect(guess(2, 1, 'work2')).toMatchObject({ points: 12, total: 32 });
+    expect(guess(1, 0, 'work1')).toMatchObject({ points: 30, total: 30 });
+    expect(next(1)).toMatchObject({ piece: 2, points: 0, total: 30 });
+    expect(guess(2, 0, 'work9')).toMatchObject({ points: 0, total: 30 });
+    expect(guess(2, 1, 'work2')).toMatchObject({ points: 22, total: 52 });
   });
 
   test('has 10 pieces, and then another one starts from 0', () => {
@@ -467,7 +469,7 @@ describe('a session', () => {
     next(0);
     guess(1, 0, 'work1');
     for (let round = 1; round < SESSION; round++)
-      expect(next(round)).toMatchObject({ piece: round + 1, total: 20 });
+      expect(next(round)).toMatchObject({ piece: round + 1, total: 30 });
     expect(next(SESSION)).toMatchObject({ round: 11, piece: 1, total: 0 });
   });
 
@@ -478,16 +480,60 @@ describe('a session', () => {
     expect(next(2)).toMatchObject({ round: 3, piece: 2 });
   });
 
+  describe('naming a piece soon gives more points', () => {
+    const says = (screen) => rooms.report(code, laptop, screen, 'one');
+    const seconds = () => rooms.state(code, phone).seconds;
+
+    test('counting from when the laptop starts to play it', () => {
+      next(0);
+      time += 30_000;
+      says('ready');
+      expect(seconds()).toBe(0);
+      says('playing');
+      time += 24_999;
+      expect(seconds()).toBe(24);
+      expect(guess(1, 0, 'work1')).toMatchObject({ points: 20 + 8, total: 20 + 8 });
+      time += 60_000;
+      expect(rooms.state(code, phone)).toMatchObject({ points: 28, total: 28 });
+    });
+
+    test('playing it again, or after a break, does not start the time again', () => {
+      next(0);
+      says('playing');
+      time += 15_000;
+      rooms.replay(code, phone, 1);
+      says('ready');
+      says('playing');
+      time += 10_000;
+      expect(seconds()).toBe(25);
+    });
+
+    test('and each piece has its own time', () => {
+      next(0);
+      says('playing');
+      time += 50_000;
+      // The laptop has not said yet that the new one plays
+      expect(next(1)).toMatchObject({ screen: 'ready', seconds: 0 });
+      time += 5000;
+      expect(seconds()).toBe(0);
+      says('playing');
+      time += 5000;
+      expect(seconds()).toBe(5);
+      says('muted');
+      expect(next(2)).toMatchObject({ screen: 'muted', seconds: 0 });
+    });
+  });
+
   test('takes back the points of a piece that is skipped, and only those', () => {
     const other = rooms.join(code, '').key;
     next(0);
-    expect(guess(1, 0, 'work1')).toMatchObject({ total: 20 });
+    expect(guess(1, 0, 'work1')).toMatchObject({ total: 30 });
     next(1);
-    expect(guess(2, 0, 'work2')).toMatchObject({ points: 20, total: 40 });
+    expect(guess(2, 0, 'work2')).toMatchObject({ points: 30, total: 60 });
     const wrong = [{ field: 'work', value: 'work9' }];
     expect(rooms.guess(code, other, 2, 0, wrong)).toMatchObject({ points: 0, total: 0 });
     rooms.report(code, laptop, 'failed');
-    expect(rooms.state(code, phone)).toMatchObject({ round: 3, piece: 2, points: 0, total: 20 });
+    expect(rooms.state(code, phone)).toMatchObject({ round: 3, piece: 2, points: 0, total: 30 });
     expect(rooms.state(code, other)).toMatchObject({ round: 3, points: 0, total: 0 });
   });
 
@@ -495,7 +541,7 @@ describe('a session', () => {
     next(0);
     guess(1, 0, 'work1');
     rooms.report(code, laptop, 'failed');
-    expect(rooms.state(code, phone)).toMatchObject({ round: 1, points: 20, total: 20 });
+    expect(rooms.state(code, phone)).toMatchObject({ round: 1, points: 30, total: 30 });
   });
 });
 
@@ -530,7 +576,7 @@ describe('several players', () => {
     rooms.guess(code, pau, 1, 0, [{ field: 'work', value: 'work1' }]);
     expect(rooms.state(code, laptop)).toMatchObject({
       answer: { id: 'work1' },
-      players: [{ total: 0 }, { total: 20 }],
+      players: [{ total: 0 }, { total: 30 }],
     });
   });
 
@@ -755,9 +801,9 @@ describe('a custom game', () => {
     rooms.next(code, phone, 0);
     const send = (before, value) => rooms.guess(code, phone, 1, before, [{ field: 'work', value }]);
     expect(send(0, 'work2')).toMatchObject({ points: 0 });
-    expect(send(1, 'work1')).toMatchObject({ points: 12 });
+    expect(send(1, 'work1')).toMatchObject({ points: 22 });
     rooms.next(code, phone, 1);
-    expect(rooms.guess(code, phone, 2, 0, [{ field: 'work', value: 'work1' }]).points).toBe(20);
+    expect(rooms.guess(code, phone, 2, 0, [{ field: 'work', value: 'work1' }]).points).toBe(30);
   });
 });
 
@@ -803,7 +849,7 @@ describe('hints', () => {
       total: 0,
     });
     expect(guess(0, 'genre', 'Veu')).toMatchObject({ points: 0 });
-    expect(guess(1, 'work', 'work1')).toMatchObject({ points: 9, total: 9, named: true });
+    expect(guess(1, 'work', 'work1')).toMatchObject({ points: 19, total: 19, named: true });
   });
 
   test('leaving only 12 works costs 7 points', () => {
@@ -815,7 +861,7 @@ describe('hints', () => {
     expect(value).toContain('work1');
     expect(value).not.toContain('worktwin');
     expect(hint('few')).toMatchObject({ hints, points: 0 }); // there are no more to leave out
-    expect(guess(0, 'work', 'work1')).toMatchObject({ points: 14 - 7, named: true });
+    expect(guess(0, 'work', 'work1')).toMatchObject({ points: 14 - 7 + 10, named: true });
   });
 
   test('the 12 works fit what is already known, and are chosen at random', () => {

@@ -54,10 +54,9 @@ const TEXTS = {
     hints: 'No la saps?',
     region: 'Alemanya',
     first: 'Intent 1 de 10',
-    score: 'Obra 1 de 10 · Punts: 11',
-    worth: 'Punts per aquesta obra si la dius ara: 12',
+    score: /^Obra \d de 10 · Punts: (1[1-9]|2[01])$/,
     second: 'Intent 2 de 10',
-    won: "L'has encertada! Punts: 11",
+    won: /^L'has encertada! Punts: (1[1-9]|2[01])$/,
     gone: 'Aquesta vegada no. La resposta era:',
     lost: "S'ha perdut el contacte amb l'ordinador. Comprova que tingui la pàgina oberta.",
     notFound: 'No hi ha cap partida amb aquest codi.',
@@ -91,10 +90,9 @@ const TEXTS = {
     hints: "Don't know it?",
     region: 'Americas',
     first: 'Guess 1 of 10',
-    score: 'Piece 1 of 10 · Points: 11',
-    worth: 'Points for this piece if you name it now: 12',
+    score: /^Piece \d of 10 · Points: (1[1-9]|2[01])$/,
     second: 'Guess 2 of 10',
-    won: 'You got it! Points: 11',
+    won: /^You got it! Points: (1[1-9]|2[01])$/,
     gone: 'Not this time. The answer was:',
     lost: 'Lost contact with the computer. Check that its page is open.',
     notFound: 'There is no game with this code.',
@@ -140,6 +138,15 @@ async function openLaptop(browser, lang) {
   await expect(page.locator('#codi')).toHaveText(/^[A-Z]{4}$/);
   return { page, code: await page.locator('#codi').textContent() };
 }
+
+/** What the phone says that naming the piece is worth, without the points for speed */
+const expectWorth = (phone, worth) =>
+  expect
+    .poll(async () => {
+      const [all, speed] = (await phone.locator('#valor').textContent()).match(/\d+/g);
+      return all - speed;
+    })
+    .toBe(worth);
 
 async function openPhone(browser, lang, hash = '') {
   const context = await browser.newContext({ viewport: { width: 360, height: 640 } });
@@ -306,7 +313,7 @@ for (const [laptopLang, phoneLang] of [
     await expect(phone.locator('#anteriors li')).toContainText(onPhone.wrong);
     await expect(phone.locator('#intent')).toHaveText(onPhone.second);
 
-    await expect(phone.locator('#valor')).toHaveText(onPhone.worth);
+    await expectWorth(phone, 12);
 
     // The right period narrows the choices
     const before = await phone.locator('#possibles').textContent();
@@ -323,9 +330,7 @@ for (const [laptopLang, phoneLang] of [
     await phone.locator(`#obra-${right.position}`).click();
     await press(onPhone.guess);
     await says(onPhone.won);
-    await expect(phone.locator('#marcador')).toHaveText(
-      new RegExp(onPhone.score.replace('1', '\\d')),
-    );
+    await expect(phone.locator('#marcador')).toHaveText(onPhone.score);
     await expect(phone.locator('#resposta h2')).toHaveText(right.title);
     await expect(laptop.locator('#resposta h2')).not.toBeEmpty();
   });
@@ -516,7 +521,9 @@ test('a hint costs points and narrows the choices', async ({ browser }) => {
   await phone.getByRole('button', { name: TEXTS.en.start, exact: true }).click();
   await expect(phone.locator('#possibles')).toHaveText(`Possible pieces: ${easy.length}`);
   await phone.getByRole('button', { name: 'Hint: the composer (−4 points)' }).click();
-  await expect(phone.locator('#valor')).toHaveText('Points for this piece if you name it now: 10');
+  await expectWorth(phone, 10);
+  // The time runs from when the laptop plays
+  await expect(phone.locator('#valor')).toContainText('(9 for speed)', { timeout: 15_000 });
   await expect(phone.locator('#anteriors li')).toHaveText(/^Hint: .+ \(−4 points\)$/);
   await expect(phone.locator('#possibles')).not.toHaveText(`Possible pieces: ${easy.length}`);
   await expect(phone.locator('#intent')).toHaveText(TEXTS.en.first);
@@ -555,7 +562,7 @@ test('a hint leaves only 12 pieces, and the search box lists them', async ({ bro
   await phone.getByRole('button', { name: TEXTS.en.start, exact: true }).click();
   await phone.getByRole('button', { name: 'Hint: leave only 12 pieces (−7 points)' }).click();
   await expect(phone.locator('#anteriors li')).toHaveText('Hint: 12 pieces left (−7 points)');
-  await expect(phone.locator('#valor')).toHaveText('Points for this piece if you name it now: 7');
+  await expectWorth(phone, 7);
   await expect(phone.locator('#possibles')).toHaveText('Possible pieces: 12');
   await expect(phone.getByRole('button', { name: /leave only/ })).toHaveCount(0);
   await phone.locator('#obra').click();

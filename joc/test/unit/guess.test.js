@@ -28,6 +28,7 @@ const state = (round, guesses, more) => ({
   hints: [],
   level: 'easy',
   filter: {},
+  seconds: 100,
   ...more,
 });
 
@@ -151,7 +152,9 @@ test('offers only what is still possible after a guess', async () => {
     [clue('period', 'medieval', true)],
   ]);
   expect(text('intent')).toBe('t(Intent {0} de {1}|4|10)');
-  expect(text('valor')).toBe('t(Punts per aquesta obra si la dius ara: {0}|9)');
+  expect(text('valor')).toBe(
+    't(Punts per aquesta obra si la dius ara: {0} ({1} per rapidesa)|9|0)',
+  );
   expect([...byId('anteriors').children].map((li) => li.textContent)).toEqual([
     't(Encertat: {0}|t(Veu)). t(Equivocat: {0}|t(Txaikovski))',
     't(Equivocat: {0}|Missa (t(Bach) · BWV 232))',
@@ -227,6 +230,16 @@ test('another game starts empty, even in the same round', async () => {
   expect(text('obra-triat')).toBe('');
 });
 
+test('counts down the points for speed, and keeps what is filled in', async () => {
+  await start();
+  choose('obra', 'missa');
+  form.show(state(1, [], { seconds: 9 }));
+  expect(text('valor')).toContain('|30|10)');
+  form.show(state(1, [], { seconds: 25 }));
+  expect(text('valor')).toContain('|28|8)');
+  expect(text('obra-triat')).toContain('Missa');
+});
+
 test('offers only the pieces of the level', async () => {
   const works = LIST.works.map((row) => (row[0] === 'missa' ? row.with(-1, 1) : row)); // hard
   answers['GET titles'] = { ...LIST, works };
@@ -272,7 +285,7 @@ describe('hints', () => {
     form.show(state(1, [], { hints: [HINT.region] }));
     expect(text('intent')).toBe('t(Intent {0} de {1}|1|10)');
     expect(text('anteriors')).toBe('t(Pista: {0} (−{1} punts)|t(Alemanya)|2)');
-    expect(text('valor')).toContain('|12)');
+    expect(text('valor')).toContain('|12|0)');
     expect(text('possibles')).toBe('t(Obres possibles: {0}|2)');
     expect(text('obra-triat')).toBe('');
     choose('obra', 'trio');

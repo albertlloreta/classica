@@ -53,7 +53,7 @@ The site is in Catalan first, with a full English version. The game follows the 
 
 ## 4. The round
 
-- The piece plays from the beginning, and starts again if it ends. There is no time limit.
+- The piece plays from the beginning, and starts again if it ends. There is no time limit, but naming it soon gives more points.
 - Each player has **10 guesses**.
 - A guess can include a composer, the region the composer was from, a period, a genre and a work. All are optional, but an empty guess can't be sent.
 - Every guess counts, even if part of it is right.
@@ -69,6 +69,8 @@ This is the complete list. The numbers are in `joc/web/shared/rules.js`.
 |---|---|
 | Naming the work | +10 in the first guess, +9 in the second, and so on down to +1 in the tenth |
 | Naming it in the first guess, without any hint | +6 more |
+| Naming it within 10 seconds of the start of the music | +10 more |
+| Naming it within 20 seconds, 30 seconds… 100 seconds | +9 more, +8… +1 |
 | The composer, the region, the period and the genre | +1 each |
 | Each wrong answer: a work, composer, region, period or genre | −1 |
 | Hint: where the composer was from | −2 |
@@ -85,10 +87,11 @@ This is the complete list. The numbers are in `joc/web/shared/rules.js`.
 - Whoever names the work gets all four facts too.
 - What a hint reveals gives no points until the work is named.
 - The first guess is the first one sent, whatever is in it. After a guess with only a period, for example, the 6 extra points are gone, even if the period was right.
-- **The most is 20 points for a piece** (10 + 6 + 4) **and 200 for a game**. The only way to get there is to name every piece in the first guess, without hints or wrong answers. Naming a piece in the second guess gives 13 at most, and after a hint, 12.
-- For example, someone who names a wrong work, and then the right one, gets 12: 9 for the work, 4 for the facts, less 1 for the wrong answer.
+- **The most is 30 points for a piece** (10 + 6 + 10 + 4) **and 300 for a game**. The only way to get there is to name every piece within 10 seconds, in the first guess, without hints or wrong answers. Naming a piece in the second guess gives 23 at most, and after a hint, 22.
+- For example, someone who names a wrong work, and then the right one, gets 12 and the points for speed: 9 for the work, 4 for the facts, less 1 for the wrong answer.
 - If the laptop can't go on playing a piece, another one takes its place, and everyone loses what they had won or lost with it. If everyone had already finished, the points are kept.
-- The phone shows how many points the piece would give if the player named it at that moment.
+- **The server keeps the time**, which starts when the laptop first says that the piece is playing, so it is the same for all players. Playing the piece again doesn't start it again. The laptop tells the server once a second, so the time can start a second or so after the music.
+- The phone shows how many points the piece would give if the player named it at that moment, and how many of them are for speed. It counts down.
 
 ### Hints
 
@@ -173,7 +176,6 @@ In a group, everyone hears the same piece and guesses separately. The answer sta
 
 - Random starting point within the piece
 - Themed games: one period, women composers, Catalan composers, Diapason d'Or recordings
-- Points for speed
 - Extra points for naming the movement
 - Daily challenge
 - Online leaderboard
