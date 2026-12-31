@@ -26,18 +26,19 @@ test.each(['index.html', 'jugar/index.html'])('%s explains how to play', (page) 
   for (const list of help.querySelectorAll('ul')) expect(list.firstChild.tagName).toBe('LI');
 
   const points = [...help.querySelectorAll('li')].map((point) => point.textContent);
-  expect(points).toHaveLength(33);
+  expect(points).toHaveLength(34);
   expect(points.filter((point) => /\d/.test(point))).toEqual([
     'A piece plays on the computer, and you have 10 guesses to name it on your phone.',
     'A game has 10 pieces. The difficulty is chosen on the computer before it starts.',
     'When 12 or fewer are left, tap the search box to see them all.',
     'Naming the piece: 10 points, minus 1 for each guess you have already used',
     'Naming it on your first guess, without any hints: 6 more points',
+    'Naming it quickly: up to 10 more points, 1 fewer every 10 seconds from when it starts playing',
     'Each wrong answer: −1 point, even if you never name the piece',
     'The composer, where they were from, the period and the genre: 1 point each, once certain.',
     'If you name the piece, you get all 4 of these too.',
     'If you name the piece, you always get at least 1 point for it.',
-    'The most you can score is 20 points for a piece and 200 for a game.',
+    'The most you can score is 30 points for a piece and 300 for a game.',
     'Where the composer was from: −2 points',
     'The genre: −3 points',
     'The composer: −4 points',

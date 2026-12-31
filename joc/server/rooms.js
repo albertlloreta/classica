@@ -144,6 +144,7 @@ export function createRooms({
         players,
         failures,
         ...game,
+        seconds: secondsOf(room),
         piece,
         guesses,
         hints,
@@ -166,12 +167,19 @@ export function createRooms({
     };
   }
 
+  /** The seconds since the piece started to play. Playing it again does not start them again */
+  const secondsOf = ({ started }) => (started === null ? 0 : Math.floor((now() - started) / 1000));
+
   /** The works that fit what a player knows */
   const possibleFor = (room, { guesses, hints }) =>
     stillPossible(works, [...guesses.flat(), ...hints], room.game);
 
   function updatePoints(room, player) {
-    const points = pointsOf({ ...player, possible: possibleFor(room, player) });
+    const points = pointsOf({
+      ...player,
+      possible: possibleFor(room, player),
+      seconds: secondsOf(room),
+    });
     player.total += points - player.points;
     player.points = points;
   }
@@ -192,6 +200,9 @@ export function createRooms({
     room.round += 1;
     room.play += 1;
     room.playing = draw(room.drawn, room.game);
+    room.started = null;
+    // What the laptop said was about the piece before
+    if (room.screen === PLAYING) room.screen = READY;
     for (const device of room.devices.values()) Object.assign(device, newRound(room));
   }
 
@@ -227,6 +238,7 @@ export function createRooms({
         pageSeen: 0,
         play: 0, // changes whenever the laptop has to play from the beginning
         playing: NO_PIECE,
+        started: null, // when the piece started to play
         drawn: new Set(), // works that have already been played
       };
       rooms.set(code, room);
@@ -276,7 +288,10 @@ export function createRooms({
       room.page = page;
       room.pageSeen = now();
       room.screen = screen;
-      if (screen === PLAYING) room.failures = 0;
+      if (screen === PLAYING) {
+        room.failures = 0;
+        room.started ??= now();
+      }
       if (screen === FAILED) skip(room);
       return {};
     },

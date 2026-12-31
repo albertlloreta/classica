@@ -132,7 +132,8 @@ Object.assign(EN, {
   Comença: 'Start',
   Endevina: 'Guess',
   'Em rendeixo': 'Give up',
-  'Punts per aquesta obra si la dius ara: {0}': 'Points for this piece if you name it now: {0}',
+  'Punts per aquesta obra si la dius ara: {0} ({1} per rapidesa)':
+    'Points for this piece if you name it now: {0} ({1} for speed)',
   'Intent {0} de {1}': 'Guess {0} of {1}',
   "L'has encertada! Punts: {0}": 'You got it! Points: {0}',
   'Aquesta vegada no. Punts: {0}. La resposta era:': 'Not this time. Points: {0}. The answer was:',
@@ -165,6 +166,8 @@ Object.assign(EN, {
     'Naming the piece: {0} points, minus 1 for each guess you have already used',
   'Dir-la al primer intent i sense cap pista: {0} punts més':
     'Naming it on your first guess, without any hints: {0} more points',
+  'Dir-la de pressa: fins a {0} punts més, i 1 menys cada {1} segons des que comença a sonar':
+    'Naming it quickly: up to {0} more points, 1 fewer every {1} seconds from when it starts playing',
   "Cada resposta equivocada: −1 punt, encara que no arribis a dir l'obra":
     'Each wrong answer: −1 point, even if you never name the piece',
   "El compositor, d'on era, l'època i el gènere: 1 punt cadascun quan ja són segurs.":
@@ -179,8 +182,8 @@ Object.assign(EN, {
     'If you name the piece, you always get at least 1 point for it.',
   'El màxim és de {0} punts per obra i {1} per partida.':
     'The most you can score is {0} points for a piece and {1} for a game.',
-  'Només hi arriba qui diu totes les obres al primer intent, sense pistes ni errors.':
-    'You only get there by naming every piece on your first guess, without hints or mistakes.',
+  "Només hi arriba qui diu totes les obres a l'instant, al primer intent i sense pistes ni errors.":
+    'You only get there by naming every piece at once, on your first guess, without hints or mistakes.',
   'Si et rendeixes o acabes els intents, conserves els punts que tenies.':
     'If you give up or run out of guesses, you keep the points you had.',
   Pistes: 'Hints',

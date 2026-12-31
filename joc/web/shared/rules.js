@@ -7,6 +7,8 @@ export const PIECES = 10; // in a session
 
 export const NAMING = 10; // points for naming the work, less one for each guess already used
 export const FIRST_TRY = 6; // more points for naming it in the first guess, without hints
+export const SPEED = 10; // more points for naming it at once
+export const SPEED_STEP = 10; // seconds until there is one less of these
 
 /**
  * Whether two works can't be told apart in one of the languages: the same composer, catalogue
@@ -68,17 +70,23 @@ const costOf = ({ guesses, hints }) =>
   hints.reduce((sum, { field }) => sum + HINTS[field], 0);
 
 /**
+ * More points for naming the work soon: 10 in the first 10 seconds since it started to play, and
+ * one less every 10 seconds
+ */
+export const pointsForSpeed = (seconds) => Math.max(0, SPEED - Math.floor(seconds / SPEED_STEP));
+
+/**
  * The points of a round whose last guess names the work: never less than 1. Whoever names it knows
  * every fact about it.
  */
-export function pointsNaming({ guesses, hints }) {
+export function pointsNaming({ guesses, hints, seconds }) {
   const bonus = guesses.length === 1 && !hints.length ? FIRST_TRY : 0;
-  const forWork = NAMING - (guesses.length - 1) + bonus;
+  const forWork = NAMING - (guesses.length - 1) + bonus + pointsForSpeed(seconds);
   return Math.max(1, FACTS.length + forWork - costOf({ guesses, hints }));
 }
 
-/** Those of naming the work in the first guess, with nothing wrong in it */
-export const MOST_POINTS = pointsNaming({ guesses: [[]], hints: [] });
+/** Those of naming the work in the first guess, at once and with nothing wrong in it */
+export const MOST_POINTS = pointsNaming({ guesses: [[]], hints: [], seconds: 0 });
 
 /** The facts that all the works that are still possible share. The phone no longer asks for them */
 export const certainFacts = (possible) =>

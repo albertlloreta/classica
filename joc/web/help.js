@@ -8,6 +8,8 @@ import {
   MOST_POINTS,
   NAMING,
   PIECES,
+  SPEED,
+  SPEED_STEP,
 } from './shared/rules.js';
 import { MOST } from './shared/titles.js';
 
@@ -27,6 +29,11 @@ const sections = (t) => [
     t('Puntuació'),
     t("Dir l'obra: {0} punts, menys 1 per cada intent que ja hagis gastat", NAMING),
     t('Dir-la al primer intent i sense cap pista: {0} punts més', FIRST_TRY),
+    t(
+      'Dir-la de pressa: fins a {0} punts més, i 1 menys cada {1} segons des que comença a sonar',
+      SPEED,
+      SPEED_STEP,
+    ),
     t("Cada resposta equivocada: −1 punt, encara que no arribis a dir l'obra"),
     t("El compositor, d'on era, l'època i el gènere: 1 punt cadascun quan ja són segurs."),
     t("Aquests punts compten encara que els hagis deduït, o que no arribis a dir l'obra."),
@@ -34,7 +41,9 @@ const sections = (t) => [
     t("Si dius l'obra, també te'ls emportes tots {0}.", FACTS.length),
     t("Si dius l'obra, sempre en treus com a mínim 1 punt."),
     t('El màxim és de {0} punts per obra i {1} per partida.', MOST_POINTS, MOST_POINTS * PIECES),
-    t('Només hi arriba qui diu totes les obres al primer intent, sense pistes ni errors.'),
+    t(
+      "Només hi arriba qui diu totes les obres a l'instant, al primer intent i sense pistes ni errors.",
+    ),
     t('Si et rendeixes o acabes els intents, conserves els punts que tenies.'),
   ],
   [

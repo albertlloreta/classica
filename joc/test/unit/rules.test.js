@@ -8,6 +8,7 @@ import {
   looksSame,
   MOST_POINTS,
   PIECES,
+  pointsForSpeed,
   pointsOf,
   stillPossible,
   valuesOf,
@@ -17,9 +18,9 @@ import { LIST } from '../list.js';
 
 const EASY = { level: 'easy', filter: {} };
 
-test('a perfect game is worth 200 points', () => {
-  expect([GUESSES, PIECES, MOST_POINTS]).toEqual([10, 10, 20]);
-  expect(PIECES * MOST_POINTS).toBe(200);
+test('a perfect game is worth 300 points', () => {
+  expect([GUESSES, PIECES, MOST_POINTS]).toEqual([10, 10, 30]);
+  expect(PIECES * MOST_POINTS).toBe(300);
 });
 
 const WORK = { composer: 'Bach', catalogue: 'BWV 1', title: { ca: 'Missa', en: 'Mass' } };
@@ -122,6 +123,7 @@ describe('the points of a round', () => {
       possible: some(...ids),
       guesses: Array(guesses).fill([{ right: false }]),
       named: false,
+      seconds: 100, // too late for more points
       hints: [],
       given: new Set(),
       ...more,
@@ -149,6 +151,22 @@ describe('the points of a round', () => {
     ],
   ])('naming the work in %s', (_, guesses, hints, expected) => {
     expect(points(['t5', 'missa'], 0, { named: true, guesses, hints })).toBe(expected);
+  });
+
+  test.each([
+    [0, 10],
+    [9, 10],
+    [10, 9],
+    [19, 9],
+    [20, 8],
+    [99, 1],
+    [100, 0],
+    [1000, 0],
+  ])('naming it after %i seconds gives %i more', (seconds, more) => {
+    expect(pointsForSpeed(seconds)).toBe(more);
+    const guesses = [guess(true)];
+    expect(points(['missa'], 0, { named: true, guesses, seconds })).toBe(20 + more);
+    expect(points(['missa'], 0, { seconds })).toBe(4); // only for naming it
   });
 
   test('naming the work always gives a point at least', () => {
