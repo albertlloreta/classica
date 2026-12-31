@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
+import { BROAD } from '../web/shared/genres.js';
 import { LEVELS } from '../web/shared/levels.js';
 import { PERIODS } from '../web/shared/periods.js';
 
@@ -58,6 +59,7 @@ export function gameTexts() {
     ...read('.js').flatMap(codeTexts),
     ...Object.values(LEVELS),
     ...Object.values(PERIODS),
+    ...Object.values(BROAD),
   ]);
 }
 

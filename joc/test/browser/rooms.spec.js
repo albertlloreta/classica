@@ -464,13 +464,13 @@ test('the laptop creates a custom game', async ({ browser }) => {
 
   // The two Romantic periods as one, also on the phone
   await custom.click();
-  await dialog.getByRole('switch').check();
+  await dialog.getByRole('switch', { name: 'Romantic' }).check();
   await expect(count).toHaveText(text(() => true));
   await expect(dialog.getByRole('checkbox', { name: 'Late Romantic' })).toHaveCount(1);
   await dialog.getByRole('button', { name: 'Create Custom Game' }).click();
   await expect(phone.locator('#nivell')).toHaveText('Dificultat: Personalitzat');
   await custom.click();
-  await expect(dialog.getByRole('switch')).toBeChecked();
+  await expect(dialog.getByRole('switch', { name: 'Romantic' })).toBeChecked();
   await dialog.getByRole('button', { name: 'Cancel' }).click();
 
   // The boxes, and a composer instead of them. It never covers the player
@@ -488,6 +488,12 @@ test('the laptop creates a custom game', async ({ browser }) => {
   await expect(dialog).not.toContainText('You need at least');
   await genres.getByRole('button', { name: 'All' }).click();
   await expect(count).toHaveText(text(() => true));
+  const fewer = dialog.getByRole('switch', { name: 'Use fewer, broader genres' });
+  await fewer.check();
+  await genres.getByRole('button', { name: 'None' }).click();
+  await genres.getByRole('checkbox', { name: 'Keyboard and organ' }).check();
+  await expect(count).toHaveText(text(({ genre }) => ['Teclat', 'Orgue'].includes(genre)));
+  await genres.getByRole('button', { name: 'All' }).click();
   for (const width of [1920, 1280, 800]) {
     await laptop.setViewportSize({ width, height: 650 });
     const video = await laptop.locator('#reproductor').boundingBox();
@@ -512,6 +518,7 @@ test('the laptop creates a custom game', async ({ browser }) => {
   await expect(phone.locator('#possibles')).toHaveText(
     `Obres possibles: ${answers.filter(holst).length}`,
   );
+  await expect(phone.locator('#genere')).toContainText('Orquestra, simfonia i ballet');
   await phone.getByRole('button', { name: TEXTS.ca.giveUp }).click();
   await expect(phone.locator('#resposta')).toContainText('Maurice Ravel');
   await laptop.reload();

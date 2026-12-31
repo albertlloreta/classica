@@ -270,3 +270,51 @@ describe('treating the two Romantic periods as one', () => {
     expect(labels('period')).toHaveLength(4);
   });
 });
+
+describe('fewer genres', () => {
+  const FEWER = ['Cambra i instrument sol', 'Música vocal', 'Orquestra, simfonia i ballet'];
+  const theSwitch = () => byId('menys-generes');
+  beforeEach(() => {
+    const ballet = ['ballet', 0, 'Ballet', '', '', 0, LIST.genres.length, [0], 0];
+    answers['GET titles'] = {
+      ...LIST,
+      genres: [...LIST.genres, 'Ballet'],
+      works: [...LIST.works, ballet, ...MORE],
+    };
+  });
+
+  test('is off at the start, and joins their boxes but not the periods', async () => {
+    await custom.open({});
+    expect(theSwitch().checked).toBe(false);
+    expect(labels('genre')).toEqual(['t(Ballet)', 't(Cambra)', 't(Simfonia)', 't(Veu)']);
+    box('genre', 'Veu').click();
+    box('genre', 'Simfonia').click(); // the ballet is still checked
+    theSwitch().click();
+    expect(labels('genre')).toEqual(FEWER.map((name) => `t(${name})`));
+    expect(boxes('genre').map(({ checked }) => checked)).toEqual([true, false, true]);
+    expect(count()).toBe(16);
+    expect(byId('un-romanticisme').checked).toBe(false);
+    byId('personalitzat-crea').click();
+    expect(onCreate).toHaveBeenCalledExactlyOnceWith({
+      pool: ['hard'],
+      genre: [FEWER[0], FEWER[2]],
+      broadGenres: ['1'],
+    });
+  });
+
+  test('is remembered, separately from the other switch', async () => {
+    await custom.open({ genre: [FEWER[2]], broadGenres: ['1'] });
+    expect([theSwitch().checked, byId('un-romanticisme').checked]).toEqual([true, false]);
+    expect(count()).toBe(15);
+    await custom.open({ oneRomantic: ['1'], broadGenres: ['1'] });
+    byId('personalitzat-crea').click();
+    expect(onCreate).toHaveBeenCalledWith({
+      pool: ['hard'],
+      oneRomantic: ['1'],
+      broadGenres: ['1'],
+    });
+    await custom.open({});
+    expect(theSwitch().checked).toBe(false);
+    expect(labels('genre')).toHaveLength(4);
+  });
+});

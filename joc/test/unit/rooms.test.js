@@ -195,6 +195,7 @@ describe('playing', () => {
       pool: 'easy',
       filter: {},
       oneRomantic: false,
+      broadGenres: false,
       seconds: 0,
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
@@ -220,6 +221,7 @@ describe('playing', () => {
       pool: 'easy',
       filter: {},
       oneRomantic: false,
+      broadGenres: false,
       seconds: 0,
       players: [{ number: 1, name: '', total: 0, over: false, contact: true }],
       failures: 0,
@@ -685,7 +687,9 @@ describe('the level', () => {
     open('hard');
     expect(levels()).toEqual(['hard', 'hard']);
     rooms.next(code, phone, 0);
-    expect(asked).toEqual([{ level: 'hard', pool: 'hard', filter: {}, oneRomantic: false }]);
+    expect(asked).toEqual([
+      { level: 'hard', pool: 'hard', filter: {}, oneRomantic: false, broadGenres: false },
+    ]);
   });
 
   test('can change before the first piece, and then only for the next game', () => {
@@ -698,7 +702,13 @@ describe('the level', () => {
       expect(levels()).toEqual(['easy', 'medium']);
     }
     expect(asked).toEqual(
-      Array(SESSION).fill({ level: 'medium', pool: 'medium', filter: {}, oneRomantic: false }),
+      Array(SESSION).fill({
+        level: 'medium',
+        pool: 'medium',
+        filter: {},
+        oneRomantic: false,
+        broadGenres: false,
+      }),
     );
     rooms.next(code, phone, SESSION);
     expect(levels()).toEqual(['easy', 'easy']);
@@ -732,7 +742,9 @@ describe('a custom game', () => {
     expect(rooms.state(code, phone)).toMatchObject({ level: 'custom', filter: VOCAL });
     expect(rooms.state(code, laptop).level).toBe('custom');
     rooms.next(code, phone, 0);
-    expect(asked).toEqual([{ level: 'custom', pool: 'hard', filter: VOCAL, oneRomantic: false }]);
+    expect(asked).toEqual([
+      { level: 'custom', pool: 'hard', filter: VOCAL, oneRomantic: false, broadGenres: false },
+    ]);
   });
 
   test('can have all of them', () => {
@@ -752,11 +764,17 @@ describe('a custom game', () => {
 
   test('the other levels have no filter', () => {
     const { code, laptop, phone } = join(
-      rooms.create('hard', { filter: VOCAL, oneRomantic: true, pool: 'easy' }),
+      rooms.create('hard', { filter: VOCAL, oneRomantic: true, broadGenres: true, pool: 'easy' }),
     );
     expect(rooms.state(code, phone).filter).toEqual({});
     rooms.setLevel(code, laptop, 'medium', { filter: VOCAL, pool: 'easy' });
-    const plain = { level: 'medium', pool: 'medium', filter: {}, oneRomantic: false };
+    const plain = {
+      level: 'medium',
+      pool: 'medium',
+      filter: {},
+      oneRomantic: false,
+      broadGenres: false,
+    };
     expect(rooms.state(code, phone)).toMatchObject(plain);
   });
 
@@ -791,6 +809,21 @@ describe('a custom game', () => {
     expect(period(next + SESSION, 0, 'romanticisme').guesses).toMatchObject([[{ right: false }]]);
     works.delete('late');
     works.delete('romantic');
+  });
+
+  test('can have fewer genres, separately from the periods', () => {
+    const answer = works.get('unlike'); // Cambra
+    rooms = createRooms({ now, draw: () => ({ videos: [], answer }), works });
+    const { code, phone } = join(rooms.create('custom', { broadGenres: true }));
+    const genre = (before, value) =>
+      rooms.guess(code, phone, 1, before, [{ field: 'genre', value }]);
+    rooms.next(code, phone, 0);
+    expect(rooms.state(code, phone)).toMatchObject({ oneRomantic: false, broadGenres: true });
+    expect(() => genre(0, 'Cambra')).toThrow('not_found');
+    expect(genre(0, 'Música vocal').guesses).toMatchObject([[{ right: false }]]);
+    const { hints } = rooms.hint(code, phone, 1, 'genre');
+    expect(hints).toEqual([]); // there are only two, so it is known
+    expect(rooms.giveUp(code, phone, 1).answer.genre).toBe('Cambra');
   });
 
   test('takes its works from one of the levels', () => {

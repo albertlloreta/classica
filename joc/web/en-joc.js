@@ -32,6 +32,11 @@ Object.assign(EN, {
   'Tracta «Romanticisme» i «Romanticisme tardà» com una sola categoria':
     'Treat “Romantic” and “Late Romantic” as one category',
   'Romanticisme i Romanticisme tardà': 'Romantic and Late Romantic',
+  'Fes servir menys gèneres, més amplis': 'Use fewer, broader genres',
+  'Orquestra, simfonia i ballet': 'Orchestra, symphony and ballet',
+  'Teclat i orgue': 'Keyboard and organ',
+  'Música vocal': 'Vocal music',
+  'Cambra i instrument sol': 'Chamber and solo instrument',
   'Si no en tries cap, hi surten tots.': "If you don't choose one, you get all of them.",
   'Obres que hi poden sortir: {0}': 'Pieces that can come up: {0}',
   'Calen almenys {0} obres per poder fer una partida':

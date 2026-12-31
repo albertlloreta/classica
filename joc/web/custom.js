@@ -2,24 +2,33 @@
 import { call } from './call.js';
 import { createCombobox } from './combobox.js';
 import { message } from './messages.js';
-import { asInGame, isInGame, NONE, periodIn, valuesIn } from './shared/custom.js';
+import { asInGame, isInGame, NONE, valueIn, valuesIn } from './shared/custom.js';
 import { CUSTOM } from './shared/levels.js';
 import { PERIODS } from './shared/periods.js';
 import { PIECES } from './shared/rules.js';
 import { createIndex, findComposers } from './shared/titles.js';
 
 const GROUPS = ['region', 'period', 'genre']; // those with checkboxes
+// Each joins some values of a group, by its name in a game
+const SWITCHES = {
+  oneRomantic: { id: 'un-romanticisme', field: 'period' },
+  broadGenres: { id: 'menys-generes', field: 'genre' },
+};
+const ALL_ON = { oneRomantic: true, broadGenres: true };
 
 /**
  * When the dialog closes, it calls onCreate with the choice, or onCancel. A choice is a filter
- * (shared/custom.js) that also has the pool and, if the switch is on, oneRomantic, as lists like
- * the rest.
+ * (shared/custom.js) that also has the pool and the switches that are on, as lists like the rest.
  */
 export function createCustom({ t, lang, english, onCreate, onCancel }) {
   const element = (id) => document.getElementById(id);
   const dialog = element('personalitzat');
   const status = element('personalitzat-obres');
-  const oneRomantic = element('un-romanticisme'); // the switch
+  const switches = Object.entries(SWITCHES).map(([name, { id, field }]) => {
+    return { name, field, input: element(id) };
+  });
+  const switched = () =>
+    Object.fromEntries(switches.map(({ name, input }) => [name, input.checked]));
   const pool = () => dialog.querySelector('[name=fons]:checked').value;
   const number = new Intl.NumberFormat(lang);
   const boxes = (field) => [...element(`grup-${field}`).querySelectorAll('input')];
@@ -43,7 +52,7 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
       level: CUSTOM,
       pool: pool(),
       filter: filter(),
-      oneRomantic: oneRomantic.checked,
+      ...switched(),
     };
     const count = works.filter((work) => isInGame(work, game)).length;
     status.textContent = t('Obres que hi poden sortir: {0}', number.format(count));
@@ -68,10 +77,10 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
     return t(field === 'period' ? PERIODS[value] : value);
   }
 
-  /** Shows the boxes of a group. Periods that are joined or split stay checked if they were */
+  /** Shows the boxes of a group. Values that are joined or split stay checked if they were */
   function showBoxes(field) {
-    const game = { oneRomantic: oneRomantic.checked };
-    const joined = (value) => periodIn(value, { oneRomantic: true });
+    const game = switched();
+    const joined = (value) => valueIn(field, value, ALL_ON);
     const checked = new Set(
       boxes(field)
         .filter((box) => box.checked)
@@ -120,10 +129,11 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
         for (const box of boxes(field)) box.checked = button.value === 'tot';
         update();
       });
-  oneRomantic.addEventListener('change', () => {
-    showBoxes('period');
-    update();
-  });
+  for (const { field, input } of switches)
+    input.addEventListener('change', () => {
+      showBoxes(field);
+      update();
+    });
   element('personalitzat-crea').addEventListener('click', () => {
     created = true;
     dialog.close();
@@ -132,7 +142,8 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
   // Also with the Escape key
   dialog.addEventListener('close', () => {
     if (!created) return onCancel();
-    onCreate({ pool: [pool()], ...filter(), ...(oneRomantic.checked && { oneRomantic: ['1'] }) });
+    const on = switches.filter(({ input }) => input.checked).map(({ name }) => [name, ['1']]);
+    onCreate({ pool: [pool()], ...filter(), ...Object.fromEntries(on) });
   });
 
   return {
@@ -141,7 +152,7 @@ export function createCustom({ t, lang, english, onCreate, onCancel }) {
       created = false;
       dialog.showModal();
       if (!(await load())) return;
-      oneRomantic.checked = 'oneRomantic' in last;
+      for (const { name, input } of switches) input.checked = name in last;
       const [from] = last.pool ?? ['hard'];
       dialog.querySelector(`[name=fons][value=${from}]`).checked = true;
       for (const field of GROUPS) {
