@@ -1,7 +1,8 @@
 // Which works are in a game: its level and, if it is a custom one, its filter. The filter says
 // which values some fields can have, such as { composer: ['Johann Sebastian Bach'] } or
 // { period: ['barroc', 'medieval'], genre: ['Coral'] }. The other fields can have any.
-// A custom game can also have oneRomantic: the two Romantic periods are then the same one.
+// A custom game takes its works from those of another level, its pool. It can also have
+// oneRomantic: the two Romantic periods are then the same one.
 import { hasLevel } from './levels.js';
 import { ROMANTICS } from './periods.js';
 
@@ -22,7 +23,7 @@ export function valuesIn(work, field) {
 }
 
 export const isInGame = (work, game) =>
-  hasLevel(game.level, work.level) &&
+  hasLevel(game.pool ?? game.level, work.level) &&
   Object.entries(game.filter).every(([field, allowed]) =>
     valuesIn(asInGame(work, game), field).some((value) => allowed.includes(value)),
   );

@@ -142,10 +142,10 @@ The host chooses the level on the laptop. It starts at Easy, and the laptop reme
 Choosing Custom opens a panel at the right of the laptop's window, so that it doesn't cover YouTube's player. That needs a window at least 800 pixels wide.
 
 - **A switch** treats the Romantic and Late Romantic periods as one. It is off at first. When it is on, they are one checkbox in the panel and one period on the phones, and it is right for the works of both. The answer still shows the work's own period.
-- **A composer.** With one, the game has all of that composer's works, and the checkboxes are disabled.
+- **Easy, Medium or Hard.** The game takes its works from that level, and the other choices restrict them further. It starts at Hard, which is the whole archive.
+- **A composer.** With one, the game has all of that composer's works in the chosen level, and the checkboxes are disabled.
 - **Checkboxes** for the region, the period and the genre, all checked at first. Works without a region have a box of their own, "Sense territori" / "No region". Beside the name of each group, **All** and **None** check or uncheck all of its boxes.
 - The panel always shows how many works fit. With fewer than 10, which is a whole game, the button is disabled and a message in red says why. The server refuses such games too.
-- A custom game chooses from the whole archive, as Hard does.
 - **Create Custom Game** applies the choice: at once if no game has started, and otherwise to the next game. **Cancel**, or the Escape key, goes back to Easy.
 - The laptop remembers the last custom game. Clicking Custom again opens the panel to change it.
 

@@ -49,7 +49,7 @@ test('starts with everything, and says how many works there are', async () => {
     expect(boxes(field).every(({ type, checked }) => type === 'checkbox' && checked)).toBe(true);
   byId('personalitzat-crea').click();
   expect(isOpen()).toBe(false);
-  expect(onCreate).toHaveBeenCalledExactlyOnceWith({});
+  expect(onCreate).toHaveBeenCalledExactlyOnceWith({ pool: ['hard'] });
   expect(onCancel).not.toHaveBeenCalled();
 });
 
@@ -75,9 +75,33 @@ test('every box changes the number of works', async () => {
   box('period', 'tarda').click();
   byId('personalitzat-crea').click();
   expect(onCreate).toHaveBeenCalledExactlyOnceWith({
+    pool: ['hard'],
     region: ['Alemanya', 'Polònia, Ucraïna i Rússia'],
     genre: ['Cambra', 'Simfonia'],
   });
+});
+
+test('the works come from one of the levels', async () => {
+  const from = (level) => document.querySelector(`[name=fons][value=${level}]`);
+  await custom.open({});
+  expect(from('hard').checked).toBe(true);
+  from('easy').click();
+  expect(count()).toBe(6);
+  expect(canCreate()).toBe(false);
+  compositor('bach');
+  expect(count()).toBe(2);
+  from('hard').click();
+  expect(count()).toBe(14);
+  byId('compositor-treu').click();
+  // Enough easy ones, for the next part
+  answers['GET titles'] = { ...LIST, works: MORE.map((row) => row.with(-1, 0)) };
+  openPage('index.html');
+  custom = createCustom({ t, lang: 'ca', english: ENGLISH, onCreate, onCancel });
+  await custom.open({ pool: ['medium'] });
+  expect(from('medium').checked).toBe(true);
+  from('easy').click();
+  byId('personalitzat-crea').click();
+  expect(onCreate).toHaveBeenCalledExactlyOnceWith({ pool: ['easy'] });
 });
 
 test('a game needs 10 works', async () => {
@@ -125,7 +149,7 @@ test('a composer is enough, and the rest does not count until it is removed', as
   compositor('bach');
   expect(count()).toBe(14);
   byId('personalitzat-crea').click();
-  expect(onCreate).toHaveBeenCalledExactlyOnceWith({ composer: ['Bach'] });
+  expect(onCreate).toHaveBeenCalledExactlyOnceWith({ pool: ['hard'], composer: ['Bach'] });
 });
 
 test('opens with the last choice, and gets the list only once', async () => {
@@ -224,6 +248,7 @@ describe('treating the two Romantic periods as one', () => {
     expect(count()).toBe(17);
     byId('personalitzat-crea').click();
     expect(onCreate).toHaveBeenCalledExactlyOnceWith({
+      pool: ['hard'],
       period: ['barroc', 'romantics'],
       oneRomantic: ['1'],
     });
@@ -235,7 +260,11 @@ describe('treating the two Romantic periods as one', () => {
     expect(count()).toBe(3);
     compositor('bach');
     byId('personalitzat-crea').click();
-    expect(onCreate).toHaveBeenCalledWith({ composer: ['Bach'], oneRomantic: ['1'] });
+    expect(onCreate).toHaveBeenCalledWith({
+      pool: ['hard'],
+      composer: ['Bach'],
+      oneRomantic: ['1'],
+    });
     await custom.open({});
     expect(theSwitch().checked).toBe(false);
     expect(labels('period')).toHaveLength(4);

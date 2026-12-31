@@ -357,7 +357,7 @@ describe('the level', () => {
   });
 
   describe('of a custom game', () => {
-    const CUSTOM = 'level=custom&region=Alemanya';
+    const CUSTOM = 'level=custom&pool=hard&region=Alemanya';
     const press = async (id) => {
       document.getElementById(id).click();
       await vi.advanceTimersByTimeAsync(0);
@@ -366,7 +366,7 @@ describe('the level', () => {
     beforeEach(async () => {
       fakeDialog();
       answers['GET titles'] = { ...LIST, works: [...LIST.works, ...MORE] };
-      answers['POST rooms/CDFG/level/custom?region=Alemanya'] = {};
+      answers['POST rooms/CDFG/level/custom?pool=hard&region=Alemanya'] = {};
       answers['POST rooms/CDFG/level/easy'] = {};
       await start();
       await choose('custom');
@@ -378,9 +378,12 @@ describe('the level', () => {
       expect(document.getElementById('personalitzat').open).toBe(true);
       expect(requests.at(-1)).toEqual(['GET titles', undefined]);
       await press('personalitzat-crea');
-      expect(requests.at(-1)).toEqual(['POST rooms/CDFG/level/custom?region=Alemanya', 'k1']);
+      expect(requests.at(-1)).toEqual([
+        'POST rooms/CDFG/level/custom?pool=hard&region=Alemanya',
+        'k1',
+      ]);
       const stored = JSON.parse(localStorage.getItem('joc.personalitzat'));
-      expect(stored).toEqual({ region: ['Alemanya'] });
+      expect(stored).toEqual({ pool: ['hard'], region: ['Alemanya'] });
       expect(chosen()).toBe('custom');
     });
 

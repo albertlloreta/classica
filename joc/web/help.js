@@ -19,7 +19,9 @@ const sections = (t) => [
     t('Com funciona'),
     t("Sona una obra a l'ordinador, i tens {0} intents per dir quina és des del mòbil.", GUESSES),
     t("Una partida té {0} obres. La dificultat es tria a l'ordinador abans de començar.", PIECES),
-    t("Amb «Personalitzat» tries un compositor, o bé d'on era, l'època i el gènere de les obres."),
+    t(
+      "Amb «Personalitzat» tries la dificultat i un compositor, o bé d'on era, l'època i el gènere.",
+    ),
     t("No miris la pantalla de l'ordinador: la portada del disc sol delatar l'obra."),
     t("Si no saps l'obra, prova el compositor, d'on era, l'època o el gènere."),
     t('Cada intent, encertat o no, descarta obres. El mòbil només ofereix les que queden.'),

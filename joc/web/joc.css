@@ -202,6 +202,13 @@
   margin-left: 20px;
   background: var(--full);
 }
+.jc-fons legend {
+  margin-bottom: 4px;
+  font-weight: 600;
+}
+.jc-fons label {
+  margin-right: 20px;
+}
 .jc-grups {
   margin: 0;
   padding: 0;

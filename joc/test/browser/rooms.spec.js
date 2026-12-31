@@ -445,7 +445,7 @@ test('the laptop creates a custom game', async ({ browser }) => {
   const custom = laptop.getByRole('radio', { name: 'Custom' });
   const dialog = laptop.getByRole('dialog', { name: 'Custom game' });
   const count = dialog.locator('#personalitzat-obres');
-  const answers = pieces.map(({ recordings }) => recordings[0].answer);
+  const answers = pieces.map(({ level, recordings }) => ({ ...recordings[0].answer, level }));
   const text = (wanted) =>
     `Pieces that can come up: ${answers.filter(wanted).length.toLocaleString('en')}`;
 
@@ -494,10 +494,14 @@ test('the laptop creates a custom game', async ({ browser }) => {
     expect(video.x + video.width).toBeLessThanOrEqual((await dialog.boundingBox()).x);
     await expect(dialog.getByRole('button', { name: 'Create Custom Game' })).toBeInViewport();
   }
-  await dialog.getByLabel('Composer', { exact: true }).fill('holst');
-  await dialog.getByRole('option', { name: 'Gustav Holst' }).click();
+  await dialog.getByRole('radio', { name: 'Easy' }).check();
+  const easyOnes = easy.length.toLocaleString('en');
+  await expect(count).toHaveText(`Pieces that can come up: ${easyOnes}`);
+  await dialog.getByRole('radio', { name: 'Medium' }).check();
+  await dialog.getByLabel('Composer', { exact: true }).fill('ravel');
+  await dialog.getByRole('option', { name: 'Maurice Ravel' }).click();
   await expect(dialog.getByRole('checkbox', { name: 'Ballet' })).toBeDisabled();
-  const holst = ({ composer }) => composer === 'Gustav Holst';
+  const holst = ({ composer, level }) => composer === 'Maurice Ravel' && level !== 'hard';
   await expect(count).toHaveText(text(holst));
   await dialog.getByRole('button', { name: 'Create Custom Game' }).click();
   await expect(dialog).toBeHidden();
@@ -509,7 +513,7 @@ test('the laptop creates a custom game', async ({ browser }) => {
     `Obres possibles: ${answers.filter(holst).length}`,
   );
   await phone.getByRole('button', { name: TEXTS.ca.giveUp }).click();
-  await expect(phone.locator('#resposta')).toContainText('Gustav Holst');
+  await expect(phone.locator('#resposta')).toContainText('Maurice Ravel');
   await laptop.reload();
   await expect(custom).toBeChecked();
 });
